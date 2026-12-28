@@ -142,7 +142,7 @@ Docs and Smart Docs are two products because the SDK's switch between the paged 
 
 The workspace replaces the native ribbon. These entries use Univer `1.7.0` commands, galleries and editors. The comparison covers the desktop menus and toolbar. Context menus, floating controls and phone layouts have separate entry points.
 
-| Editor | Workspace entries | Verification in the [editor](../../tests/editors.spec.ts) and [selection](../../tests/office-context.spec.ts) tests |
+| Editor | Workspace entries | Verification in the [editor](../../tests/__tests__/editors.spec.ts) and [selection](../../tests/office-context.spec.ts) tests |
 | --- | --- | --- |
 | [Sheets](menus/sheets.md) | Insert › Pivot chart, Borders, Format › Shape and Slicer | Check the saved pivot reference, the four cell edges and the selected shape. Slicer actions require a slicer or timeline. |
 | [Docs and Smart Docs](menus/docs.md) | Insert › SmartArt, Symbol, Emoji, Content controls and Data formula, Format › SmartArt, Content control, Shape and Table options | Reopen the file and check the diagram, characters, control type or formula and calculated value. Data formula requires local storage. The collaboration runtime rejects the formula resource mutation. |

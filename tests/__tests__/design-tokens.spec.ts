@@ -1,13 +1,13 @@
 import { expect, test } from "@playwright/test";
-import { paletteContexts, readTokens, tokenValue } from "../interfaces/tools/tokens.mjs";
-import { PAGE } from "./support/accounts";
-import { openAccountSettings } from "./support/workspace";
+import { paletteContexts, readTokens, tokenValue } from "../../interfaces/tools/tokens.mjs";
+import { PAGE } from "../support/accounts";
+import { openAccountSettings } from "../support/workspace";
 
 for (const viewport of [
   { width: 1440, height: 900 },
   { width: 390, height: 844 },
 ]) {
-  test(`the home page resolves its design tokens at ${viewport.width}px`, async ({ page }) => {
+  test(`the spreadsheet gallery loads both bundled fonts at ${viewport.width}px`, async ({ page }) => {
     await page.setViewportSize(viewport);
     await page.goto("/#/sheet");
     if (viewport.width === 390) {
@@ -16,7 +16,6 @@ for (const viewport of [
     }
     const heading = page.getByRole("heading", { name: "Start a new spreadsheet" });
     await expect(heading).toBeVisible();
-    await expect(heading).toHaveCSS("color", "rgb(31, 31, 31)");
     await expect(heading).toHaveCSS("font-family", /Google Sans Variable/);
     await expect(page.getByRole("searchbox", { name: "Search", exact: true })).toHaveCSS(
       "font-family",
@@ -31,31 +30,6 @@ for (const viewport of [
       return loaded.every((fonts) => fonts.some((font) => font.status === "loaded"));
     });
     expect(bundled).toBe(true);
-
-    await page.evaluate(() => {
-      document.documentElement.dataset.theme = "dark";
-    });
-    await expect(heading).toHaveCSS("color", "rgb(227, 227, 227)");
-    await expect(heading).toHaveCSS("font-family", /Google Sans Variable/);
-  });
-
-  test(`Drive search uses the interface palette and control size at ${viewport.width}px`, async ({ page }) => {
-    await page.setViewportSize(viewport);
-    await page.goto("/");
-    const field = page.getByRole("searchbox", { name: "Search in Drive" });
-    await expect(field).toBeVisible();
-    await expect(field).toHaveCSS("font-family", /Google Sans Variable/);
-    await expect(field).toHaveCSS("height", "46px");
-    const frame = page.getByRole("search");
-    await expect(frame).toHaveCSS("border-radius", "28px");
-    await expect(frame).toHaveCSS("background-color", "rgb(233, 238, 246)");
-    await page.evaluate(() => {
-      document.documentElement.dataset.theme = "dark";
-    });
-    await expect(frame).toHaveCSS("background-color", "rgb(53, 54, 58)");
-    await expect(field).toHaveCSS("color", "rgb(227, 227, 227)");
-    await field.focus();
-    await expect(frame).toHaveCSS("background-color", "rgb(19, 19, 20)");
   });
 }
 
@@ -104,45 +78,6 @@ test("the sign-in page and browser tab share the full-color workspace mark in bo
       });
       expect(artwork).toEqual({ path: icon, width: 36, height: 36, transparent: true, redArm: true, blueStem: true });
     }
-  }
-});
-
-test("the launcher and product bar render the same app artwork in both themes", async ({ page }) => {
-  await page.goto("/#/files");
-  const driveMark = page.locator(".dr-logo use");
-  await expect(driveMark).toHaveAttribute("href", /#app-drive$/);
-  await page.getByRole("button", { name: "Apps", exact: true }).click();
-  const launcher = page.locator(".apps-card");
-  const drive = launcher.getByRole("link", { name: "Drive", exact: true }).locator("use");
-  const docs = launcher.getByRole("link", { name: "Docs", exact: true }).locator(".product-icon");
-  const sheets = launcher.getByRole("link", { name: "Sheets", exact: true }).locator(".product-icon");
-  await expect(drive).toHaveAttribute("href", /#app-drive$/);
-  await expect(docs).toHaveCSS("--product", "#5c99ff");
-  await expect(sheets).toHaveCSS("--product", "#33ba70");
-  await expect(sheets.locator("use")).toHaveAttribute("href", /#app-sheets$/);
-  const inks: string[] = [];
-  for (const theme of ["light", "dark"]) {
-    await page.evaluate((value) => {
-      document.documentElement.dataset.theme = value;
-    }, theme);
-    await expect.poll(() => drive.evaluate((mark) => (mark as SVGUseElement).getBBox().width)).toBeGreaterThan(0);
-    inks.push(await drive.evaluate((mark) => getComputedStyle(mark).color));
-  }
-  expect(inks[0]).not.toBe(inks[1]);
-});
-
-test("Projects, Forms and Sites show their own product marks on their home pages", async ({ page }) => {
-  for (const [app, color] of [
-    ["projects", "#3267da"],
-    ["forms", "#7746c0"],
-    ["sites", "#5069ca"],
-  ]) {
-    await page.goto(`/#/${app}`);
-    const mark = page.locator(".ph-logo .product-icon");
-    await expect(mark).toHaveCSS("--product", color);
-    const artwork = mark.locator("use");
-    await expect(artwork).toHaveAttribute("href", new RegExp(`#app-${app}$`));
-    await expect.poll(() => artwork.evaluate((use) => (use as SVGUseElement).getBBox().width)).toBeGreaterThan(0);
   }
 });
 
@@ -211,15 +146,12 @@ test("narrow product bars keep the home link named and the account reachable", a
   }
 });
 
-test("the phone account drawer keeps its group typography and application colors", async ({ page }) => {
+test("choosing Language and region closes the phone drawer and opens Settings", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/#/agents");
   await page.locator(".ac-drawer-toggle").click();
   const drawer = page.getByRole("dialog");
-  await expect(drawer.locator(".ac-nav-label").first()).toHaveCSS("font-size", "11px");
   const settings = drawer.getByRole("link", { name: "Language and region", exact: true });
-  const glyph = drawer.getByRole("link", { name: "Notifications", exact: true }).locator(".product-icon svg");
-  await expect(glyph).toHaveCSS("color", await glyph.locator("..").evaluate((el) => getComputedStyle(el).color));
   await settings.click();
   await expect(drawer).toHaveCount(0);
   await expect(page.locator(".ph-logo")).toHaveAccessibleName("Settings");

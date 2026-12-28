@@ -1,10 +1,10 @@
+import type { Desk, DeskWidget } from "@open-workspace/core/desk";
 import { expect, test } from "@playwright/test";
 import type { APIRequestContext, Locator, Page } from "@playwright/test";
-import type { Desk, DeskWidget } from "../platform/core/src/desk";
-import { call, closeAccounts, prepareAccounts, visit } from "./support/accounts";
-import { colors, expectContrast } from "./support/contrast";
-import { resetPreferences, setLanguage } from "./support/localization";
-import { SERVER, startEmpty, tool } from "./support/workspace";
+import { call, closeAccounts, prepareAccounts, visit } from "../support/accounts";
+import { colors, expectContrast } from "../support/contrast";
+import { resetPreferences, setLanguage } from "../support/localization";
+import { SERVER, startEmpty, tool } from "../support/workspace";
 
 const capability = (request: APIRequestContext, id: string, data: object = {}) =>
   request.post(`${SERVER}/workspace-api/capabilities/${id}`, { data });
@@ -458,9 +458,7 @@ test("the desk is arranged from the keyboard, with each step announced", async (
   await expect(agenda).toHaveAccessibleDescription(/Arrow keys move/);
   await agenda.focus();
   await page.keyboard.press("ArrowRight");
-  await expect(page.locator(".wd-note[role=status] .ow-ui-snackbar-text")).toHaveText(
-    "Calendar moved to position 2 of 2",
-  );
+  await expect(page.getByRole("status").filter({ hasText: "Calendar moved to position 2 of 2" })).toBeVisible();
   await expect(agenda).toBeFocused();
   await expect.poll(() => order(request)).toEqual(["workbench.rhythm:medium", "calendar.agenda:small"]);
   await page.keyboard.press("+");
@@ -477,7 +475,7 @@ test("the desk is arranged from the keyboard, with each step announced", async (
   await page.keyboard.press("ArrowDown");
   await expect(page.getByRole("menuitemcheckbox", { name: "Medium" })).toBeFocused();
   await page.keyboard.press("Enter");
-  await expect(page.locator(".wd-note[role=status] .ow-ui-snackbar-text")).toHaveText("Calendar: Medium");
+  await expect(page.getByRole("status").filter({ hasText: "Calendar: Medium" })).toBeVisible();
   await expect(options).toBeFocused();
   await page.keyboard.press("Shift+Tab");
   await page.keyboard.press("ArrowUp");

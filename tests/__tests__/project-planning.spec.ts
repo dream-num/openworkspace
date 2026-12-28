@@ -1,8 +1,8 @@
 import { expect, test } from "@playwright/test";
-import { parseRecurrence } from "../platform/intl/src/recurrence";
-import { addDays, calendarDays, createTimeService, dateOf } from "../platform/intl/src/time";
-import { resetPreferences, setLanguage } from "./support/localization";
-import { SERVER, startEmpty } from "./support/workspace";
+import { parseRecurrence } from "../../platform/intl/src/recurrence";
+import { addDays, calendarDays, createTimeService, dateOf } from "../../platform/intl/src/time";
+import { resetPreferences, setLanguage } from "../support/localization";
+import { SERVER, startEmpty } from "../support/workspace";
 
 test.beforeEach(startEmpty);
 
@@ -23,8 +23,8 @@ test("plan a release, move and resize real tasks and inspect authorized connecti
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   const today = calendarDays("UTC").today;
-  const first = today.slice(0, 8) + "01";
-  const date = (day: number) => addDays(first, day - 1);
+  // Keep the announcement in the future so an overdue reminder cannot cover its draggable marker.
+  const date = (day: number) => addDays(today, day - 14);
   const bindings = [];
   const ids: string[] = [];
   const bind = (type: string, id: string, bindingRole = "supporting") => ({
@@ -183,12 +183,12 @@ test("plan a release, move and resize real tasks and inspect authorized connecti
   await expect(table.locator(".pt-agenda button")).toHaveAccessibleName("Launch review");
   await shot("06-conflict");
   const due = table.locator(".pt-point");
-  await due.scrollIntoViewIfNeeded();
+  await due.hover();
   const point = (await due.boundingBox())!;
-  const changeDue = page.waitForResponse((r) => r.url().endsWith("/todos.item.update"));
-  await page.mouse.move(point.x + point.width / 2, point.y + point.height / 2);
   await page.mouse.down();
   await page.mouse.move(point.x + point.width / 2 - dayWidth, point.y + point.height / 2, { steps: 6 });
+  await expect(page.locator(".pt-bubble")).toBeVisible();
+  const changeDue = page.waitForResponse((r) => r.url().endsWith("/todos.item.update"));
   await page.mouse.up();
   expect((await changeDue).ok()).toBe(true);
   const dated = await call("todos.item.get", { item: ids[9] });

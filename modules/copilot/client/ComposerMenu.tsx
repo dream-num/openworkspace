@@ -64,7 +64,7 @@ export function ComposerMenu(props: Props) {
   const { prompt, sources, selectedProjects, projectScope, close } = props;
   const t = useT();
   const root = useRef<HTMLDivElement>(null);
-  const list = useRef<HTMLFieldSetElement>(null);
+  const list = useRef<HTMLDivElement>(null);
   const [kind, setKind] = useState<Kind | undefined>(props.showConnections ? "connection" : undefined);
   const [search, setSearch] = useState<string>();
   const filter = search?.trim().toLocaleLowerCase() ?? "";
@@ -413,83 +413,85 @@ export function ComposerMenu(props: Props) {
             </button>
           </div>
           <hr className="cp-menu-divider" />
-          <fieldset
-            className="ow-group cp-menu-choices"
+          {/* A fieldset uses an anonymous content box. Keep scrolling on the element the menu can control. */}
+          <div
+            className="cp-menu-choices"
             data-kind={kind}
             ref={list}
-            aria-label={heading}
             onScroll={(event) => {
               if (kind === "project") projects.scroll(event.currentTarget);
             }}
           >
-            {editors.length > 0 && (
-              <>
-                <div className="cp-mention-label">{t("copilot.composer.editors")}</div>
-                <div className="cp-editor-choices">
-                  {editors.map(({ id, name }) => (
-                    <button
-                      type="button"
-                      key={id}
-                      className="cp-menu-item"
-                      role="menuitem"
-                      onClick={() => {
-                        const field = prompt.field.current;
-                        const at = field?.selectionStart ?? prompt.text.length;
-                        close();
-                        prompt.replace(at, field?.selectionEnd ?? at, "@" + name + " ", { kind: "app", app: id });
-                      }}
-                    >
-                      <ProductIcon kind={id} size={18} menu />
-                      <span>{name}</span>
-                    </button>
-                  ))}
+            <fieldset className="ow-group" aria-label={heading}>
+              {editors.length > 0 && (
+                <>
+                  <div className="cp-mention-label">{t("copilot.composer.editors")}</div>
+                  <div className="cp-editor-choices">
+                    {editors.map(({ id, name }) => (
+                      <button
+                        type="button"
+                        key={id}
+                        className="cp-menu-item"
+                        role="menuitem"
+                        onClick={() => {
+                          const field = prompt.field.current;
+                          const at = field?.selectionStart ?? prompt.text.length;
+                          close();
+                          prompt.replace(at, field?.selectionEnd ?? at, "@" + name + " ", { kind: "app", app: id });
+                        }}
+                      >
+                        <ProductIcon kind={id} size={18} menu />
+                        <span>{name}</span>
+                      </button>
+                    ))}
+                  </div>
+                  {items.length > 0 && <div className="cp-mention-label">{t("copilot.source.workspace")}</div>}
+                </>
+              )}
+              {items.map((item) => (
+                <button
+                  type="button"
+                  className="cp-menu-item"
+                  role="menuitemcheckbox"
+                  aria-checked={Boolean(item.checked)}
+                  key={item.id}
+                  title={
+                    item.disabled
+                      ? t("copilot.project.limit", { count: CONTEXT_MAX_RESOURCES })
+                      : (item.hint ?? [item.name, item.detail].filter(Boolean).join(" · "))
+                  }
+                  disabled={item.disabled}
+                  onClick={item.pick}
+                >
+                  {item.icon}
+                  <span>
+                    {item.name}
+                    {kind === "connection" && <small>{item.detail}</small>}
+                  </span>
+                  {kind !== "connection" && item.detail && <small>{item.detail}</small>}
+                  {item.checked && <Check size={16} />}
+                </button>
+              ))}
+              {loading && <LoadingBar label={t("copilot.loading")} />}
+              {failed && (
+                <button
+                  className="cp-menu-item"
+                  type="button"
+                  role="menuitem"
+                  onClick={
+                    kind === "project" ? projects.next : kind === "skill" ? () => loadSkills(true) : sources.refresh
+                  }
+                >
+                  {t("workspace.tryAgain")}
+                </button>
+              )}
+              {!loading && !failed && !items.length && !editors.length && (
+                <div>
+                  <output>{emptyLabel()}</output>
                 </div>
-                {items.length > 0 && <div className="cp-mention-label">{t("copilot.source.workspace")}</div>}
-              </>
-            )}
-            {items.map((item) => (
-              <button
-                type="button"
-                className="cp-menu-item"
-                role="menuitemcheckbox"
-                aria-checked={Boolean(item.checked)}
-                key={item.id}
-                title={
-                  item.disabled
-                    ? t("copilot.project.limit", { count: CONTEXT_MAX_RESOURCES })
-                    : (item.hint ?? [item.name, item.detail].filter(Boolean).join(" · "))
-                }
-                disabled={item.disabled}
-                onClick={item.pick}
-              >
-                {item.icon}
-                <span>
-                  {item.name}
-                  {kind === "connection" && <small>{item.detail}</small>}
-                </span>
-                {kind !== "connection" && item.detail && <small>{item.detail}</small>}
-                {item.checked && <Check size={16} />}
-              </button>
-            ))}
-            {loading && <LoadingBar label={t("copilot.loading")} />}
-            {failed && (
-              <button
-                className="cp-menu-item"
-                type="button"
-                role="menuitem"
-                onClick={
-                  kind === "project" ? projects.next : kind === "skill" ? () => void loadSkills(true) : sources.refresh
-                }
-              >
-                {t("workspace.tryAgain")}
-              </button>
-            )}
-            {!loading && !failed && !items.length && !editors.length && (
-              <div>
-                <output>{emptyLabel()}</output>
-              </div>
-            )}
-          </fieldset>
+              )}
+            </fieldset>
+          </div>
           {kind === "connection" && sources.catalog?.manage && (
             <div className="cp-menu-actions">
               <button

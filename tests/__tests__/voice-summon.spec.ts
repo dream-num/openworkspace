@@ -1,12 +1,12 @@
 import { expect, test } from "@playwright/test";
 import type { APIRequestContext, Page } from "@playwright/test";
-import { openAdminPage } from "./support/admin";
-import { turnOff, turnOnWithDefaults } from "./support/features";
-import { resetPreferences, setLanguage } from "./support/localization";
-import { synthesizedMicrophone } from "./support/microphone";
-import { STUB_KEY, startModelStub } from "./support/model-stub.mjs";
-import { SPEECH_KEY, startSpeechStub } from "./support/speech-stub.mjs";
-import { SERVER, startEmpty, tool } from "./support/workspace";
+import { openAdminPage } from "../support/admin";
+import { turnOff, turnOnWithDefaults } from "../support/features";
+import { resetPreferences, setLanguage } from "../support/localization";
+import { synthesizedMicrophone } from "../support/microphone";
+import { STUB_KEY, startModelStub } from "../support/model-stub.mjs";
+import { SPEECH_KEY, startSpeechStub } from "../support/speech-stub.mjs";
+import { SERVER, startEmpty, tool } from "../support/workspace";
 
 /*
  * Global quick voice summon for the workspace secretary:
@@ -283,7 +283,7 @@ test("users can customize their push-to-talk shortcut and the floating capsule a
   await expect(page.getByText("Voice settings saved.")).toBeVisible();
 
   // Verify the start/finish sound cues toggle defaults on and can be toggled cleanly.
-  const soundToggle = page.getByLabel(/Play start and finish sounds/);
+  const soundToggle = page.getByRole("checkbox", { name: /Play start and finish sounds/ });
   await expect(soundToggle).toBeChecked();
   await soundToggle.uncheck();
   await expect(soundToggle).not.toBeChecked();

@@ -39,7 +39,7 @@ import { DEFAULT_WORKSPACE } from "@open-workspace/core/context";
 import type { KnowledgePassage } from "@open-workspace/core/knowledge";
 import "./drive.css";
 import { FILE_RESOURCE } from "@open-workspace/core/surface";
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { EditCopyDialog } from "./EditCopyDialog";
 import { fileLabel } from "./FileName";
 
@@ -74,6 +74,7 @@ export default function Preview({ file, files, back, returnTo }: FileViewProps) 
   const [citation, setCitation] = useState<{ passage?: KnowledgePassage; stale?: boolean }>();
   const [previewSnapshot, setPreviewSnapshot] = useState<unknown>(undefined);
   const [copyKind, setCopyKind] = useState<Kind>();
+  const editButton = useRef<HTMLButtonElement>(null);
   const hash = location.hash;
   useEffect(
     () =>
@@ -265,6 +266,7 @@ export default function Preview({ file, files, back, returnTo }: FileViewProps) 
               <button
                 type="button"
                 className="primary dv-edit-btn"
+                ref={editButton}
                 data-testid="drive-preview-edit-btn"
                 title={editUnavailable ?? t("drive.preview.editWithApp", { app: productName(editors[0]) })}
                 onClick={() => setCopyKind(editors[0])}
@@ -434,7 +436,11 @@ export default function Preview({ file, files, back, returnTo }: FileViewProps) 
             file={file}
             initialKind={copyKind}
             previewSnapshot={previewSnapshot}
-            onClose={() => setCopyKind(undefined)}
+            onClose={() => {
+              setCopyKind(undefined);
+              // The Office viewer can claim focus while the dialog loads after a resize.
+              if (officePreview) requestAnimationFrame(() => editButton.current?.focus());
+            }}
           />
         )}
         {renaming && (

@@ -37,7 +37,7 @@ Follow [navigation feedback](README.md#navigation-feedback) for placement, delay
 | Attachment, preview or editor | Reuse [PreviewMedia](../../platform/client-core/src/ui/PreviewMedia.tsx) where applicable. Use `placement="overlay"` in a positioned stage or `createLoadingBar` for an imperative mount. Keep close and navigation available. |
 | Command, transfer or background work | Give a command local busy feedback. Keep measured transfer progress, cancellation and retry. Silent preloads and decorative assets stay silent. |
 
-Exercise a delayed response, failure, retry, dismissal and rapid switching. Remove the bar on every exit. Ignore stale results. Announce an empty result only after success. Check reduced motion and reading direction. See [Admin](../../tests/admin.spec.ts), [Office preview](../../tests/drive-office-preview.spec.ts) and [Tasks](../../tests/todos.spec.ts).
+Exercise a delayed response, failure, retry, dismissal and rapid switching. Remove the bar on every exit. Ignore stale results. Announce an empty result only after success. Check reduced motion and reading direction. See [Admin](../../tests/admin.spec.ts), [Office preview](../../tests/__tests__/drive-office-preview.spec.ts) and [Tasks](../../tests/todos.spec.ts).
 
 ## Verification and handover
 

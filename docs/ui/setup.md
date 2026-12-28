@@ -86,7 +86,7 @@ With Chrome's fourfold CPU slowdown enabled, the administrator opened the speech
 | 1440×900 | 84 | 16.7ms | 16.7ms | 16.8ms |
 | 390×844 | 84 | 16.7ms | 16.8ms | 16.8ms |
 
-The [browser case](../../tests/setup.spec.ts) switches steps through the rail with reduced motion, checks that the incoming step has no animation, then switches back with normal motion and waits for the incoming step to reach its visible resting position. Timing samples are kept out of the pass condition so shared runner load cannot fail the functional check.
+The [browser case](../../tests/__tests__/setup.spec.ts) switches steps through the rail with reduced motion, checks that the incoming step has no animation, then switches back with normal motion and waits for the incoming step to reach its visible resting position. Timing samples are kept out of the pass condition so shared runner load cannot fail the functional check.
 
 ## Joining an invited workspace (SUT-08)
 

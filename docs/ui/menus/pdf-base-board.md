@@ -16,7 +16,7 @@ The menu structure follows this application's Docs and Slides, plus the SDK's PD
 | Edit | Delete | Available (selection-gated) | `pdf.command.delete-selection` | Disabled when nothing is selected |
 | Edit | Find | Available on the canvas | `pdf.operation.open-search` opens the same panel as Mod+F. | A query matched the text box once. |
 | Edit | Find and replace | Disabled | No replacement command is registered. | |
-| View | Organize pages | Available | The menu and toolbar call `pdf.command.set-page-view` to commit the active edit before opening the SDK page organizer. The same controls return to the canvas. | [Editor test](../../../tests/editors.spec.ts) |
+| View | Organize pages | Available | The menu and toolbar call `pdf.command.set-page-view` to commit the active edit before opening the SDK page organizer. The same controls return to the canvas. | [Editor test](../../../tests/__tests__/editors.spec.ts) |
 | View | Annotations, Continuous scrolling | Available | `pdf.operation.toggle-view` (checked reflects live view state) | The command succeeds |
 | View | Properties panel | Available | `pdf.operation.toggle-inspector` (checked reflects live panel state) | The panel shows the selected object's line width, position and layer |
 | View | Zoom | Available | `pdf.operation.set-zoom-ratio` | The command succeeds |
@@ -51,15 +51,15 @@ The SDK's Base keeps its own docked layout: tables, views, fields, filter, group
 
 | Section | Entry | Verdict | How, or why not | Verified |
 | --- | --- | --- | --- | --- |
-| More actions | New | Available | Scoped to three entries like Google Docs/Sheets/Slides: Smart table (blank), Help me create (focuses Copilot), and From a template (opens the Smart table template picker) | `tests/editors.spec.ts` |
+| More actions | New | Available | Scoped to three entries like Google Docs/Sheets/Slides: Smart table (blank), Help me create (focuses Copilot), and From a template (opens the Smart table template picker) | `tests/__tests__/editors.spec.ts` |
 | More actions | Import | Available (needs the workspace server) | `importBaseToSnapshotAsync`; takes xlsx, xls, csv, tsv | ⚠ Not verified on its own |
 | More actions | Download › Microsoft Excel (.xlsx) | Available (needs the workspace server) | `exportBaseBySnapshotAsync` | The download is an `.xlsx` with a zip structure |
-| More actions | Watermark | Available | Univer's watermark plugin with immediate Base scene repaint across canvas views (Grid, Gallery, Kanban, Calendar, Gantt); DOM-rendered Dashboard views do not paint the canvas overlay | `tests/editors.spec.ts` |
+| More actions | Watermark | Available | Univer's watermark plugin with immediate Base scene repaint across canvas views (Grid, Gallery, Kanban, Calendar, Gantt); DOM-rendered Dashboard views do not paint the canvas overlay | `tests/__tests__/editors.spec.ts` |
 | More actions | Create form from table | Available | Creates a new linked Form for any table in the smart table (kept in More even after a first form switches the header button to **Open form**) | `tests/forms.spec.ts` |
 | More actions | Notification settings | Available (needs the workspace server) | Opens per-file notification preferences (`FileNotificationDialog`) | |
 | More actions | Full screen | Available | Toggles full screen on the editor shell | |
 | More actions › Help | Univer documentation, Feature availability on phones | Available | Opens docs or phone limits dialog (omits the unsupported Keyboard shortcuts stub) | |
-| Compact title bar & native toolbar | Rename, Star, Move, Comments, Open/Create form, Share, Version history | Available | Exposed one click away in the compact title bar or Univer's native `BaseToolbar`, and omitted from More actions to avoid duplication | `tests/editors.spec.ts`, `tests/collaboration.spec.ts`, `tests/office-comment-mentions.spec.ts` |
+| Compact title bar & native toolbar | Rename, Star, Move, Comments, Open/Create form, Share, Version history | Available | Exposed one click away in the compact title bar or Univer's native `BaseToolbar`, and omitted from More actions to avoid duplication | `tests/__tests__/editors.spec.ts`, `tests/collaboration.spec.ts`, `tests/office-comment-mentions.spec.ts` |
 
 ## Whiteboard
 
@@ -67,15 +67,15 @@ The SDK's Board keeps its full-bleed canvas layout: the left floating tool strip
 
 On desktop the application draws no top header bar and no menu bar: a floating top-start capsule (`20px` inset, shifting right when Univer's docked 260px shape sidebar opens) holds the **Whiteboard menu** logo dropdown (with **Whiteboard home** / return link and Star at the top), inline file name editing, save status, collaborator avatars, and **Share** (plus side panels and account in packs where the editor frame owns workspace places). Defined in [board.ts](../../../modules/office/client/board.ts).
 
-Both interface packs reserve 28px for save status. While saving or reconnecting, an 18px progress ring replaces the saved cloud in place. The ring stays still with reduced motion. Hover and screen readers give the full status. A failed save offers **Retry save** in the same space. The [editor test](../../../tests/editors.spec.ts) checks that the panel and **Share** stay in place through an edit and a dropped connection.
+Both interface packs reserve 28px for save status. While saving or reconnecting, an 18px progress ring replaces the saved cloud in place. The ring stays still with reduced motion. Hover and screen readers give the full status. A failed save offers **Retry save** in the same space. The [editor test](../../../tests/__tests__/editors.spec.ts) checks that the panel and **Share** stay in place through an edit and a dropped connection.
 
 | Section | Entry | Verdict | How, or why not | Verified |
 | --- | --- | --- | --- | --- |
-| Whiteboard menu | Whiteboard home (or Return to …) | Available | Flushes pending changes and returns to the Whiteboard home page or caller route | `tests/board-starters.spec.ts`, `tests/editors.spec.ts` |
+| Whiteboard menu | Whiteboard home (or Return to …) | Available | Flushes pending changes and returns to the Whiteboard home page or caller route | `tests/board-starters.spec.ts`, `tests/__tests__/editors.spec.ts` |
 | Whiteboard menu | New | Available | Scoped to Whiteboard (blank), Help me create, and From a template | `tests/office-review.spec.ts` |
 | Whiteboard menu | Download › Microsoft PowerPoint (.pptx) | Available (needs the workspace server) | The Server SDK's Exchange Service refuses boards, so the workspace server has its own `POST /workspace-api/export/board`, which converts with `exportToBuffer` of `exchange-node`. The current page becomes one slide | `tests/exchange.spec.ts` |
-| Whiteboard menu | Download › Univer snapshot (.univer.json) | Available | Downloads the portable `.univer.json` snapshot | `tests/editors.spec.ts`, `tests/board-starters.spec.ts` |
-| Whiteboard menu | Star, Move, Move to trash, Offline, Details, Settings, Agent changes, Protected parts, Notification settings, Language, Full screen | Available | Standard workspace file actions (inline Rename sits directly in the floating capsule) | `tests/editors.spec.ts`, `tests/protected-parts.spec.ts` |
+| Whiteboard menu | Download › Univer snapshot (.univer.json) | Available | Downloads the portable `.univer.json` snapshot | `tests/__tests__/editors.spec.ts`, `tests/board-starters.spec.ts` |
+| Whiteboard menu | Star, Move, Move to trash, Offline, Details, Settings, Agent changes, Protected parts, Notification settings, Language, Full screen | Available | Standard workspace file actions (inline Rename sits directly in the floating capsule) | `tests/__tests__/editors.spec.ts`, `tests/protected-parts.spec.ts` |
 | Native Settings menu | Print, Save as › PNG / JPEG, Version history | Available | Handled natively by Univer's `boards-print` and `boards-history-ui` plugins inside the top-right Settings menu | |
 | Native top-right bar | Undo, Redo, Comments, Find, Layers, Theme | Available | Handled natively by Univer's Board toolbar and `boards-thread-comment-ui` | `tests/office-comment-navigation.spec.ts` |
 

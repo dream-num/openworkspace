@@ -58,7 +58,7 @@ for (const file of [
   "platform/core/src/files.ts",
   "apps/api/src/chat-targets.test.ts",
   "apps/api/src/office-locale.test.ts",
-  "tests/editors.spec.ts",
+  "tests/__tests__/editors.spec.ts",
 ]) {
   const source = read(file);
   const pin = JSON.stringify(current);
