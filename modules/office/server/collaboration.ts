@@ -152,7 +152,7 @@ export interface CollaborationOptions {
   /** How long after the last change of a document its copy in Drive is written. */
   mirrorDelayMs?: number;
   /** The first native revision replaces Drive's indexing revision, even for a read-only open. */
-  snapshotSaved?: PassageSources["snapshotSaved"];
+  nativeOpened?: PassageSources["nativeOpened"];
   /** Called after non-comment content changes commit so subscribers watching edits on the file are notified. */
   onContentEdited?: (context: ExecutionContext, file: string, revision: number) => Promise<void>;
   /**
@@ -1031,7 +1031,6 @@ export function setUpCollaboration(options: CollaborationOptions) {
           : { type: unitTypes[file.kind], data: { ...(reboundSnapshot as object), id, rev: 1 } } as CreateUnitFromDataInput;
         const result = await service.createUnitFromData({ ...made, metadata: { file: true, workspace: caller.workspace, kind: file.kind } satisfies FileUnit },
           { userID: caller.user, customData: { trusted: true, context: caller.context } });
-        await options.snapshotSaved?.(fileRef(caller.workspace, id), result.headRevision).catch(log);
         // The first content of a file that had none is Drive's too. Lazily persisting a branded blank
         // template on first open must not bump versions or reset an existing pending approval.
         if (stored.snapshot === undefined && reboundSnapshot !== undefined) {
@@ -1041,6 +1040,9 @@ export function setUpCollaboration(options: CollaborationOptions) {
         } else if (moved || reboundSnapshot !== given) {
           // Drive's copy names the parts too, as the unit does, without counting as a change of the document.
           await documents!.mirror(caller, id, { snapshot: reboundSnapshot, preview: previewOf(made.type, reboundSnapshot) }, result.headRevision, { skipVersionTracking: true });
+        } else {
+          // A mirror already announces files.file.saved. A read-only open has no Drive event.
+          await options.nativeOpened?.(fileRef(caller.workspace, id), result.headRevision).catch(log);
         }
         return { type: made.type, revision: result.headRevision };
       })().finally(() => opening.delete(key));
