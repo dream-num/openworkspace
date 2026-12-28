@@ -300,6 +300,7 @@ export function snippet(text: string, length = 140): string {
   const source = read ? inlineText(inline(text, 0, [], false)) : text;
   const plain = source
     .replace(/```/g, "")
+    .replace(/(^|\s)\*\*(\S(?:.*?\S)?)\*\*(?=\s|$|[.,;:!?])/g, "$1$2")
     .replace(/(^|\s)[*_~`](\S(?:.*?\S)?)[*_~`](?=\s|$|[.,;:!?])/g, "$1$2")
     .replace(/\s+/g, " ")
     .trim();

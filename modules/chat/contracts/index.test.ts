@@ -56,6 +56,7 @@ test("a Chat link reopens the same conversation, thread and message, including r
 
 test("the last message of a conversation reads without its marks, and a link by its name", () => {
   assert.equal(snippet("*Ask* [b]them[/b] about\n[The plan](https://example.com/plan)"), "Ask them about The plan");
+  assert.equal(snippet("**Poll**: Lunch\n1. Soup"), "Poll: Lunch 1. Soup");
   assert.equal(snippet("See [The plan](https://example.com/plan)"), "See The plan");
   assert.equal(snippet("`[a](https://example.com)` is a[0](x)"), "[a](https://example.com) is a[0](x)");
 });
