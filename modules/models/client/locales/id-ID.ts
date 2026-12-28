@@ -39,6 +39,8 @@ export default {
   "models.assets.reviewKnowledge": "Tinjau sumber pengetahuan",
   "models.assets.remember": "Simpan ke memori",
   "models.assets.outdated": "Preferensi berubah. Periksa saran terbaru.",
+  "models.assets.replaced": "Saran ini sudah usang. Periksa saran terbaru.",
+  "models.assets.remembered": "Disimpan ke memori.",
   "models.assets.expired": "Kedaluwarsa",
   "models.assets.transferred": "Departemen Anda berubah. Pelajari kembali metode ini di peran baru.",
   "models.assets.project": "Proyek asal diarsipkan atau tidak tersedia. Periksa penugasan Anda.",
@@ -818,7 +820,7 @@ export default {
   "models.mine.feedbackRequestsToggle": "Izinkan permintaan masukan tertarget",
   "models.mine.flowDisabledNote": "Disimpan sebagai draf nonaktif di Alur. Tinjau dan aktifkan jika sudah siap.",
   "models.mine.lead":
-    "Pekerjaan Anda tidak pernah digunakan untuk menilai Anda secara pribadi. Periksa setelan pengumpulan di departemen, kelola pilihan penolakan, dan tinjau usulan keterampilan atau alur pribadi.",
+    "Pekerjaan Anda tidak pernah digunakan untuk menilai Anda secara pribadi. Periksa setelan pengumpulan di departemen dan kelola pilihan penolakan.",
   "models.mine.noContentApps": "Pengumpulan konten dinonaktifkan untuk semua aplikasi.",
   "models.mine.noModelBody":
     "Ruang kerja ini belum memiliki model AI yang dikonfigurasi, sehingga pengumpulan data pembelajaran, usulan, dan kontrol masukan tidak aktif.",

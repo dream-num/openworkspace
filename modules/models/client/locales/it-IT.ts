@@ -38,6 +38,8 @@ export default {
   "models.assets.reviewKnowledge": "Verifica le fonti di conoscenza",
   "models.assets.remember": "Salva in memoria",
   "models.assets.outdated": "La preferenza è cambiata. Controlla i nuovi suggerimenti.",
+  "models.assets.replaced": "Questo suggerimento non è più attuale. Controlla i nuovi suggerimenti.",
+  "models.assets.remembered": "Salvato nella memoria.",
   "models.assets.expired": "Scaduto",
   "models.assets.transferred": "Il reparto è cambiato. Apprendi di nuovo il metodo nel nuovo ruolo.",
   "models.assets.project": "Il progetto originale è archiviato o non disponibile. Verifica il tuo incarico.",
@@ -823,7 +825,7 @@ export default {
   "models.mine.feedbackRequestsToggle": "Consenti richieste di feedback mirate",
   "models.mine.flowDisabledNote": "Salvato come bozza disattivata in Flussi. Controllala e attivala quando è pronta.",
   "models.mine.lead":
-    "Il tuo lavoro non viene mai usato per valutarti individualmente. Controlla le impostazioni di acquisizione del reparto, gestisci le esclusioni ed esamina proposte di competenze o flussi personali.",
+    "Il tuo lavoro non viene mai usato per valutarti individualmente. Controlla le impostazioni di acquisizione del reparto e gestisci le esclusioni.",
   "models.mine.noContentApps": "L’acquisizione dei contenuti è disattivata per tutte le app.",
   "models.mine.noModelBody":
     "In quest’area non è configurato un modello IA, quindi la raccolta di dati di apprendimento, le proposte e i controlli del feedback sono inattivi.",

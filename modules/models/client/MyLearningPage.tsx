@@ -337,7 +337,7 @@ function LearningContent({
       const current = await privateSuggestions();
       if (current.some((item) => item.id === note.id && item.preference === note.preference)) {
         await callCapability("copilot.memory.save", { text: note.preference });
-        setStatusNote(t("models.learning.proposalAccepted"));
+        setStatusNote(t("models.assets.remembered"));
       } else setFailure(t("models.assets.outdated"));
       await load();
     } catch (err) {
@@ -515,7 +515,9 @@ function LearningContent({
               !preferences.length &&
               !topics.length &&
               !Object.values(proposals).some((items) => items.length) && (
-                <p className="md-blank">{t("models.assets.outdated")}</p>
+                <p className="md-blank">
+                  {t(category === "memory" ? "models.assets.outdated" : "models.assets.replaced")}
+                </p>
               )}
             <ul className="md-lines">
               {reviews.rows.map(({ row }) => row)}

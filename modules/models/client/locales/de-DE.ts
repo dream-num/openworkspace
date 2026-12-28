@@ -39,6 +39,8 @@ export default {
   "models.assets.reviewKnowledge": "Wissensquellen prüfen",
   "models.assets.remember": "Im Gedächtnis speichern",
   "models.assets.outdated": "Die Einstellung hat sich geändert. Prüfen Sie die neuen Vorschläge.",
+  "models.assets.replaced": "Dieser Vorschlag ist veraltet. Prüfen Sie die neuen Vorschläge.",
+  "models.assets.remembered": "Im Gedächtnis gespeichert.",
   "models.assets.expired": "Abgelaufen",
   "models.assets.transferred": "Ihre Abteilung hat sich geändert. Lernen Sie die Methode in der neuen Rolle erneut.",
   "models.assets.project": "Das Projekt ist archiviert oder nicht verfügbar. Prüfen Sie Ihre Zuweisung.",
@@ -832,7 +834,7 @@ export default {
   "models.mine.flowDisabledNote":
     "In „Abläufe“ als deaktivierter Entwurf gespeichert. Prüfen Sie ihn und aktivieren Sie ihn, wenn Sie bereit sind.",
   "models.mine.lead":
-    "Ihre Arbeit dient nie Ihrer persönlichen Bewertung. Prüfen Sie die Erfassungseinstellungen Ihrer Abteilung, verwalten Sie Ihre Widersprüche und sehen Sie Vorschläge für persönliche Skills oder Abläufe durch.",
+    "Ihre Arbeit dient nie Ihrer persönlichen Bewertung. Prüfen Sie die Erfassungseinstellungen Ihrer Abteilung und verwalten Sie Ihre Widersprüche.",
   "models.mine.noContentApps": "Die Inhaltserfassung ist für alle Apps deaktiviert.",
   "models.mine.noModelBody":
     "In diesem Arbeitsbereich ist kein KI-Modell konfiguriert. Daher sind Lerndatenerfassung, Vorschläge und Feedback-Steuerung inaktiv.",

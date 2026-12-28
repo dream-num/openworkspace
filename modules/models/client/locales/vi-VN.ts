@@ -38,6 +38,8 @@ export default {
   "models.assets.reviewKnowledge": "Xem xét nguồn kiến thức",
   "models.assets.remember": "Lưu vào bộ nhớ",
   "models.assets.outdated": "Tùy chọn đã thay đổi. Hãy xem các đề xuất mới nhất.",
+  "models.assets.replaced": "Đề xuất này đã cũ. Hãy xem các đề xuất mới nhất.",
+  "models.assets.remembered": "Đã lưu vào bộ nhớ.",
   "models.assets.expired": "Đã hết hạn",
   "models.assets.transferred": "Bạn đã chuyển phòng ban. Hãy học lại phương pháp này ở vai trò mới.",
   "models.assets.project": "Dự án gốc đã lưu trữ hoặc không khả dụng. Hãy kiểm tra phân công.",
@@ -814,7 +816,7 @@ export default {
   "models.mine.feedbackRequestsToggle": "Cho phép yêu cầu phản hồi có mục tiêu",
   "models.mine.flowDisabledNote": "Đã lưu dưới dạng bản nháp chưa bật trong Luồng. Hãy xem lại và bật khi sẵn sàng.",
   "models.mine.lead":
-    "Công việc của bạn không bao giờ được dùng để đánh giá cá nhân. Xem cài đặt thu thập áp dụng cho phòng ban, quản lý lựa chọn từ chối và xem xét đề xuất kỹ năng hoặc luồng cá nhân.",
+    "Công việc của bạn không bao giờ được dùng để đánh giá cá nhân. Xem cài đặt thu thập áp dụng cho phòng ban và quản lý lựa chọn từ chối.",
   "models.mine.noContentApps": "Đã tắt thu thập nội dung cho tất cả ứng dụng.",
   "models.mine.noModelBody":
     "Không gian làm việc này chưa định cấu hình mô hình AI nên tính năng thu thập dữ liệu học, đề xuất và điều khiển phản hồi chưa hoạt động.",

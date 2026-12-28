@@ -318,7 +318,7 @@ impl Suggestion {
         };
         let then = |this: &mut Self, still, cx: &mut Context<Self>| {
             if still {
-                this.said = Some(cx.text("agents.learning.proposalAccepted"));
+                this.said = Some(cx.text("agents.assets.remembered"));
             } else {
                 this.problem = Some(cx.text("agents.assets.outdated"));
             }
@@ -778,13 +778,18 @@ impl Suggestion {
         // What was suggested may be done, or no longer so, by the time somebody looks.
         let nothing = offers == 0 && found.topics.is_empty() && found.preferences.is_empty();
         let outdated = (nothing && self.said.is_none() && category != "assets").then(|| {
+            let what = if category == "memory" {
+                "agents.assets.outdated"
+            } else {
+                "agents.assets.replaced"
+            };
             div()
                 .relative()
                 .w_full()
                 .py(px(18.))
                 .text_center()
                 .text_color(cx.paint().on_surface_variant)
-                .child(cx.text("agents.assets.outdated"))
+                .child(cx.text(what))
                 .named("outdated")
         });
         column()

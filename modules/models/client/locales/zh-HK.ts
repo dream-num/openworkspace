@@ -37,6 +37,8 @@ export default {
   "models.assets.reviewKnowledge": "審核知識來源",
   "models.assets.remember": "儲存至記憶",
   "models.assets.outdated": "偏好已更改，請查看最新建議。",
+  "models.assets.replaced": "這項建議已過時，請查看最新建議。",
+  "models.assets.remembered": "已儲存到記憶。",
   "models.assets.expired": "已到期",
   "models.assets.transferred": "你的部門已變更，請在新職位重新學習此方法。",
   "models.assets.project": "原有項目已封存或無法存取，請確認工作分配。",
@@ -759,8 +761,7 @@ export default {
     "關閉意見徵集後，系統會停止顯示定向提示，但仍可在 AI 輸出上使用「好」和「差」按鈕，不會另行提醒。",
   "models.mine.feedbackRequestsToggle": "允許定向意見徵集",
   "models.mine.flowDisabledNote": "已在「工作流程」中儲存為停用的草稿。請先檢視，準備就緒後再啟用。",
-  "models.mine.lead":
-    "你的工作絕不會用於評估個人表現。你可以查看部門適用的收集設定、管理退出選項，並審閱個人技能或流程建議。",
+  "models.mine.lead": "你的工作絕不會用於評估個人表現。你可以查看部門適用的收集設定，並管理退出選項。",
   "models.mine.noContentApps": "所有應用程式均已停用內容收集。",
   "models.mine.noModelBody": "此工作區尚未設定 AI 模型，因此未啟用學習資料收集、提案和意見回饋控制項。",
   "models.mine.noModelTitle": "尚未設定 AI 模型",

@@ -37,6 +37,8 @@ export default {
   "models.assets.reviewKnowledge": "지식 출처 검토",
   "models.assets.remember": "메모리에 저장",
   "models.assets.outdated": "환경설정이 변경되었습니다. 최신 추천을 확인하세요.",
+  "models.assets.replaced": "이 추천은 오래되었습니다. 최신 추천을 확인하세요.",
+  "models.assets.remembered": "기억에 저장했습니다.",
   "models.assets.expired": "만료됨",
   "models.assets.transferred": "부서가 변경되었습니다. 새 직무에서 방법을 다시 학습하세요.",
   "models.assets.project": "원래 프로젝트가 보관되었거나 사용할 수 없습니다. 담당 업무를 확인하세요.",
@@ -797,7 +799,7 @@ export default {
   "models.mine.feedbackRequestsToggle": "대상 지정 의견 요청 허용",
   "models.mine.flowDisabledNote": "흐름에 비활성화된 초안으로 저장했습니다. 검토 후 준비가 되면 사용 설정하세요.",
   "models.mine.lead":
-    "작업 내용은 개인 평가에 절대 사용되지 않습니다. 부서에 적용되는 수집 설정을 확인하고 수집 거부 옵션을 관리하며 개인 스킬이나 흐름 제안을 검토하세요.",
+    "작업 내용은 개인 평가에 절대 사용되지 않습니다. 부서에 적용되는 수집 설정을 확인하고 수집 거부 옵션을 관리하세요.",
   "models.mine.noContentApps": "모든 앱에서 콘텐츠 수집이 꺼져 있습니다.",
   "models.mine.noModelBody":
     "이 작업공간에 AI 모델이 설정되지 않아 학습 데이터 수집, 제안, 의견 관리가 비활성화되어 있습니다.",

@@ -38,6 +38,8 @@ export default {
   "models.assets.reviewKnowledge": "Revisar fontes de conhecimento",
   "models.assets.remember": "Salvar na memória",
   "models.assets.outdated": "A preferência mudou. Confira as sugestões mais recentes.",
+  "models.assets.replaced": "Esta sugestão está desatualizada. Confira as sugestões mais recentes.",
+  "models.assets.remembered": "Salvo na memória.",
   "models.assets.expired": "Expirado",
   "models.assets.transferred": "Seu departamento mudou. Aprenda o método novamente na nova função.",
   "models.assets.project": "O projeto original está arquivado ou indisponível. Confira sua atribuição.",
@@ -823,7 +825,7 @@ export default {
   "models.mine.feedbackRequestsToggle": "Permitir solicitações de feedback direcionadas",
   "models.mine.flowDisabledNote": "Salvo como rascunho desativado em Fluxos. Revise e ative quando estiver pronto.",
   "models.mine.lead":
-    "Seu trabalho nunca é usado para avaliar você individualmente. Confira as configurações de captura do seu departamento, gerencie suas recusas e revise propostas de habilidades ou fluxos pessoais.",
+    "Seu trabalho nunca é usado para avaliar você individualmente. Confira as configurações de captura do seu departamento e gerencie suas recusas.",
   "models.mine.noContentApps": "A captura de conteúdo está desativada em todos os apps.",
   "models.mine.noModelBody":
     "Como este espaço não tem modelo de IA configurado, a coleta de dados de aprendizado, as propostas e os controles de feedback estão inativos.",
