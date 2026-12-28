@@ -170,8 +170,8 @@ pub fn offered(seen: &OnScreen) -> Vec<Offered> {
         blocked,
     };
     let either = |texts: &str| match (safe, edits) {
-        (false, _) => Some(format!("{texts}.protected")),
-        (_, false) => Some(format!("{texts}.readOnly")),
+        (false, _) => Some(format!("{texts}protected")),
+        (_, false) => Some(format!("{texts}readOnly")),
         _ => None,
     };
     let isolates = |part, blocked| {
@@ -187,7 +187,7 @@ pub fn offered(seen: &OnScreen) -> Vec<Offered> {
         "office.sheet" => {
             let one = |part, words| {
                 let missing = "copilot.sheetAi.unavailable";
-                let blocked = either("copilot.sheetAi.blocked");
+                let blocked = either("copilot.sheetAi.blocked.");
                 of(part, words, "office.sheet.ai.cell", missing, blocked)
             };
             vec![
@@ -198,7 +198,7 @@ pub fn offered(seen: &OnScreen) -> Vec<Offered> {
             ]
         }
         "office.doc" | "office.smartdoc" => {
-            let blocked = || either("copilot.docDraft.blocked");
+            let blocked = || either("copilot.docDraft.blocked.");
             let one = |part, words| {
                 let missing = "copilot.docDraft.unavailable";
                 of(part, words, "office.doc.draft", missing, blocked())
