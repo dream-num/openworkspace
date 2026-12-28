@@ -125,6 +125,8 @@ A highlighted message keeps its usual bubble color. Its rounded backdrop uses 6%
 
 ## A space and its threads, measured on 2026-11-23
 
+A native poll shows its question and options once in the voting card (AGH-260). The original text remains available to readers without a card. An edited message or a translation the reader is viewing gets its own bubble.
+
 Read in a Business Plus test organization at a viewport of 1440×747 (window 1440×900), light theme, with the drawer open, in a test space holding two messages and a thread reply.
 
 | Part | Google Chat |
