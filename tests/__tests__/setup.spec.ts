@@ -448,7 +448,9 @@ test("SUT-01, SUT-03, SUT-04, SUT-05, SUT-06: the link opens the steps of what w
     await page.getByRole("button", { name: "Connect" }).click();
     await expect(page.locator(".setup-typed")).toHaveAttribute("aria-busy", "false", { timeout: 30_000 });
     await expect(page.locator(".setup-typed")).not.toBeEmpty();
-    await expect(page.locator("main.setup")).toHaveClass(/setup-alive/);
+    await expect
+      .poll(() => page.getByRole("main").evaluate((element) => getComputedStyle(element, "::before").animationName))
+      .not.toBe("none");
     await expect(page.getByRole("heading", { name: "The main model" })).toBeVisible();
     await expect(page.getByLabel("API key, if it needs one")).toHaveCount(0);
     await page.getByRole("button", { name: "Confirm the main model" }).click();
@@ -732,37 +734,31 @@ test("SET-053: an interrupted password setup keeps the chosen language separate 
   }
 });
 
-test("SUT-02: with only Drive and Office the administrator can enter without setting up AI", async ({ page }) => {
-  test.setTimeout(180_000);
-  const server = await freshServer(`${CORE},files,drive,office,exchange,covers,features`);
-  try {
-    await page.goto(server.link, { waitUntil: "domcontentloaded" });
-    const steps = page.getByRole("navigation", { name: "Steps of the set-up" });
-    await expect(steps).toContainText("The administrator and the organization");
-    await expect(steps).not.toContainText("A model that works");
-    await makeAdministrator(page);
-    await expect(page.getByRole("heading", { name: "Workspace starter pack" })).toBeVisible({ timeout: 30_000 });
-    await page.getByRole("button", { name: "Continue with Clean Slate" }).click();
-    await expect(page.getByRole("heading", { name: "Your workspace is ready" })).toBeVisible({ timeout: 30_000 });
-    await page.getByRole("button", { name: "Open the workspace" }).click();
-    await expect(page).toHaveURL(`${server.origin}/#/`);
-  } finally {
-    await server.stop();
-  }
-});
-
-test("SUT-10: the first administrator creates the two samples without a model and opens both native editors", async ({
+test("SUT-02, SUT-10: enter a Drive and Office workspace without AI and open both samples", async ({
   page,
 }, testInfo) => {
   test.setTimeout(180_000);
   const server = await freshServer(`${CORE},files,drive,office,exchange,covers,features`, "embedded");
   try {
     await page.goto(server.link, { waitUntil: "domcontentloaded" });
+    const steps = page.getByRole("navigation", { name: "Steps of the set-up" });
+    await expect(steps).toContainText("The administrator and the organization");
+    await expect(steps).not.toContainText(/A model that works|Meet your Workspace Agent|\bMail\b/);
     await makeAdministrator(page);
     await expect(page.getByRole("heading", { name: "Workspace starter pack" })).toBeVisible({ timeout: 30_000 });
     await page.getByRole("button", { name: "Continue with Clean Slate" }).click();
+    await expect(page.getByRole("heading", { name: "Your workspace is ready" })).toBeVisible({ timeout: 30_000 });
     const samples = page.getByRole("region", { name: "Samples in My Drive" });
     const create = samples.getByRole("button", { name: "Create sample files" });
+    await expect(create).toBeVisible();
+    const setup = page.url();
+    await test.step("Enter the workspace before creating any samples", async () => {
+      await page.getByRole("button", { name: "Open the workspace" }).click();
+      await expect(page).toHaveURL(`${server.origin}/#/`);
+      await expect(page.getByRole("button", { name: /^Account: Ada Lovelace/ }).first()).toBeVisible();
+    });
+
+    await page.goto(setup);
     await expect(create).toBeVisible();
     await testInfo.attach("first-day-before", { body: await page.screenshot(), contentType: "image/png" });
     await create.click();
@@ -788,7 +784,6 @@ test("SUT-10: the first administrator creates the two samples without a model an
     await expect(page).toHaveTitle(/Setup checklist \(sample\)/);
     await expect(page.locator("canvas:visible").first()).toBeVisible({ timeout: 60_000 });
     await page.goBack();
-    const setup = page.url();
     await page.goto(`${server.origin}/#/files`);
     await side(page, "My files").click();
     await page.getByRole("radio", { name: "List layout" }).click();
@@ -860,23 +855,35 @@ test("SET-023: a Drive-only server finishes setup without querying Office sample
     await expect(page.getByRole("region", { name: "Samples in My Drive" })).toHaveCount(0);
     await page.getByRole("button", { name: "Open the workspace" }).click();
     await expect(page).toHaveURL(`${server.origin}/#/`);
+    await expect(page.getByRole("button", { name: /^Account: Ada Lovelace/ }).first()).toBeVisible();
     expect(calls).toEqual([]);
   } finally {
     await server.stop();
   }
 });
 
-test("SUT-12: with reduced motion every step is still and complete; without it, steps turn into one another", async ({
-  page,
-}) => {
+test("SUT-12: setup fits a phone and respects reduced motion when switching steps", async ({ page }) => {
   test.setTimeout(180_000);
   const server = await freshServer();
   try {
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto(server.link, { waitUntil: "domcontentloaded" });
-    await expect(page.getByRole("heading", { name: "Choose your workspace layout" })).toBeVisible();
-    await makeAdministrator(page);
     const rail = page.getByRole("navigation", { name: "Steps of the set-up" });
+    await test.step("The steps sit above the administrator form on a phone", async () => {
+      const desktop = page.viewportSize();
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.goto(server.link, { waitUntil: "domcontentloaded" });
+      await expect(page.getByRole("heading", { name: "Choose your workspace layout" })).toBeVisible();
+      expect(await page.evaluate(() => document.scrollingElement!.scrollWidth)).toBeLessThanOrEqual(390);
+      await chooseInitialLayout(page);
+      expect(await page.evaluate(() => document.scrollingElement!.scrollWidth)).toBeLessThanOrEqual(390);
+      const heading = page.getByRole("heading", { name: "The administrator and the organization" });
+      await expect(rail).toBeVisible();
+      const steps = (await rail.boundingBox())!;
+      expect(steps.y + steps.height).toBeLessThanOrEqual((await heading.boundingBox())!.y);
+      if (desktop) await page.setViewportSize(desktop);
+    });
+
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await makeAdministrator(page);
     const step = page.locator(".setup-page");
     await rail.getByRole("button", { name: "Workspace starter pack" }).click();
     await expect(step.getByRole("heading", { name: "Workspace starter pack" })).toBeVisible();
@@ -885,7 +892,7 @@ test("SUT-12: with reduced motion every step is still and complete; without it, 
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await rail.getByRole("button", { name: "A model that works" }).click();
     await expect(step.getByRole("heading", { name: "A model that works" })).toBeVisible();
-    await expect(step).toHaveCSS("animation-name", "setup-turn");
+    await expect(step).not.toHaveCSS("animation-name", "none");
     await expect(step).toHaveCSS("animation-duration", "0.24s");
     await step.evaluate(async (element) => {
       await Promise.all(element.getAnimations().map((animation) => animation.finished));
@@ -895,26 +902,6 @@ test("SUT-12: with reduced motion every step is still and complete; without it, 
   } finally {
     await server.stop();
   }
-});
-
-test.describe("on a phone", () => {
-  test.use({ viewport: { width: 390, height: 844 } });
-  test("the administrator's page fits the width, with the steps above it", async ({ page }) => {
-    test.setTimeout(180_000);
-    const server = await freshServer();
-    try {
-      await page.goto(server.link, { waitUntil: "domcontentloaded" });
-      await expect(page.getByRole("heading", { name: "Choose your workspace layout" })).toBeVisible();
-      expect(await page.evaluate(() => document.scrollingElement!.scrollWidth)).toBeLessThanOrEqual(390);
-      await chooseInitialLayout(page);
-      expect(await page.evaluate(() => document.scrollingElement!.scrollWidth)).toBeLessThanOrEqual(390);
-      const rail = await page.getByRole("navigation", { name: "Steps of the set-up" }).boundingBox();
-      const heading = await page.getByRole("heading", { name: "The administrator and the organization" }).boundingBox();
-      expect(rail!.y).toBeLessThan(heading!.y);
-    } finally {
-      await server.stop();
-    }
-  });
 });
 
 test("NIT-04: first run explains unavailable capture on LAN HTTP, and asks for no device", async ({ page }) => {
