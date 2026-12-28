@@ -594,7 +594,7 @@ impl Render for Shown {
 }
 
 /// The frame around what an answer shows: a line on the ground of the conversation.
-fn framed(cx: &App) -> gpui::Div {
+pub fn framed(cx: &App) -> gpui::Div {
     let paint = cx.paint();
     column()
         .w_full()

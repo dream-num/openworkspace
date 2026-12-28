@@ -87,6 +87,8 @@
 .cp-pie i { flex: 0 0 10px; height: 10px; border-radius: 50%; }
 .cp-pie button bdi { margin-inline-start: auto; }
 .cp-graph { overflow: auto; max-height: min(520px, 60vh); overscroll-behavior: contain; color: var(--ow-color-on-surface-variant); }
+/* The words on a line stand on the card's ground, so that the line does not run through them. */
+.cp-graph svg > g > text { paint-order: stroke; stroke: var(--ow-color-surface); stroke-width: 8px; stroke-linejoin: round; }
 .cp-graph svg { display: block; margin-inline: auto; height: auto; max-width: 100%; }
 .cp-graph[data-zoom=true] svg { max-width: none; }
 .cp-node { display: flex; justify-content: center; align-items: center; padding: 4px; color: var(--ow-color-on-surface); background: var(--ow-color-surface-container-low); height: 100%; font-size: var(--ow-font-size-13); line-height: 18px; border: 1px solid var(--ow-color-outline-variant); border-radius: var(--ow-radius-12); text-align: center; }

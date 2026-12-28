@@ -1014,7 +1014,7 @@ fn stands_over(window: &mut Window, cx: &mut App) -> bool {
         "Select",
         "DatePicker",
     ];
-    summon::shown(cx).star != Star::Quiet
+    summon::Summon::is_in(window, cx) && summon::shown(cx).star != Star::Quiet
         || window.has_active_dialog(cx)
         || window.has_active_sheet(cx)
         || window

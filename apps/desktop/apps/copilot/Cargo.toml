@@ -7,15 +7,21 @@ license.workspace = true
 publish.workspace = true
 
 [dependencies]
+base64.workspace = true
 futures-channel.workspace = true
 futures-util.workspace = true
 gpui.workspace = true
 gpui-component.workspace = true
+# What the assistant wrote as a page is read before it is shown or kept, as Mail reads a letter.
+html5ever = "0.27"
 jiff.workspace = true
+markup5ever_rcdom = "0.3"
 ows-api.workspace = true
 ows-client.workspace = true
 ows-harness.workspace = true
 ows-ui.workspace = true
+ows-web.workspace = true
+regex.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 sha2.workspace = true
@@ -27,5 +33,11 @@ serde_json.workspace = true
 ows-client = { workspace = true, features = ["testing"] }
 ows-harness = { workspace = true, features = ["testing"] }
 ows-shell = { workspace = true, features = ["testing"] }
+ows-web = { workspace = true, features = ["testing"] }
 tempfile.workspace = true
 ureq.workspace = true
+
+# A real window on the main thread, for what the web view draws.
+[[test]]
+name = "pages"
+harness = false
