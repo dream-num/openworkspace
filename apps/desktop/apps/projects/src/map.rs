@@ -13,7 +13,7 @@ use gpui::{
 };
 use ows_ui::{
     MEDIUM, Named, Paints, Words,
-    cut::cut,
+    cut::{cut, cut_in},
     parts::{Pressed, column, icon_button, row, sized},
 };
 use radial::{Arm, Spot, radial};
@@ -867,9 +867,8 @@ impl Map {
                     div()
                         .max_w_full()
                         .text_center()
-                        .line_clamp(2)
                         .font_weight(FontWeight::BOLD)
-                        .child(project.1.clone()),
+                        .child(cut_in(project.1.clone(), 2)),
                 )
                 .children(is_two.then(|| div().text_size(px(12.)).child(cx.text(words))));
             placed((root(index), 50.), 24., card.into_any_element())

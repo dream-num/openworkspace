@@ -7,7 +7,7 @@ use gpui::{
 use gpui_component::{button::ButtonVariants, menu::ContextMenuExt, menu::DropdownMenu};
 use ows_ui::{
     MEDIUM, Named, Paints, When, Words,
-    cut::cut,
+    cut::{cut, cut_in},
     look::over,
     parts::{Pressed, Worded, column, glyph, row, small_button, symbol, tiny_icon_button},
 };
@@ -415,7 +415,7 @@ impl WorkTable {
             .hover(|name| name.text_color(paint.primary).underline())
             .map(|name| match is_wide {
                 true => name.truncate().child(cut(item.title.clone())),
-                false => name.line_clamp(2).child(item.title.clone()),
+                false => name.child(cut_in(item.title.clone(), 2)),
             })
             .on_key_down({
                 let id = item.id.clone();

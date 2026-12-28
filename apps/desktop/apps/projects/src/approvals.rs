@@ -10,7 +10,7 @@ use gpui_component::{Disableable, WindowExt, button::ButtonVariants, scroll::Scr
 use ows_api::Value;
 use ows_ui::{
     Loaded, MEDIUM, Named, Paints, Route, When, Words, Workspace,
-    cut::cut,
+    cut::{cut, cut_in},
     open,
     parts::{
         Ask, Pressed, Worded, column, confirm, glyph, measured, quiet, row, small_button,
@@ -429,7 +429,7 @@ pub fn preview(goal: &Entity<Goal>, one: &Asked, window: &mut Window, cx: &mut A
                 let steps = steps.map(|(at, step)| draw_step(step, at == last, cx));
                 let steps = steps.collect::<Vec<_>>();
                 let said = answers(request).into_iter().map(|(label, words)| {
-                    let words = div().flex_1().min_w_0().line_clamp(3).child(words);
+                    let words = div().flex_1().min_w_0().child(cut_in(words, 3));
                     let label = quiet(label, cx).text_size(px(14.));
                     row()
                         .items_start()
