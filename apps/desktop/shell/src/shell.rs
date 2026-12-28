@@ -664,7 +664,7 @@ impl Shell {
     }
 
     fn find(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        Search::open(&self.search, self.field.get(), window, cx);
+        Search::open(&self.search, self.field.clone(), window, cx);
     }
 
     fn bar(
@@ -744,9 +744,17 @@ impl Shell {
                     .hover(|field| field.bg(over(on, 0.06, ground)))
                     .text_size(px(13.))
                     .child(
-                        canvas(move |bounds, _, _| field.set(bounds), |_, _, _, _| {})
-                            .absolute()
-                            .inset_0(),
+                        canvas(
+                            move |bounds, window, _| {
+                                // The search that lies there was drawn for the place before.
+                                if field.replace(bounds) != bounds {
+                                    window.on_next_frame(|window, _| window.refresh());
+                                }
+                            },
+                            |_, _, _, _| {},
+                        )
+                        .absolute()
+                        .inset_0(),
                     )
                     .child(symbol("search").size(px(16.)))
                     .child(div().flex_1().child(cx.text("shell.find")))

@@ -46,7 +46,7 @@ use recent::Recent;
 use room::RoomField;
 use scope::Scope;
 use shown::Row;
-use std::{collections::HashMap, rc::Rc, sync::Arc, time::Instant};
+use std::{cell::Cell, collections::HashMap, rc::Rc, sync::Arc, time::Instant};
 
 actions!(search, [Up, Down, Onward, Backward, Right, Left, Leave]);
 const CONTEXT: &str = "Search";
@@ -245,11 +245,18 @@ impl Search {
     }
 
     /// Opens it over `field`, the bar's: one goes on where one clicked.
-    pub fn open(this: &Entity<Self>, field: Bounds<Pixels>, window: &mut Window, cx: &mut App) {
+    pub fn open(
+        this: &Entity<Self>,
+        field: Rc<Cell<Bounds<Pixels>>>,
+        window: &mut Window,
+        cx: &mut App,
+    ) {
         this.update(cx, |search, cx| search.begin(window, cx));
         let view = this.clone();
         let dialog = window.open_dialog(cx, move |dialog, window, _| {
-            // The field stands beside the middle, since the window's own buttons do on one side alone.
+            // The field stands beside the middle, since the window's own buttons do on one side alone. It moves when
+            // the window changes its size, and the search with it.
+            let field = field.get();
             let room = ows_ui::frame::inner(window).size.width;
             let width = (field.size.width + px(16.)).max(px(WIDTH));
             let width = width.min(room - px(32.));

@@ -39,7 +39,149 @@ pub fn window_bar(height: f32, ground: Hsla, ink: Hsla) -> TitleBar {
         .text_color(ink);
     #[cfg(feature = "testing")]
     let bar = gpui::ParentElement::child(bar, crate::tour::handle());
+    #[cfg(not(target_os = "macos"))]
+    let bar = gpui::ParentElement::child(bar, buttons::Reached);
     bar
+}
+
+/// The window's buttons once more, over whatever lies on the window. The search and every dialog cover the bar with
+/// their shade, and without these nobody could make the window smaller or close it until the dialog is gone, as the
+/// system's own buttons always allow. They show under the pointer alone: the bar draws the ones that are seen, and says
+/// their names.
+#[cfg(not(target_os = "macos"))]
+mod buttons {
+    use gpui::{
+        App, InteractiveElement, IntoElement, ParentElement, RenderOnce,
+        StatefulInteractiveElement, Styled, Window, WindowButton, deferred, div,
+        prelude::FluentBuilder,
+    };
+    use gpui_component::{
+        ActiveTheme, Icon, IconName, Sizable, TITLE_BAR_HEIGHT as WIDE, window_corner_radii,
+    };
+
+    /// Over the shade of a dialog, and over its lists.
+    const OVER: usize = usize::MAX / 2 + 16;
+
+    #[derive(IntoElement)]
+    pub struct Reached;
+
+    /// The window's buttons at the left and at the right, as the bar has them.
+    fn both(window: &Window, _cx: &App) -> [Vec<WindowButton>; 2] {
+        #[cfg(target_os = "linux")]
+        let (left, right) = {
+            let layout = _cx.button_layout();
+            let layout = layout.unwrap_or_else(gpui::WindowButtonLayout::linux_default);
+            (layout.left, layout.right)
+        };
+        #[cfg(not(target_os = "linux"))]
+        let (left, right) = (
+            [None; gpui::MAX_BUTTONS_PER_SIDE],
+            [
+                WindowButton::Minimize,
+                WindowButton::Maximize,
+                WindowButton::Close,
+            ]
+            .map(Some),
+        );
+        let can = window.window_controls();
+        [left, right].map(|side| {
+            let there = side.into_iter().flatten().filter(|button| match button {
+                WindowButton::Minimize => can.minimize,
+                WindowButton::Maximize => can.maximize,
+                WindowButton::Close => true,
+            });
+            there.collect()
+        })
+    }
+
+    impl RenderOnce for Reached {
+        fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+            let corner = window_corner_radii(window, cx).top_right;
+            let is_large = window.is_maximized();
+            let [left, right] = both(window, cx);
+            let group = |buttons: Vec<WindowButton>, at_right: bool| {
+                // They stand outside of what holds the bar's own content, right beside it.
+                let (count, beside) = (buttons.len(), -(WIDE * buttons.len() as f32));
+                let theme = cx.theme();
+                let buttons = buttons.into_iter().enumerate().map(|(at, button)| {
+                    let (id, icon) = match button {
+                        WindowButton::Minimize => ("reach-smaller", IconName::WindowMinimize),
+                        WindowButton::Maximize if is_large => {
+                            ("reach-larger", IconName::WindowRestore)
+                        }
+                        WindowButton::Maximize => ("reach-larger", IconName::WindowMaximize),
+                        WindowButton::Close => ("reach-close", IconName::WindowClose),
+                    };
+                    let (ground, held, ink) = match button {
+                        WindowButton::Close => {
+                            (theme.danger, theme.danger_active, theme.danger_foreground)
+                        }
+                        _ => (
+                            theme.secondary_hover,
+                            theme.secondary_active,
+                            theme.secondary_foreground,
+                        ),
+                    };
+                    let one = div()
+                        .id(id)
+                        .occlude()
+                        .flex()
+                        .items_center()
+                        .justify_center()
+                        .w(WIDE)
+                        .h_full()
+                        .when(at_right && at + 1 == count, |one| one.rounded_tr(corner))
+                        .bg(ground)
+                        .text_color(ink)
+                        .opacity(0.)
+                        .hover(|one| one.opacity(1.))
+                        .active(|one| one.bg(held))
+                        .child(Icon::new(icon).small());
+                    does(one, button)
+                });
+                let row = div().absolute().top_0().h_full().flex().children(buttons);
+                let row = if at_right {
+                    row.right(beside)
+                } else {
+                    row.left(beside)
+                };
+                deferred(row).with_priority(OVER)
+            };
+            div()
+                .absolute()
+                .inset_0()
+                .children((!left.is_empty()).then(|| group(left, false)))
+                .child(group(right, true))
+        }
+    }
+
+    /// Windows asks what stands under the pointer, and does the rest itself: so its own choice of layouts opens there.
+    #[cfg(target_os = "windows")]
+    fn does(one: gpui::Stateful<gpui::Div>, button: WindowButton) -> gpui::Stateful<gpui::Div> {
+        use gpui::WindowControlArea::{Close, Max, Min};
+        one.window_control_area(match button {
+            WindowButton::Minimize => Min,
+            WindowButton::Maximize => Max,
+            WindowButton::Close => Close,
+        })
+    }
+
+    #[cfg(not(target_os = "windows"))]
+    fn does(one: gpui::Stateful<gpui::Div>, button: WindowButton) -> gpui::Stateful<gpui::Div> {
+        use gpui::MouseButton;
+        one.on_mouse_down(MouseButton::Left, |_, window, cx| {
+            window.prevent_default();
+            cx.stop_propagation();
+        })
+        .on_click(move |_, window, cx| {
+            cx.stop_propagation();
+            match button {
+                WindowButton::Minimize => window.minimize_window(),
+                WindowButton::Maximize => window.zoom_window(),
+                WindowButton::Close => super::close(window, cx),
+            }
+        })
+    }
 }
 
 /// Asks `may` when the person closes this window, whichever button it is. Where it answers false the window stays, and
