@@ -221,13 +221,20 @@ test("a desk arranged after the sample was installed stays when the sample goes"
   const inbox = first.resources.team!.inbox!;
   const ref = { groupId: inbox.id, topicId: inbox.topics[0].id };
   const body = "Keep this reply when removing the sample.";
-  await ok("organization.group.post.create", { ...ref, body, distribute: false });
+  // A reply and a reassignment can arrive on the same clock tick as the original posts.
+  const clock = context.mock.method(Date, "now", () => inbox.topics[0].updatedAt);
+  const { post } = await ok<{ post: GroupPost }>("organization.group.post.create", { ...ref, body, distribute: false });
+  const updated = await ok<GroupTopic>("organization.group.topic.manage", { ...ref, assigneeId: "ada" });
+  clock.mock.restore();
+  assert.ok(post.createdAt > inbox.topics[0].updatedAt);
+  assert.ok(updated.updatedAt > post.createdAt);
   const { version, widgets } = await ok<Desk>("workbench.desk.get", {});
   const mine = await ok<Desk>("workbench.desk.update", { widgets: widgets.slice(1), expectedVersion: version });
   await ok("organization.starterpack.remove", { packId: "simulated-company" });
   assert.deepEqual(await ok<Desk>("workbench.desk.get", {}), mine);
 
   const { posts } = await ok<{ posts: GroupPost[] }>("organization.group.topic.get", ref);
+  assert.ok(posts[0].createdAt < posts[1].createdAt);
   assert.equal(posts.at(-1)?.body, body);
 
   // Whoever has a desk of their own already keeps it through all of it.
