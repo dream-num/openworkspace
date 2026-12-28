@@ -1351,6 +1351,10 @@ test("BP70: Drive activity opens sample mentions in the memo and spreadsheet wit
     const { resources } = packs.find((pack) => pack.id === "small-team")!.applied!;
     expect(resources.team!.projectId).toBeUndefined();
     expect(resources.team!.caseSpaceIds).toHaveLength(2);
+    await page.getByRole("button", { name: "Explore sample" }).click();
+    await expect(page.getByRole("menuitem", { name: "All projects" })).toHaveCount(0);
+    await expect(page.getByRole("menuitem", { name: resources.team!.inbox!.name })).toBeVisible();
+    await page.keyboard.press("Escape");
     expect(resources.team!.inbox?.topics).toHaveLength(4);
     const pack = STARTER_PACKS.find((pack) => pack.id === "small-team")!;
     const story = starterTeamScenario(pack, "en-US");
@@ -1639,7 +1643,9 @@ test("BP70: open a sample team in Chat, clean up and start a different industry 
     expect(project.state).toBe("active");
     expect((await call<{ items: unknown[] }>("todos.item.list", { list: project.scheduleId })).items).toHaveLength(3);
     expect(team.projectIds).toHaveLength(5);
-    await page.goto(server.origin + "/#/projects");
+    const explore = page.getByRole("button", { name: "Explore sample" });
+    await explore.press("Enter");
+    await page.getByRole("menuitem", { name: "All projects" }).click();
     await expect(page.getByRole("heading", { name: "My projects" })).toBeVisible();
     const projects = page.locator(".prj-list .prj-row");
     await expect(projects).toHaveCount(6);
@@ -1649,7 +1655,9 @@ test("BP70: open a sample team in Chat, clean up and start a different industry 
     await projects.filter({ hasText: "子午线集团单点登录上线" }).click();
     await expect(page.locator('.pd-health[data-health="atRisk"]').first()).toBeVisible();
     await expect(page.getByText("核对 20 个账号地址", { exact: true }).first()).toBeVisible();
-    await page.goto(server.origin + "/#/groups/" + team.inbox!.id);
+    await page.goto(server.origin + "/#/chat/c/" + team.spaceId);
+    await explore.click();
+    await page.getByRole("menuitem", { name: team.inbox!.name }).click();
     await expect(page.getByRole("heading", { name: team.inbox!.name })).toBeVisible();
     await page.getByRole("button", { name: /Globex 席位预留/, pressed: false }).click();
     await expect(page.locator(".grp-post-body").first()).toHaveText(

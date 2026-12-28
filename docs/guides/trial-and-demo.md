@@ -44,7 +44,7 @@ For more control, choose **Customize starter pack**. Check what you want to add.
 
 Try Northstar. The sales order and the signed contract disagree. The team discussion includes the memo, spreadsheet and six-slide deck. Read the direct messages and the smaller group chat to see how the team arrived at its proposal. In manufacturing, the same route takes you to a night shift trying to clear a rework queue before handover.
 
-In an English or Simplified Chinese team, four colleagues have split their votes evenly. Vote on the next step in **Chat**. In manufacturing, for example, the shift has 18 minutes to spare and six labels are hard to read. Compare the two checks in the serial trace space and review the quote in **Approvals**. Voting leaves the request pending.
+In an English or Simplified Chinese team, four colleagues have split their votes evenly. Vote on the next step in **Chat**. Open **Explore sample** above the conversation to find the project, view the other teams’ work or reply in the industry inbox. In manufacturing, for example, the shift has 18 minutes to spare and six labels are hard to read. Compare the two checks in the serial trace space and review the quote in **Approvals**. Voting leaves the request pending.
 
 Open **Drive › Activity** to see where your sample colleagues mentioned you. Select a mention to open its comment in the memo or spreadsheet. Each new sample team adds three to eight comments, depending on team size. Notifications follow your delivery settings and may take a few seconds to appear. Existing packs keep their original content.
 
