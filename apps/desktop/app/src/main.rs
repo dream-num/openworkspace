@@ -688,6 +688,33 @@ mod tests {
         );
     }
 
+    /// The last answer of a read is shown before the new one comes, and is kept under the name the read gives it. What
+    /// is read by its id has the id in that name, or one thing shows for a moment what another one is.
+    #[test]
+    fn every_answer_is_kept_for_what_it_is_about() {
+        let mut shared = vec![];
+        for (path, code) in code() {
+            let lines: Vec<_> = code.lines().collect();
+            for (at, line) in lines.iter().enumerate() {
+                let is_one_name = line.contains(".read::<") && line.contains("Get>(\"");
+                // The input stands right above it.
+                let mut above = lines[at.saturating_sub(4)..at]
+                    .iter()
+                    .map(|line| line.trim());
+                let has_id = |line: &str| {
+                    line.starts_with("id: ") || line.contains(" id: ") || line.contains("\"id\": ")
+                };
+                if is_one_name && above.any(has_id) {
+                    shared.push(format!("{}:{}", path.display(), at + 1));
+                }
+            }
+        }
+        assert!(
+            shared.is_empty(),
+            "these show the answer about another thing: {shared:#?}"
+        );
+    }
+
     /// Every text the code of any crate asks for by its id is there. A crate's own test knows the ids of that crate
     /// alone, and a button named by an id that nobody has shows the id.
     #[test]

@@ -297,8 +297,9 @@ impl Publish {
     }
 
     fn read(&mut self, cx: &mut Context<Self>) {
-        let input = json!({ "id": self.form.id });
-        cx.read::<model::Get>("", input, |this, answer, cx| {
+        let id = self.form.id.clone();
+        let input = json!({ "id": id });
+        cx.read::<model::Get>(&id, input, |this, answer, cx| {
             this.read.take(answer);
             let read = this.read.ready().and_then(|read| read.form.as_ref());
             let known = read.map(|form| (form.publishing.clone(), link_to(form, cx)));

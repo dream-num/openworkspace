@@ -116,10 +116,9 @@ impl Detail {
     }
 
     fn read(&mut self, cx: &mut Context<Self>) {
-        let input = AttentionGetInput {
-            id: self.id.clone(),
-        };
-        cx.read::<AttentionGet>("", input, |this, answer, cx| {
+        let id = self.id.clone();
+        let input = AttentionGetInput { id: id.clone() };
+        cx.read::<AttentionGet>(&id, input, |this, answer, cx| {
             this.shown.take(answer);
             if let Some(shown) = this.shown.ready() {
                 this.private = suggestion::is_private(&shown.item);

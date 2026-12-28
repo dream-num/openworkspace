@@ -187,7 +187,8 @@ impl One {
             id: self.id.clone(),
         };
         let Some(window) = window else {
-            return cx.read::<RequestGet>("", input, Self::heard);
+            let id = self.id.clone();
+            return cx.read::<RequestGet>(&id, input, Self::heard);
         };
         let own = format!("/#/requests/{}", ows_ui::route::encode(&self.id));
         cx.call_in::<RequestGet>(window, input, move |this, answer, window, cx| {
