@@ -1,8 +1,8 @@
 import type { Mention } from "@open-workspace/chat-contracts";
 import { expect, test } from "@playwright/test";
 import type { Locator, Page, Request, WebSocket } from "@playwright/test";
-import { LIVE_ROUTE, readLiveClientMessage } from "../platform/core/src/live.ts";
-import { createTimeService, instant } from "../platform/intl/src/time.ts";
+import { LIVE_ROUTE, readLiveClientMessage } from "../../platform/core/src/live.ts";
+import { createTimeService, instant } from "../../platform/intl/src/time.ts";
 import {
   api,
   call,
@@ -15,9 +15,9 @@ import {
   signInAs,
   visit,
   workIn,
-} from "./support/accounts";
-import { loadAdminConversation } from "./support/admin";
-import { clearAttention, offerCapabilities, openProduct } from "./support/workspace";
+} from "../support/accounts";
+import { loadAdminConversation } from "../support/admin";
+import { clearAttention, offerCapabilities, openProduct } from "../support/workspace";
 
 /*
  * Chat (M1; docs/requirements-chat.md), on the server with accounts, whose organization has a homeserver: Tuwunel

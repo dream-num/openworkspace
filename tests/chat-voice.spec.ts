@@ -7,7 +7,7 @@ import { SPEECH_KEY, startSpeechStub } from "./support/speech-stub.mjs";
 
 /*
  * Chat's voice input and voice messages as a person sees them (V3; docs/requirements-voice-input.md): VAT-04, VAT-09,
- * VAT-11, VAT-15 and VAT-17. On the server with accounts, whose organization has a homeserver (tests/chat.spec.ts).
+ * VAT-11, VAT-15 and VAT-17. On the server with accounts, whose organization has a homeserver (tests/__tests__/chat.spec.ts).
  * The speech model is the stand-in of support/speech-stub.mjs, told what was said: no real provider is called. The
  * microphone is a tone from Web Audio (support/microphone.ts), and in the encrypted case the browser's recognizer is
  * a stand-in with the Web Speech API's shape. The same scenarios through HTTP and MCP, on both databases, are in
