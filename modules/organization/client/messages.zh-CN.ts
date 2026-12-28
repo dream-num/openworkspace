@@ -452,7 +452,7 @@ export default {
   "organization.admin.privilege.admin.setup.manage.description": "查看、推迟、忽略或重新打开工作区设置步骤。",
   "organization.admin.privilege.admin.storage.manage.name": "存储空间",
   "organization.admin.privilege.admin.storage.manage.description":
-    "查看组织、用户和共享云端硬盘的空间用量，并设置容量上限。",
+    "查看组织、用户和组织云盘的空间用量，并设置容量上限。",
   "organization.admin.privilege.admin.tasks.manage.name": "后台任务",
   "organization.admin.privilege.admin.tasks.manage.description": "列出、取消和重试后台任务，并查看任务队列。",
   "organization.admin.privilege.audit.read.name": "审计日志",
@@ -499,8 +499,8 @@ export default {
     "查看组织的工作区智能体，完成配置，审查提示注入标记并管理智能助手设置。",
   "organization.admin.privilege.copilot.skills.manage.name": "智能体技能",
   "organization.admin.privilege.copilot.skills.manage.description": "在整个组织发布或撤下智能体技能。",
-  "organization.admin.privilege.drive.drives.manage.name": "共享云端硬盘",
-  "organization.admin.privilege.drive.drives.manage.description": "查看和管理共享云端硬盘、成员、角色及访问设置。",
+  "organization.admin.privilege.drive.drives.manage.name": "组织云盘",
+  "organization.admin.privilege.drive.drives.manage.description": "查看和管理组织云盘、成员、角色及访问设置。",
   "organization.admin.privilege.drive.labels.manage.name": "云端硬盘标签",
   "organization.admin.privilege.drive.labels.manage.description": "创建、编辑和归档云端硬盘的分类和敏感度标签。",
   "organization.admin.privilege.drive.sharing.manage.name": "文件共享",
@@ -774,7 +774,7 @@ export default {
   "organization.users.removeName": "将{name}从组织中移除",
   "organization.users.removeTitle": "要移除{name}吗？",
   "organization.users.transferChoose": "选择成员",
-  "organization.users.transferDrive": "云端硬盘和文档：文件、文件夹、网站和流程，以及其独自管理的共享云端硬盘",
+  "organization.users.transferDrive": "云端硬盘和文档：文件、文件夹、网站和流程，以及其独自管理的组织云盘",
   "organization.users.transferLead":
     "链接和共享设置保持不变，改由新所有者共享；每个转移的文件都会记入审核日志。已下载或打印的副本无法收回。",
   "organization.users.transferNotYours":
@@ -782,7 +782,7 @@ export default {
   "organization.users.transferTitle": "转移数据",
   "organization.users.transferTo": "转移给",
   "organization.users.transferred":
-    "已转移 {files, plural, other {# 个文件}}和 {drives, plural, other {# 个共享云端硬盘}}。",
+    "已转移 {files, plural, other {# 个文件}}和 {drives, plural, other {# 个组织云盘}}。",
   "organization.users.transferredMore":
     "另外转移了 {count, plural, other {# 个流程或其他项目}}。以其身份运行的流程已关闭，直到新所有者将其开启。",
   "organization.users.send": "发送邀请",

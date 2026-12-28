@@ -15,25 +15,25 @@ export default {
     description: "有效期超过此上限的链接立即停止访问。",
   },
   "files.allowSharedDriveCreation": {
-    label: "允许创建共享云端硬盘",
-    description: "允许组织、部门或群组成员创建共享云端硬盘。现有共享云端硬盘保留其成员和设置。",
+    label: "允许创建组织云盘",
+    description: "允许组织、部门或群组成员创建组织云盘。现有组织云盘保留其成员和设置。",
   },
   "files.allowPersonalMoveToSharedDrive": {
-    label: "允许将个人文件移入共享云端硬盘",
+    label: "允许将个人文件移入组织云盘",
     description:
-      "允许成员将“我的云端硬盘”中的文件和文件夹移入共享云端硬盘（所有权随之转移至共享云端硬盘）。关闭时仅允许复制，除非部门或群组例外允许。",
+      "允许成员将“我的云端硬盘”中的文件和文件夹移入组织云盘（所有权随之转移至组织云盘）。关闭时仅允许复制，除非部门或群组例外允许。",
   },
   "files.sharedDriveMaxItems": {
-    label: "单个共享云端硬盘最大项目数",
-    description: "单个共享云端硬盘中可存放的文件与文件夹总数上限（默认 400,000）。",
+    label: "单个组织云盘最大项目数",
+    description: "单个组织云盘中可存放的文件与文件夹总数上限（默认 400,000）。",
   },
   "files.sharedDriveMaxDepth": {
-    label: "共享云端硬盘最大文件夹嵌套层级",
-    description: "共享云端硬盘内文件夹最多可嵌套的层级数（默认 20）。",
+    label: "组织云盘最大文件夹嵌套层级",
+    description: "组织云盘内文件夹最多可嵌套的层级数（默认 20）。",
   },
   "files.sharedDriveMaxMembers": {
-    label: "单个共享云端硬盘最大成员数",
-    description: "单个共享云端硬盘中可添加的活跃成员数量上限（默认 600）。",
+    label: "单个组织云盘最大成员数",
+    description: "单个组织云盘中可添加的活跃成员数量上限（默认 600）。",
   },
   "files.maxUploadMegabytes": {
     label: "最大上传文件",

@@ -71,7 +71,7 @@
   "workbench.manage.calendar": "公共日历",
   "workbench.manage.chat": "群聊",
   "workbench.manage.clear": "暂无授权或群组申请",
-  "workbench.manage.drive": "共享云盘",
+  "workbench.manage.drive": "组织云盘",
   "workbench.manage.editor": "编辑者",
   "workbench.manage.empty": "成为负责人或获得管理权限后，可在这里找到对应的资源。",
   "workbench.manage.failed": "部分内容未能加载，请刷新重试（{apps}）。",

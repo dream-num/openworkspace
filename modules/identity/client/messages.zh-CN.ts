@@ -734,7 +734,7 @@ export default {
   "identity.request.quorumApprovedBy": "已审批人",
   "identity.request.quorumNone": "暂无人通过审批。",
   "identity.request.decider.person": "一位成员",
-  "identity.request.decider.driveManagers": "共享云端硬盘的管理员",
+  "identity.request.decider.driveManagers": "组织云盘的管理员",
   "identity.request.decider.serviceAccount": "服务账号的负责人",
   "identity.request.decider.managers": "其管理员",
   "identity.request.decider.administrators": "组织的管理员",

@@ -3,7 +3,7 @@ export default {
   "admin.exportSource.admin.description": "组织配置（不含任何密钥）和近期审核日志记录。",
   "admin.exportSource.drive": "云端硬盘",
   "admin.exportSource.drive.description":
-    "云端硬盘目录元数据、共享云端硬盘及其成员关系、Office 文档快照、上传的文件及文件所属部件。",
+    "云端硬盘目录元数据、组织云盘及其成员关系、Office 文档快照、上传的文件及文件所属部件。",
   "admin.exportSource.calendar": "日历",
   "admin.exportSource.calendar.description": "组织日历、活动和业务日历（不含访客管理令牌）。",
   "admin.exportSource.chat": "聊天",
