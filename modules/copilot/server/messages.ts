@@ -1,5 +1,5 @@
 export default {
-  "copilot.notify.learning.assets": "A source changed or expired. Check the affected work in your proposals.",
+  "copilot.notify.learning.assets": "A source changed or expired. Review the affected work.",
   "copilot.starter.tasks": "Open task",
   "copilot.starter.calendar": "Calendar",
   "copilot.starter.approvals": "Awaiting approval",
@@ -248,11 +248,9 @@ export default {
   "copilot.notify.welcome": "{agent} has scheduled your first check",
   "copilot.notify.firstCheck":
     "See when your agent will check for updates, what it can do and how to pause background work.",
-  "copilot.notify.learning.memory": "Review a recurring preference in your private conversation.",
-  "copilot.notify.learning.knowledge":
-    "Several messages discuss the same subject. Review recurring topics in Admin before adding a business definition.",
-  "copilot.notify.learning.skill":
-    "You repeated a task. Review the suggested skill in “What of my work was used for learning”.",
+  "copilot.notify.learning.memory": "Save this recurring preference?",
+  "copilot.notify.learning.knowledge": "Review recurring topics before adding a business definition.",
+  "copilot.notify.learning.skill": "You repeated a task. Review the suggested skill.",
   "copilot.learning.preference":
     "You said “{preference}” on three different days. To use this in future conversations, ask me to remember it.",
   "copilot.notify.conversation.plan": "Your assistant has a follow-up ready for review.",

@@ -3,7 +3,7 @@ export default {
   "copilot.notify.firstCheck":
     "Veja o horário da próxima verificação, o que o agente pode fazer e como pausar o trabalho em segundo plano.",
   "copilot.output.statement": "Texto original",
-  "copilot.notify.learning.assets": "Uma fonte mudou ou está indisponível. Revise os ativos digitais afetados.",
+  "copilot.notify.learning.assets": "Uma fonte mudou ou expirou. Revise o trabalho afetado.",
   "copilot.starter.tasks": "Tarefa em aberto",
   "copilot.starter.calendar": "Agenda",
   "copilot.starter.approvals": "Aguardando aprovação",
@@ -240,11 +240,9 @@ export default {
   "copilot.notify.conversation.pastDueReminder": "Este lembrete de tarefa não está mais ativo.",
   "copilot.notify.conversation.plan": "Seu assistente preparou um acompanhamento para sua revisão.",
   "copilot.notify.conversation.projects": "Seus projetos precisam de atenção",
-  "copilot.notify.learning.memory": "Confira na conversa privada uma preferência que você mencionou várias vezes.",
-  "copilot.notify.learning.knowledge":
-    "Várias mensagens tratam do mesmo assunto. Confira os temas recorrentes na área de administração antes de adicionar uma definição de negócio.",
-  "copilot.notify.learning.skill":
-    "Você repetiu uma tarefa. Confira a habilidade sugerida em “Meu trabalho usado no aprendizado”.",
+  "copilot.notify.learning.memory": "Salvar esta preferência recorrente?",
+  "copilot.notify.learning.knowledge": "Revise os temas recorrentes e suas fontes.",
+  "copilot.notify.learning.skill": "Você repetiu uma tarefa. Confira a habilidade sugerida.",
   "copilot.learning.preference":
     "Você disse “{preference}” em três dias diferentes. Se quiser que eu leve isso em conta nas próximas conversas, peça para eu me lembrar.",
   "copilot.notify.conversation.proposal": "Seu agente tem uma proposta para sua aprovação.",

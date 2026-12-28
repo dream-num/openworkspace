@@ -3,7 +3,7 @@ export default {
   "copilot.notify.firstCheck":
     "Lihat waktu pemeriksaan berikutnya, izin agen, dan cara menjeda aktivitas latar belakang.",
   "copilot.output.statement": "Teks sumber",
-  "copilot.notify.learning.assets": "Sumber berubah atau tidak tersedia. Tinjau aset digital yang terdampak.",
+  "copilot.notify.learning.assets": "Sumber berubah atau kedaluwarsa. Tinjau pekerjaan yang terdampak.",
   "copilot.starter.tasks": "Tugas terbuka",
   "copilot.starter.calendar": "Kalender",
   "copilot.starter.approvals": "Menunggu persetujuan",
@@ -241,11 +241,9 @@ export default {
   "copilot.notify.conversation.pastDueReminder": "Pengingat tugas ini tidak lagi aktif.",
   "copilot.notify.conversation.plan": "Asisten Anda telah menyiapkan tindak lanjut untuk ditinjau.",
   "copilot.notify.conversation.projects": "Proyek Anda perlu diperhatikan",
-  "copilot.notify.learning.memory": "Tinjau preferensi yang berulang di percakapan pribadi Anda.",
-  "copilot.notify.learning.knowledge":
-    "Beberapa pesan membahas topik yang sama. Tinjau topik yang berulang di Admin sebelum menambahkan definisi bisnis.",
-  "copilot.notify.learning.skill":
-    "Anda telah mengulangi satu tugas. Tinjau keterampilan yang disarankan di “Pekerjaan saya untuk pembelajaran”.",
+  "copilot.notify.learning.memory": "Simpan preferensi yang berulang ini?",
+  "copilot.notify.learning.knowledge": "Tinjau topik berulang dan sumbernya.",
+  "copilot.notify.learning.skill": "Anda mengulangi tugas. Tinjau keterampilan yang disarankan.",
   "copilot.learning.preference":
     "Anda mengatakan “{preference}” pada tiga hari yang berbeda. Agar saya menerapkannya dalam percakapan berikutnya, minta saya mengingatnya.",
   "copilot.notify.conversation.proposal": "Agen Anda memiliki usulan untuk disetujui.",

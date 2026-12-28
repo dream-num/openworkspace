@@ -2,8 +2,7 @@ export default {
   "copilot.notify.welcome": "{agent} が初回の確認を予約しました",
   "copilot.notify.firstCheck": "次の確認日時、エージェントの権限、バックグラウンド作業の一時停止方法を確認できます。",
   "copilot.output.statement": "原文",
-  "copilot.notify.learning.assets":
-    "参照元の変更またはアクセス制限があります。影響を受けるデジタル資産を確認してください。",
+  "copilot.notify.learning.assets": "参照元の変更や期限切れによる影響を確認してください。",
   "copilot.starter.tasks": "未完了のタスク",
   "copilot.starter.calendar": "予定",
   "copilot.starter.approvals": "承認待ち",
@@ -237,11 +236,9 @@ export default {
   "copilot.notify.conversation.pastDueReminder": "このタスクのリマインダーは無効になりました。",
   "copilot.notify.conversation.plan": "アシスタントがフォローアップを準備しました。ご確認ください。",
   "copilot.notify.conversation.projects": "確認が必要なプロジェクトがあります",
-  "copilot.notify.learning.memory": "繰り返し伝えた希望をプライベート チャットで確認してください。",
-  "copilot.notify.learning.knowledge":
-    "複数のメッセージで同じ話題が取り上げられています。業務用語の定義を追加する前に、管理画面で該当する話題を確認してください。",
-  "copilot.notify.learning.skill":
-    "同じ作業を繰り返しています。「学習に使われる自分の作業」で提案されたスキルを確認してください。",
+  "copilot.notify.learning.memory": "繰り返し指定した設定を記憶しますか？",
+  "copilot.notify.learning.knowledge": "繰り返し話題になるテーマと参照元を確認してください。",
+  "copilot.notify.learning.skill": "同じ作業を何度か行いました。提案されたスキルを確認してください。",
   "copilot.learning.preference":
     "別々の 3 日間に「{preference}」とおっしゃいました。今後の会話にも反映するには、この希望を覚えておくように伝えてください。",
   "copilot.notify.conversation.proposal": "エージェントからの提案が承認を待っています。",

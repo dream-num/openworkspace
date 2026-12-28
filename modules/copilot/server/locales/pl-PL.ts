@@ -3,7 +3,7 @@ export default {
   "copilot.notify.firstCheck":
     "Zobacz termin kolejnego sprawdzenia, uprawnienia agenta i sposób wstrzymania pracy w tle.",
   "copilot.output.statement": "Tekst źródłowy",
-  "copilot.notify.learning.assets": "Źródło zmieniło się lub jest niedostępne. Sprawdź powiązane zasoby cyfrowe.",
+  "copilot.notify.learning.assets": "Źródło zmieniło się lub wygasło. Sprawdź powiązane zadania.",
   "copilot.starter.tasks": "Otwarte zadanie",
   "copilot.starter.calendar": "Kalendarz",
   "copilot.starter.approvals": "Do zatwierdzenia",
@@ -242,11 +242,9 @@ export default {
   "copilot.notify.conversation.pastDueReminder": "To przypomnienie o zadaniu nie jest już aktywne.",
   "copilot.notify.conversation.plan": "Asystent przygotował dalsze działania do sprawdzenia.",
   "copilot.notify.conversation.projects": "Twoje projekty wymagają uwagi",
-  "copilot.notify.learning.memory": "Sprawdź w prywatnej rozmowie preferencję, o której wspominasz wielokrotnie.",
-  "copilot.notify.learning.knowledge":
-    "Kilka wiadomości dotyczy tego samego tematu. Przejrzyj powtarzające się tematy w panelu administracyjnym przed dodaniem definicji biznesowej.",
-  "copilot.notify.learning.skill":
-    "To zadanie wykonano kilka razy. Sprawdź proponowaną umiejętność w sekcji „Moje materiały używane do nauki”.",
+  "copilot.notify.learning.memory": "Zapisać tę powtarzającą się preferencję?",
+  "copilot.notify.learning.knowledge": "Sprawdź powtarzające się tematy i ich źródła.",
+  "copilot.notify.learning.skill": "Zadanie powtarzało się. Sprawdź sugerowaną umiejętność.",
   "copilot.learning.preference":
     "W trzy różne dni pojawiła się w Twoich wypowiedziach preferencja „{preference}”. Jeśli mam ją uwzględniać w kolejnych rozmowach, poproś mnie o jej zapamiętanie.",
   "copilot.notify.conversation.proposal": "Twój agent ma propozycję do zatwierdzenia.",

@@ -1,5 +1,5 @@
 export default {
-  "copilot.notify.learning.assets": "部分工作依据已变化或到期，请在工作提议中复核。",
+  "copilot.notify.learning.assets": "有资料已变更或到期，查看受影响的工作",
   "copilot.starter.tasks": "待办",
   "copilot.starter.calendar": "日程",
   "copilot.starter.approvals": "待审批",
@@ -214,10 +214,9 @@ export default {
   "copilot.notify.conversation.projects": "有项目需要跟进",
   "copilot.notify.welcome": "{agent} 已安排首次检查",
   "copilot.notify.firstCheck": "查看下次检查时间、秘书的工作范围，以及如何暂停后台工作。",
-  "copilot.notify.learning.memory": "请在私聊中查看一条反复提到的偏好。",
-  "copilot.notify.learning.knowledge":
-    "多条消息提到了同一主题。请在管理后台查看重复出现的主题，再决定是否添加业务定义。",
-  "copilot.notify.learning.skill": "你多次完成了同类任务。请到“我的哪些工作用于学习”查看建议的技能。",
+  "copilot.notify.learning.memory": "要记住你多次提到的偏好吗？",
+  "copilot.notify.learning.knowledge": "有几个反复讨论的主题，查看相关资料",
+  "copilot.notify.learning.skill": "你多次完成了同类任务，要保存为技能吗？",
   "copilot.learning.preference":
     "你在三个不同的日期都提到“{preference}”。如果希望以后的对话也遵循这条偏好，请告诉我记住它。",
   "copilot.notify.conversation.plan": "秘书已准备好跟进事项，请审阅。",
