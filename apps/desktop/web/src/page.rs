@@ -80,6 +80,8 @@ pub enum Happened {
     Titled(SharedString),
     /// The page went to another of the places it was given.
     Moved(Route),
+    /// The page left for a place that is not its own. The client opens it, and the page stays where it was.
+    Sent(Route),
     /// What the editor has around it is another now.
     Framed,
     /// The person chose in the editor to give the file another name.
@@ -726,6 +728,7 @@ impl WebPage {
             }
             Said::Open { value } => {
                 if let Some(route) = Route::parse(&value, "") {
+                    cx.emit(Happened::Sent(route.clone()));
                     ows_ui::open(route, window, cx);
                 }
             }

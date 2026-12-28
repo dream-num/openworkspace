@@ -85,6 +85,12 @@ const AHEAD: loose::Ahead = loose::Ahead {
 fn place_of(id: &str) -> String {
     format!("file/{id}")
 }
+/// Whether a file that sends the person there is left: its page goes back to the files once it is in the trash, and from
+/// the words that stand in the place of one that is not there. The list is beside the file already, so that opening it
+/// closes nothing.
+fn is_list(to: &Route) -> bool {
+    matches!(to.part(0), Some("files" | "folder" | "project"))
+}
 
 /// What the page of a file is asked to leave out and to tell.
 fn part(kind: &str) -> Part {
@@ -334,6 +340,11 @@ impl File {
                         this.rename(window, cx)
                     }
                     Happened::Moved(route) => this.route = route.clone(),
+                    Happened::Sent(to) => {
+                        if is_list(to) {
+                            apart::closes(window, cx);
+                        }
+                    }
                     // The next one will not wait for what the editors are made of.
                     Happened::Drawn if edited => {
                         if Self::others(window, cx).len() + 1 < apart::awake() {
@@ -597,6 +608,15 @@ impl Render for File {
 
 #[cfg(test)]
 mod tests {
+    use super::*;
+
+    #[test]
+    fn a_file_is_left_for_the_list_and_not_for_another_place() {
+        let left = |to: &str| is_list(&Route::parse(to, "").expect("a place"));
+        assert!(left("#/files") && left("#/folder/one") && left("#/project/one"));
+        assert!(!left("#/file/two") && !left("#/chat/room"));
+    }
+
     #[test]
     fn texts_are_complete() {
         ows_ui::texts::check(
