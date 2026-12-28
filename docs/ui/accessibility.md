@@ -60,7 +60,7 @@ For user-selected opaque colors such as calendar events and form accents, start 
 
 1. Run `node interfaces/tools/tokens.mjs` or `pnpm check`. The check resolves each pack's light and dark tokens and all its palettes. It also checks direct `color` and `background` or `background-color` token pairs in first-party CSS against the 4.5:1 text threshold. Each failure reports the pack, theme, stylesheet, selector, tokens and ratio.
 2. Open the real page in Google and Slack in both themes. Enable actions by editing the form. Check default, hover, keyboard focus, pressed, selected, saving and error states. Repeat in the narrow drawer or dialog. Use the final painted surface for transparent backgrounds, nested labels, blends and overlays. The static check cannot resolve inheritance, cross-rule overrides, images or runtime styles.
-3. Add a role-based browser regression for any mismatch caused by composition. [The Admin Save test](../../tests/design-tokens.spec.ts) changes a selection, checks the enabled button and opens the confirmation dialog without committing a preference. The [accessibility suite](../../tests/accessibility.spec.ts) checks rendered pages with axe.
+3. Add a role-based browser regression for any mismatch caused by composition. [The Admin Save test](../../tests/__tests__/design-tokens.spec.ts) changes a selection, checks the enabled button and opens the confirmation dialog without committing a preference. The [accessibility suite](../../tests/accessibility.spec.ts) checks rendered pages with axe.
 
 The Admin interface Save button measured in the default palettes after the fix has the following computed colors.
 

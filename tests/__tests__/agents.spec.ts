@@ -16,9 +16,9 @@ import {
   sessionUserId,
   visit,
   organizationName,
-} from "./support/accounts";
-import { cli, installCli, signInCli } from "./support/cli";
-import { openAccountSettings, SERVER, startEmpty } from "./support/workspace";
+} from "../support/accounts";
+import { cli, installCli, signInCli } from "../support/cli";
+import { openAccountSettings, SERVER, startEmpty } from "../support/workspace";
 
 /*
  * "MCP / CLI settings" (X7, AGF-016, AGT-12): the page in the account menu gives the address an assistant
