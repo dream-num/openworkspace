@@ -229,10 +229,10 @@ mod tests {
     #[test]
     fn an_archives_entry_names_the_program_that_must_be_there() {
         let entry = include_str!("../../package/open-workspace.desktop");
-        let entry = placed(entry, Path::new("/home/ada/my apps/50%/open-workspace"));
+        let entry = placed(entry, Path::new("/srv/ada/my apps/50%/open-workspace"));
         for line in [
-            "TryExec=/home/ada/my apps/50%/open-workspace",
-            "Exec=\"/home/ada/my apps/50%%/open-workspace\" %u",
+            "TryExec=/srv/ada/my apps/50%/open-workspace",
+            "Exec=\"/srv/ada/my apps/50%%/open-workspace\" %u",
         ] {
             assert!(entry.lines().any(|there| there == line), "{entry}");
         }
