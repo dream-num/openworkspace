@@ -1,9 +1,14 @@
 //! The tasks and events of a project as a team works with them: which view is open, what was changed in it and not
 //! saved, what is chosen, and every change of a cell. What is drawn asks this; the page's side is `use-work.ts`.
 
-mod changes;
+pub mod cells;
+pub mod changes;
 pub mod grid;
 pub mod model;
+pub mod names;
+pub mod popup;
+pub mod tone;
+pub mod value;
 
 use std::{
     collections::{HashMap, HashSet},

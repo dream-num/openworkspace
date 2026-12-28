@@ -5,3 +5,24 @@ folder_special
 note_add
 person_remove
 radar
+# The kinds of fields, and what is done with a table.
+123
+arrow_drop_down_circle
+attach_money
+bookmark
+call_split
+check_box
+drag_indicator
+flip_to_front
+functions
+insert_chart
+label
+percent
+view_column_2
+swap_vert
+text_fields
+toc
+tune
+view_column
+visibility_off
+wrap_text
