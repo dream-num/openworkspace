@@ -5,6 +5,7 @@
 
 mod act;
 mod beside;
+mod calendar;
 mod collect;
 mod common;
 mod details;
