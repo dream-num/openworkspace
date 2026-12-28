@@ -3,14 +3,14 @@
 mod joining;
 
 use crate::{
-    bits::{face_of, head, line, plain_chip, small, whose},
+    bits::{face_of, section_head, tool, way, whose},
     goal::{self, Goal, Record, me, name_of, role_text},
-    groups, link,
+    groups, share,
     sources::{GROUP, Kind},
 };
 use gpui::{
-    AnyElement, App, Context, Entity, IntoElement, Render, SharedString, Subscription, Window, div,
-    prelude::*, px,
+    AnyElement, App, Context, Div, Entity, IntoElement, Render, SharedString, Subscription, Window,
+    div, prelude::*, px,
 };
 use gpui_component::{Disableable, WindowExt, button::ButtonVariants, input::TextareaState};
 use joining::{begin, join};
@@ -22,13 +22,13 @@ use ows_api::{
     },
 };
 use ows_ui::{
-    Calls, Loaded, MEDIUM, Named, Off, Paints, Route, Words,
-    parts::{Ask, Worded, card, column, confirm, field, glyph, quiet, row, small_button, symbol},
+    Calls, Loaded, MEDIUM, Named, Off, Paints, Route, Words, Workspace, open,
+    parts::{Ask, Worded, button, column, confirm, field, glyph, quiet, row, small_button, symbol},
     pick::{Chosen, People, choice_button},
     who::{self, Card},
 };
 use serde_json::json;
-use std::sync::Arc;
+use std::{collections::HashMap, sync::Arc};
 
 const ROLES: [&str; 3] = ["contributor", "decider", "observer"];
 const EVERY: [&str; 4] = ["each", "digest", "abridged", "none"];
@@ -53,40 +53,86 @@ fn group(value: &Value) -> Option<Group> {
 pub struct Team {
     goal: Entity<Goal>,
     groups: Loaded<Vec<Group>>,
-    /// The linked groups the list was last read for: a new one is not in it yet.
-    known: Vec<String>,
+    /// Whether the person may make a group here.
+    may_make: bool,
+    /// What the directory says of somebody: what they do, where, and their address.
+    cards: HashMap<String, String>,
+    /// The people the directory was asked for, and the linked groups the list was last read for: a new one is not in
+    /// it yet.
+    known: (Vec<String>, Vec<String>),
     _heard: [Subscription; 2],
+}
+/// Who takes part in the project, and the groups it is linked with.
+fn known(goal: &Project) -> (Vec<String>, Vec<String>) {
+    let people = goal.participants.iter().map(|one| one.user_id.clone());
+    let groups = goal.bindings.iter();
+    let groups = groups.filter(|one| one.resource.r#type == GROUP);
+    let groups = groups.map(|one| one.resource.id.clone());
+    (people.collect(), groups.collect())
 }
 impl Team {
     pub fn new(goal: Entity<Goal>, cx: &mut Context<Self>) -> Self {
         let heard = [
             cx.observe(&goal, |this, goal, cx| {
-                let linked = goal.read(cx).ready().map(|goal| {
-                    let groups = goal.bindings.iter();
-                    let groups = groups.filter(|one| one.resource.r#type == GROUP);
-                    groups.map(|one| one.resource.id.clone()).collect()
-                });
-                if let Some(linked) = linked.filter(|linked| *linked != this.known) {
-                    this.known = linked;
-                    this.read(cx);
+                let now = goal.read(cx).ready().map(|goal| known(&goal));
+                if let Some(now) = now.filter(|now| *now != this.known) {
+                    let (people, groups) = std::mem::replace(&mut this.known, now);
+                    if people != this.known.0 {
+                        this.ask_cards(cx);
+                    }
+                    if groups != this.known.1 {
+                        this.read(cx);
+                    }
                 }
                 cx.notify();
             }),
             cx.follow(&["organization.group."], |this, cx| this.read(cx)),
         ];
+        let now = goal.read(cx).ready().map(|goal| known(&goal));
         let mut team = Self {
             goal,
             groups: Loaded::Waiting,
-            known: vec![],
+            may_make: false,
+            cards: HashMap::new(),
+            known: now.unwrap_or_default(),
             _heard: heard,
         };
+        team.ask_cards(cx);
         team.read(cx);
         team
     }
+    fn ask_cards(&mut self, cx: &mut Context<Self>) {
+        let ids = self.known.0.clone();
+        cx.work(
+            move |api| {
+                let asked = ids.chunks(100).filter_map(|ids| {
+                    let input = json!({ "ids": ids });
+                    api.call_value("organization.people.get", &input).ok()
+                });
+                let people = asked.flat_map(|mut answer| {
+                    let people = answer["people"].take();
+                    people.as_array().cloned().unwrap_or_default()
+                });
+                let told = people.filter_map(|one| {
+                    let parts = ["title", "departmentPath", "email"];
+                    let parts = parts.iter().filter_map(|part| one[*part].as_str());
+                    let parts = parts.filter(|part| !part.is_empty()).collect::<Vec<_>>();
+                    Some((one["id"].as_str()?.to_owned(), parts.join(" \u{b7} ")))
+                });
+                told.collect::<HashMap<_, _>>()
+            },
+            |this, cards, _| this.cards = cards,
+        );
+    }
     fn read(&mut self, cx: &mut Context<Self>) {
         cx.work(
-            |api| groups::browse(&api),
-            |this, answer, _| {
+            |api| {
+                let may = api.call_value("organization.group.creation", &json!({}));
+                let may = may.is_ok_and(|may| may["allowed"].as_bool() == Some(true));
+                (groups::browse(&api), may)
+            },
+            |this, (answer, may), _| {
+                this.may_make = may;
                 this.groups
                     .take(answer.map(|all| all.iter().filter_map(group).collect()));
             },
@@ -100,129 +146,140 @@ impl Team {
         cx: &mut Context<Self>,
     ) -> AnyElement {
         let name = name_of(one);
-        let email = one.email.clone().filter(|email| *email != name);
-        let duty = one.responsibility.clone().unwrap_or_default();
+        let told = self.cards.get(&one.user_id).cloned();
+        let told = told.or(one.email.clone().filter(|email| *email != name));
+        let told = told.filter(|told| !told.is_empty());
+        let duty = one.responsibility.clone().filter(|duty| !duty.is_empty());
         let manages = goal.manages() && goal.active();
         let mine = me(cx);
         let edit = manages.then(|| {
             let (goal, one) = (self.goal.clone(), one.clone());
-            small_button(SharedString::from(format!("edit {}", one.user_id)))
-                .ghost()
-                .worded(cx.text("projects.team.edit"))
+            let id = SharedString::from(format!("edit {}", one.user_id));
+            tool(id, "", cx.text("projects.team.edit"), cx)
                 .on_click(move |_, window, cx| member(&goal, Some(one.clone()), window, cx))
                 .named(format!("edit {name}"))
         });
         let hands = (manages && goal.owner_id == mine && one.user_id != mine).then(|| {
             let (goal, one) = (self.goal.clone(), one.clone());
-            small_button(SharedString::from(format!("transfer {}", one.user_id)))
-                .ghost()
-                .worded(cx.text("projects.team.transfer"))
+            let id = SharedString::from(format!("transfer {}", one.user_id));
+            tool(id, "", cx.text("projects.team.transfer"), cx)
                 .on_click(move |_, window, cx| transfer(&goal, &one, window, cx))
                 .named(format!("transfer {name}"))
         });
-        // What changes a person stays quiet until the pointer is on their line.
-        let acts = row()
-            .justify_end()
-            .flex_none()
-            .w(px(200.))
-            .gap(px(4.))
-            .opacity(0.)
-            .group_hover("person", |acts| acts.opacity(1.))
-            .children(edit)
-            .children(hands);
-        row()
-            .id(SharedString::from(one.user_id.clone()))
-            .group("person")
-            .relative()
-            .min_h(px(52.))
-            .gap(px(12.))
-            .mx(px(-8.))
-            .px(px(8.))
-            .rounded(px(6.))
-            .hover(|line| line.bg(cx.paint().state_hover))
+        let who = row()
+            .min_w_0()
+            .gap(px(8.))
             .child(face_of("face", (&one.user_id, &name), None, 32., cx))
-            .child(
-                column()
-                    .w(px(220.))
-                    .min_w_0()
-                    .child(row().min_w_0().font_weight(MEDIUM).child(who::name(
-                        "name",
-                        Card::person(&one.user_id, &name),
-                        cx,
-                    )))
-                    .children(email.map(|email| small(email, false, cx))),
-            )
-            .child(
-                div()
-                    .flex_1()
-                    .min_w_0()
-                    .truncate()
-                    .child(ows_ui::cut::cut(duty)),
-            )
-            .children(manages.then_some(acts))
-            .child(
-                row()
-                    .w(px(72.))
-                    .justify_end()
-                    .child(plain_chip(role_text(&one.role, cx), cx)),
-            )
+            .child(row().min_w_0().font_weight(MEDIUM).child(who::name(
+                "name",
+                Card::person(&one.user_id, &name),
+                cx,
+            )));
+        let about = column()
+            .flex_1()
+            .min_w(px(200.))
+            .gap(px(2.))
+            .child(who)
+            .children(told.map(|told| quiet(told, cx).text_size(px(13.))))
+            .children(duty.map(|duty| quiet(duty, cx).text_size(px(13.))));
+        listed(cx)
+            .id(SharedString::from(one.user_id.clone()))
+            .child(about)
+            .child(div().flex_none().child(role_text(&one.role, cx)))
+            .child(row().gap(px(6.)).children(edit).children(hands))
             .named(format!("person {name}"))
             .into_any_element()
     }
     fn draw_group(&self, binding: &Binding, manages: bool, cx: &mut Context<Self>) -> AnyElement {
+        let paint = cx.paint();
         let id = binding.resource.id.clone();
-        let chat = binding.resource.r#type != GROUP;
-        let (name, words, email) = if chat {
+        let is_chat = binding.resource.r#type != GROUP;
+        let (name, words, email) = if is_chat {
             let rows = self.goal.read(cx).all();
             let row = rows.iter().find(|row| row.binding.id == binding.id);
             let name = row.and_then(|row| row.item.as_ref().map(|item| item.title.clone()));
             (name, None, None)
         } else {
-            let all = self.groups.ready();
-            let group = all
-                .and_then(|all| all.iter().find(|group| group.id == id))
-                .cloned();
+            let mut all = self.groups.ready().into_iter().flatten();
+            let group = all.find(|group| group.id == id).cloned();
             let words = group.as_ref().map(|group| {
                 cx.text_with("projects.team.members", &[("count", group.members.into())])
             });
             let email = group.as_ref().and_then(|group| group.email.clone());
             (group.map(|group| group.name), words, email)
         };
-        let to = name.is_some().then(|| {
-            if chat {
-                Route::of(["chat", "c", id.as_str()])
-            } else {
-                Route::of(["groups", id.as_str()])
+        let title = name
+            .clone()
+            .unwrap_or_else(|| cx.text("projects.team.restricted").to_string());
+        let named = match name {
+            Some(name) => {
+                let to = if is_chat {
+                    Route::of(["chat", "c", id.as_str()])
+                } else {
+                    Route::of(["groups", id.as_str()])
+                };
+                way(SharedString::from(format!("group {id}")), name, to, cx)
+                    .font_weight(MEDIUM)
+                    .named(format!("group {title}"))
+                    .into_any_element()
             }
+            None => div()
+                .font_weight(MEDIUM)
+                .child(title.clone())
+                .into_any_element(),
+        };
+        let write = email.map(|email| {
+            let id = SharedString::from(format!("write {id}"));
+            let to = Route::of(["mail"]).with("composeTo", &email);
+            tool(id, "", email, cx).on_click(move |_, window, cx| open(to.clone(), window, cx))
         });
-        let title = name.unwrap_or_else(|| cx.text("projects.team.restricted").to_string());
-        let mut under = words.map(|words| words.to_string()).unwrap_or_default();
-        if let Some(email) = email {
-            under = format!("{under} \u{b7} {email}");
-        }
         let unlink = manages.then(|| {
             let (goal, binding) = (self.goal.clone(), binding.clone());
-            small_button(SharedString::from(format!("unlink {}", binding.id)))
-                .ghost()
-                .worded(cx.text("projects.unlink"))
+            let id = SharedString::from(format!("unlink {}", binding.id));
+            tool(id, "", cx.text("projects.unlink"), cx)
                 .disabled(self.goal.read(cx).busy)
                 .on_click(move |_, window, cx| {
-                    cx.stop_propagation();
                     goal.update(cx, |goal, cx| goal.unlink(&binding, window, cx));
                 })
                 .named(format!("unlink {title}"))
-                .into_any_element()
         });
-        line(
-            format!("group {title}"),
-            symbol(if chat { "comment" } else { "group" }).size(px(20.)),
-            title,
-            (!under.is_empty()).then(|| small(under, false, cx).into_any_element()),
-            unlink,
-            to,
-            cx,
-        )
+        let sign = if is_chat { "chat" } else { "group" };
+        listed(cx)
+            .child(
+                symbol(sign)
+                    .size(px(20.))
+                    .flex_none()
+                    .text_color(paint.primary),
+            )
+            .child(
+                column()
+                    .flex_1()
+                    .min_w(px(160.))
+                    .child(row().min_w_0().child(named))
+                    .children(words.map(|words| quiet(words, cx).text_size(px(13.)))),
+            )
+            .child(
+                row()
+                    .flex_wrap()
+                    .gap(px(6.))
+                    .children(write)
+                    .children(unlink),
+            )
+            .into_any_element()
     }
+}
+/// A line of a list, parted from the one before.
+fn listed(cx: &App) -> Div {
+    row()
+        .relative()
+        .flex_wrap()
+        .justify_between()
+        .gap_x(px(16.))
+        .gap_y(px(6.))
+        .px(px(10.))
+        .py(px(14.))
+        .border_t_1()
+        .border_color(cx.paint().outline_variant)
 }
 impl Render for Team {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
@@ -230,68 +287,84 @@ impl Render for Team {
             return column();
         };
         let manages = goal.manages() && goal.active();
-        let button = |id: &'static str, icon: &str, label: &str, cx: &App| {
-            small_button(id)
-                .icon(glyph(icon).size(px(16.)))
-                .worded(cx.text(label))
+        let is_busy = self.goal.read(cx).busy;
+        let first = |id: &'static str, icon: &str, words: &str, cx: &App| {
+            let button = button(id).primary();
+            let button = if icon.is_empty() {
+                button
+            } else {
+                button.icon(glyph(icon).size(px(18.)))
+            };
+            button.label(cx.text(words)).disabled(is_busy)
         };
-        let add = manages.then(|| {
-            let shown = self.goal.clone();
-            button("add-person", "person_add", "projects.team.add", cx)
+        let acts = manages.then(|| {
+            let (shown, access) = (self.goal.clone(), self.goal.clone());
+            let words = cx.text("projects.workspace.participantsHeading");
+            let access = tool("open-access", "", words, cx)
+                .disabled(is_busy)
+                .on_click(move |_, window, cx| share::open(&access, window, cx))
+                .named("open-access");
+            let add = first("add-person", "person_add", "projects.team.add", cx)
                 .on_click(move |_, window, cx| member(&shown, None, window, cx))
-                .named("add-person")
+                .named("add-person");
+            row().gap(px(8.)).child(access).child(add)
         });
-        let people = goal
-            .participants
-            .iter()
-            .map(|one| self.draw_person(&goal, one, cx))
-            .collect::<Vec<_>>();
-        let people = card(cx)
-            .p(px(16.))
-            .child(head(cx.text("projects.team.title"), row().children(add)))
+        let team = goal.team_members.iter().flatten().map(|one| {
+            let name = one.name.clone().or(one.email.clone()).unwrap_or_default();
+            let who = whose(
+                SharedString::from(format!("team {}", one.user_id)),
+                (&one.user_id, &name),
+                None,
+                24.,
+                cx,
+            );
+            listed(cx)
+                .child(who)
+                .child(quiet(cx.text("projects.collab.team"), cx))
+                .named(format!("team {name}"))
+                .into_any_element()
+        });
+        let team = team.collect::<Vec<_>>();
+        let people = goal.participants.iter();
+        let people = people.map(|one| self.draw_person(&goal, one, cx));
+        let people = people.collect::<Vec<_>>();
+        let title = section_head(cx.text("projects.team.title"), row().children(acts));
+        let people = column()
+            .child(title.mb(px(12.)))
+            .children(team)
             .children(people);
         let links = goal.bindings.iter().filter(|binding| {
             binding.resource.r#type == GROUP || Kind::of(binding) == Some(Kind::Conversation)
         });
-        let links = links
-            .map(|one| self.draw_group(one, manages, cx))
-            .collect::<Vec<_>>();
-        let known = self.groups.ready().is_some();
-        if !known && links.is_empty() {
-            return column().child(people);
+        let links = links.map(|one| self.draw_group(one, manages, cx));
+        let links = links.collect::<Vec<_>>();
+        let has_groups = Workspace::of(cx).has("groups");
+        if !has_groups && links.is_empty() {
+            return people;
         }
-        let acts = manages.then(|| {
-            let (goal, chat, group) = (self.goal.clone(), self.goal.clone(), self.goal.clone());
+        let acts = (manages && has_groups).then(|| {
+            let (goal, group) = (self.goal.clone(), self.goal.clone());
+            let is_read = self.groups.ready().is_some();
             let all = self.groups.ready().cloned().unwrap_or_default();
-            row()
-                .gap(px(6.))
-                .child(
-                    button("link-chat", "chat", "projects.panel.add.conversation", cx)
-                        .on_click(move |_, window, cx| {
-                            link::open(&chat, Kind::Conversation, window, cx)
-                        })
-                        .named("link-chat"),
-                )
-                .child(
-                    button("link-group", "link", "projects.team.link", cx)
-                        .disabled(!known)
-                        .on_click(move |_, window, cx| join(&goal, &all, window, cx))
-                        .named("link-group"),
-                )
-                .child(
-                    button("make-group", "add", "projects.team.create", cx)
-                        .disabled(!known)
-                        .on_click(move |_, window, cx| begin(&group, window, cx))
-                        .named("make-group"),
-                )
+            let known = all.clone();
+            let link = tool("link-group", "", cx.text("projects.team.link"), cx)
+                .disabled(!is_read || is_busy)
+                .on_click(move |_, window, cx| join(&goal, &all, window, cx))
+                .named("link-group");
+            let make = self.may_make.then(|| {
+                first("make-group", "", "projects.team.create", cx)
+                    .disabled(!is_read || is_busy)
+                    .on_click(move |_, window, cx| begin(&group, known.clone(), window, cx))
+                    .named("make-group")
+            });
+            row().flex_wrap().gap(px(6.)).child(link).children(make)
         });
-        let groups = card(cx)
-            .p(px(16.))
-            .gap(px(6.))
-            .child(head(cx.text("projects.team.groups"), row().children(acts)))
-            .child(quiet(cx.text("projects.team.independent"), cx))
-            .children(links);
-        column().gap(px(16.)).child(people).child(groups)
+        let title = section_head(cx.text("projects.team.groups"), row().children(acts));
+        let note = quiet(cx.text("projects.team.independent"), cx);
+        people
+            .child(title.mt(px(32.)).mb(px(10.)))
+            .child(note.text_size(px(13.)).mb(px(12.)))
+            .children(links)
     }
 }
 
@@ -355,7 +428,15 @@ impl Member {
     /// Whom it is about: the one it was opened for, or who was chosen.
     fn who(&self, cx: &App) -> Option<String> {
         let known = self.of.as_ref().map(|one| one.user_id.clone());
-        known.or_else(|| Some(self.people.read(cx).chosen().first()?.id.clone()))
+        known.or_else(|| {
+            let one = self.people.read(cx).chosen().first()?;
+            (!one.guest).then(|| one.id.clone())
+        })
+    }
+    /// Whether somebody was chosen who can be no part of a project.
+    fn is_guest(&self, cx: &App) -> bool {
+        let people = self.people.read(cx);
+        self.of.is_none() && people.chosen().first().is_some_and(|one| one.guest)
     }
     fn save(&mut self, gone: bool, window: &mut Window, cx: &mut Context<Self>) {
         let Some(who) = self.who(cx).filter(|_| !self.busy) else {
@@ -450,6 +531,13 @@ impl Render for Member {
         column()
             .gap(px(16.))
             .child(who)
+            .children(self.is_guest(cx).then(|| {
+                div()
+                    .relative()
+                    .text_color(cx.paint().error)
+                    .child(cx.text("projects.team.guest"))
+                    .named("guest-chosen")
+            }))
             .children(role)
             .child(quiet(cx.text("projects.team.visibility"), cx))
             .child(field(cx.text("projects.team.note"), duty, cx))

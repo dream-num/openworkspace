@@ -7,10 +7,13 @@ use crate::{
     groups::{self, Options},
     sources::GROUP,
 };
-use gpui::{App, Context, Entity, IntoElement, Render, SharedString, Window, prelude::*, px};
+use gpui::{
+    App, Context, Entity, IntoElement, Render, SharedString, Subscription, Window, div, prelude::*,
+    px,
+};
 use gpui_component::{Disableable, WindowExt, input::InputState};
 use ows_ui::{
-    Calls, Words, Workspace,
+    Calls, Named, Paints, Words, Workspace,
     checkbox::Checkbox,
     parts::{Ask, column, field, pointed, quiet, row, toast},
     pick::choice_button,
@@ -93,6 +96,8 @@ impl Render for Join {
 /// Makes a group of everyone who takes part, with a chat and an address if they are wanted.
 struct Begin {
     goal: Entity<Goal>,
+    /// The groups there are, whose names and addresses are taken.
+    all: Vec<Group>,
     name: Entity<InputState>,
     address: Entity<InputState>,
     count: usize,
@@ -101,8 +106,9 @@ struct Begin {
     every: &'static str,
     notify: bool,
     busy: bool,
+    _heard: [Subscription; 2],
 }
-pub(super) fn begin(goal: &Entity<Goal>, window: &mut Window, cx: &mut App) {
+pub(super) fn begin(goal: &Entity<Goal>, all: Vec<Group>, window: &mut Window, cx: &mut App) {
     let Some(record) = goal.read(cx).ready() else {
         return;
     };
@@ -110,10 +116,17 @@ pub(super) fn begin(goal: &Entity<Goal>, window: &mut Window, cx: &mut App) {
     let begin = cx.new(|cx| {
         let name = record.title.chars().take(160).collect::<String>();
         let hint = cx.text("projects.team.auto");
+        let name = cx.new(|cx| InputState::new(window, cx).default_value(name));
+        let address = cx.new(|cx| InputState::new(window, cx).placeholder(hint));
+        // What is written says whether it is taken already.
+        let heard =
+            [&name, &address].map(|line| cx.observe(line, |_: &mut Begin, _, cx| cx.notify()));
         Begin {
             goal: goal.clone(),
-            name: cx.new(|cx| InputState::new(window, cx).default_value(name)),
-            address: cx.new(|cx| InputState::new(window, cx).placeholder(hint)),
+            all,
+            name,
+            address,
+            _heard: heard,
             count: record.participants.len(),
             chat: has_chat,
             mail: false,
@@ -128,7 +141,10 @@ pub(super) fn begin(goal: &Entity<Goal>, window: &mut Window, cx: &mut App) {
         cx.text("projects.team.create"),
     )
     .width(540.)
-    .ready(move |cx| !asked.read(cx).name.read(cx).value().trim().is_empty())
+    .ready(move |cx| {
+        let asked = asked.read(cx);
+        !asked.name.read(cx).value().trim().is_empty() && !asked.is_taken(cx)
+    })
     .open(
         move |_, _| shown.clone().into_any_element(),
         move |window, cx| {
@@ -140,6 +156,13 @@ pub(super) fn begin(goal: &Entity<Goal>, window: &mut Window, cx: &mut App) {
     );
 }
 impl Begin {
+    fn is_taken(&self, cx: &App) -> bool {
+        let all = self.all.iter();
+        let all = all.map(|group| (group.name.as_str(), group.email.as_deref()));
+        let address = self.address.read(cx).value();
+        let address = if self.mail { address.trim() } else { "" };
+        groups::is_taken(all, &self.name.read(cx).value(), address)
+    }
     fn make(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let name = self.name.read(cx).value().trim().to_owned();
         let Some(record) = self
@@ -275,5 +298,12 @@ impl Render for Begin {
             .children(chat)
             .child(mail)
             .children(more)
+            .children(self.is_taken(cx).then(|| {
+                div()
+                    .relative()
+                    .text_color(cx.paint().error)
+                    .child(cx.text("projects.team.duplicate"))
+                    .named("group-taken")
+            }))
     }
 }
