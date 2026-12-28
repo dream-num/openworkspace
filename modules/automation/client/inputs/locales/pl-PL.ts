@@ -1434,7 +1434,7 @@ export default {
   "flows.actionInput.copilot.run.read.expectedFiles.label": "Oczekiwane pliki",
   "flows.actionInput.copilot.run.read.expectedFiles.hint": "Sprawdza dostępne pliki na podstawie potwierdzeń zapisu. Pomiń to pole, jeśli sprawdzasz tylko postęp.",
   "flows.actionInput.copilot.run.read.expectedFiles.item.minimumItems.label": "Minimalna liczba elementów",
-  "flows.actionInput.copilot.run.read.expectedFiles.item.minimumItems.hint": "Liczba elementów tablicy, slajdów z treścią lub rekordów inteligentnej tabeli. Dla tablic i prezentacji domyślnie 1. Wpisz 0, aby utworzyć pusty plik.",
+  "flows.actionInput.copilot.run.read.expectedFiles.item.minimumItems.hint": "Liczba elementów tablicy, slajdów z treścią lub rekordów inteligentnej tabeli. Dla tablic i prezentacji domyślnie 1. Wpisz 0, aby dopuścić pusty plik podczas weryfikacji.",
   "flows.actionInput.copilot.run.read.id.hint": "Podaj ID zwrócone przy rozpoczęciu wykonania.",
   "flows.actionInput.copilot.run.speak.id.hint": "Podaj ID zwrócone przy rozpoczęciu wykonania.",
   "flows.actionInput.copilot.run.start.attachments.hint": "Dołącz do 10 różnych, czytelnych i niechronionych plików. Obrazy trafiają do modelu wizyjnego, pozostałe pliki są czytane w razie potrzeby. Nie łącz z wybranymi źródłami, skrótami aplikacji, pomocą w konfiguracji ani wzmiankami.",

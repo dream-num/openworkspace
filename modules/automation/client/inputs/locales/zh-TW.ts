@@ -1434,7 +1434,7 @@ export default {
   "flows.actionInput.copilot.run.read.expectedFiles.label": "預期儲存的檔案",
   "flows.actionInput.copilot.run.read.expectedFiles.hint": "依儲存紀錄逐一核對目前可存取的檔案。只查詢進度時可留空。",
   "flows.actionInput.copilot.run.read.expectedFiles.item.minimumItems.label": "最少項目數",
-  "flows.actionInput.copilot.run.read.expectedFiles.item.minimumItems.hint": "指定白板元素、有內容的投影片或智慧表格記錄的最少數量。白板和簡報預設為 1。若要建立空白檔案，請填 0。",
+  "flows.actionInput.copilot.run.read.expectedFiles.item.minimumItems.hint": "指定白板元素、有內容的投影片或智慧表格記錄的最少數量。白板和簡報預設為 1。若允許空白檔案通過檢查，請填 0。",
   "flows.actionInput.copilot.run.read.id.hint": "輸入啟動執行時傳回的 ID。",
   "flows.actionInput.copilot.run.speak.id.hint": "輸入啟動執行時傳回的 ID。",
   "flows.actionInput.copilot.run.start.attachments.hint": "最多附加 10 個不同、可讀取且未受保護的檔案。圖片交給視覺模型，其他檔案視需要讀取。不可與選定來源、應用程式捷徑、設定說明或提及併用。",

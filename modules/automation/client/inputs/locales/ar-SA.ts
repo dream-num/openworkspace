@@ -1434,7 +1434,7 @@ export default {
   "flows.actionInput.copilot.run.read.expectedFiles.label": "الملفات المتوقعة",
   "flows.actionInput.copilot.run.read.expectedFiles.hint": "تحقّق من الملفات التي لا يزال الوصول إليها متاحًا استنادًا إلى تأكيدات الحفظ. اترك الحقل فارغًا عند متابعة التقدّم فقط.",
   "flows.actionInput.copilot.run.read.expectedFiles.item.minimumItems.label": "الحد الأدنى لعدد العناصر",
-  "flows.actionInput.copilot.run.read.expectedFiles.item.minimumItems.hint": "عدد عناصر السبورة أو الشرائح ذات المحتوى أو سجلات الجدول الذكي. القيمة التلقائية للسبورات والعروض التقديمية هي 1. أدخل 0 لإنشاء ملف فارغ.",
+  "flows.actionInput.copilot.run.read.expectedFiles.item.minimumItems.hint": "عدد عناصر السبورة أو الشرائح ذات المحتوى أو سجلات الجدول الذكي. القيمة التلقائية للسبورات والعروض التقديمية هي 1. أدخل 0 للسماح بملف فارغ عند التحقق.",
   "flows.actionInput.copilot.run.read.id.hint": "أدخل المعرّف الوارد عند بدء التشغيل.",
   "flows.actionInput.copilot.run.speak.id.hint": "أدخل المعرّف الوارد عند بدء التشغيل.",
   "flows.actionInput.copilot.run.start.attachments.hint": "أرفق حتى 10 ملفات مختلفة قابلة للقراءة وغير محمية. تُرسل الصور إلى نموذج الرؤية وتُقرأ الملفات الأخرى عند الحاجة. لا تجمعها مع مصادر محدّدة أو اختصارات التطبيقات أو مساعدة الإعداد أو الإشارات.",

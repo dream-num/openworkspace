@@ -1434,7 +1434,7 @@ export default {
   "flows.actionInput.copilot.run.read.expectedFiles.label": "Tệp dự kiến",
   "flows.actionInput.copilot.run.read.expectedFiles.hint": "Đối chiếu các tệp hiện có thể truy cập với xác nhận đã lưu. Bỏ qua nếu chỉ kiểm tra tiến độ.",
   "flows.actionInput.copilot.run.read.expectedFiles.item.minimumItems.label": "Số mục tối thiểu",
-  "flows.actionInput.copilot.run.read.expectedFiles.item.minimumItems.hint": "Số phần tử trên bảng trắng, trang chiếu có nội dung hoặc bản ghi trong bảng thông minh. Mặc định là 1 cho bảng trắng và bản trình bày. Nhập 0 nếu muốn tạo tệp trống.",
+  "flows.actionInput.copilot.run.read.expectedFiles.item.minimumItems.hint": "Số phần tử trên bảng trắng, trang chiếu có nội dung hoặc bản ghi trong bảng thông minh. Mặc định là 1 cho bảng trắng và bản trình bày. Nhập 0 để chấp nhận tệp trống khi kiểm tra.",
   "flows.actionInput.copilot.run.read.id.hint": "Nhập ID trả về khi bắt đầu chạy.",
   "flows.actionInput.copilot.run.speak.id.hint": "Nhập ID trả về khi bắt đầu chạy.",
   "flows.actionInput.copilot.run.start.attachments.hint": "Đính kèm tối đa 10 tệp khác nhau, đọc được và không được bảo vệ. Ảnh gửi đến mô hình thị giác, tệp khác đọc khi cần. Không dùng cùng nguồn đã chọn, lối tắt ứng dụng, trợ giúp thiết lập hoặc lượt nhắc tên.",
