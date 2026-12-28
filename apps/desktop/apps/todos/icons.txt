@@ -1,2 +1,3 @@
 # Material Symbols this app draws beyond ui/icons/names.txt.
 check_box
+drag_indicator

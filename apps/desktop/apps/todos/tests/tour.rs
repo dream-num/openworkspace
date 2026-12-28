@@ -35,6 +35,14 @@ fn walk(look: &str, language: Language, mark: &str) {
         tour.keys("enter");
         tour.wait(&format!("item {title}"));
     }
+    // The second half of the walk wants a list by its id, and another one to move things to.
+    let id = list_id(&mut tour, &list);
+    let other = format!("Other {mark} {}", now.as_secs());
+    call(&mut tour, "todos.list.create", json!({"title": other}));
+    tour.wait(&format!("list {other}"));
+    arrange(&mut tour, &id);
+    compose(&mut tour, &id);
+    offers(&mut tour, &id, &other);
     tour.click("star Book the venue");
     tour.wait("starred Book the venue");
     tour.click("item Book the venue");
@@ -43,15 +51,15 @@ fn walk(look: &str, language: Language, mark: &str) {
     tour.write("Ask for prices");
     tour.keys("enter");
     tour.wait("step-tick Ask for prices");
-    tour.click("notes");
-    tour.write("Forty people, near the station");
-    tour.click("title");
+    steps(&mut tour, &id);
+    let who = colleague(&mut tour);
+    words(&mut tour, &id, &who);
+    plan(&mut tour, &id);
     tour.click("due");
     tour.pass(std::time::Duration::from_millis(300));
     tour.shot("due");
     tour.keys("escape");
     tour.click("people");
-    let who = colleague(&mut tour);
     tour.write(&who);
     tour.wait(&format!("found {who}"));
     tour.shot("people");
@@ -78,10 +86,7 @@ fn walk(look: &str, language: Language, mark: &str) {
     let to = members.as_array().expect("a list").iter();
     let to = to.clone().find(|one| one["name"] == who.as_str());
     let to = to.expect("the colleague")["userId"].clone();
-    let lists = call(&mut tour, "todos.list.list", json!({}));
-    let mut lists = lists.as_array().expect("a list").iter();
-    let there = lists.find(|one| one["title"] == list.as_str());
-    let new = json!({"title": title, "list": there.expect("the new list")["id"]});
+    let new = json!({"title": title, "list": id});
     let item = call(&mut tour, "todos.item.create", new)["id"].clone();
     let given = json!({"item": item, "to": to});
     call(&mut tour, "todos.item.assign", given);
@@ -95,7 +100,17 @@ fn walk(look: &str, language: Language, mark: &str) {
         tour.click(&format!("view {view}"));
         tour.shot(view);
     }
+    board(&mut tour, &list);
+    mine(&mut tour);
     tour.click(&format!("list {list}"));
+    clear(&mut tour, &id);
+    delete_list(&mut tour, &list);
+    tour.click(&format!("list {other}"));
+    delete_list(&mut tour, &other);
+}
+
+/// The open list goes, by its menu.
+fn delete_list(tour: &mut Tour, list: &str) {
     tour.click("list-menu");
     tour.wait("delete-list");
     tour.shot("list-menu");
@@ -111,6 +126,333 @@ fn call(tour: &mut Tour, id: &str, input: Value) -> Value {
     api.call_value(id, &input)
         .unwrap_or_else(|error| panic!("{id}: {error:?}"))
 }
+fn list_id(tour: &mut Tour, title: &str) -> Value {
+    let lists = call(tour, "todos.list.list", json!({}));
+    let mut lists = lists.as_array().expect("a list").iter();
+    let there = lists.find(|one| one["title"] == title);
+    there.expect("the new list")["id"].clone()
+}
+/// What the server has in a list, in the order of its places.
+fn within(tour: &mut Tour, list: &Value) -> Vec<Value> {
+    let all = call(tour, "todos.item.list", json!({"list": list}));
+    let mut all = all["items"].as_array().expect("to-dos").clone();
+    let place = |item: &Value| item["position"].as_f64().expect("a position");
+    all.sort_by(|one, other| place(one).total_cmp(&place(other)));
+    all
+}
+/// Waits until the server has what `is` asks of a list.
+fn until(tour: &mut Tour, list: &Value, what: &str, is: impl Fn(&[Value]) -> bool) {
+    let until = std::time::Instant::now() + std::time::Duration::from_secs(8);
+    loop {
+        let all = within(tour, list);
+        if is(&all) {
+            return;
+        }
+        assert!(std::time::Instant::now() < until, "{what}: {all:#?}");
+        tour.pass(std::time::Duration::from_millis(100));
+    }
+}
+fn titled<'a>(all: &'a [Value], title: &str) -> &'a Value {
+    let mut all = all.iter();
+    all.find(|one| one["title"] == title)
+        .unwrap_or(&Value::Null)
+}
+
+/// Another order: a row is carried over another by its grip, and goes back with the keyboard.
+fn arrange(tour: &mut Tour, list: &Value) {
+    let (venue, guests) = ("item Book the venue", "item Send the invitations");
+    let first = |tour: &Tour| tour.first("item ").expect("a row");
+    let upper = first(tour);
+    let (from, onto) = match upper == venue {
+        true => (guests, venue),
+        false => (venue, guests),
+    };
+    tour.drag(from, onto, |tour| tour.shot("carried"));
+    let begins = |title: &'static str| {
+        let title = title.trim_start_matches("item ");
+        move |all: &[Value]| all[0]["title"] == title
+    };
+    until(tour, list, "carried up", begins(from));
+    tour.pass(std::time::Duration::from_millis(300));
+    assert_eq!(first(tour), from, "it stands where it was put");
+    // The row that was pressed last has the focus: the detail opens with it, and goes again.
+    tour.click(from);
+    tour.wait("detail");
+    tour.click("close-detail");
+    tour.wait_gone("detail");
+    tour.click(from);
+    tour.keys("alt-down");
+    until(tour, list, "moved down", begins(onto));
+    tour.click("close-detail");
+}
+
+/// A to-do with details and a day, and the line that waits for the next one.
+fn compose(tour: &mut Tour, list: &Value) {
+    tour.click("add");
+    tour.wait("add-details");
+    tour.shot("composer");
+    tour.write("Order the badges");
+    tour.click("add-details");
+    tour.write("Names in two lines");
+    tour.click("due tomorrow");
+    tour.wait("new-due");
+    tour.shot("composed");
+    tour.click("clear-due");
+    tour.click("date-time");
+    tour.wait("new-time");
+    tour.click("new-time");
+    tour.wait("time 01:30");
+    tour.click("time 01:30");
+    tour.wait_gone("time 01:30");
+    tour.shot("composed-time");
+    tour.click("add-save");
+    tour.wait("item Order the badges");
+    tour.wait_gone("add-details");
+    let all = within(tour, list);
+    let made = titled(&all, "Order the badges");
+    assert_eq!(made["notes"], "Names in two lines");
+    let today = tour.update(|_, cx| cx.clock().now().date()).to_string();
+    assert_eq!(
+        made["due"]["date"],
+        today.as_str(),
+        "a time alone is today's"
+    );
+    assert_eq!(made["due"]["time"], "01:30:00");
+    // Finished by mistake: the way back is in what says so.
+    tour.click("tick Order the badges");
+    tour.wait("toast-action");
+    tour.shot("completed-undo");
+    let state = |state: &'static str| {
+        move |all: &[Value]| titled(all, "Order the badges")["state"] == state
+    };
+    until(tour, list, "finished", state("done"));
+    tour.click("toast-action");
+    until(tour, list, "open again", state("open"));
+    tour.wait("tick Order the badges");
+}
+
+/// The menu of a row: a step under it, and another list.
+fn offers(tour: &mut Tour, list: &Value, other: &str) {
+    let menu = "options Order the badges";
+    tour.hover("item Order the badges");
+    tour.click(menu);
+    let step = tour.wait("add-step");
+    tour.shot("row-menu");
+    tour.click("add-step");
+    tour.wait("new-step");
+    tour.write("Ask for the logo");
+    tour.shot("new-step");
+    tour.keys("enter");
+    tour.wait("item Ask for the logo");
+    // The lists hang on the line under the first one.
+    tour.hover("item Order the badges");
+    tour.click(menu);
+    tour.wait("add-step");
+    let moves = step.center() + gpui::point(gpui::px(0.), step.size.height + gpui::px(4.));
+    tour.hover_at(moves);
+    let to = format!("to {other}");
+    tour.wait(&to);
+    tour.shot("move-to-list");
+    tour.click(&to);
+    tour.wait_gone("item Order the badges");
+    until(tour, list, "moved away", |all| {
+        titled(all, "Order the badges").is_null()
+    });
+}
+
+/// The steps in the detail: the day on the line, the order, and one that becomes a to-do of its own.
+fn steps(tour: &mut Tour, list: &Value) {
+    for title in ["Visit the hall", "Pay the deposit"] {
+        tour.click("add-step");
+        tour.write(title);
+        tour.keys("enter");
+        tour.wait(&format!("step {title}"));
+    }
+    tour.hover("step Visit the hall");
+    tour.click("step-due Visit the hall");
+    tour.pass(std::time::Duration::from_millis(400));
+    tour.shot("step-calendar");
+    // The calendar keeps clear of the window's edge: the day is one in its third week.
+    let field = tour.wait("step-due Visit the hall").center();
+    tour.click_at(gpui::point(gpui::px(1135.), field.y + gpui::px(154.)));
+    until(tour, list, "a day for the step", |all| {
+        titled(all, "Visit the hall")["due"]["date"].is_string()
+    });
+    tour.hover("step Pay the deposit");
+    tour.click("step-menu Pay the deposit");
+    tour.wait("step-up");
+    tour.shot("step-menu");
+    tour.click("step-up");
+    until(tour, list, "a step moved up", |all| {
+        let place = |title| titled(all, title)["position"].as_f64();
+        place("Pay the deposit") < place("Visit the hall")
+    });
+    tour.pass(std::time::Duration::from_millis(300));
+    tour.shot("step-days");
+    for title in ["Pay the deposit", "Visit the hall"] {
+        tour.hover(&format!("step {title}"));
+        tour.click(&format!("step-menu {title}"));
+        tour.wait("make-task");
+        tour.click("make-task");
+        tour.wait_gone(&format!("step {title}"));
+        tour.wait(&format!("item {title}"));
+    }
+    for title in ["Pay the deposit", "Visit the hall"] {
+        let all = within(tour, list);
+        let one = titled(&all, title);
+        assert!(one["parent"].is_null(), "{one}");
+        call(tour, "todos.item.delete", json!({"item": one["id"]}));
+        tour.wait_gone(&format!("item {title}"));
+    }
+}
+
+/// What is written about it: somebody named with @ belongs to it, until Undo, and a file that is linked has a line.
+fn words(tour: &mut Tour, list: &Value, who: &str) {
+    let files = call(tour, "drive.file.list", json!({}));
+    let mut files = files.as_array().expect("files").iter();
+    let file =
+        files.find(|one| !["folder", "project"].contains(&one["kind"].as_str().unwrap_or("")));
+    let file = file.expect("a file of the demo").clone();
+    let (id, name) = (file["id"].as_str().unwrap(), file["name"].as_str().unwrap());
+    let link = tour.update(|_, cx| ows_ui::share::link(id, cx));
+    tour.click("notes");
+    tour.write(&format!("Forty people, near the station. {link} "));
+    tour.wait(&format!("open-file {name}"));
+    let begins: String = who.chars().take(3).collect();
+    tour.write(&format!("Ask @{begins}"));
+    tour.wait(&format!("mention {who}"));
+    assert!(tour.sees(&format!("open-file {name}")));
+    tour.shot("mention");
+    tour.keys("enter");
+    tour.wait_gone(&format!("mention {who}"));
+    tour.click("title");
+    let named = |all: &[Value]| {
+        let one = titled(all, "Book the venue");
+        one["related"][0]["name"] == who
+    };
+    until(tour, list, "named", named);
+    tour.wait(&format!("chosen {who}"));
+    tour.wait("toast-action");
+    tour.shot("named");
+    tour.click("toast-action");
+    until(tour, list, "not named after all", |all| {
+        titled(all, "Book the venue")["related"] == json!([])
+    });
+    tour.wait_gone(&format!("chosen {who}"));
+    let notes = within(tour, list);
+    let notes = titled(&notes, "Book the venue")["notes"].clone();
+    assert!(notes.as_str().unwrap().ends_with(who), "{notes}");
+}
+
+/// A time over two days that does not count as taken.
+fn plan(tour: &mut Tour, list: &Value) {
+    tour.some_day("plan");
+    tour.wait("plan-until");
+    tour.wait("show-as");
+    tour.click("show-as");
+    tour.wait("show-free");
+    tour.click("show-free");
+    until(tour, list, "free", |all| {
+        titled(all, "Book the venue")["busy"] == false
+    });
+    // An end before the start is refused, and what was planned stays.
+    tour.click("plan-end");
+    tour.scroll("time 10:30", -2000.);
+    tour.wait("time 01:00");
+    tour.click("time 01:00");
+    tour.wait("toast");
+    tour.shot("time-error");
+    let block = |tour: &mut Tour| {
+        let all = within(tour, list);
+        titled(&all, "Book the venue")["planned"].clone()
+    };
+    let planned = block(tour);
+    assert!(
+        planned["end"].as_str().unwrap().contains("T10:00"),
+        "{planned}"
+    );
+    let first: jiff::civil::Date = planned["start"].as_str().unwrap()[..10].parse().unwrap();
+    let last = first.saturating_add(jiff::Span::new().days(2));
+    let item = titled(&within(tour, list), "Book the venue")["id"].clone();
+    let zone = planned["timeZone"].clone();
+    let over = json!({"item": item, "start": format!("{first}T14:00"), "end": format!("{last}T12:00"), "timeZone": zone});
+    call(tour, "todos.item.schedule", over);
+    tour.pass(std::time::Duration::from_millis(600));
+    tour.shot("several-days");
+}
+
+/// All lists side by side, one of them left out, and the same in a narrow window.
+fn board(tour: &mut Tour, list: &str) {
+    tour.click("view all");
+    let card = format!("card {list}");
+    tour.wait(&format!("hide {list}"));
+    tour.pass(std::time::Duration::from_millis(300));
+    tour.shot("board");
+    tour.click(&format!("hide {list}"));
+    tour.wait_gone(&card);
+    tour.click(&format!("unhide {list}"));
+    tour.wait(&card);
+    tour.resize(620., 760.);
+    tour.pass(std::time::Duration::from_millis(400));
+    tour.shot("board-narrow");
+    tour.resize(1280., 800.);
+    tour.wait(&card);
+}
+
+/// The person's own list has what is theirs in the lists of projects and spaces, and counts it.
+fn mine(tour: &mut Tour) {
+    let me = tour.update(|_, cx| Workspace::of(cx).me.user.id.clone());
+    let own = format!("primary:{me}");
+    let all = call(tour, "todos.item.list", json!({}));
+    let all = all["items"].as_array().expect("to-dos").clone();
+    let theirs = |one: &&Value| {
+        let list = one["list"].as_str().unwrap_or_default();
+        let shared = list.starts_with("project:") || list.starts_with("space:");
+        let mine = one["owner"]["id"] == me.as_str() || one["following"] == true;
+        one["parent"].is_null() && one["state"] == "open" && (list == own || shared && mine)
+    };
+    let open: Vec<_> = all.iter().filter(theirs).collect();
+    let elsewhere = open.iter().find(|one| one["list"] != own.as_str());
+    let title = elsewhere.expect("one in a project")["title"]
+        .as_str()
+        .unwrap();
+    // The list has its name in the language of the walk.
+    let name = tour.update(|_, cx| ows_ui::Words::text(cx, "todos.mine").to_string());
+    tour.wait(&format!("left {name} {}", open.len()));
+    tour.click("list My tasks");
+    tour.pass(std::time::Duration::from_millis(300));
+    tour.shot("mine");
+    tour.bring(&format!("item {title}"));
+}
+/// Another order for the eye alone, and what is finished goes at once, after a question.
+fn clear(tour: &mut Tour, list: &Value) {
+    tour.click("list-menu");
+    tour.wait("sort title");
+    tour.click("sort title");
+    tour.pass(std::time::Duration::from_millis(300));
+    let first = tour.first("item ").expect("a row");
+    assert_eq!(first, "item Book the venue");
+    tour.click("list-menu");
+    tour.wait("sort order");
+    tour.shot("sorted");
+    tour.click("sort order");
+    tour.click("tick Send the invitations");
+    until(tour, list, "finished", |all| {
+        titled(all, "Send the invitations")["state"] == "done"
+    });
+    tour.wait("done");
+    tour.click("list-menu");
+    tour.wait("delete-completed");
+    tour.click("delete-completed");
+    tour.wait("confirm");
+    tour.shot("delete-completed");
+    tour.click("confirm");
+    until(tour, list, "deleted", |all| {
+        titled(all, "Send the invitations").is_null()
+    });
+    tour.wait_gone("done");
+}
+
 fn go(tour: &mut Tour, link: &str) {
     let route = Route::of([link]);
     tour.update(|window, cx| open(route, window, cx));

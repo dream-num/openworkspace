@@ -4,7 +4,9 @@
 
 use super::Detail;
 use crate::rules::{MEETING, PLAN};
-use gpui::{Context, Div, Window, div, prelude::*, px};
+use gpui::{
+    App, ClipboardItem, Context, Div, IntoElement, SharedString, Window, div, prelude::*, px,
+};
 use gpui_component::{Disableable, button::ButtonVariants, input::TextareaState};
 use jiff::Timestamp;
 use ows_api::{
@@ -19,9 +21,13 @@ use ows_api::{
 };
 use ows_ui::{
     Calls, MEDIUM, Named, Paints, Route, When, Words, Workspace, open,
-    parts::{Ask, Waits, Worded, column, quiet, row, small_button, symbol},
+    parts::{Ask, Waits, Worded, column, icon_button, quiet, row, small_button, symbol, toast},
     people::{Face, agent},
 };
+use std::time::Duration;
+
+/// How often the detail looks how far a draft is, as the page does.
+const AGAIN: Duration = Duration::from_secs(3);
 
 /// What a rule offers for the to-do, once the person asked.
 pub(super) enum Offer {
@@ -127,6 +133,40 @@ impl Detail {
             rule: Some(rule),
         };
         self.by_rule::<RulesUndo>(input, window, cx);
+    }
+
+    /// Looks again every few seconds while the agent has the draft. A worker that stopped, or an act that waits for
+    /// somebody's yes, changes how far it is before the to-do says so in an event.
+    pub(super) fn watch_draft(&mut self, cx: &mut Context<Self>) {
+        let work = self.item.agent_work.as_ref();
+        let works = work.is_some_and(|work| matches!(work.state.as_str(), "queued" | "working"));
+        if !works {
+            self.watch = None;
+        } else if self.watch.is_none() {
+            self.watch = Some(cx.spawn(async move |this, cx| {
+                loop {
+                    cx.background_executor().timer(AGAIN).await;
+                    if this.update(cx, Self::look_again).is_err() {
+                        return;
+                    }
+                }
+            }));
+        }
+    }
+    fn look_again(&mut self, cx: &mut Context<Self>) {
+        let input = ItemGetInput {
+            item: self.item.id.clone(),
+            time_zone: self.zone(cx),
+        };
+        cx.call::<ItemGet>(input, |this, answer, cx| {
+            // One that was read before a change made here says what was.
+            if let Ok(item) = answer
+                && item.version >= this.item.version
+            {
+                this.take(item, cx);
+                cx.notify();
+            }
+        });
     }
 
     /// Asks the person's own agent for a draft, or for a change to the one it made.
@@ -385,6 +425,23 @@ impl Detail {
                 .on_click(move |_, window, cx| open(Route::of(["file", &file]), window, cx))
                 .named("open-draft")
         });
+        // What comes after a draft that was accepted: it is sent as it is, or somebody else says yes to it first.
+        let report = work.accepted_link.as_ref().zip(work.file.as_ref());
+        let report = report.zip(work.accepted_digest.as_ref());
+        let report = report.filter(|_| Workspace::of(cx).has("automation"));
+        let send = report.map(|((_, file), version)| {
+            let to = Route::of(["flows", "report", file, version]);
+            next("propose", "send", "todos.propose", to, cx)
+        });
+        let approval = work.request.as_ref().map(|request| {
+            let to = Route::of(["requests", request]);
+            next("approval", "assignment", "todos.approval", to, cx)
+        });
+        let link = work.accepted_link.as_ref().map(|link| {
+            let address = Workspace::of(cx).api.address();
+            let link = format!("{address}/{}", link.trim_start_matches('/'));
+            draw_link(link.into(), cx)
+        });
         let review = (work.state == "in_review").then(|| {
             row()
                 .gap(px(8.))
@@ -417,28 +474,64 @@ impl Detail {
                 )
                 .children(work.error.clone().map(|error| quiet(error, cx)))
                 .children(file.map(|file| row().child(file)))
+                .children(send)
+                .children(approval)
+                .children(link)
                 .children(review),
         )
     }
 }
 
+/// A line that leads to the next step.
+fn next(
+    name: &'static str,
+    icon: &str,
+    text: &str,
+    to: Route,
+    cx: &App,
+) -> impl IntoElement + use<> {
+    row().child(
+        small_button(name)
+            .icon(symbol(icon).min_size(px(16.)))
+            .worded(cx.text(text))
+            .on_click(move |_, window, cx| open(to.clone(), window, cx))
+            .named(name),
+    )
+}
+/// The address of the report as it was accepted, for a message or a letter.
+fn draw_link(link: SharedString, cx: &App) -> Div {
+    let paint = cx.paint();
+    let label = cx.text("todos.acceptedLink");
+    let copied = link.clone();
+    let copy = icon_button("copy-link", "content_copy", cx.text("ui.share.copyLink"))
+        .on_click(move |_, window, cx| {
+            cx.write_to_clipboard(ClipboardItem::new_string(copied.to_string()));
+            toast(cx.text("ui.share.linkCopied"), window, cx);
+        })
+        .named("copy-link");
+    let address = div().flex_1().min_w_0().truncate();
+    column().gap(px(4.)).child(quiet(label, cx)).child(
+        row()
+            .relative()
+            .h(px(32.))
+            .pl(px(8.))
+            .pr(px(2.))
+            .gap(px(4.))
+            .rounded(px(6.))
+            .border_1()
+            .border_color(paint.outline_variant)
+            .bg(paint.surface)
+            .text_size(px(13.))
+            .child(address.child(ows_ui::cut::cut(link)))
+            .child(copy)
+            .named("accepted-link"),
+    )
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    fn item(what: serde_json::Value) -> Item {
-        let mut whole = serde_json::json!({
-            "id": "one", "list": "mine", "owner": {"id": "me"}, "title": "Prepare the launch notes", "state": "open",
-            "due": {"date": "2026-12-25"}, "overdue": false, "busy": false, "starred": false, "position": 1,
-            "steps": {"total": 0, "done": 0}, "related": [], "membersCanEdit": false,
-            "createdBy": {"kind": "person", "id": "me"}, "version": 1, "access": "manage",
-            "createdAt": "2026-12-24T00:00:00.000Z", "updatedAt": "2026-12-24T00:00:00.000Z",
-        });
-        for (name, value) in what.as_object().expect("an object") {
-            whole[name] = value.clone();
-        }
-        serde_json::from_value(whole).expect("a to-do")
-    }
+    use crate::filter::tests::item;
 
     /// As `taskRuleFor` of the page.
     #[test]

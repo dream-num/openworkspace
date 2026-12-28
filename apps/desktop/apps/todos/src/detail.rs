@@ -2,19 +2,24 @@
 
 mod assistant;
 mod draw;
+mod links;
+mod names;
+mod steps;
 
 use crate::filter::here;
 use assistant::Offer;
-use gpui::{App, AppContext, Context, Entity, EventEmitter, ScrollHandle, Subscription, Window};
+pub(crate) use draw::time;
+use gpui::{
+    App, AppContext, Context, Entity, EventEmitter, ScrollHandle, Subscription, Task, Window,
+};
 use gpui_component::{
     calendar::Date as Picked,
     date_picker::{DatePickerEvent, DatePickerState},
     input::{InputEvent, InputState, TextareaState},
 };
-use jiff::{
-    SignedDuration,
-    civil::{Date, DateTime, Time, Weekday},
-};
+use jiff::civil::{Date, DateTime, Time, Weekday};
+use links::Linked;
+use names::Offers;
 use ows_api::copilot::agent_get::Agent;
 use ows_api::todos::{
     ItemAssign, ItemAssignInput, ItemCreate, ItemCreateInput, ItemDelete, ItemDeleteInput,
@@ -23,9 +28,11 @@ use ows_api::todos::{
 };
 use ows_ui::{
     Answer, Calls, Route, When, Words, Workspace,
-    parts::{confirm, toast, toast_problem},
+    parts::{confirm, toast, toast_note, toast_problem},
     pick::{Chosen, People, Someone},
 };
+use std::collections::BTreeMap;
+use steps::StepDay;
 
 /// What the list has to know.
 pub enum Changed {
@@ -45,13 +52,27 @@ pub struct Detail {
     notes: Entity<TextareaState>,
     step: Entity<InputState>,
     due: Entity<DatePickerState>,
+    /// The first and the last day that is planned for it.
     planned: Entity<DatePickerState>,
+    until: Entity<DatePickerState>,
+    /// Its dates were changed elsewhere, and their fields do not say so yet.
+    dates_moved: bool,
+    /// The day each step is due.
+    days: BTreeMap<String, StepDay>,
     related: Entity<People>,
     assignee: Entity<People>,
     agent: Option<Agent>,
     offer: Option<Offer>,
     /// Whether a rule changes the to-do now.
     busy: bool,
+    /// Looks again while the agent works on a draft.
+    watch: Option<Task<()>>,
+    /// Who is offered while a name is written in the details, the turn of the question for them, and who was named there
+    /// since they were saved.
+    offers: Option<Offers>,
+    asked: usize,
+    named: Vec<Someone>,
+    linked: Linked,
     scroll: ScrollHandle,
     _subscriptions: Vec<Subscription>,
 }
@@ -59,6 +80,21 @@ impl EventEmitter<Changed> for Detail {}
 
 fn day(text: &str) -> Option<Date> {
     text.get(..10)?.parse().ok()
+}
+fn people_of(item: &Item) -> Vec<Someone> {
+    let related = item.related.iter();
+    let related = related.map(|one| Someone::person(&one.id, one.name.clone().unwrap_or_default()));
+    related.collect()
+}
+/// What was planned, begun on another day: as many days, at the same times. An hour in the morning where nothing was.
+fn moved(block: Option<(DateTime, DateTime)>, to: Date) -> (DateTime, DateTime) {
+    let nine = to.at(9, 0, 0, 0);
+    let (start, end) = block.unwrap_or((nine, to.at(10, 0, 0, 0)));
+    let days = end.date() - start.date();
+    (
+        to.to_datetime(start.time()),
+        to.saturating_add(days).to_datetime(end.time()),
+    )
 }
 
 impl Detail {
@@ -91,17 +127,13 @@ impl Detail {
         let step = cx.new(|cx| InputState::new(window, cx).placeholder(say_step));
         let due = ows_ui::pick::date_field(None, window, cx);
         let planned = ows_ui::pick::date_field(None, window, cx);
+        let until = ows_ui::pick::date_field(None, window, cx);
         let mine = Workspace::of(cx).me.user.id.clone();
-        let related: Vec<_> = item
-            .related
-            .iter()
-            .map(|one| Someone::person(&one.id, one.name.clone().unwrap_or_default()))
-            .collect();
         let without = [mine];
         let related = cx.new(|cx| {
             People::new(say_people, window, cx)
                 .without(without.clone())
-                .having(related)
+                .having(people_of(&item))
         });
         let assignee = cx.new(|cx| People::new(say_assign, window, cx).without(without).one());
         let subscriptions = vec![
@@ -110,10 +142,16 @@ impl Detail {
                     this.save_title(window, cx);
                 }
             }),
-            cx.subscribe_in(&notes, window, |this, _, event, window, cx| {
-                if matches!(event, InputEvent::Blur) {
+            cx.subscribe_in(&notes, window, |this, _, event, window, cx| match event {
+                InputEvent::Change => {
+                    this.offer_names(window, cx);
+                    this.read_links(cx);
+                }
+                InputEvent::Blur => {
+                    this.end_offer(cx);
                     this.save_notes(window, cx);
                 }
+                _ => {}
             }),
             cx.subscribe_in(&step, window, |this, _, event, window, cx| {
                 if matches!(event, InputEvent::PressEnter { .. }) {
@@ -133,6 +171,17 @@ impl Detail {
                 let date = value.start().map(|start| start.date());
                 if date != this.block(cx).map(|(start, _)| start.date()) {
                     this.plan_day(date, window, cx);
+                }
+            }),
+            cx.subscribe_in(&until, window, |this, _, event, window, cx| {
+                let DatePickerEvent::Change(value) = event;
+                let date = value.start().map(|start| start.date());
+                if let Some((start, end)) = this.block(cx)
+                    && date != Some(end.date())
+                {
+                    // Without a last day it ends on its first.
+                    let last = date.unwrap_or(start.date());
+                    this.plan(start, last.to_datetime(end.time()), window, cx);
                 }
             }),
             cx.subscribe_in(&related, window, |this, people, _: &Chosen, window, cx| {
@@ -158,32 +207,51 @@ impl Detail {
             step,
             due,
             planned,
+            until,
+            dates_moved: false,
+            days: BTreeMap::new(),
             related,
             assignee,
             agent: None,
             offer: None,
             busy: false,
+            watch: None,
+            offers: None,
+            asked: 0,
+            named: vec![],
+            linked: Linked::default(),
             scroll: ScrollHandle::new(),
             _subscriptions: subscriptions,
         };
         this.show_dates(window, cx);
         this.meet_agent(cx);
+        this.watch_draft(cx);
+        this.read_links(cx);
         this
     }
 
     /// Takes the to-do as it is now. What the person is writing stays.
     pub fn fresh(&mut self, item: Item, steps: Vec<Item>, cx: &mut Context<Self>) {
-        self.take(item);
+        self.dates_moved |= self.item.due != item.due || self.item.planned != item.planned;
+        self.take(item, cx);
         self.steps = steps;
         cx.notify();
     }
 
-    /// What a rule offered was for the to-do as it was.
-    fn take(&mut self, item: Item) {
+    fn take(&mut self, item: Item, cx: &mut Context<Self>) {
+        // What a rule offered was for the to-do as it was.
         if item.version != self.item.version {
             self.offer = None;
         }
+        // Somebody may have been named in the details, or taken out again.
+        let related = people_of(&item);
+        self.related.update(cx, |field, cx| {
+            if field.ids() != related.iter().map(|one| one.id.clone()).collect::<Vec<_>>() {
+                field.set(related, cx);
+            }
+        });
         self.item = item;
+        self.watch_draft(cx);
     }
 
     fn due_date(&self) -> Option<Date> {
@@ -200,8 +268,15 @@ impl Detail {
     }
     fn show_dates(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let due = Picked::Single(self.due_date());
-        let planned = Picked::Single(self.block(cx).map(|(start, _)| start.date()));
-        for (field, date) in [(&self.due, due), (&self.planned, planned)] {
+        let block = self.block(cx);
+        let planned = Picked::Single(block.map(|(start, _)| start.date()));
+        let until = Picked::Single(block.map(|(_, end)| end.date()));
+        let fields = [
+            (&self.due, due),
+            (&self.planned, planned),
+            (&self.until, until),
+        ];
+        for (field, date) in fields {
             // Setting a date closes the calendar, which the person may have open.
             if field.read(cx).date() != date {
                 field.update(cx, |field, cx| field.set_date(date, window, cx));
@@ -237,7 +312,7 @@ impl Detail {
     ) {
         match answer {
             Ok(item) => {
-                self.take(item);
+                self.take(item, cx);
                 if let Some(said) = said {
                     toast(cx.text(said), window, cx);
                 }
@@ -265,9 +340,12 @@ impl Detail {
     }
     fn save_notes(&mut self, window: &Window, cx: &mut Context<Self>) {
         let notes = self.notes.read(cx).value().trim().to_owned();
-        if notes != self.item.notes.clone().unwrap_or_default() && self.may_edit() {
+        let related = self.with_named(&notes);
+        let same = notes == self.item.notes.clone().unwrap_or_default();
+        if (!same || related.is_some()) && self.may_edit() {
             let changes = ItemUpdateInput {
                 notes: Some(notes),
+                related,
                 ..self.changes()
             };
             self.update(changes, window, cx);
@@ -308,20 +386,18 @@ impl Detail {
                 this.took(answer, None, window, cx);
             });
         };
-        let (start, end) = self
-            .block(cx)
-            .map(|(start, end)| (start.time(), end.time()))
-            .unwrap_or((Time::constant(9, 0, 0, 0), Time::constant(10, 0, 0, 0)));
-        self.plan(date.to_datetime(start), date.to_datetime(end), window, cx);
+        let (start, end) = moved(self.block(cx), date);
+        self.plan(start, end, window, cx);
     }
     fn plan(&mut self, start: DateTime, end: DateTime, window: &Window, cx: &mut Context<Self>) {
-        let end = if end > start {
-            end
-        } else {
-            start
-                .checked_add(SignedDuration::from_hours(1))
-                .unwrap_or(end)
-        };
+        if end <= start {
+            // The fields say again what is planned.
+            return cx.defer_in(window, |this, window, cx| {
+                toast_note(cx.text("todos.timeError"), window, cx);
+                this.show_dates(window, cx);
+                cx.notify();
+            });
+        }
         let input = ItemScheduleInput {
             item: self.item.id.clone(),
             expected_version: Some(self.item.version),
@@ -488,5 +564,21 @@ impl Detail {
         cx.call_in::<ItemFollow>(window, input, |this, answer, window, cx| {
             this.took(answer, None, window, cx);
         });
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use jiff::civil::date;
+
+    #[test]
+    fn a_plan_moves_with_all_its_days() {
+        let to = date(2026, 12, 30);
+        assert_eq!(moved(None, to), (to.at(9, 0, 0, 0), to.at(10, 0, 0, 0)));
+        let (start, end) = (date(2026, 12, 28), date(2026, 12, 29));
+        let block = Some((start.at(14, 0, 0, 0), end.at(12, 0, 0, 0)));
+        let then = (to.at(14, 0, 0, 0), date(2026, 12, 31).at(12, 0, 0, 0));
+        assert_eq!(moved(block, to), then);
     }
 }

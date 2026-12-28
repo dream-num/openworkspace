@@ -1,40 +1,46 @@
 //! To-dos: the person's lists and views on the left, the to-dos of the one that is open, and the open to-do's details
 //! beside them. The page's app is `modules/calendar/client/Tasks.tsx`; the to-dos are the module `todos`.
 
+mod board;
+mod composer;
 mod desk;
 mod detail;
 mod filter;
+mod menus;
+mod order;
 mod rows;
 mod rules;
 
+use composer::{Composer, New, Wrote};
 use detail::{Changed, Detail};
-use filter::{VIEWS, day_of, is_shown};
+use filter::{VIEWS, is_in, is_shown, list_name};
 use gpui::{
-    App, AppContext, Context, Div, Entity, IntoElement, Render, SharedString, Subscription, Window,
-    div, prelude::*, px,
+    App, AppContext, Context, Div, Entity, IntoElement, Render, Role, SharedString, Stateful,
+    Subscription, Window, div, prelude::*, px,
 };
-use gpui_component::{
-    input::{InputEvent, InputState},
-    menu::DropdownMenu,
-    scroll::ScrollableElement,
-};
+use gpui_component::{input::InputState, scroll::ScrollableElement};
+use menus::NewStep;
+use order::Kept;
+use ows_api::notifications::mention_pending::Mention;
 use ows_api::todos::{
-    ItemComplete, ItemCompleteInput, ItemCreate, ItemCreateInput, ItemList, ItemListInput,
-    ItemReopen, ItemReopenInput, ItemUpdate, ItemUpdateInput, ListCreate, ListCreateInput,
-    ListDelete, ListDeleteInput, ListList, ListListInput, ListUpdate, ListUpdateInput,
-    item_list::Item, list_list::List,
+    ItemComplete, ItemCompleteInput, ItemCreate, ItemCreateInput, ItemGet, ItemGetInput, ItemList,
+    ItemListInput, ItemReopen, ItemReopenInput, ItemUpdate, ItemUpdateInput, ListCreate,
+    ListCreateInput, ListDelete, ListDeleteInput, ListList, ListListInput, ListUpdate,
+    ListUpdateInput, item_list::Item, list_list::List,
 };
 use ows_ui::{
-    Calls, Entry, Loaded, Named, Page, Route, When, Words, Workspace,
+    Calls, Entry, Loaded, Named, Page, Paints, Route, When, Words, Workspace,
     lists::Lists,
+    mention::Notice,
     page,
     pane::{Pane, Room},
     parts::{
-        Ask, button, column, confirm, count, heading, icon_button, main_head, menu_item, row, side,
-        side_button, side_head, side_row, side_section, symbol, toast, toast_problem,
+        Ask, button, column, confirm, count, heading, main_head, row, side, side_button, side_head,
+        side_row, side_section, symbol, toast, toast_problem, toast_with,
     },
 };
 use rules::Rules;
+use std::collections::BTreeSet;
 
 pub fn entry() -> Entry {
     ows_ui::texts::add(
@@ -58,63 +64,110 @@ enum Place {
     View(&'static str),
     List(String),
 }
+impl Place {
+    /// What is kept of it goes by this name.
+    fn key(&self) -> String {
+        match self {
+            Place::View(view) => format!("view:{view}"),
+            Place::List(id) => id.clone(),
+        }
+    }
+}
 
 pub struct Todos {
     lists: Loaded<Vec<List>>,
     items: Loaded<Vec<Item>>,
     place: Place,
-    composer: Entity<InputState>,
+    composer: Entity<Composer>,
+    /// The list of the board that is written into.
+    adding: Option<String>,
+    /// The step that is written under a row.
+    step: Option<NewStep>,
     open: Option<(String, Entity<Detail>)>,
     /// The person's lists and the details are each as wide as they draw them.
     lists_at: Lists,
     detail_at: Pane,
     /// A to-do a link names, opened once the to-dos are read.
     wanted: Option<String>,
-    done_shown: bool,
+    /// The places that show what is done.
+    done_shown: BTreeSet<String>,
+    /// Which lists the board leaves out, and the order of each.
+    kept: Kept,
+    /// How much room the list has, as it was measured for this drawing.
+    room: f32,
     rules: Entity<Rules>,
-    /// Raised by each change made here. An answer that was asked for before it is out of date, and another follows.
+    /// Says who will be told that they were named in a to-do, with Undo.
+    _mentions: Entity<Notice>,
+    /// Raised by each change made here and by each question. An answer that was asked for before it is out of date, and
+    /// another follows.
     turn: usize,
-    _subscriptions: Vec<Subscription>,
+    _detail: Option<Subscription>,
+    _heard: [Subscription; 2],
 }
 
 impl Todos {
     fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
-        let placeholder = cx.text("todos.add");
-        let composer = cx.new(|cx| InputState::new(window, cx).placeholder(placeholder));
-        let entered = cx.subscribe_in(&composer, window, |this, _, event, window, cx| {
-            if let InputEvent::PressEnter { .. } = event {
-                this.add(window, cx);
-            }
+        let composer = cx.new(|cx| Composer::new(window, cx));
+        let wrote = cx.subscribe_in(
+            &composer,
+            window,
+            |this, _, event, window, cx| match event {
+                Wrote::Add(new) => this.add(new, window, cx),
+                Wrote::Closed => {
+                    this.adding = None;
+                    cx.notify();
+                }
+            },
+        );
+        // Who belongs to a project or a space, and what they may there, says what is shown of its list.
+        let changed = cx.follow(
+            &["todos.", "projects.project.", "authorization.access."],
+            Self::read,
+        );
+        let here = cx.weak_entity();
+        let mentions = cx.new(|cx| {
+            Notice::new("todos", window, cx).on_undone(move |undone, window, cx| {
+                let _ = here.update(cx, |this, cx| this.unname(undone, window, cx));
+            })
         });
-        let changed = cx.follow(&["todos."], Self::read);
         let mut this = Self {
             lists: Loaded::Waiting,
             items: Loaded::Waiting,
             place: Place::View("all"),
             composer,
+            adding: None,
+            step: None,
             open: None,
             lists_at: Lists::kept("todos", 0., cx),
             detail_at: Pane::kept("todos", Room::DETAILS, cx),
             wanted: None,
-            done_shown: false,
+            done_shown: BTreeSet::new(),
+            kept: Kept::read(cx),
+            room: 0.,
             rules: cx.new(Rules::new),
+            _mentions: mentions,
             turn: 0,
-            _subscriptions: vec![entered, changed],
+            _detail: None,
+            _heard: [wrote, changed],
         };
         this.read(cx);
         this
     }
 
     fn read(&mut self, cx: &mut Context<Self>) {
-        cx.read::<ListList>("", ListListInput {}, |this, lists, _| {
-            this.lists.take(lists)
+        // Two may be on their way at once, and the older one may come last.
+        self.turn += 1;
+        let turn = self.turn;
+        cx.read::<ListList>("", ListListInput {}, move |this, lists, _| {
+            if this.turn == turn {
+                this.lists.take(lists);
+            }
         });
         let zone = cx.clock().zone.iana_name().map(str::to_owned);
         let input = ItemListInput {
             time_zone: zone,
             ..Default::default()
         };
-        let turn = self.turn;
         cx.read::<ItemList>("", input, move |this, answer, cx| {
             if this.turn != turn {
                 return;
@@ -152,54 +205,57 @@ impl Todos {
     fn list(&self, id: &str) -> Option<&List> {
         self.lists.ready()?.iter().find(|list| list.id == id)
     }
-    fn list_name(&self, list: &List, cx: &App) -> SharedString {
-        if list.primary && list.owner.id == Workspace::of(cx).me.user.id {
-            cx.text("todos.mine")
-        } else {
-            list.title.clone().into()
-        }
-    }
     fn how_many(&self, view: &str, cx: &App) -> usize {
         let count = |item: &&Item| is_shown(item, view, cx) && item.parent.is_none();
         self.all().iter().filter(count).count()
     }
 
-    /// The to-dos of what is open: those to do, and those that are done.
-    fn shown(&self, cx: &App) -> (Vec<&Item>, Vec<&Item>) {
-        let fits = |item: &&Item| match &self.place {
+    /// The to-dos of a place: those to do, and those that are done.
+    fn in_place(&self, place: &Place, cx: &App) -> (Vec<&Item>, Vec<&Item>) {
+        let me = &Workspace::of(cx).me.user.id;
+        let list = match place {
+            Place::List(id) => self.list(id),
+            Place::View(_) => None,
+        };
+        let fits = |item: &&Item| match place {
             Place::View(view) => is_shown(item, view, cx),
-            Place::List(list) => {
-                item.list == *list && matches!(item.state.as_str(), "open" | "done")
+            Place::List(id) => {
+                let here = list.map_or(item.list == *id, |list| is_in(item, list, me));
+                here && matches!(item.state.as_str(), "open" | "done")
             }
         };
         let whole: Vec<_> = self.all().iter().filter(fits).collect();
         // A step stands under its to-do, and alone only where its to-do is not shown.
         let alone = |item: &&&Item| match &item.parent {
             None => true,
-            Some(parent) => !whole.iter().any(|other| other.id == *parent),
+            Some(parent) => list.is_none() && !whole.iter().any(|other| other.id == *parent),
         };
         let (mut open, mut done): (Vec<_>, Vec<_>) = whole
             .iter()
             .filter(alone)
             .copied()
             .partition(|item| item.state != "done");
-        if matches!(self.place, Place::List(_)) {
-            open.sort_by(|a, b| a.position.total_cmp(&b.position));
-        } else {
-            let day = |item: &Item| day_of(item).unwrap_or_else(|| "9999".into());
-            open.sort_by(|a, b| {
-                (day(a), a.position)
-                    .partial_cmp(&(day(b), b.position))
-                    .unwrap_or(std::cmp::Ordering::Equal)
-            });
-        }
+        let own = list.filter(|list| list.primary);
+        order::sort(
+            &mut open,
+            self.sort_of(place),
+            own.map(|list| list.id.as_str()),
+        );
         done.sort_by(|a, b| b.completed_at.cmp(&a.completed_at));
         (open, done)
+    }
+    /// How many to-dos a list has that are not done.
+    fn left(&self, list: &List, cx: &App) -> usize {
+        let me = &Workspace::of(cx).me.user.id;
+        let left =
+            |item: &&Item| item.parent.is_none() && item.state == "open" && is_in(item, list, me);
+        self.all().iter().filter(left).count()
     }
 
     fn show(&mut self, place: Place, cx: &mut Context<Self>) {
         self.place = place;
         self.open = None;
+        self.adding = None;
         cx.notify();
     }
 
@@ -211,8 +267,7 @@ impl Todos {
         let steps = self.steps(id);
         let lists = self.lists.ready().cloned().unwrap_or_default();
         let detail = cx.new(|cx| Detail::new(item, steps, lists, window, cx));
-        self._subscriptions.truncate(2);
-        self._subscriptions.push(
+        self._detail = Some(
             cx.subscribe_in(&detail, window, |this, _, event, window, cx| match event {
                 Changed::Saved => this.read(cx),
                 Changed::Closed => {
@@ -227,20 +282,22 @@ impl Todos {
         cx.notify();
     }
 
-    fn add(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let title = self.composer.read(cx).value().trim().to_owned();
-        if title.is_empty() {
-            return;
-        }
-        self.composer
-            .update(cx, |composer, cx| composer.set_value("", window, cx));
+    fn add(&mut self, new: &New, window: &Window, cx: &mut Context<Self>) {
+        let timed = new.due.as_ref().is_some_and(|due| due.contains('T'));
+        let zone = cx.clock().zone.iana_name().map(str::to_owned);
         let mut input = ItemCreateInput {
-            title,
+            title: new.title.clone(),
+            notes: new.notes.clone(),
+            due: new.due.clone().map(Some),
+            due_time_zone: zone.filter(|_| timed),
+            list: self.adding.clone(),
             ..Default::default()
         };
         match &self.place {
             Place::List(list) => input.list = Some(list.clone()),
-            Place::View("today") => input.due = Some(Some(cx.clock().now().date().to_string())),
+            Place::View("today") if input.due.is_none() => {
+                input.due = Some(Some(cx.clock().now().date().to_string()));
+            }
             Place::View("starred") => input.starred = Some(true),
             Place::View(_) => {}
         }
@@ -266,23 +323,121 @@ impl Todos {
         let Some(item) = self.item(id) else { return };
         let id = id.to_owned();
         if item.state == "done" {
-            let input = ItemReopenInput { item: id };
-            return cx.call_in::<ItemReopen>(window, input, |this, answer, window, cx| {
-                this.took(answer.map(|_| ()), Some("todos.reopened"), window, cx);
-            });
+            return self.reopen(vec![id], true, window, cx);
         }
         let open = (item.steps.total - item.steps.done).max(0);
         if open > 0 && steps.is_none() {
             return self.ask_steps(id, open, window, cx);
         }
+        // What was open with it is open again when it is taken back.
+        let mut with = vec![id.clone()];
+        if steps == Some("complete") {
+            let steps = self.steps(&id);
+            let open = steps.into_iter().filter(|step| step.state == "open");
+            with.extend(open.map(|step| step.id));
+        }
+        self.complete(id, steps, Some(with), window, cx);
+    }
+    /// `back` is what Undo opens again, or none where this is an undo itself.
+    fn complete(
+        &mut self,
+        item: String,
+        steps: Option<&'static str>,
+        back: Option<Vec<String>>,
+        window: &Window,
+        cx: &mut Context<Self>,
+    ) {
         let input = ItemCompleteInput {
-            item: id,
+            item,
             steps: steps.map(str::to_owned),
             skip: None,
         };
         cx.call_in::<ItemComplete>(window, input, |this, answer, window, cx| {
-            this.took(answer.map(|_| ()), Some("todos.completed"), window, cx);
+            let Some(back) = back.filter(|_| answer.is_ok()) else {
+                return this.took(answer.map(|_| ()), Some("todos.completed"), window, cx);
+            };
+            this.took(Ok(()), None, window, cx);
+            let undo = move |this: &mut Self, window: &mut Window, cx: &mut Context<Self>| {
+                this.reopen(back.clone(), false, window, cx);
+            };
+            Self::offer_back("todos.completed", undo, window, cx);
         });
+    }
+    /// Opens to-dos again: one, and the steps that were finished with it.
+    fn reopen(
+        &mut self,
+        items: Vec<String>,
+        offers: bool,
+        window: &Window,
+        cx: &mut Context<Self>,
+    ) {
+        let first = items.first().cloned().filter(|_| offers);
+        cx.work_in(
+            window,
+            move |api| {
+                items.into_iter().try_for_each(|item| {
+                    api.call::<ItemReopen>(&ItemReopenInput { item })?;
+                    Ok(())
+                })
+            },
+            |this, answer, window, cx| {
+                let Some(first) = first.filter(|_| answer.is_ok()) else {
+                    return this.took(answer, Some("todos.reopened"), window, cx);
+                };
+                this.took(Ok(()), None, window, cx);
+                let undo = move |this: &mut Self, window: &mut Window, cx: &mut Context<Self>| {
+                    this.complete(first.clone(), None, None, window, cx);
+                };
+                Self::offer_back("todos.reopened", undo, window, cx);
+            },
+        );
+    }
+    /// Says what was done, with a way back.
+    fn offer_back(
+        said: &str,
+        back: impl Fn(&mut Self, &mut Window, &mut Context<Self>) + 'static,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let this = cx.weak_entity();
+        let undo = move |window: &mut Window, cx: &mut App| {
+            let _ = this.update(cx, |this, cx| back(this, window, cx));
+        };
+        toast_with(cx.text(said), cx.text("ui.undo"), undo, window, cx);
+    }
+
+    /// Whoever was named and is not told after all does not belong to the to-do either: that was all the name did.
+    fn unname(&mut self, undone: &[Mention], window: &Window, cx: &mut Context<Self>) {
+        let of_todos = |one: &&Mention| {
+            let to = one.resource.as_ref();
+            to.is_some_and(|to| to.r#type == concat!("todos", ".item"))
+        };
+        let undone: Vec<_> = undone.iter().filter(of_todos).cloned().collect();
+        cx.work_in(
+            window,
+            move |api| {
+                undone.into_iter().try_for_each(|one| {
+                    let Some(to) = one.resource else {
+                        return Ok(());
+                    };
+                    let item = api.call::<ItemGet>(&ItemGetInput {
+                        item: to.id,
+                        ..Default::default()
+                    })?;
+                    let all = item.related.iter().map(|one| one.id.clone());
+                    let others: Vec<_> = all.filter(|id| *id != one.person.id).collect();
+                    if others.len() < item.related.len() {
+                        api.call::<ItemUpdate>(&ItemUpdateInput {
+                            item: item.id,
+                            related: Some(others),
+                            ..Default::default()
+                        })?;
+                    }
+                    Ok(())
+                })
+            },
+            |this, answer, window, cx| this.took(answer, None, window, cx),
+        );
     }
 
     fn ask_steps(&mut self, id: String, open: i64, window: &mut Window, cx: &mut Context<Self>) {
@@ -334,7 +489,6 @@ impl Todos {
             (Ok(()), None) => {}
             (Err(error), _) => toast_problem(&error, window, cx),
         }
-        self.turn += 1;
         self.read(cx);
     }
 
@@ -356,6 +510,22 @@ impl Todos {
         cx.call_in::<ItemUpdate>(window, input, |this, answer, window, cx| {
             this.took(answer.map(|_| ()), None, window, cx);
         });
+    }
+
+    /// Puts a to-do at another place in its list. It stands there at once.
+    fn place(&mut self, id: &str, position: f64, window: &Window, cx: &mut Context<Self>) {
+        self.turn += 1;
+        let items = self.items.ready_mut().into_iter().flatten();
+        for item in items.filter(|item| item.id == id) {
+            item.position = position;
+        }
+        cx.notify();
+        let input = ItemUpdateInput {
+            item: id.to_owned(),
+            position: Some(position),
+            ..Default::default()
+        };
+        self.change(input, "todos.moved", window, cx);
     }
 
     /// Asks for a list's name, to make one or to rename the open one.
@@ -411,7 +581,7 @@ impl Todos {
             expected_version: Some(list.version),
         };
         cx.call_in::<ListUpdate>(window, input, |this, answer, window, cx| {
-            this.took(answer.map(|_| ()), None, window, cx);
+            this.took(answer.map(|_| ()), Some("todos.listRenamed"), window, cx);
         });
     }
 
@@ -444,7 +614,7 @@ impl Todos {
             .map(|(view, icon)| {
                 let open = self.place == Place::View(view);
                 let waits = match *view {
-                    "pending" | "overdue" | "today" => self.how_many(view, cx),
+                    "pending" | "overdue" | "today" | "starred" => self.how_many(view, cx),
                     _ => 0,
                 };
                 let icon = if open && *view == "starred" {
@@ -480,21 +650,7 @@ impl Todos {
             .ready()
             .into_iter()
             .flatten()
-            .map(|list| {
-                let place = Place::List(list.id.clone());
-                let open = self.place == place;
-                let shared = list.owner.id != Workspace::of(cx).me.user.id;
-                side_row(SharedString::from(list.id.clone()), open, cx)
-                    .child(symbol(if shared { "group" } else { "checklist" }).size(px(18.)))
-                    .child(
-                        div()
-                            .flex_1()
-                            .truncate()
-                            .child(ows_ui::cut::cut(self.list_name(list, cx))),
-                    )
-                    .on_click(cx.listener(move |this, _, _, cx| this.show(place.clone(), cx)))
-                    .named(format!("list {}", list.title))
-            })
+            .map(|list| self.draw_side_list(list, cx))
             .collect();
         let new_list = side_button("new-list", "add", cx.text("todos.newList"), cx)
             .on_click(cx.listener(|this, _, window, cx| this.name_list(None, window, cx)))
@@ -530,11 +686,77 @@ impl Todos {
             )
     }
 
+    /// A list at the left: whether "All tasks" shows it, its name, which opens it alone, and how much is left in it.
+    fn draw_side_list(&self, list: &List, cx: &mut Context<Self>) -> Stateful<Div> {
+        let place = Place::List(list.id.clone());
+        let open = self.place == place;
+        let shown = !self.kept.is_hidden(&list.id);
+        let paint = cx.paint();
+        let (ink, ground) = match open {
+            true => (paint.on_side_selected, paint.side_selected),
+            false => (paint.on_chrome_container, paint.chrome_container),
+        };
+        let name = list_name(list, cx);
+        let id = list.id.clone();
+        let says = cx.text_with("todos.showList", &[("name", name.as_ref().into())]);
+        let check = row()
+            .id("shown")
+            .role(Role::CheckBox)
+            .aria_toggled(shown.into())
+            .aria_label(says)
+            .relative()
+            .flex_none()
+            .justify_center()
+            .size(px(18.))
+            .rounded(px(4.))
+            .tab_index(0)
+            .cursor_pointer()
+            .focus_visible(|check| check.bg(paint.chrome_hover))
+            .child(
+                row()
+                    .justify_center()
+                    .size(px(16.))
+                    .rounded(px(4.))
+                    .border_2()
+                    .border_color(ink.opacity(if shown { 1. } else { 0.7 }))
+                    .when(shown, |check| {
+                        check
+                            .bg(ink)
+                            .child(symbol("check").size(px(14.)).text_color(ground))
+                    }),
+            )
+            .on_click(cx.listener(move |this, _, _, cx| {
+                cx.stop_propagation();
+                this.kept.hide(&id, shown, cx);
+                cx.notify();
+            }))
+            .named(format!("{} {name}", if shown { "hide" } else { "unhide" }));
+        let left = self.left(list, cx);
+        side_row(SharedString::from(list.id.clone()), open, cx)
+            .child(check)
+            .child(
+                div()
+                    .flex_1()
+                    .truncate()
+                    .child(ows_ui::cut::cut(name.clone())),
+            )
+            .children((left > 0).then(|| {
+                div()
+                    .relative()
+                    .text_size(px(12.))
+                    .opacity(0.8)
+                    .child(left.to_string())
+                    .named(format!("left {name} {left}"))
+            }))
+            .on_click(cx.listener(move |this, _, _, cx| this.show(place.clone(), cx)))
+            .named(format!("list {}", list.title))
+    }
+
     /// Whether what is written in the line that adds would show where the person is.
     fn may_add(&self) -> bool {
         !matches!(
             self.place,
-            Place::View("done" | "pending" | "overdue" | "assigned" | "shared")
+            Place::View("all" | "done" | "pending" | "overdue" | "assigned" | "shared")
         ) && match &self.place {
             Place::List(id) => self.list(id).is_some_and(|list| list.access != "read"),
             Place::View(_) => true,
@@ -548,37 +770,12 @@ impl Todos {
         };
         let title = match (&self.place, &list) {
             (Place::View(view), _) => cx.text(&format!("todos.view.{view}")),
-            (Place::List(_), Some(list)) => self.list_name(list, cx),
+            (Place::List(_), Some(list)) => list_name(list, cx),
             (Place::List(_), None) => "".into(),
         };
-        let menu = list
-            .filter(|list| list.access == "manage" && !list.primary)
-            .map(|list| {
-                let this = cx.entity();
-                div().relative().named("list-menu").child(
-                    icon_button("list-menu", "more_vert", cx.text("todos.listOptions"))
-                        .dropdown_menu(move |menu, _, cx| {
-                            let (rename, delete) = (list.clone(), list.clone());
-                            let (first, second) = (this.clone(), this.clone());
-                            menu.item(
-                                menu_item("rename-list", "edit", cx.text("todos.renameList"))
-                                    .on_click(move |_, window, cx| {
-                                        first.update(cx, |this, cx| {
-                                            this.name_list(Some(rename.clone()), window, cx);
-                                        });
-                                    }),
-                            )
-                            .item(
-                                menu_item("delete-list", "delete", cx.text("todos.deleteThisList"))
-                                    .on_click(move |_, window, cx| {
-                                        second.update(cx, |this, cx| {
-                                            this.delete_list(&delete, window, cx);
-                                        });
-                                    }),
-                            )
-                        }),
-                )
-            });
+        // On the board each list has its own.
+        let menu = self.place != Place::View("all");
+        let menu = menu.then(|| self.draw_list_menu(&self.place, "list-menu".into(), cx));
         main_head(cx)
             .child(div().flex_1().min_w_0().child(heading(title)))
             .children(menu)
@@ -612,11 +809,16 @@ impl Render for Todos {
         {
             self.look_at(&id, window, cx);
         }
+        self.room = self.measure(window);
+        let adds = self.may_add().then(|| {
+            let line = div().flex_none().px(px(8.)).pt(px(8.));
+            line.child(self.composer.clone())
+        });
         let list = column()
             .size_full()
             .child(self.draw_head(cx))
-            .children(self.may_add().then(|| self.draw_add(window, cx)))
-            .child(div().flex_1().min_h_0().child(self.draw_list(window, cx)));
+            .children(adds)
+            .child(div().flex_1().min_h_0().child(self.draw_list(cx)));
         let detail = self.open.as_ref();
         let detail = detail.map(|(_, detail)| detail.clone().into_any_element());
         let content = self
@@ -638,6 +840,8 @@ mod tests {
             include_str!("../texts/zh-CN.json"),
             &[
                 include_str!("lib.rs"),
+                include_str!("board.rs"),
+                include_str!("composer.rs"),
                 include_str!("desk/acts.rs"),
                 include_str!("desk/draw.rs"),
                 include_str!("desk/lists.rs"),
@@ -646,7 +850,12 @@ mod tests {
                 include_str!("detail.rs"),
                 include_str!("detail/assistant.rs"),
                 include_str!("detail/draw.rs"),
+                include_str!("detail/links.rs"),
+                include_str!("detail/names.rs"),
+                include_str!("detail/steps.rs"),
                 include_str!("filter.rs"),
+                include_str!("menus.rs"),
+                include_str!("order.rs"),
                 include_str!("rows.rs"),
                 include_str!("rules.rs"),
             ],
