@@ -39,8 +39,9 @@ const TITLE: f32 = 40.;
 /// What a card has under its picture, with its lines.
 const CAPTION: f32 = 64.;
 const CARD_WIDTH: f32 = 208.;
-/// A folder has nothing to show but its name: it is a low card.
+/// A folder has nothing to show but its name: it is a low card. A shared drive says under it who has it.
 const FOLDER: f32 = 48.;
+pub const WHO_HAS_IT: f32 = 28.;
 /// What a name needs, with the icon before it and the button after it.
 const NAME: f32 = 300.;
 const GAP: f32 = 12.;
@@ -124,13 +125,14 @@ impl Row {
             Self::Title(_) | Self::Heads | Self::More => 0..0,
         }
     }
-    fn height(&self, cover: f32, short: bool) -> f32 {
+    fn height(&self, cover: f32, short: bool, is_drives: bool) -> f32 {
         match self {
             Self::Title(_) => TITLE,
             Self::Line(_) if short => SHORT,
             Self::Heads => 32.,
             Self::Line(_) => LINE,
             Self::Cards(_) => cover + CAPTION + GAP,
+            Self::Folders(_) if is_drives => FOLDER + WHO_HAS_IT + GAP,
             Self::Folders(_) => FOLDER + GAP,
             Self::More => 52.,
         }
@@ -184,6 +186,7 @@ impl Drive {
         let cover = (inside * 9. / 16.).round() + 1.;
         // Beside a document there is room for names alone.
         let short = self.beside.is_some();
+        let is_drives = self.place == Place::Drives;
         let (mut rows, mut files): (Vec<Row>, Vec<File>) = (vec![], vec![]);
         for group in &self.listing.groups {
             if let Some(title) = group.title {
@@ -231,7 +234,7 @@ impl Drive {
             );
             size(
                 px(0.),
-                px(row.height(cover, short) + if ends { PART } else { 0. }),
+                px(row.height(cover, short, is_drives) + if ends { PART } else { 0. }),
             )
         });
         self.rows = Rows {
@@ -599,9 +602,13 @@ impl Drive {
     }
 
     pub fn columns(&self) -> &'static [(&'static str, f32)] {
+        // Who has a shared drive is all that its line says beside the name, so it stays in a narrow list too.
+        if self.place == Place::Drives && f32::from(self.width) < NAME + 280. {
+            return &[("members", 140.)];
+        }
         let columns: &'static [(&'static str, f32)] = match &self.place {
             Place::Home => &[("reason", 200.), ("owner", 140.), ("location", 140.)],
-            Place::Drives => &[("role", 160.), ("modified", 140.)],
+            Place::Drives => &[("members", 280.)],
             Place::Trash => &[("owner", 140.), ("trashed", 140.), ("size", 90.)],
             Place::Storage => &[("modified", 140.), ("size", 110.)],
             Place::Recent => &[("owner", 140.), ("opened", 140.), ("location", 140.)],
@@ -631,10 +638,7 @@ impl Drive {
             "size" if file.size.is_some() => when::size(file.bytes()).into(),
             "size" => "\u{2014}".into(),
             "location" => self.location_of(file, cx),
-            "role" => file
-                .role
-                .as_deref()
-                .map_or("".into(), |role| cx.text(&format!("drive.role.{role}"))),
+            "members" => self.members_of(file, cx).unwrap_or("\u{2014}".into()),
             "reason" => {
                 let opened = file.opened().unwrap_or_default() >= file.modified();
                 let reason = cx.text(if opened {

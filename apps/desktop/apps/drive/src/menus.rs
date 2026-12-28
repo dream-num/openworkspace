@@ -286,7 +286,7 @@ fn actions(drive: &Drive, files: &[File], cx: &App) -> Vec<Action> {
         .under(Under::Organize),
     );
     if let Some(file) = one {
-        out.extend(about(&file, cx));
+        out.extend(about(&file, drive.can_publish(), cx));
     }
     out.extend(drive.acts_here(files, cx));
     out.push(
@@ -304,11 +304,12 @@ fn actions(drive: &Drive, files: &[File], cx: &App) -> Vec<Action> {
 }
 
 /// Publishing, which stands with where a file is, and then what is known about it, its versions and its approvals. Only
-/// what Drive keeps itself has versions that can be approved.
-fn about(file: &File, cx: &App) -> Vec<Action> {
+/// what Drive keeps itself has versions that can be approved, and there is something to publish into only where a shared
+/// drive takes files so.
+fn about(file: &File, can_publish: bool, cx: &App) -> Vec<Action> {
     let mut out = vec![];
     let is_ours = !file.is_folder() && file.source.is_none();
-    if is_ours {
+    if is_ours && can_publish {
         let published = file.clone();
         out.push(
             action(

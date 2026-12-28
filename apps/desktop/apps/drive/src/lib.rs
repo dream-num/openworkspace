@@ -44,6 +44,7 @@ mod publish;
 mod query;
 mod refused;
 mod review;
+mod roster;
 mod settings;
 mod share;
 mod side;
@@ -85,6 +86,7 @@ use ows_ui::{
 use place::{Also, Place};
 use preview::Preview;
 use query::Query;
+use roster::Roster;
 use std::{collections::HashMap, sync::Arc};
 use transfers::{Over, State, Transfers, Way};
 use usage::Holding;
@@ -154,6 +156,7 @@ pub struct Drive {
     creation: Loaded<PolicyCreationGetOutput>,
     storage: Loaded<StorageSummaryOutput>,
     holding: Holding,
+    roster: Roster,
     /// What happened with the files, on the page of its own.
     activity: Option<Entity<Activity>>,
     /// The sync folder, where the client has one, what of the list is in it, and its own place.
@@ -199,6 +202,7 @@ impl Drive {
         let transfers = cx.new(|_| Transfers::default());
         let _subscriptions = vec![
             cx.follow(&["files.", "drive.", "authorization."], Self::read),
+            cx.follow(&roster::CHANGES, |this, cx| this.keep_roster(true, cx)),
             cx.observe(&transfers, |_, _, cx| cx.notify()),
             cx.subscribe_in(&transfers, window, Self::transferred),
         ];
@@ -227,6 +231,7 @@ impl Drive {
             creation: Loaded::Waiting,
             storage: Loaded::Waiting,
             holding: Holding::default(),
+            roster: Roster::default(),
             activity: None,
             synced: None,
             here: Here::default(),
@@ -377,6 +382,7 @@ impl Drive {
             };
             self.choice.keep(&self.listing);
             self.look_here(cx);
+            self.keep_roster(false, cx);
         }
         self.lay_out();
         if let Some(id) = &self.wanted
@@ -731,6 +737,7 @@ mod tests {
                 include_str!("review.rs"),
                 include_str!("review/approval.rs"),
                 include_str!("review/place.rs"),
+                include_str!("roster.rs"),
                 include_str!("settings.rs"),
                 include_str!("share.rs"),
                 include_str!("share/adding.rs"),
