@@ -9,7 +9,7 @@ use std::{
     borrow::Cow,
     sync::{
         Arc,
-        atomic::{AtomicU64, Ordering::Relaxed},
+        atomic::{AtomicBool, AtomicU64, Ordering::Relaxed},
     },
     time::{Instant, SystemTime, UNIX_EPOCH},
 };
@@ -29,6 +29,8 @@ struct Inner {
     began: Instant,
     /// Until when the workspace counts as out of reach.
     lost: AtomicU64,
+    /// Nothing more is kept: the session ended, and what is still on its way would stay behind.
+    over: AtomicBool,
 }
 
 impl Kept {
@@ -41,6 +43,7 @@ impl Kept {
             old: Box::new(old),
             began: Instant::now(),
             lost: AtomicU64::new(0),
+            over: AtomicBool::new(false),
         }))
     }
 
@@ -60,6 +63,14 @@ impl Kept {
     /// The workspace answers, as the live channel notices first.
     pub fn found(&self) {
         self.0.lost.store(0, Relaxed);
+    }
+
+    /// Keeps nothing from now on, also of what was asked before.
+    pub fn end(&self) {
+        self.0.over.store(true, Relaxed);
+    }
+    fn is_over(&self) -> bool {
+        self.0.over.load(Relaxed)
     }
 
     /// Asks, and keeps the answer under `name`. Where nothing answers, the last one kept is given.
@@ -99,6 +110,9 @@ impl Kept {
 
     /// Keeps an answer, and heeds what it says of others that are kept.
     pub(crate) fn heard(&self, id: &str, name: &str, text: &str) {
+        if self.is_over() {
+            return;
+        }
         for file in protected(name, text) {
             self.drop_content(&file);
         }
@@ -145,7 +159,7 @@ impl Kept {
         }
         match ask() {
             Ok(Bytes { kind, bytes, may }) => {
-                if may {
+                if may && !self.is_over() {
                     let mut kept = format!("{kind}\n").into_bytes();
                     kept.extend_from_slice(&bytes);
                     self.0.store.keep_bytes(&self.0.account, &name, &kept);

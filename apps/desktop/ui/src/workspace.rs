@@ -164,6 +164,8 @@ pub struct Workspace {
     files: HashMap<String, (SharedString, SharedString)>,
     /// The person left it.
     over: bool,
+    /// The person signed out, so nothing more of them is kept here.
+    signed_out: bool,
 }
 impl Global for Workspace {}
 
@@ -253,6 +255,7 @@ impl Workspace {
             missing: HashMap::new(),
             files: HashMap::new(),
             over: false,
+            signed_out: false,
         });
     }
 
@@ -347,7 +350,25 @@ impl Workspace {
         self.store.own(&self.account(), name)
     }
     pub fn keep_own(&self, name: &str, value: &impl Serialize) {
-        self.store.keep_own(&self.account(), name, value);
+        if !self.signed_out {
+            self.store.keep_own(&self.account(), name, value);
+        }
+    }
+    /// Takes everything of the person off this computer. What a view still writes on its way out, as a composer its
+    /// draft, is not kept either.
+    pub fn sign_out(cx: &mut App) {
+        Self::forget(cx);
+        let workspace = cx.global_mut::<Self>();
+        workspace.signed_out = true;
+        workspace.store.sign_out(&workspace.account());
+    }
+    /// Takes the answers of the workspace off this computer, with those that are still on their way.
+    pub fn forget(cx: &App) {
+        let workspace = Self::of(cx);
+        if let Some(kept) = workspace.api.kept() {
+            kept.end();
+        }
+        workspace.store.forget(&workspace.account());
     }
     pub fn drop_own(&self, name: &str) {
         self.store.drop_own(&self.account(), name);

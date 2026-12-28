@@ -95,7 +95,7 @@ impl Desktop {
         };
         let mut actions: Vec<&str> = vec![];
         if self.can("actions") {
-            actions.extend(["default", ""]);
+            actions.extend(["default", note.open.as_str()]);
             if let Some(reply) = &note.reply
                 && self.can("inline-reply")
             {
@@ -358,6 +358,7 @@ mod tests {
             title: "Ada".into(),
             body: "2 < 3 & more".into(),
             link: "#/chat/one".into(),
+            open: "Open".into(),
             read: Some("Mark as read".into()),
             reply: Some(Reply {
                 label: "Reply".into(),
@@ -392,7 +393,7 @@ mod tests {
             );
             let buttons = [
                 "default",
-                "",
+                "Open",
                 "inline-reply",
                 "Reply",
                 "read",

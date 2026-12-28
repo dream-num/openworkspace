@@ -93,6 +93,21 @@
   else watch();
   window.addEventListener("load", soon);
 
+  // Where the system has no menu that hears it first, the key that quits the client comes to the page alone while the
+  // person works in it.
+  if (given.quits)
+    window.addEventListener(
+      "keydown",
+      (event) => {
+        const more = event.shiftKey || event.altKey || event.metaKey;
+        if (!event.isTrusted || !event.ctrlKey || more || event.key.toLowerCase() !== "q") return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        say({ kind: "quit" });
+      },
+      true,
+    );
+
   // An input method's last word reaches a page only at the end in WebKit, and as one more update before it in the
   // engines the editors are written for: without that update their server keeps the letters it was composed from.
   if (given.webkit) {

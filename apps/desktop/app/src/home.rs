@@ -93,7 +93,7 @@ impl Front {
             Shown::Home(home) => home.update(cx, |home, cx| home.arrive(what, window, cx)),
             Shown::Fell(_) => {
                 self.waiting.push(what);
-                cx.activate(true);
+                crate::show(cx);
             }
         }
     }
@@ -244,12 +244,12 @@ impl Home {
         if self.shell.take().is_none() {
             return false;
         }
-        let workspace = Workspace::of(cx);
         match ended {
-            Ended::SignOut => self.store.sign_out(&workspace.account()),
-            Ended::SignedOut => self.store.forget(&workspace.account()),
+            Ended::SignOut => Workspace::sign_out(cx),
+            Ended::SignedOut => Workspace::forget(cx),
             Ended::Moved(_) => {}
         }
+        let workspace = Workspace::of(cx);
         self.store.forget(&workspace.api.address().to_string());
         window.close_all_dialogs(cx);
         // The shell's views may still be on their way out: the workspace ends after them.
@@ -288,7 +288,7 @@ impl Home {
     }
 
     pub fn arrive(&mut self, what: Arriving, window: &mut Window, cx: &mut Context<Self>) {
-        cx.activate(true);
+        crate::show(cx);
         match what {
             Arriving::Link(link) => self.open_link(link, window, cx),
             Arriving::Document(document) => self.open_document(document, window, cx),

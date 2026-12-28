@@ -1,7 +1,7 @@
 //! Leaving the workspace while something is still under way: a timer that asks again, as the telephone's, or a view that
 //! is on its way out. Nobody answers it anymore, and nothing ends with it. No workspace is there, and none is needed.
 
-use gpui::{AppContext, Context, IntoElement, Render, Subscription, Task, Window, div};
+use gpui::{App, AppContext, Context, IntoElement, Render, Subscription, Task, Window, div};
 use ows_api::notifications::{NotificationCount, NotificationCountInput};
 use ows_client::{Address, Api, CallError, Client, Store};
 use ows_ui::{
@@ -93,4 +93,65 @@ fn what_is_still_under_way_when_the_person_leaves_gets_no_answers_and_ends_nothi
         let answers = &asks.read(cx).answers;
         answers.contains(&CallError::SignedOut).then_some(())
     });
+}
+
+/// A composer keeps what is written in it when it goes, which is after the person signed out.
+#[test]
+fn signing_out_leaves_no_draft_behind() {
+    struct Composer;
+    impl Render for Composer {
+        fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+            div()
+        }
+    }
+    let language = Language::English;
+    let store = Store::in_memory();
+    let begin = |cx: &mut App| {
+        let nobody = Address::parse("127.0.0.1:9").unwrap();
+        let here = Here {
+            api: Api::new(&Client::default(), nobody, None, language.tag()),
+            store: store.clone(),
+            me: Me::default(),
+            clock: Clock::new(language),
+            modules: Default::default(),
+            portraits: false,
+        };
+        Workspace::begin(here, |_, _, _| {}, cx);
+        cx.new(|cx| {
+            cx.on_release(|_, cx| Workspace::of(cx).keep_own("draft", &"a word"))
+                .detach();
+            Composer
+        })
+    };
+    let mut composer = None;
+    let mut tour = Tour::open(
+        "signing-out",
+        "clear:light",
+        language,
+        (300., 200.),
+        |_, cx| {
+            composer = Some(begin(cx));
+            cx.new(|_| Composer)
+        },
+    );
+    let account = tour.update(|_, cx| Workspace::of(cx).account());
+    let kept = || store.own::<String>(&account, "draft");
+    // Their session only ended: the draft waits for them.
+    tour.update(|_, cx| {
+        Workspace::forget(cx);
+        Workspace::end(cx);
+        composer = None;
+    });
+    tour.update(|_, _| {});
+    assert_eq!(kept().as_deref(), Some("a word"));
+
+    tour.update(|_, cx| {
+        composer = Some(begin(cx));
+        Workspace::sign_out(cx);
+        Workspace::end(cx);
+    });
+    assert_eq!(kept(), None);
+    tour.update(|_, _| composer = None);
+    tour.update(|_, _| {});
+    assert_eq!(kept(), None);
 }

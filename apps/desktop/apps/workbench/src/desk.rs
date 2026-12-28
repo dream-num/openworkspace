@@ -1138,7 +1138,7 @@ impl Render for Desk {
                     ),
             )
             .vertical_scrollbar(&self.scroll)
-            .children(self.hears(cx))
+            .child(Self::hears(cx))
             .named("desk");
         column().size_full().child(bar(cx)).child(desk)
     }

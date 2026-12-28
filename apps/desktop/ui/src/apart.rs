@@ -322,6 +322,10 @@ pub fn open_apart(
     open_what(what, page, window, cx);
 }
 
+/// How long until the window that the place comes from is done with it. A web page there that had the keyboard gives it
+/// back when it goes, which on X11 can take it from the new window again.
+const SETTLES: Duration = Duration::from_millis(200);
+
 /// What a window is opened for.
 struct What {
     place: Route,
@@ -433,10 +437,18 @@ fn open_what(
     });
     cx.spawn(async move |cx| {
         // Where no window can be opened, the place can be asked for again.
-        if opened.await.is_err() {
-            cx.update(|cx| {
+        let Ok(window) = opened.await else {
+            return cx.update(|cx| {
                 let windows = cx.global_mut::<Windows>();
                 windows.open.retain(|one| one.window.is_some());
+            });
+        };
+        if cfg!(target_os = "linux") && seen {
+            cx.background_executor().timer(SETTLES).await;
+            let _ = window.update(cx, |_, window, _| {
+                if !window.is_window_active() {
+                    window.activate_window();
+                }
             });
         }
     })

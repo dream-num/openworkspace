@@ -2,7 +2,8 @@
 //! whatever GPUI draws, and a view goes with the element that shows it. On Windows the view leaves out what the client
 //! draws over it (`windows.rs`). On Linux it is taken away for that time.
 //!
-//! On Linux the window has to be one of X11 or XWayland. On Wayland no view can be made, and the page says so.
+//! On Linux the window has to be one of X11 or XWayland, which `linux::windowing` sees to. On Wayland alone no view can
+//! be made, and the page says so.
 
 use crate::{
     lock::{Lock, Verdict},
@@ -11,7 +12,7 @@ use crate::{
 };
 use anyhow::{Context as _, Result};
 use futures_channel::{mpsc::UnboundedSender, oneshot};
-#[cfg(windows)]
+#[cfg(any(windows, target_os = "linux"))]
 use gpui::Subscription;
 use gpui::{
     AnyElement, App, AppContext, Entity, FocusHandle, Focusable, Hsla, IntoElement, ParentElement,
@@ -41,6 +42,8 @@ pub(crate) struct Native {
     tell: UnboundedSender<Told>,
     #[cfg(windows)]
     _keys: [Subscription; 2],
+    #[cfg(target_os = "linux")]
+    _keys: Option<[Subscription; 2]>,
 }
 
 /// The view itself, and what holds as long as anybody here has it.
@@ -79,8 +82,9 @@ impl Native {
             WebViewBuilder::new_with_web_context(&mut kept),
             wry::ScrollBarStyle::FluentOverlay,
         );
+        // Unseen until it has its place: it would be black in the window's corner for a moment.
         #[cfg(not(windows))]
-        let builder = WebViewBuilder::new();
+        let builder = WebViewBuilder::new().with_visible(false);
         let builder = builder
             .with_incognito(true)
             .with_devtools(cfg!(debug_assertions))
@@ -139,11 +143,14 @@ impl Native {
             #[cfg(target_os = "linux")]
             _leaves_in_time: Rc::new(crate::linux::leaves_in_time(&view, window, cx)),
         };
+        #[cfg(windows)]
         let _ = handle.raw().set_visible(false);
         let view = cx.new(|_| view);
         let native = Self {
             #[cfg(windows)]
             _keys: crate::windows::keyboard_follows(&view, window, cx),
+            #[cfg(target_os = "linux")]
+            _keys: crate::linux::keyboard_follows(&view, window, cx),
             view,
             handle,
             tell,
@@ -261,7 +268,10 @@ impl Native {
     }
     /// The color where the page has not drawn yet.
     pub fn set_background(&self, color: Hsla, _cx: &mut App) {
-        let Rgba { r, g, b, .. } = color.into();
+        let color: Rgba = color.into();
+        #[cfg(target_os = "linux")]
+        crate::linux::set_ground(self.handle.raw(), color);
+        let Rgba { r, g, b, .. } = color;
         let [r, g, b] = [r, g, b].map(|part| (part * 255.).round() as u8);
         let _ = self.handle.raw().set_background_color((r, g, b, 255));
     }
@@ -303,6 +313,8 @@ impl Native {
     }
     pub fn take_keyboard(&self, window: &mut Window, cx: &mut App) {
         window.focus(&self.view.focus_handle(cx), cx);
+        #[cfg(target_os = "linux")]
+        crate::linux::hand_over(self.view.read(cx), window);
         let _ = self.view.read(cx).focus();
     }
 
@@ -352,8 +364,12 @@ impl Drop for Hides {
         }
         // X11 gives the keyboard back to the client's window by itself, once the view's is not seen any more.
         #[cfg(windows)]
-        let _ = self.0.raw().focus_parent();
-        let _ = self.0.raw().set_visible(false);
+        {
+            let _ = self.0.raw().focus_parent();
+            let _ = self.0.raw().set_visible(false);
+        }
+        #[cfg(target_os = "linux")]
+        crate::linux::hide(self.0.raw(), &self.0.shown);
     }
 }
 

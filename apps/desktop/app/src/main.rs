@@ -92,14 +92,16 @@ fn texts() {
     );
 }
 
+/// What the person sees this computer as in their list of programs. On Linux the shell knows the name as a variable and
+/// tells it to no program that it starts.
 fn device() -> String {
-    let name = std::env::var(if cfg!(windows) {
-        "COMPUTERNAME"
+    let name = if cfg!(windows) {
+        std::env::var("COMPUTERNAME").ok()
     } else {
-        "HOSTNAME"
-    })
-    .ok()
-    .filter(|name| !name.is_empty());
+        std::fs::read_to_string("/proc/sys/kernel/hostname").ok()
+    };
+    let name = name.map(|name| name.trim().to_owned());
+    let name = name.filter(|name| !name.is_empty());
     name.unwrap_or_else(|| match ows_client::SYSTEM {
         "macos" => "Mac".into(),
         "windows" => "Windows".into(),
@@ -144,6 +146,8 @@ fn main() {
     let ends = if start.once { || {} } else { again::come_back };
     let _watch = reports::watch(&folder, ends);
     let application = gpui_platform::application().with_assets(Assets);
+    #[cfg(target_os = "linux")]
+    let application = application.with_windowing(ows_web::windowing());
     let (links, mut arriving) = mpsc::unbounded();
     let from_system = links.clone();
     // macOS hands a link over as an event, also to the client that is running already.
@@ -398,18 +402,21 @@ fn take_from_screen(window: &Window) {
     }
 }
 
-/// Brings the client's window to the front, from wherever it was put away.
+/// Brings the client's window to the front, from wherever it was put away. Only macOS brings a program there, every other
+/// system one window of it. Whoever asks may be at work in that window, which nobody else has until they are done.
 fn show(cx: &mut App) {
     cx.activate(true);
-    if let Some(window) = own_window(cx) {
-        let _ = window.update(cx, |_, window, _| {
-            #[cfg(windows)]
-            if let Some(handle) = handle(window) {
-                ows_computer::tray::show_window(handle, true);
-            }
-            window.activate_window();
-        });
-    }
+    cx.defer(|cx| {
+        if let Some(window) = own_window(cx) {
+            let _ = window.update(cx, |_, window, _| {
+                #[cfg(windows)]
+                if let Some(handle) = handle(window) {
+                    ows_computer::tray::show_window(handle, true);
+                }
+                window.activate_window();
+            });
+        }
+    });
 }
 
 #[cfg(test)]
@@ -420,6 +427,20 @@ mod tests {
         collections::{BTreeSet, HashSet},
         path::{Path, PathBuf},
     };
+
+    /// A second start is heard by a task of the window, and nobody else has the window as long as that is at work.
+    #[gpui::test]
+    fn the_window_comes_to_the_front_for_one_at_work_in_it(cx: &mut gpui::TestAppContext) {
+        let window = cx.add_window(|_, _| gpui::Empty);
+        let is_in_front = |cx: &mut gpui::TestAppContext| {
+            let asked = window.update(cx, |_, window, _| window.is_window_active());
+            asked.unwrap()
+        };
+        assert!(!is_in_front(cx));
+        window.update(cx, |_, _, cx| super::show(cx)).unwrap();
+        cx.run_until_parked();
+        assert!(is_in_front(cx));
+    }
 
     /// What the rail draws of an app is there, and no two apps answer to one address.
     #[test]

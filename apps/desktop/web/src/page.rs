@@ -13,8 +13,8 @@ use futures_channel::{mpsc, oneshot};
 use futures_util::StreamExt;
 use gpui::{
     AnyElement, AnyWindowHandle, App, AppContext, Context, Entity, EventEmitter, FocusHandle,
-    Focusable, InteractiveElement, IntoElement, KeyBinding, ParentElement, Render, SharedString,
-    StatefulInteractiveElement, Styled, Subscription, Task, Window, actions, div,
+    Focusable, InteractiveElement, IntoElement, KeyBinding, Keystroke, ParentElement, Render,
+    SharedString, StatefulInteractiveElement, Styled, Subscription, Task, Window, actions, div,
     prelude::FluentBuilder, px,
 };
 use gpui_component::WindowExt;
@@ -80,6 +80,8 @@ pub enum Happened {
     Titled(SharedString),
     /// The page went to another of the places it was given.
     Moved(Route),
+    /// The page left for a place that is not its own. The client opens it, and the page stays where it was.
+    Sent(Route),
     /// What the editor has around it is another now.
     Framed,
     /// The person chose in the editor to give the file another name.
@@ -466,6 +468,7 @@ impl WebPage {
             "dark": self.dark,
             "accent": self.accent,
             "webkit": !cfg!(windows),
+            "quits": !cfg!(target_os = "macos"),
             "still": self.part.still,
             "frame": (self.part.framed && frame::DRAWN).then_some(frame::VERSION),
             "hides": self.part.hides,
@@ -731,6 +734,7 @@ impl WebPage {
             }
             Said::Open { value } => {
                 if let Some(route) = Route::parse(&value, "") {
+                    cx.emit(Happened::Sent(route.clone()));
                     ows_ui::open(route, window, cx);
                 }
             }
@@ -740,6 +744,10 @@ impl WebPage {
                 }
             }
             Said::Touched => self.touched = true,
+            // Quitting asks the pages, and this one is busy hearing it.
+            Said::Quit => window.defer(cx, |window, cx| {
+                window.dispatch_keystroke(Keystroke::parse("ctrl-q").expect("a key"), cx);
+            }),
             Said::Coming => {
                 if self.draws.is_some() {
                     self.waits_to_draw(cx);

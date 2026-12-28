@@ -124,9 +124,9 @@ impl Calendar {
         cx.notify();
     }
 
-    /// Hears the pointer wherever it goes while something is dragged.
-    pub(crate) fn draw_drag(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
-        self.drag.as_ref()?;
+    /// Hears the pointer wherever it goes while something is dragged. It listens before that already: a tap on a touchpad
+    /// lets go before the window is drawn again, and what it pressed would then follow the pointer.
+    pub(crate) fn draw_drag(cx: &mut Context<Self>) -> AnyElement {
         let this = cx.entity();
         let heard = canvas(
             |_, _, _| {},
@@ -144,7 +144,7 @@ impl Calendar {
                 });
             },
         );
-        Some(heard.absolute().size_0().into_any_element())
+        heard.absolute().size_0().into_any_element()
     }
 
     fn pull(&mut self, at: Point<Pixels>, cx: &mut Context<Self>) {

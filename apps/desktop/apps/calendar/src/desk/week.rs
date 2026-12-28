@@ -324,7 +324,7 @@ impl Agenda {
             .children(line)
             .children(writes)
             .children(held)
-            .children(self.held.is_some().then(|| Self::hears(cx)))
+            .child(Self::hears(cx))
             .named("board")
     }
 
@@ -456,7 +456,7 @@ impl Agenda {
         cx.notify();
     }
 
-    /// Hears the pointer wherever it goes while an event is held.
+    /// Hears the pointer wherever it goes while an event is held, and before that: a tap lets go before the next frame.
     fn hears(cx: &Context<Self>) -> Canvas<()> {
         let tile = cx.entity();
         canvas(

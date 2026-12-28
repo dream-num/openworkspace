@@ -253,6 +253,7 @@
   "shell.notices.number": "在应用图标上显示未读数",
   "shell.notices.number.lead": "和铃铛上的数字一样。",
   "shell.notices.offer": "用这台电脑的系统通知接收新消息和待办，在使用其他应用时也不会错过。",
+  "shell.notices.open": "打开",
   "shell.notices.read": "标记为已读",
   "shell.notices.reply": "回复",
   "shell.notices.reply.hint": "输入回复",

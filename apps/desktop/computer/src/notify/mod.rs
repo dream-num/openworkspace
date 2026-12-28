@@ -43,6 +43,8 @@ pub struct Note {
     pub body: String,
     /// Where a click leads.
     pub link: String,
+    /// The word for that click, for a desktop on Linux that makes a button of it.
+    pub open: String,
     /// Whose it is: a click on a note of another workspace, or of who was signed in before, leads nowhere.
     pub of: String,
     pub sounds: bool,
