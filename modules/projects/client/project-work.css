@@ -2760,7 +2760,7 @@ body:has(.pw-table):has(.pw-value-surface, .pw-option-surface, .pw-menu, .pw-dia
   min-height: 38px;
   gap: 8px;
 }
-.pw-dialog .pw-kind > button > svg:last-child {
+.pw-dialog .pw-kind > button > svg:last-child:not(:first-child) {
   margin-inline-start: auto;
 }
 .pw-dialog .pw-kind-picker {
