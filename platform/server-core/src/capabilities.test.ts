@@ -334,7 +334,7 @@ test("input errors never expose caller-defined map keys in messages or field pat
   for (const key of ["UnlistedPrivateField", "00012", "secret/field", "", "constructor"]) {
     const result = await registry.check("notes.note.add", { queryParams: { [key]: {} } }, person());
     assert.equal(result.refusal?.message, "An entry in queryParams must be string.");
-    assert.deepEqual(result.refusal.detail?.fields, ["queryParams"]);
+    assert.deepEqual(result.refusal.detail, { fields: ["queryParams"], constraint: "type" });
   }
 });
 
