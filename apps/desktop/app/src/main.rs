@@ -145,6 +145,8 @@ fn main() {
     let ends = if start.once { || {} } else { again::come_back };
     let _watch = reports::watch(&folder, ends);
     let application = gpui_platform::application().with_assets(Assets);
+    #[cfg(target_os = "linux")]
+    let application = application.with_windowing(ows_web::windowing());
     let (links, mut arriving) = mpsc::unbounded();
     let from_system = links.clone();
     // macOS hands a link over as an event, also to the client that is running already.

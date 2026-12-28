@@ -2,7 +2,8 @@
 //! whatever GPUI draws, and a view goes with the element that shows it. On Windows the view leaves out what the client
 //! draws over it (`windows.rs`). On Linux it is taken away for that time.
 //!
-//! On Linux the window has to be one of X11 or XWayland. On Wayland no view can be made, and the page says so.
+//! On Linux the window has to be one of X11 or XWayland, which `linux::windowing` sees to. On Wayland alone no view can
+//! be made, and the page says so.
 
 use crate::{
     lock::{Lock, Verdict},

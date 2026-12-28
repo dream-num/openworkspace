@@ -36,6 +36,8 @@ mod windows;
 pub use ahead::{get_editors, place as editors};
 pub use frames::origins_of_site;
 pub use leave::{leave_all, may_close};
+#[cfg(target_os = "linux")]
+pub use linux::windowing;
 pub use page::{Happened, Part, WebPage, Zoom};
 pub use stand::{Stand, Stands};
 pub use text::{Pictures, WebText};
