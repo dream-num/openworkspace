@@ -30,6 +30,7 @@ mod groups;
 mod handoff;
 mod history;
 mod intake;
+mod kept;
 mod link;
 mod links;
 mod list;
@@ -491,6 +492,7 @@ mod tests {
                 include_str!("history.rs"),
                 include_str!("intake.rs"),
                 include_str!("intake/proposal.rs"),
+                include_str!("kept.rs"),
                 include_str!("link.rs"),
                 include_str!("links.rs"),
                 include_str!("list.rs"),

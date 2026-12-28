@@ -221,6 +221,7 @@ The client differs from the page in these places, and nowhere else on purpose:
 | --- | --- |
 | The scopes of the list, My next steps and Portfolios stand in the column at the left, and there is no way "Back to projects" | Every app that opens things out of a list has [three columns](#windows-of-their-own) |
 | A policy that is cited and has no file is read in a dialog over the projects | The page has nothing under it but its bar |
+| What a project kept of a PDF or a document, and two revisions of a document, are seen in the browser. Words and pictures are shown and compared here | The page has the viewers of the editors for them |
 | A project, a file or a record opens beside the list or in a window of its own, where the page opens a tab | A client has windows, no tabs |
 | The project's days have the client's Calendar look, with soft blocks | The same event looks the same in Calendar |
 | What was saved, and what went wrong, is said by the client's own message in the corner | All apps say it there |
