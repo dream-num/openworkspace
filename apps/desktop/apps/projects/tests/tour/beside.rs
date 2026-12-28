@@ -182,13 +182,8 @@ fn lays_itself_out_by_its_room() {
         let Some(mut tour) = begin("projects-room", look, language) else {
             return;
         };
-        let all = workspace().call_value("projects.project.list", &serde_json::json!({}));
-        let all = all.expect("the projects");
-        let Some(id) = all["goals"][0]["id"].as_str() else {
-            return;
-        };
         tour.resize(1280., 800.);
-        go(&mut tour, Route::of(["projects", "p", id]));
+        atlas(&mut tour);
         tour.wait("alone-grip");
         settle(&mut tour);
         draw(&mut tour, "alone-grip", 900.);

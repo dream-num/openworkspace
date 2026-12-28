@@ -1,7 +1,6 @@
 //! The timeline and the month of a project: what they show, and what is moved, joined and made on them.
 
 use jiff::{ToSpan, civil::Date};
-use ows_ui::Language;
 use serde_json::{Value, json};
 
 use crate::{common::*, own::Own};
@@ -237,48 +236,4 @@ fn looks_over_the_month() {
         tour.shot("narrow");
         drop(own);
     }
-}
-
-/// Needs the project the page's pictures are of. `OWS_LOOK`, `OWS_TONGUE` and `OWS_ROOM` say how it is looked at.
-#[test]
-#[ignore = "needs a workspace that runs"]
-fn looks_at_the_work_beside_the_page() {
-    if std::env::var("OWS_HARBOR").is_err() {
-        return;
-    }
-    let look = std::env::var("OWS_LOOK").unwrap_or_else(|_| "clear:light".into());
-    let language = match std::env::var("OWS_TONGUE").as_deref() {
-        Ok("zh") => Language::Chinese,
-        _ => Language::English,
-    };
-    let Some(mut tour) = begin("projects-beside", &look, language) else {
-        return;
-    };
-    let wide = std::env::var("OWS_ROOM").ok();
-    let wide = wide.and_then(|wide| wide.parse().ok()).unwrap_or(1440.);
-    project(&mut tour, "Harbor mobile app 3.0");
-    section(&mut tour, "progress");
-    tour.resize(wide, 1000.);
-    settle(&mut tour);
-    if tour.sees("plan-overview") {
-        tour.click("plan-overview");
-        tour.wait("planning");
-        settle(&mut tour);
-        tour.shot("planning");
-        tour.click("plan-overview");
-    }
-    layout(&mut tour, "gantt");
-    settle(&mut tour);
-    tour.shot("gantt");
-    tour.click("wide");
-    settle(&mut tour);
-    settle(&mut tour);
-    tour.shot("wide");
-    tour.click("wide");
-    settle(&mut tour);
-    tour.hover("bar Cache the next seven days of trips");
-    settle(&mut tour);
-    tour.shot("pointed");
-    layout(&mut tour, "calendar");
-    tour.shot("month");
 }

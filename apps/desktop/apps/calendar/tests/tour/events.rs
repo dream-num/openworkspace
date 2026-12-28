@@ -143,11 +143,13 @@ fn event(how: (&str, Language), hour: f32) {
     tour.shot("small");
     // The card goes where its head is drawn to, and keeps what was typed.
     let head = tour.wait("card-head");
+    // Early in the week it stands at the left edge already.
+    let by = px(if head.left() > px(120.) { -90. } else { 90. });
     let from = head.center();
-    let to = from + point(px(-90.), px(-30.));
+    let to = from + point(by, px(-30.));
     tour.drag_between(from, to, |_| {});
     let there = tour.wait("card-head");
-    assert!((there.origin.x - head.origin.x + px(90.)).abs() < px(2.));
+    assert!((there.left() - head.left() - by).abs() < px(2.));
     tour.click("times");
     tour.click("options");
     tour.shot("small-open");

@@ -176,14 +176,15 @@ impl Calendar {
             .child(
                 div()
                     .min_w_0()
+                    // It breaks its lines by the room beside the icon, not by all of the block's.
+                    .when(!short, Styled::flex_1)
                     .font_weight(MEDIUM)
-                    .map(|title| match long {
-                        ..75 => title.truncate(),
-                        75..105 => title.line_clamp(2),
-                        _ => title.line_clamp(3),
-                    })
                     .when(answered == Answered::No, |title| title.line_through())
-                    .child(title),
+                    .map(|words| match long {
+                        ..75 => words.truncate().child(ows_ui::cut::cut(title)),
+                        75..105 => words.child(ows_ui::cut::cut_in(title, 2)),
+                        _ => words.child(ows_ui::cut::cut_in(title, 3)),
+                    }),
             );
         let small = |text: SharedString| {
             div()

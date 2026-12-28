@@ -1,15 +1,15 @@
 //! The tasks of a project as a team works with them: the table, the board and what stands above them.
 
-use crate::common::*;
+use crate::{common::*, harbor::harbor};
 use ows_shell::testing::{tour, tour_at};
 use ows_ui::{Language, Route, tour::Tour};
 use serde_json::{Value, json};
 
-/// Opens a project of the workspace at its tasks, in a window of some size.
+/// Opens "Harbor app" at its tasks, in a window of some size.
 fn at(name: &str, (look, language): (&str, Language), size: (f32, f32)) -> Option<Tour> {
-    let project = std::env::var("OWS_PROJECT").ok()?;
     let entries = vec![ows_projects::entry()];
     let mut tour = tour(name, look, language, size, entries)?;
+    let project = harbor();
     tour.wait("card projects");
     let route = Route::of(["projects", "p", &project]).with("section", "progress");
     go(&mut tour, route);
@@ -18,7 +18,7 @@ fn at(name: &str, (look, language): (&str, Language), size: (f32, f32)) -> Optio
     Some(tour)
 }
 
-/// The project `OWS_PROJECT` of a workspace that runs: it is looked at and not changed.
+/// The table, wide and narrow.
 #[test]
 #[ignore = "needs a workspace that runs"]
 fn draws_the_table() {
