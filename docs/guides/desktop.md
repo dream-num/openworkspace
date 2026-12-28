@@ -14,6 +14,8 @@ Open the account menu in the workspace and choose "Get the desktop app", or go t
 
 At its first start the client asks for the workspace's address: a domain or an IP address, with or without a port. It opens the browser, where one click connects it. "Open in the desktop app" in the account menu goes the other way and opens the place on the screen.
 
+Your sign-in is kept in your system's keychain. A Mac may ask once whether Open Workspace can read it, mostly after an update of a package that is not signed. Choose "Always Allow". The client says so if it waits for this, since the question may lie behind other windows.
+
 ## The command line
 
 The client brings the `ows` command with it. In the client, Settings › This computer puts it where the terminal finds it. Sign it in with `ows login`: a program keeps a sign-in of its own, with the access you choose for it ([MCP and programs](mcp.md)).

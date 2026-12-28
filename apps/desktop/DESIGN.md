@@ -63,7 +63,7 @@ A deployment without accounts has one person and no session. `signIn` is false t
 
 ## Session
 
-The token is kept in the system's keychain under the workspace's address and sent as the cookie the server named. It goes to that origin alone and follows no redirect. When the server says that nobody is signed in, the client forgets it and shows the page's sign-in again. Signing out calls `POST /workspace-api/sign-out` first.
+The token is kept in the system's keychain under the workspace's address and sent as the cookie the server named. It goes to that origin alone and follows no redirect. When the server says that nobody is signed in, the client forgets it and shows the page's sign-in again. Signing out calls `POST /workspace-api/sign-out` first. When the keychain has not given the token after two seconds, the start says that the system may be asking the person.
 
 ## Calls
 

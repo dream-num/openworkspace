@@ -45,5 +45,6 @@
   "searching": "正在查找工作区…",
   "window.quit": "退出 Open Workspace",
   "window.title": "Open Workspace",
-  "working": "正在连接…"
+  "working": "正在连接…",
+  "working.keychain": "如果系统询问，请允许读取保存的登录信息。询问窗口可能被挡住了。"
 }

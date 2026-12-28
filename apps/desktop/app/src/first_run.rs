@@ -39,6 +39,8 @@ enum Step {
     /// Asking the address, or exchanging a code.
     Waiting {
         text: &'static str,
+        /// What the person can do about it, where it takes long.
+        hint: Option<&'static str>,
     },
     /// The person is told that the address would not be encrypted.
     Plain(Address),
@@ -49,6 +51,12 @@ enum Step {
     /// A link asks. Nothing was sent to its address yet.
     Link(Link),
     Connected(Box<Connected>),
+}
+
+impl Step {
+    fn waiting(text: &'static str) -> Self {
+        Self::Waiting { text, hint: None }
+    }
 }
 
 /// Someone is connected. It is also the event that opens the workspace.
@@ -72,6 +80,9 @@ struct Problem {
 
 /// How long the start looks for the last session before it says so.
 const QUIET: Duration = Duration::from_millis(400);
+
+/// A keychain that takes longer than this for the last session is asking the person, in a window of the system's own.
+const ASKS: Duration = Duration::from_secs(2);
 
 pub struct FirstRun {
     services: Services,
@@ -195,7 +206,7 @@ impl FirstRun {
 
     /// The session kept from the last start, if there is one that still stands.
     fn resume(&mut self, cx: &mut Context<Self>) {
-        self.go(Step::Waiting { text: "working" }, cx);
+        self.go(Step::waiting("working"), cx);
         cx.spawn(async move |this, cx| {
             cx.background_executor().timer(QUIET).await;
             this.update(cx, |this, cx| {
@@ -204,38 +215,71 @@ impl FirstRun {
             })
         })
         .detach_and_log_err(cx);
+        let turn = self.turn;
+        cx.spawn(async move |this, cx| {
+            cx.background_executor().timer(ASKS).await;
+            this.update(cx, |this, cx| {
+                if this.turn == turn {
+                    this.keychain_asks(cx);
+                }
+            })
+        })
+        .detach_and_log_err(cx);
         self.aside(
-            |services| {
-                let session = services.vault.kept().ok().flatten()?;
-                let stands = services.client.stands(&session);
-                if stands == Ok(false) {
-                    let _ = services.vault.forget();
-                }
-                Some((session, stands))
-            },
+            |services| services.vault.kept().ok().flatten(),
             |this, kept, cx| {
-                this.resuming = false;
-                match kept {
-                    None => this.go(Step::Address, cx),
-                    Some((session, Ok(false))) => {
-                        let problem = Problem {
-                            text: "error.expired",
-                            address: session.address().name(),
-                            plain: None,
-                        };
-                        this.fail(problem, cx);
-                    }
-                    Some((session, stands)) => {
-                        let notice = stands.is_err().then_some("connected.offline");
-                        this.connected(session.address().clone(), Some(session), notice, cx);
-                    }
-                }
-                if let Some(link) = this.early.take() {
-                    this.open_link(link, cx);
-                }
+                let Some(session) = kept else {
+                    this.resumed(cx);
+                    return;
+                };
+                this.go(Step::waiting("working"), cx);
+                this.aside(
+                    |services| {
+                        let stands = services.client.stands(&session);
+                        if stands == Ok(false) {
+                            let _ = services.vault.forget();
+                        }
+                        (session, stands)
+                    },
+                    |this, (session, stands), cx| {
+                        if stands == Ok(false) {
+                            let problem = Problem {
+                                text: "error.expired",
+                                address: session.address().name(),
+                                plain: None,
+                            };
+                            this.fail(problem, cx);
+                        } else {
+                            let notice = stands.is_err().then_some("connected.offline");
+                            this.connected(session.address().clone(), Some(session), notice, cx);
+                        }
+                        this.resumed(cx);
+                    },
+                    cx,
+                );
             },
             cx,
         );
+    }
+
+    /// The keychain has not given the last session yet, so the person is told where to look.
+    fn keychain_asks(&mut self, cx: &mut Context<Self>) {
+        self.step = Step::Waiting {
+            text: "working",
+            hint: Some("working.keychain"),
+        };
+        cx.notify();
+    }
+
+    /// The start is over: the last session stands, or the person enters an address. A link that came early is next.
+    fn resumed(&mut self, cx: &mut Context<Self>) {
+        self.resuming = false;
+        if matches!(self.step, Step::Waiting { .. }) {
+            self.go(Step::Address, cx);
+        }
+        if let Some(link) = self.early.take() {
+            self.open_link(link, cx);
+        }
     }
 
     fn submit(&mut self, cx: &mut Context<Self>) {
@@ -265,7 +309,7 @@ impl FirstRun {
     }
 
     fn find(&mut self, address: Address, cx: &mut Context<Self>) {
-        self.go(Step::Waiting { text: "searching" }, cx);
+        self.go(Step::waiting("searching"), cx);
         let asked = address.clone();
         self.aside(
             move |services| services.client.find(&asked),
@@ -342,7 +386,7 @@ impl FirstRun {
         connect: impl FnOnce(&Client) -> Result<Session, Failure> + Send + 'static,
         cx: &mut Context<Self>,
     ) {
-        self.go(Step::Waiting { text: "working" }, cx);
+        self.go(Step::waiting("working"), cx);
         self.aside(
             move |services| {
                 let session = connect(&services.client)?;
@@ -423,7 +467,7 @@ impl FirstRun {
             return;
         };
         let address = connected.address.name();
-        self.go(Step::Waiting { text: "working" }, cx);
+        self.go(Step::waiting("working"), cx);
         self.aside(
             |services| {
                 let _ = services.vault.forget();
@@ -444,7 +488,12 @@ impl FirstRun {
     fn cancel(&mut self, cx: &mut Context<Self>) {
         match self.before.take() {
             Some(before) => self.go(Step::Connected(before), cx),
-            None => self.go(Step::Address, cx),
+            None => {
+                self.go(Step::Address, cx);
+                if self.resuming {
+                    self.resumed(cx);
+                }
+            }
         }
     }
 
@@ -485,7 +534,7 @@ impl FirstRun {
             return;
         };
         let session = connected.session.clone();
-        self.go(Step::Waiting { text: "working" }, cx);
+        self.go(Step::waiting("working"), cx);
         self.aside(
             move |services| {
                 // The computer forgets the session whether or not the workspace could be told.
@@ -641,7 +690,7 @@ impl FirstRun {
                     .children(self.problem(cx))
                     .child(self.actions(Some(go), self.before.is_some(), cx))
             }
-            Step::Waiting { text } => page
+            Step::Waiting { text, hint } => page
                 .child(
                     column()
                         .id("waiting")
@@ -656,7 +705,14 @@ impl FirstRun {
                                 .gap(px(10.))
                                 .child(Spinner::new().color(cx.paint().primary))
                                 .child(self.text(text)),
-                        ),
+                        )
+                        .children(hint.map(|hint| {
+                            div()
+                                .debug_selector(|| "hint".to_owned())
+                                .text_center()
+                                .text_color(cx.paint().on_surface_variant)
+                                .child(self.text(hint))
+                        })),
                 )
                 .child(self.actions(None, true, cx)),
             Step::Plain(address) => {

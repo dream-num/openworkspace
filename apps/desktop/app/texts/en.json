@@ -45,5 +45,6 @@
   "searching": "Looking for the workspace…",
   "window.quit": "Quit Open Workspace",
   "window.title": "Open Workspace",
-  "working": "Connecting…"
+  "working": "Connecting…",
+  "working.keychain": "If your system asks, allow access to your saved sign-in. Its window may be behind others."
 }

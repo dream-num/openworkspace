@@ -361,6 +361,27 @@ fn the_next_start_remembers_the_person(cx: &mut TestAppContext) {
     );
 }
 
+#[gpui::test]
+fn a_keychain_that_asks_is_named_and_can_be_left(cx: &mut TestAppContext) {
+    let (address, _asked) = workspace(vec![session_answer()]);
+    let (view, cx) = open(cx, Arc::default(), Language::English);
+    until(&view, cx, |view| matches!(view.step, Step::Address));
+    assert!(cx.debug_bounds("hint").is_none());
+
+    // As the start stands while the system's own window waits for the person, with a link that came meanwhile.
+    view.update(cx, |view, cx| {
+        (view.resuming, view.quiet) = (true, false);
+        view.go(Step::waiting("working"), cx);
+        view.keychain_asks(cx);
+        view.open_link(link(&address, "grace@example.com"), cx);
+    });
+    cx.run_until_parked();
+    assert!(cx.debug_bounds("hint").is_some());
+    click(cx, "cancel");
+    until(&view, cx, |view| matches!(view.step, Step::Link(_)));
+    assert!(!view.read_with(cx, |view, _| view.resuming));
+}
+
 /// Draws each step into a picture, as the system's own fonts and renderer do, for a person to look at:
 /// `OWS_PICTURES=<directory> cargo test -p ows-desktop -- --ignored pictures`. Windows has no renderer without a screen.
 #[test]
@@ -378,7 +399,12 @@ fn pictures() {
         .ok()
         .unwrap();
     type Drawn<'a> = &'a dyn Fn() -> (Step, Option<Problem>);
-    let steps: [(&str, Drawn); 7] = [
+    let steps: [(&str, Drawn); 8] = [
+        ("keychain", &|| {
+            let hint = Some("working.keychain");
+            let text = "working";
+            (Step::Waiting { text, hint }, None)
+        }),
         ("address", &|| (Step::Address, None)),
         ("problem", &|| {
             (Step::Address, Some(problem_of(Failure::Untrusted, &https)))
