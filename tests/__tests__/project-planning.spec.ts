@@ -562,6 +562,8 @@ test("a task schedules a recurring discussion and opens a separate instant room 
   await page.getByRole("button", { name: "Schedule meeting", exact: true }).click();
   const form = page.locator(".cal-event-dialog");
   await expect(form.locator(".cal-title-field")).toHaveValue(task.title);
+  // Keep the resized meeting in one day. The grid clips the visible band at midnight.
+  await form.getByLabel("Start time", { exact: true }).fill("10:00");
   await form.getByRole("tab", { name: "Find a time" }).click();
   await expect(form.locator(".ml-person")).toHaveCount(1);
   const viewport = page.viewportSize()!;
