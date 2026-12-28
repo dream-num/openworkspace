@@ -6,7 +6,9 @@ use crate::{
     wire::{GetPost, GetRoom, Post, Room, SendPost},
 };
 use gpui::{App, SharedString, Task};
-use ows_api::chat::{ConversationGetInput, MessageGetInput, MessageSendInput};
+use ows_api::chat::{
+    ConversationGetInput, MessageGetInput, MessageSendInput, ReadMark, ReadMarkInput,
+};
 use ows_ui::{
     CallError, Route, Words, Workspace,
     announce::{Tells, Told},
@@ -17,6 +19,7 @@ pub const TELLS: Tells = Tells {
     app: "chat",
     reads,
     replies,
+    marks,
 };
 
 /// The message a notice leads to.
@@ -94,6 +97,38 @@ fn replies(route: &Route, text: String, cx: &mut App) -> Task<Result<(), CallErr
             ..Default::default()
         };
         api.call::<SendPost>(&sent).map(drop)
+    });
+    cx.spawn(async move |_| answer.await.unwrap_or(Ok(())))
+}
+
+/// The conversation is read up to the message, or the thread it is in. One that vanishes was not shown, so it is not
+/// read.
+fn marks(route: &Route, cx: &mut App) -> Task<Result<(), CallError>> {
+    let Some((place, message)) = message(route) else {
+        return Task::ready(Ok(()));
+    };
+    let api = Workspace::of(cx).api.clone();
+    let answer = aside(move || {
+        let room = api.call::<GetRoom>(&ConversationGetInput {
+            conversation: place.room.clone(),
+            omit_preview: Some(true),
+            ..Default::default()
+        })?;
+        if room.kind() == "ephemeral" {
+            return Ok(());
+        }
+        let asked = MessageGetInput {
+            conversation: place.room.clone(),
+            message: message.clone(),
+            for_assistant: None,
+        };
+        let read = ReadMarkInput {
+            conversation: place.room,
+            thread: api.call::<GetPost>(&asked)?.thread.clone(),
+            message: Some(message),
+            all: None,
+        };
+        api.call::<ReadMark>(&read).map(drop)
     });
     cx.spawn(async move |_| answer.await.unwrap_or(Ok(())))
 }

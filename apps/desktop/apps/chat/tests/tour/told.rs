@@ -101,6 +101,22 @@ fn told(look: &str, language: Language, mark: &str) {
         system.note("never mind").is_none().then_some(())
     });
 
+    // Marked as read in the note, the message is read and not the notice alone.
+    let unread = || {
+        let input = json!({ "conversation": sample.room });
+        ask(&sample.me, "chat.conversation.get", input)["unread"].as_i64()
+    };
+    assert_eq!(unread(), Some(1));
+    mention("no answer needed");
+    let note = shown(&mut tour, &system, "no answer needed");
+    system.press(&note, Done::Read);
+    tour.until("the message to be read", |_| {
+        (unread() == Some(0)).then_some(())
+    });
+    tour.until("the note to go", |_| {
+        system.note("no answer needed").is_none().then_some(())
+    });
+
     // Without words it names the app alone, and there is nothing to answer.
     tour.update(|_, cx| {
         let store = Workspace::of(cx).store.clone();

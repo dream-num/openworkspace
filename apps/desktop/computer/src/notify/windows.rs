@@ -167,7 +167,10 @@ fn pressed(how: &IInspectable) -> Result<Done> {
         toast::REPLY => {
             let written = how.UserInput()?.Lookup(&HSTRING::from(toast::REPLY))?;
             let written: IPropertyValue = written.cast()?;
-            Done::Replied(written.GetString()?.to_string())
+            // The field of a toast ends its lines as Windows does.
+            let written = written.GetString()?.to_string();
+            let written = written.replace("\r\n", "\n").replace('\r', "\n");
+            Done::Replied(written.trim().to_owned())
         }
         _ => Done::Opened,
     })

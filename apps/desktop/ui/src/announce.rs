@@ -24,6 +24,8 @@ pub struct Told {
 }
 pub type Reads = fn(&Route, &mut App) -> Task<Option<Told>>;
 pub type Replies = fn(&Route, String, &mut App) -> Task<Result<(), CallError>>;
+/// What else is read once the person says so of a notice, as the message it tells of.
+pub type Marks = fn(&Route, &mut App) -> Task<Result<(), CallError>>;
 
 /// What an app knows of its own notices, by where one leads.
 #[derive(Clone, Copy)]
@@ -32,6 +34,7 @@ pub struct Tells {
     /// Its words, or none where the notice says all there is.
     pub reads: Reads,
     pub replies: Replies,
+    pub marks: Marks,
 }
 static TELLS: Mutex<Vec<Tells>> = Mutex::new(Vec::new());
 

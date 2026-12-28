@@ -19,7 +19,7 @@ use ows_client::{Api, Store};
 use ows_computer::notify::{self, Allowed, Answer, Center, Done, Note, Reply};
 use ows_ui::{
     Calls, News, Route, When, Words, Workspace,
-    announce::{Comes, Teller, Told, is_in_place, telling},
+    announce::{Comes, Teller, Tells, Told, is_in_place, telling},
     beside, open_link,
     said::{self, Kind, Said},
     workspace::overs,
@@ -649,7 +649,13 @@ impl Announcer {
                     self.read(answer.id, cx);
                 }
             }
-            Done::Read if ours => self.read(answer.id, cx),
+            Done::Read if ours => {
+                if let Some((app, route)) = telling_of(&answer.link, cx) {
+                    // Where it does not come through, what it is about stays unread as well.
+                    (app.marks)(&route, cx).detach();
+                }
+                self.read(answer.id, cx);
+            }
             Done::Replied(text) if ours && !text.trim().is_empty() => {
                 self.reply(answer.id, answer.link, text, cx);
             }
@@ -669,11 +675,9 @@ impl Announcer {
         cx.call::<NotificationRead>(input, |_, _, _| {});
     }
     fn reply(&mut self, id: String, link: String, text: String, cx: &mut Context<Self>) {
-        let app = route(&link, cx).and_then(|route| {
-            let app = telling(route.part(0)?)?;
-            Some((app, route))
-        });
-        let Some((app, route)) = app else { return };
+        let Some((app, route)) = telling_of(&link, cx) else {
+            return;
+        };
         let sent = (app.replies)(&route, text.clone(), cx);
         cx.spawn(async move |this, cx| {
             let sent = sent.await;
@@ -710,6 +714,12 @@ fn now(cx: &App) -> f64 {
 }
 fn route(link: &str, cx: &App) -> Option<Route> {
     Route::parse(link, &Workspace::of(cx).api.address().to_string())
+}
+
+/// The app that knows more of the notice that leads to `link`.
+fn telling_of(link: &str, cx: &App) -> Option<(Tells, Route)> {
+    let route = route(link, cx)?;
+    Some((telling(route.part(0)?)?, route))
 }
 
 /// What the system shows. Without words it says only which app it is from, and there is nothing to answer or to say
