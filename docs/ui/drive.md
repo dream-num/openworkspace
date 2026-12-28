@@ -230,7 +230,7 @@ The template picker keeps favorites and recent choices for this user and workspa
 
 The fallback selector appears on manager routes. Template limits and the previous route use native disclosure controls. Sample buttons reuse the simulator's 8px gap and 36px minimum height (44px on phones). The 104px sample area scrolls when many thresholds apply.
 
-[Drive scenarios](../../tests/drive-approvals.spec.ts) and [Approval Center scenarios](../../tests/approvals-hub.spec.ts) capture desktop, 390 × 844 and 375 × 812 layouts as Playwright attachments.
+[Drive scenarios](../../tests/drive-approvals.spec.ts) and [Approval Center scenarios](../../tests/__tests__/approvals-hub.spec.ts) capture desktop, 390 × 844 and 375 × 812 layouts as Playwright attachments.
 
 ## Shared drive approvers
 

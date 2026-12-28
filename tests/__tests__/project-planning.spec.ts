@@ -1,8 +1,8 @@
 import { expect, test } from "@playwright/test";
-import { parseRecurrence } from "../platform/intl/src/recurrence";
-import { addDays, calendarDays, createTimeService, dateOf } from "../platform/intl/src/time";
-import { resetPreferences, setLanguage } from "./support/localization";
-import { SERVER, startEmpty } from "./support/workspace";
+import { parseRecurrence } from "../../platform/intl/src/recurrence";
+import { addDays, calendarDays, createTimeService, dateOf } from "../../platform/intl/src/time";
+import { resetPreferences, setLanguage } from "../support/localization";
+import { SERVER, startEmpty } from "../support/workspace";
 
 test.beforeEach(startEmpty);
 

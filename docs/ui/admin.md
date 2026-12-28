@@ -151,7 +151,7 @@ The limit editor defaults to General. A published workflow that escalates by amo
 
 Open **Simulate** to compare the published route with a proposed change. A general limit lists only workflows where the role has no template exception. The editor waits 300ms after input and aborts a pending preview when dismissed. Switching requesters requires organization-wide template management.
 
-Apps → Approvals uses the existing [category controls](../../modules/approvals/client/management.css) and [compact dialog](../../modules/approvals/client/approvals.css). The heading is 24 px with a 12 px gap to the action. At a panel width of 500 px or less the heading is 22 px. The dialog is at most 640 px wide and fills the phone screen with a fixed action row. These are workspace values. The [Admin reference](#measured-on-2026-11-23) covers navigation. There is no measured Google equivalent for the limits editor. The [browser test](../../tests/approvals-hub.spec.ts) checks desktop and phone layouts and hover contrast in light and dark themes.
+Apps → Approvals uses the existing [category controls](../../modules/approvals/client/management.css) and [compact dialog](../../modules/approvals/client/approvals.css). The heading is 24 px with a 12 px gap to the action. At a panel width of 500 px or less the heading is 22 px. The dialog is at most 640 px wide and fills the phone screen with a fixed action row. These are workspace values. The [Admin reference](#measured-on-2026-11-23) covers navigation. There is no measured Google equivalent for the limits editor. The [browser test](../../tests/__tests__/approvals-hub.spec.ts) checks desktop and phone layouts and hover contrast in light and dark themes.
 
 ## AI models
 

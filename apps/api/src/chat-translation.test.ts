@@ -15,7 +15,7 @@ import type { Headers } from "./testing.ts";
  * Automatic translation in Chat through the server's ways in (A5; CHAT-016, CAT-44 to CAT-46), on both databases. The
  * Matrix stand-in of tests/support is the organization's homeserver and the model stand-in its translator, which
  * answers with the target language before the text: no real provider and no real key. What a person sees of the same
- * scenarios is in tests/chat.spec.ts.
+ * scenarios is in tests/__tests__/chat.spec.ts.
  */
 
 const MATRIX_KEY = "chat-translation-test-key";

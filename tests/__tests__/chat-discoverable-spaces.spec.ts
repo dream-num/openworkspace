@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { api, call, closeAccounts, prepareAccounts, visit } from "./support/accounts";
+import { api, call, closeAccounts, prepareAccounts, visit } from "../support/accounts";
 
 /*
  * BP0 Business Plus parity qualification: searchable/discoverable Chat spaces in real Chrome

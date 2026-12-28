@@ -202,7 +202,7 @@ test("Admin controls indexing for a Drive folder and the organization without op
   await expect.poll(search, { timeout: 20_000 }).toContain(nested.id);
 });
 
-// On the server with accounts, whose organization has a message server (tests/chat.spec.ts).
+// On the server with accounts, whose organization has a message server (tests/__tests__/chat.spec.ts).
 test("KAT-05: an administrator turns off indexing of a space in Admin, and its messages stop being found", async ({
   browser,
 }) => {
