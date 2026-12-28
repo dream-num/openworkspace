@@ -1,4 +1,4 @@
-import { workColumns } from "@open-workspace/core/projects";
+import { cycleOf, numericField, workRelations, workColumns } from "@open-workspace/core/projects";
 import type {
   ProjectRecord,
   ProjectWork,
@@ -32,6 +32,10 @@ export function withoutField(view: WorkView, id: string): WorkView {
   return {
     ...view,
     ...(view.group === id && { group: "", hidden: [] }),
+    ...(view.colorBy === id && { colorBy: undefined }),
+    ...(view.sliceBy === id && { sliceBy: undefined }),
+    ...(view.swimlane === id && { swimlane: undefined }),
+    ...(view.measure === id && { measure: undefined, aggregate: undefined }),
     columns: view.columns.filter(keep),
     sorts: view.sorts.filter(keep),
     filters: view.filters.filter(keep),
@@ -47,8 +51,17 @@ export function workModel(
   me?: string,
   today?: string,
 ) {
-  const rows = new Map(work.rows.map((row) => [row.taskId, row]));
-  const fields = new Map(work.fields.map((field) => [field.id, field]));
+  const relations = workRelations(work);
+  const { rows, fields, children } = relations;
+  const completed = new Map(
+    goal.bindings.flatMap((b) =>
+      b.taskSchedule?.completedAt ? [[b.resource.id, b.taskSchedule.completedAt.slice(0, 10)] as const] : [],
+    ),
+  );
+  const done = new Set(tasks.filter((item) => item.status === "done").map((item) => item.id));
+  const progress = new Map(
+    [...children].map(([id, ids]) => [id, { total: ids.length, done: ids.filter((child) => done.has(child)).length }]),
+  );
   const names = new Map<string, string>(workColumns.map((id) => [id, label(id)]));
   for (const field of work.fields) names.set(field.id, field.name);
   const people = new Map(projectPeople(goal).map((p) => [p.userId, p.name || p.email || p.userId]));
@@ -58,6 +71,9 @@ export function workModel(
   const options = new Map<string, WorkOption[]>();
   const option = (id: string, name: string, color: WorkOption["color"] = "slate") => ({ id, name, color });
   const named = (id: string, color: WorkOption["color"]) => option(id, label(id), color);
+  const parents = tasks.map((task) => option(task.id, task.title, "blue"));
+  options.set("parentTask", parents);
+  const relative = new Map<string, Map<string, string>>();
   options.set("stage", work.stages);
   options.set("priority", [named("high", "red"), named("medium", "orange"), named("low", "blue")]);
   options.set("state", [
@@ -75,6 +91,45 @@ export function workModel(
   options.set("blocked", [named("yes", "orange"), named("no", "slate")]);
   for (const field of work.fields) {
     switch (field.kind) {
+      case "relation":
+        options.set(field.id, parents);
+        break;
+      case "cycle": {
+        if (!today) break;
+        const current = cycleOf(field, today);
+        relative.set(
+          field.id,
+          new Map([
+            ["@previous", cycleOf(field, today, -1)],
+            ["@current", current],
+            ["@next", cycleOf(field, today, 1)],
+          ]),
+        );
+        const starts = new Set(Array.from({ length: 13 }, (_, index) => cycleOf(field, today, index - 4)));
+        for (const row of rows.values()) {
+          const start = relations.values(row.taskId, field.id)[0];
+          if (start) starts.add(start);
+        }
+        const format = new Intl.DateTimeFormat(locale, {
+          month: "short",
+          day: "numeric",
+          year: "numeric",
+          timeZone: "UTC",
+        });
+        options.set(
+          field.id,
+          [...starts].sort().map((start) => {
+            const end = addDays(cycleOf(field, start, 1), -1);
+            const range = format.formatRange(Date.parse(start), Date.parse(end));
+            return option(
+              start,
+              start === current ? label("current") + " · " + range : range,
+              start === current ? "blue" : "slate",
+            );
+          }),
+        );
+        break;
+      }
       case "single":
       case "multiple":
         options.set(field.id, field.options);
@@ -98,6 +153,11 @@ export function workModel(
         options.set(field.id, [option("1", label("yes"), "green"), option("0", label("no"))]);
         break;
     }
+  }
+  for (const field of work.fields) {
+    if (field.kind !== "lookup" || !field.sourceField) continue;
+    const source = options.get(field.sourceField);
+    if (source) options.set(field.id, source);
   }
   const open = new Set(tasks.filter((task) => task.status !== "done").map((task) => task.id));
   const blocked = new Set(goal.plan?.dependencies.filter((link) => open.has(link.before)).map((link) => link.after));
@@ -136,17 +196,25 @@ export function workModel(
           : item.kind === "task" && work.stages.some((stage) => stage.id === "planned")
             ? ["planned"]
             : [];
+      case "parentTask":
+        return row?.parentTask ? [row.parentTask] : [];
+      case "children": {
+        const counts = progress.get(item.id);
+        return counts ? [counts.done + "/" + counts.total] : [];
+      }
+      case "completedAt":
+        return completed.has(item.id) ? [completed.get(item.id)!] : [];
       case "priority":
         return row?.priority ? [row.priority] : [];
       default:
-        return item.kind === "task"
-          ? (row?.values.find((cell) => cell.fieldId === key)?.values ?? fields.get(key)?.defaults ?? [])
-          : [];
+        return item.kind === "task" ? relations.values(item.id, key) : [];
     }
   }
   const collate = new Intl.Collator(locale, { numeric: true, sensitivity: "base" });
   function compare(key: string, a: string, b: string) {
-    if (["number", "currency", "percent"].includes(fields.get(key)?.kind ?? "")) return Number(a) - Number(b);
+    const field = fields.get(key);
+    const kind = field?.kind === "lookup" ? fields.get(field.sourceField!)?.kind : field?.kind;
+    if (numericField(kind) || kind === "rollup" || kind === "formula") return Number(a) - Number(b);
     const entries = options.get(key);
     if (entries && key !== "owner") return entries.findIndex((o) => o.id === a) - entries.findIndex((o) => o.id === b);
     return collate.compare(entries?.find((o) => o.id === a)?.name ?? a, entries?.find((o) => o.id === b)?.name ?? b);
@@ -162,7 +230,8 @@ export function workModel(
     if (view.scope === "open" ? item.kind !== "task" || item.status === "done" : view.scope && view.scope !== item.kind)
       return false;
     const test = ({ field, op, value: criterion }: WorkView["filters"][number]) => {
-      const value = field === "owner" && criterion === "@me" ? (me ?? "") : criterion;
+      const value =
+        field === "owner" && criterion === "@me" ? (me ?? "") : (relative.get(field)?.get(criterion) ?? criterion);
       const raw = values(item, field);
       if (op === "empty") return !raw.length;
       if (op === "filled") return !!raw.length;
@@ -196,7 +265,47 @@ export function workModel(
         );
       });
   }
-  return { rows, fields, names, options, values, matches, sorted, people, blocked };
+  function color(item: ProjectItem, view: WorkView) {
+    if (!view.colorBy) return;
+    const [value] = values(item, view.colorBy);
+    return options.get(view.colorBy)?.find((option) => option.id === value)?.color;
+  }
+  function canParent(id: string, parent: string) {
+    let next: string | undefined = parent;
+    while (next) {
+      if (next === id) return false;
+      next = rows.get(next)?.parentTask;
+    }
+    return true;
+  }
+  const grouped = [
+    "stage",
+    "priority",
+    "owner",
+    "state",
+    "parentTask",
+    ...work.fields.filter((f) => ["single", "cycle", "person", "checkbox"].includes(f.kind)).map((f) => f.id),
+  ];
+  const filterable = [...names].filter(
+    ([key]) => key !== "parentTask" && !["file", "relation"].includes(fields.get(key)?.kind ?? ""),
+  );
+  return {
+    rows,
+    fields,
+    names,
+    grouped,
+    filterable,
+    options,
+    values,
+    matches,
+    sorted,
+    people,
+    blocked,
+    progress,
+    canParent,
+    relative,
+    color,
+  };
 }
 
 export function changeRows(
@@ -211,7 +320,7 @@ export function changeRows(
   const moving = new Set(ids);
   const updates = ids.map((taskId) => {
     const row: WorkRow = rows.get(taskId) ?? { taskId, values: [] };
-    if (field === "priority" || field === "stage") return { ...row, [field]: values[0] };
+    if (field === "priority" || field === "stage" || field === "parentTask") return { ...row, [field]: values[0] };
     if (field === "owner" || !field) return row;
     const other = row.values.filter((cell) => cell.fieldId !== field);
     return { ...row, values: [...other, { fieldId: field, values }] };

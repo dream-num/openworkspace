@@ -68,9 +68,13 @@ test("one Chat thread feeds a reviewable project update without publishing the c
   const summary = page.locator(".pd-updates");
   await expect(summary.locator(".pc-reference a").first()).toHaveText(task.title);
   await expect(summary.getByRole("link", { name: "View original" })).toHaveAttribute("href", /\/t\/[^/]+\/m\//);
+  const chat = page.locator(".po-side .po-chat");
+  await expect(chat).toBeVisible();
+  const chatTop = (await chat.boundingBox())!.y;
   await shot("06-overview");
   await summary.getByRole("button", { name: "Share progress" }).click();
   await expect(summary.locator("textarea")).toHaveValue("Completed 0 of 1 · Open 1 · Overdue 0");
+  expect((await chat.boundingBox())!.y).toBeCloseTo(chatTop, 0);
   await summary.locator("textarea").fill("Import verification has started. Review is scheduled after validation.");
   await shot("07-review");
   await summary.getByRole("button", { name: "Confirm and share" }).click();
@@ -152,8 +156,17 @@ test("the private summary follows live tasks and sharing never requires a writte
   await expect(summary.getByRole("combobox")).toHaveValue("");
   await expect(confirm).toBeDisabled();
   await preview.fill("Keep my note");
-  await makeTask("Check the envelope");
+  const last = await makeTask("Check the envelope");
   await expect(refresh).toBeVisible();
+  await refresh.click();
+  await tool(request, "projects_work_change", {
+    projectId: project.id,
+    expectedVersion: (await get()).version,
+    changes: [{ taskId: last.id, field: "priority", previous: [], values: ["high"] }],
+  });
+  await expect(summary.locator(".pc-stale")).toContainText("High priority 1");
+  await expect(confirm).toBeDisabled();
+  await shot("07-priority-changed");
   await refresh.click();
   await expect(preview).toHaveValue("Keep my note");
   await summary.getByRole("button", { name: "Cancel", exact: true }).click();

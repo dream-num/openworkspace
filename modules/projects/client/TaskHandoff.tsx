@@ -15,17 +15,21 @@ import { useEffect, useState } from "react";
 import type { ProjectItem } from "./project-sources";
 import type { Work } from "./use-work";
 
+export function taskUrl(goalId: string, taskId: string) {
+  const href = "#/projects/p/" + encodeURIComponent(goalId) + "?section=progress&task=" + encodeURIComponent(taskId);
+  return new URL(href, location.href).href;
+}
+
 export function TaskLink({ goalId, taskId }: { goalId: string; taskId: string }) {
   const t = useT();
   const [copied, set] = useState(false);
   const [error, fail] = useState("");
-  const href = "#/projects/p/" + encodeURIComponent(goalId) + "?section=progress&task=" + encodeURIComponent(taskId);
   return (
     <>
       <button
         type="button"
         onClick={() =>
-          void navigator.clipboard.writeText(new URL(href, location.href).href).then(
+          void navigator.clipboard.writeText(taskUrl(goalId, taskId)).then(
             () => {
               fail("");
               set(true);

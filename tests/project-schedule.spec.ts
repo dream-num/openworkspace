@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import type { Locator } from "@playwright/test";
 import { addDays, calendarDays } from "../platform/intl/src/time";
+import { chooseLayout } from "./support/project-work";
 import { SERVER, startEmpty, tool } from "./support/workspace";
 
 test.beforeEach(startEmpty);
@@ -47,8 +48,7 @@ test.describe("touch navigation in a project", () => {
       await expect(page.locator(".cal-details-title, .pt-task-name, .cal-quick-popover")).toHaveCount(0);
       await expect(page).toHaveURL(route);
     };
-    const tabs = page.locator(".pt-switch");
-    await tabs.getByRole("button", { name: "Gantt" }).click();
+    await chooseLayout(page, "Gantt");
     const table = page.locator(".pt-table");
     const bar = table.locator(".pt-bar");
     await expect(bar).toBeInViewport();
@@ -77,7 +77,7 @@ test.describe("touch navigation in a project", () => {
     await bar.tap();
     await expect(page.locator(".pt-task-name")).toHaveText(title);
     await page.keyboard.press("Escape");
-    await tabs.getByRole("button", { name: "Calendar" }).click();
+    await chooseLayout(page, "Calendar");
     const grid = page.locator(".cal-embedded .cal-scroll");
     for (const mark of [grid.locator(".cal-task-open"), grid.locator(".cal-event-body")]) {
       await expect(mark).toBeVisible();
@@ -108,7 +108,7 @@ test("scrolling a project calendar extends a drag and saves the event on that pr
     await route.continue();
   });
   await page.goto("/#/projects/p/" + project.id + "?section=progress");
-  await page.locator(".pt-switch").getByRole("button", { name: "Calendar" }).click();
+  await chooseLayout(page, "Calendar");
   const calendar = page.locator(".cal-embedded");
   const grid = calendar.locator(".cal-scroll");
   try {
@@ -216,10 +216,13 @@ test("a busy project keeps the month, Gantt, undated tasks and source actions re
   });
   await page.goto("/#/projects/p/" + project.id + "?section=progress");
   const schedule = page.locator(".pt-schedule");
-  await expect(schedule.locator(".pt-entry")).toHaveCount(50, { timeout: 20_000 });
+  await expect(schedule.locator(".pw-scroll[data-virtual=true] .pt-entry").first()).toBeVisible({ timeout: 20_000 });
+  expect(await schedule.locator(".pt-entry").count()).toBeLessThan(50);
   await expect(schedule.locator(".pt-entry").first()).toContainText("Pilot migration 85");
   await expect(schedule.locator(".pt-entry[data-state=done]")).toHaveCount(0);
-  await expect(schedule.getByRole("button", { name: /Project plan/ })).toContainText("6 of 86 tasks complete");
+  await expect(page.getByRole("button", { name: "Project plan" })).toHaveAccessibleDescription(
+    "6 of 86 tasks complete",
+  );
   const idle = schedule.locator(".pt-entry").filter({ hasText: "Pilot migration 85" });
   await idle.getByRole("button", { name: "Unscheduled" }).click();
   await expect(page.locator(".pt-composer form > strong")).toHaveText("Pilot migration 85");
@@ -228,7 +231,7 @@ test("a busy project keeps the month, Gantt, undated tasks and source actions re
   await expect(page.getByLabel("End date", { exact: true })).toHaveValue(tomorrow);
   await expect(page.getByLabel("End time")).toHaveValue("10:00");
   await page.keyboard.press("Escape");
-  await schedule.getByRole("button", { name: "Calendar", exact: true }).click();
+  await chooseLayout(page, "Calendar");
   await schedule.locator(".cal-view-btn").click();
   await schedule.getByRole("menuitem", { name: /Month/ }).click();
   const month = schedule.locator(".cal-month");
@@ -238,7 +241,7 @@ test("a busy project keeps the month, Gantt, undated tasks and source actions re
   await month.locator(".cal-task-chip").first().click();
   await expect(page.locator(".pt-task-name")).toBeVisible();
   await page.keyboard.press("Escape");
-  await schedule.getByRole("button", { name: "Gantt", exact: true }).click();
+  await chooseLayout(page, "Gantt");
   const view = page.locator(".pt-table");
   await expect(view).toBeInViewport();
   await expect(view.locator(".pt-header .pt-name")).toContainText("85");
@@ -257,7 +260,8 @@ test("a busy project keeps the month, Gantt, undated tasks and source actions re
   await page.screenshot({ path: info.outputPath("gantt-end.png") });
   const scroll = await view.evaluate((node) => node.scrollTop);
   const refreshed = page.waitForResponse((response) => response.url().endsWith("/projects.project.get"));
-  await page.locator(".psect").getByRole("button", { name: "Refresh", exact: true }).first().click();
+  await page.locator(".pw-view").click();
+  await page.locator(".pw-view-menu").getByRole("button", { name: "Refresh", exact: true }).click();
   await refreshed;
   await expect(view.locator(".pt-header .pt-name")).toContainText("85");
   await expect.poll(() => view.evaluate((node) => node.scrollTop)).toBe(scroll);
@@ -266,7 +270,8 @@ test("a busy project keeps the month, Gantt, undated tasks and source actions re
     node.scrollLeft = node.scrollWidth;
   });
   await expect(view.locator(".pt-header .pt-name")).toBeInViewport();
-  await schedule.getByRole("searchbox").fill("Rehearse rollback");
+  await page.locator(".pw-commands").getByRole("button", { name: "Find a task or event", exact: true }).click();
+  await schedule.getByRole("combobox", { name: "Find a task or event" }).fill("Rehearse rollback");
   await expect(view.locator(".pt-row")).toHaveCount(1);
   const route = page.url();
   await view.locator(".pt-row .pt-line").click({ position: { x: 8, y: 8 } });
@@ -283,7 +288,7 @@ test("a busy project keeps the month, Gantt, undated tasks and source actions re
     "#/tasks/item/" + bindings[6].resource.id,
   );
   await page.keyboard.press("Escape");
-  await schedule.getByRole("searchbox").fill("");
+  await schedule.getByRole("combobox", { name: "Find a task or event" }).fill("");
   await expect(schedule.getByRole("button", { name: "Next month" })).toHaveCount(0);
   await view.evaluate((node) => {
     node.scrollLeft = node.scrollWidth;
@@ -333,7 +338,7 @@ test("a busy project keeps the month, Gantt, undated tasks and source actions re
   await schedule.evaluate((el) => el.scrollIntoView({ block: "start" }));
   await page.screenshot({ path: info.outputPath("gantt-mobile.png") });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
-  await schedule.getByRole("button", { name: "Calendar", exact: true }).click();
+  await chooseLayout(page, "Calendar");
   await schedule.locator(".cal-view-btn").click();
   await schedule.getByRole("menuitem", { name: /Month/ }).click();
   await schedule.locator(".cal-task-chip").first().click();
@@ -366,7 +371,7 @@ test("Gantt requests distant occurrences only when their dates scroll into view"
   page.on("request", (request) => {
     if (request.url().endsWith("/calendar.event.list")) windows.push(request.postDataJSON());
   });
-  await page.locator(".pt-switch").getByRole("button", { name: "Gantt" }).click();
+  await chooseLayout(page, "Gantt");
   const table = page.locator(".pt-table");
   await expect.poll(() => windows.length).toBeGreaterThan(0);
   const distant = addDays(today, 154);

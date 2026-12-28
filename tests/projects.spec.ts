@@ -6,9 +6,22 @@ import { documentRoute, withReturn } from "../platform/core/src/navigation";
 import { instant } from "../platform/intl/src/time";
 import { expectReadableHover } from "./support/contrast";
 import { clickOnceWhilePending } from "./support/pending-action";
+import { chooseLayout } from "./support/project-work";
 import { expectSingleFocusRing, madeSheet, openProduct, saved, SERVER, startEmpty, tool } from "./support/workspace";
 
 test.beforeEach(startEmpty);
+
+async function projectAction(page: Page, name: string) {
+  await page.getByRole("button", { name: "Project actions", exact: true }).click();
+  await page.locator(".prj-project-actions").getByRole("button", { name, exact: true }).click();
+}
+
+async function expectArchived(page: Page) {
+  await expect(page.getByTestId("goal-dashboard-state")).toHaveText("Archived");
+  await page.getByRole("button", { name: "Project actions", exact: true }).click();
+  await expect(page.getByTestId("goal-reopen-btn")).toBeVisible();
+  await page.keyboard.press("Escape");
+}
 
 function editorProjects(page: Page) {
   return page.locator(".editor-header-actions, .editor-float").getByRole("button", { name: "Projects", exact: true });
@@ -364,6 +377,7 @@ test("project search fields show a single focus ring and standalone fields keep 
   await expect(name).not.toHaveCSS("box-shadow", "none");
   await page.keyboard.press("Escape");
   await page.goto("/#/projects/p/" + project.id + "?section=progress");
+  await page.locator(".pw-commands").getByRole("button", { name: "Find a task or event", exact: true }).click();
   await expectSingleFocusRing(page.locator(".pt-search input"));
   await page.goto("/#/projects/p/" + project.id + "?section=graph");
   const search = page.locator(".pg-search input");
@@ -589,7 +603,7 @@ test("a progress report uses a template, protects retained files and leaves the 
   await page.goto("/#/projects/p/" + project.id);
   const location = page.url();
   await expect(page.getByRole("button", { name: "Unlink", exact: true })).toBeVisible();
-  await page.getByTestId("goal-open-report-modal-btn").click();
+  await projectAction(page, "Create report");
   const report = page.getByTestId("goal-report-modal");
   await expect(report).toContainText("Where do things stand?");
   await expect(report.getByTestId("goal-report-prompt-input")).toHaveCount(0);
@@ -670,7 +684,7 @@ test("a project keeps its chosen sheet, shows one action for the latest revision
   const reminder = page.getByTestId("goal-watch-watching").filter({ hasText: "Review the quote" });
   await expect(reminder).toContainText("Date check");
 
-  await button("Edit project").click();
+  await projectAction(page, "Edit project");
   await expect(button("Save")).toBeDisabled();
   await projectName.fill(updated);
   await page.keyboard.press("Escape");
@@ -678,13 +692,14 @@ test("a project keeps its chosen sheet, shows one action for the latest revision
   await expect(projectName).toHaveValue(updated);
   await button("Save").click();
   await expect(heading.filter({ hasText: updated })).toBeVisible();
-  await button("Archive").click();
+  await projectAction(page, "Archive");
   await page.keyboard.press("Escape");
-  await expect(button("Reopen")).toHaveCount(0);
-  await button("Archive").click();
+  await expect(page.getByTestId("goal-dashboard-state")).toHaveText("Active");
+  await projectAction(page, "Archive");
   await page.getByTestId("goal-archive-confirm").click();
-  await button("Reopen").click();
-  await expect(button("Archive")).toBeVisible();
+  await expectArchived(page);
+  await projectAction(page, "Reopen");
+  await expect(page.getByTestId("goal-dashboard-state")).toHaveText("Active");
   await button("Back to projects")
     .or(page.getByRole("link", { name: "Back to projects", exact: true }))
     .click();
@@ -738,9 +753,10 @@ test("a project keeps its chosen sheet, shows one action for the latest revision
   await versions.selectOption({ label: "Revision 1" }, { timeout: 10000 });
   await button("Add to project").click();
   await expect(linked).toHaveAttribute("href", original!);
-  await button("Archive").click();
+  await projectAction(page, "Archive");
   await page.getByTestId("goal-archive-confirm").click();
-  await button("Delete project").click();
+  await expectArchived(page);
+  await projectAction(page, "Delete project");
   await page.getByRole("dialog", { name: "Delete project" }).getByRole("button", { name: "Delete project" }).click();
   await expect(button("New project")).toBeVisible();
   expect(await read("A1")).toBe("Revised terms");
@@ -757,9 +773,9 @@ test("a project can reuse a previous checklist and follow tasks without mandator
   await button("New project").click();
   await name.fill(previous);
   await button("Create").click();
-  await button("Archive").click();
+  await projectAction(page, "Archive");
   await page.getByTestId("goal-archive-confirm").click();
-  await expect(button("Reopen")).toBeVisible();
+  await expectArchived(page);
   await button("Back to projects").click();
   await button("New project").click();
   await name.fill("Renewal this year");
@@ -788,8 +804,8 @@ test("a project can reuse a previous checklist and follow tasks without mandator
   await button("Members & access").click();
   await expect(page.getByTestId("goal-dashboard-title")).toHaveText("Renewal this year");
   await button("Progress").click();
-  await expect(button("List")).toHaveAttribute("aria-pressed", "true");
-  await button("Calendar").click();
+  await expect(page.locator(".pw-view")).toHaveText("List");
+  await chooseLayout(page, "Calendar");
   await page.locator(".pt-add button").click();
   await button("Link schedule").click();
   await expect(button("Select events")).toHaveAttribute("aria-pressed", "true");
@@ -798,13 +814,13 @@ test("a project can reuse a previous checklist and follow tasks without mandator
   await page.keyboard.press("Escape");
   await button("Next week").click();
   await button("Today").click();
-  await button("Gantt").click();
-  await expect(button("Gantt")).toHaveAttribute("aria-pressed", "true");
+  await chooseLayout(page, "Gantt");
+  await expect(page.locator(".pw-view")).toHaveText("Gantt");
   await page.locator(".pt-add button").click();
   await button("Create task").click();
   await page.getByLabel("Task name").fill("Confirm budget");
   await page.getByRole("dialog").getByRole("button", { name: "Create task" }).click();
-  await button("List").click();
+  await chooseLayout(page, "List");
   await expect(page.getByRole("link", { name: /Confirm budget/ }).first()).toBeVisible();
   await page.reload();
   await expect(page.getByRole("link", { name: /Confirm budget/ }).first()).toBeVisible();
@@ -825,9 +841,9 @@ test("a project can reuse a previous checklist and follow tasks without mandator
   await button("Automation").click();
   await button("Retrospective").click();
   await expect(button("Draft review document")).toBeVisible();
-  await button("Archive").click();
+  await projectAction(page, "Archive");
   await page.getByTestId("goal-archive-confirm").click();
-  await expect(button("Reopen")).toBeVisible();
+  await expectArchived(page);
 });
 
 test("shared drives stay separate and a project can create a team calendar, group and chat space", async ({ page }) => {
@@ -856,7 +872,7 @@ test("shared drives stay separate and a project can create a team calendar, grou
   await expect(page.locator('main a[href^="#/groups/"]').filter({ hasText: title })).toHaveCount(1);
   await expect(page.locator('main a[href^="#/chat/"]').filter({ hasText: title })).toHaveCount(1);
   await button("Progress").click();
-  await page.locator(".pt-switch button").last().click();
+  await chooseLayout(page, "Calendar");
   const projectCalendar = page.locator(".cal-embedded .cal-nav a");
   await expect(projectCalendar).toHaveAttribute("href", /projectCalendar=project%3A/);
   const offset = await projectCalendar.evaluate((link) => {
@@ -876,9 +892,9 @@ test("shared drives stay separate and a project can create a team calendar, grou
   await expect(page).toHaveURL(projectRoute);
   await expect(page.locator(".cal-embedded")).toBeVisible();
   await expect(page.getByTestId("goal-dashboard-title")).toHaveText(title);
-  await button("Archive").click();
+  await projectAction(page, "Archive");
   await page.getByTestId("goal-archive-confirm").click();
-  await expect(button("Reopen")).toBeVisible();
+  await expectArchived(page);
   await page.getByTestId("goal-share-btn").click();
   await page.getByTestId("goal-share-tab-members").click();
   await page.getByTestId("goal-share-add-btn").click();
