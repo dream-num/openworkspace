@@ -57,7 +57,7 @@ function asClient(view: LocalizationPreferencesView): LocalizationPreferencesVie
   if (!inDesktop() || !nobodyChose(view.preferences.uiLocale) || !view.allowedUiLocales.includes(locale)) return view;
   const context = { ...view.context, uiLocale: locale };
   if (nobodyChose(view.preferences.formatLocale)) {
-    const { hourCycle } = new Intl.DateTimeFormat(locale, { hour: "numeric" }).resolvedOptions();
+    const { hourCycle } = new Intl.DateTimeFormat(locale, { hour: "numeric", timeZone: "UTC" }).resolvedOptions();
     Object.assign(context, { formatLocale: locale, hourCycle: hourCycle ?? context.hourCycle });
   }
   return { ...view, context };
