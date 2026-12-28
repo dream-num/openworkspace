@@ -1,57 +1,50 @@
-//! Tasks and schedule: as a list, on a timeline and in a month, with the plan above them and what they come from below.
+//! Tasks and schedule: as a table, as a board, on a timeline and in a month, with the tools above them that say what
+//! is shown and how, and what they come from below.
 
 use gpui::{
     AnyElement, App, AppContext, Context, Entity, IntoElement, Render, SharedString, Subscription,
     Window, div, prelude::*, px,
 };
-use gpui_component::{
-    button::ButtonVariants,
-    input::{InputEvent, InputState},
-    menu::DropdownMenu,
-    progress::Progress,
-};
+use gpui_component::{Disableable, button::ButtonVariants, menu::DropdownMenu};
 use ows_ui::{
-    Loaded, Named, Paints, When, Words,
+    Loaded, Named, Paints, Words,
     parts::{
-        Pressed, Worded, card, column, empty, glyph, icon_button, menu_item, quiet, row,
-        small_button, symbol, waiting_rows,
+        Pressed, Worded, button, column, glyph, menu_item, quiet, row, small_button, symbol,
+        waiting_rows,
     },
-    pick::small_choice_button,
-    pieces::{finder, list_head, segment, segments},
 };
 
 use crate::{
-    axis::{State, state},
-    bits::{face_of, small, whose},
-    dashboard::change,
-    gantt::{Gantt, Unscheduled, show},
-    goal::{Goal, Record, Room},
+    bits::small,
+    details,
+    gantt::{self, Gantt, Unscheduled},
+    goal::{Goal, Record},
     history::History,
     link,
     month::Month,
-    plan::{milestone, summary, track},
+    plan::milestone,
     rooms,
-    sources::{self, Item, Kind},
+    sources::{Item, Kind},
     task,
-    work::Work,
+    work::{
+        Opens, Work,
+        board::Board,
+        label,
+        names::summary,
+        table::WorkTable,
+        tone::bar,
+        tools::{Tools, options::slices},
+    },
 };
 
-const PAGE: usize = 50;
 const SOURCES: usize = 25;
-
-#[derive(Clone, Copy, Debug, PartialEq)]
-enum View {
-    List,
-    Gantt,
-    Month,
-}
 
 pub struct Progressing {
     goal: Entity<Goal>,
-    view: View,
-    find: Entity<InputState>,
-    filter: &'static str,
-    page: usize,
+    work: Entity<Work>,
+    tools: Entity<Tools>,
+    table: Entity<WorkTable>,
+    board: Entity<Board>,
     planning: bool,
     sources: Option<usize>,
     gantt: Entity<Gantt>,
@@ -59,36 +52,61 @@ pub struct Progressing {
     history: Entity<History>,
     _heard: Vec<Subscription>,
 }
+/// Opens what stands in the schedule: a task beside the others, an event where it lives.
+pub fn open_item(work: &Entity<Work>, item: &Item, window: &mut Window, cx: &mut App) {
+    if item.kind == Kind::Task {
+        details::open(work, &item.id, window, cx);
+    } else {
+        let goal = work.read(cx).goal.clone();
+        gantt::show(&goal, item, window, cx);
+    }
+}
+
 impl Progressing {
     pub fn new(work: Entity<Work>, window: &mut Window, cx: &mut Context<Self>) -> Self {
+        crate::work::table::keys(cx);
         let goal = work.read(cx).goal.clone();
-        let hint = cx.text("projects.plan.search");
-        let find = cx.new(|cx| InputState::new(window, cx).placeholder(hint));
         let gantt = cx.new(|cx| Gantt::new(goal.clone(), cx));
+        let opens: Opens = {
+            let work = work.clone();
+            std::rc::Rc::new(move |item: &Item, window: &mut Window, cx: &mut App| {
+                open_item(&work, item, window, cx);
+            })
+        };
+        let tools = cx.new(|cx| Tools::new(work.clone(), opens.clone(), window, cx));
+        let links = goal.clone();
+        let table = cx.new(|cx| {
+            let links = move |window: &mut Window, cx: &mut App| {
+                link::open(&links, Kind::Task, window, cx);
+            };
+            WorkTable::new(work.clone(), opens.clone(), links, cx)
+        });
+        let board = cx.new(|cx| Board::new(work.clone(), opens, |_, _, _| {}, cx));
         let heard = vec![
-            cx.observe(&goal, |this, _, cx| this.arrange(cx)),
-            cx.subscribe(&find, |this, _, event: &InputEvent, cx| {
-                if matches!(event, InputEvent::Change) {
-                    this.page = 0;
-                    this.arrange(cx);
-                }
-            }),
-            cx.subscribe_in(&gantt, window, |this, _, _: &Unscheduled, window, cx| {
-                this.find
-                    .update(cx, |find, cx| find.set_value("", window, cx));
-                this.filter = "";
-                this.view = View::List;
-                this.arrange(cx);
+            cx.observe(&goal, |_, _, cx| cx.notify()),
+            cx.observe(&work, |this, _, cx| this.arrange(cx)),
+            // What has no time yet is in the table.
+            cx.subscribe_in(&gantt, window, |this, _, _: &Unscheduled, _, cx| {
+                this.work.update(cx, |work, cx| {
+                    work.update(
+                        |view| {
+                            view.query.clear();
+                            view.scope.clear();
+                            view.layout = "list".into();
+                        },
+                        cx,
+                    );
+                });
             }),
         ];
         let mut progress = Self {
             month: cx.new(|cx| Month::new(goal.clone(), cx)),
             history: cx.new(|cx| History::new(goal.clone(), cx)),
             goal,
-            view: View::List,
-            find,
-            filter: "",
-            page: 0,
+            work,
+            tools,
+            table,
+            board,
             planning: false,
             sources: None,
             gantt,
@@ -97,425 +115,160 @@ impl Progressing {
         progress.arrange(cx);
         progress
     }
-    /// What stands in the head of the project while this is open: the plan, and what can be made.
-    pub fn head(&self, _: &mut Context<Self>) -> Vec<AnyElement> {
-        vec![]
-    }
     /// Opens the month of a day, as a link to an event asks for it.
     pub fn show_day(&mut self, day: jiff::civil::Date, cx: &mut Context<Self>) {
-        self.view = View::Month;
+        self.work.update(cx, |work, cx| work.begin("calendar", cx));
         self.month.update(cx, |month, cx| month.turn(day, cx));
         self.arrange(cx);
     }
-    /// Everything of the schedule: tasks as the record has them, events as they were read.
-    fn all(&self, cx: &App) -> Vec<Item> {
-        let goal = self.goal.read(cx);
-        let mut all = goal.tasks(cx);
-        let rows = goal.all();
-        let others = sources::dated(&rows)
-            .into_iter()
-            .filter(|item| item.kind == Kind::Event);
-        all.extend(others);
-        // What has no time is still to be planned and comes first.
-        all.sort_by_key(|item| item.start.unwrap_or(i64::MIN));
-        all
-    }
-    fn filtered(&self, cx: &App) -> Vec<Item> {
-        let wanted = self.find.read(cx).value().trim().to_lowercase();
-        let fits = |item: &Item| {
-            let kind = match self.filter {
-                "open" => item.kind == Kind::Task && !item.done(),
-                "task" => item.kind == Kind::Task,
-                "event" => item.kind == Kind::Event,
-                _ => true,
-            };
-            kind && item.title.to_lowercase().contains(&wanted)
-        };
-        let mut all = self.all(cx).into_iter().filter(fits).collect::<Vec<_>>();
-        if self.view == View::List {
-            all.sort_by_key(Item::done);
-        }
-        all
-    }
     /// Gives the timeline and the month what they show now.
     fn arrange(&mut self, cx: &mut Context<Self>) {
-        let (all, some) = (self.all(cx), self.filtered(cx));
-        self.gantt
-            .update(cx, |gantt, cx| gantt.show(some, &all, cx));
-        self.month.update(cx, |month, cx| month.show(all, cx));
+        let work = self.work.read(cx);
+        let items = work.items.to_vec();
+        match work.view.layout.as_str() {
+            "gantt" => {
+                let all = work.everything(cx);
+                self.gantt
+                    .update(cx, |gantt, cx| gantt.show(items, &all, cx));
+            }
+            "calendar" => self.month.update(cx, |month, cx| month.show(items, cx)),
+            _ => {}
+        }
         cx.notify();
     }
-    fn dates(item: &Item, cx: &App) -> String {
-        let clock = cx.clock();
-        let Some(start) = item.start else {
-            return cx.text("projects.plan.unscheduled").to_string();
-        };
-        let Some(end) = item.end else {
-            let day = clock.date(start);
-            let day = if item.all_day {
-                day
-            } else {
-                format!("{day} {}", clock.time(start))
-            };
-            return cx
-                .text_with("projects.plan.due", &[("date", day.into())])
-                .to_string();
-        };
-        let (first, last) = (clock.at(start).date(), clock.at(end - 1).date());
-        let days = clock.dates(first, last);
-        if item.all_day || first != last {
-            days
-        } else {
-            format!(
-                "{days} \u{b7} {} \u{2013} {}",
-                clock.time(start),
-                clock.time(end)
-            )
-        }
-    }
-
-    fn draw_list(&self, cx: &mut Context<Self>) -> AnyElement {
+    /// What stands in the head of the project while this is open: the plan, and what can be made.
+    pub fn head(&self, cx: &mut Context<Self>) -> Vec<AnyElement> {
         let paint = cx.paint();
-        let items = self.filtered(cx);
-        if items.is_empty() {
-            let narrowed = !self.filter.is_empty() || !self.find.read(cx).value().is_empty();
-            let words = if narrowed {
-                "projects.plan.noResults"
-            } else {
-                "projects.panel.empty.progress"
-            };
-            return empty("checklist", cx.text(words), None, cx)
-                .h(px(220.))
-                .into_any_element();
+        let work = self.work.read(cx);
+        let all = work.tasks.iter().filter(|task| task.status != "dismissed");
+        let (mut count, mut done) = (0_usize, 0_usize);
+        for task in all {
+            count += 1;
+            done += usize::from(task.done());
         }
-        let pages = items.len().div_ceil(PAGE);
-        let page = self.page.min(pages - 1);
-        let tight = self.goal.read(cx).room != Room::Whole;
-        let title = |label: &str, cx: &App| small(cx.text(label), false, cx);
-        let shown = items.iter().skip(page * PAGE).take(PAGE).enumerate();
-        let lines = shown.map(|(at, item)| {
-            let how = state(item);
-            let (icon, words, ground, ink) = match how {
-                State::Done => (
-                    "check",
-                    "projects.panel.status.done",
-                    paint.success_container,
-                    paint.on_success_container,
-                ),
-                State::Late => (
-                    "checklist",
-                    "projects.summary.overdue",
-                    paint.error_container,
-                    paint.on_error_container,
-                ),
-                State::Event if item.meets => (
-                    "videocam",
-                    "projects.panel.kind.event",
-                    paint.tertiary_container,
-                    paint.on_surface,
-                ),
-                State::Event => (
-                    "calendar_month",
-                    "projects.panel.kind.event",
-                    paint.tertiary_container,
-                    paint.on_surface,
-                ),
-                State::Planned => (
-                    "checklist",
-                    "projects.panel.status.open",
-                    paint.surface_container_high,
-                    paint.on_surface_variant,
-                ),
-            };
-            let who = item.assignee.as_ref().map(|who| {
-                let picture = who.picture.clone();
-                whose("who", (&who.id, &who.name), picture, 24., cx)
-            });
-            let (goal, shown) = (self.goal.clone(), item.clone());
-            let what = div()
-                .truncate()
-                .when(how == State::Done, |title| {
-                    title.text_color(paint.on_surface_variant)
-                })
-                .child(ows_ui::cut::cut(item.title.clone()));
-            // Whose it is, by its first name alone where there are no columns.
-            let whose = item
-                .assignee
-                .as_ref()
-                .map(|who| face_of("who", (&who.id, &who.name), who.picture.clone(), 24., cx));
-            row()
-                .id(SharedString::from(item.key()))
-                .relative()
-                .min_h(px(if tight { 56. } else { 44. }))
-                .gap(px(12.))
-                .px(px(16.))
-                .when(at > 0, |line| {
-                    line.border_t_1().border_color(paint.divider_soft)
-                })
-                .pressed(paint.focus_ring)
-                .hover(|line| line.bg(paint.state_hover))
-                .on_click(move |_, window, cx| show(&goal, &shown, window, cx))
-                .child(symbol(icon).size(px(18.)))
-                .map(|line| {
-                    let dates = small(Self::dates(item, cx), how == State::Late, cx);
-                    if tight {
-                        return line
-                            .child(column().flex_1().min_w_0().child(what).child(dates))
-                            .children(whose);
-                    }
-                    line.child(what.flex_1().min_w_0())
-                        .child(row().w(px(160.)).min_w_0().children(who))
-                        .child(dates.w(px(210.)))
-                })
-                .child(
-                    row()
-                        .when(!tight, |state| state.w(px(90.)))
-                        .child(ows_ui::parts::chip(cx.text(words), ground, ink)),
-                )
-                .named(format!("item {}", item.title))
-        });
-        let lines = lines.collect::<Vec<_>>();
-        let turn = (pages > 1).then(|| {
-            let turn = |id: &'static str,
-                        icon: &str,
-                        label: &str,
-                        to: Option<usize>,
-                        cx: &mut Context<Self>| {
-                use gpui_component::Disableable;
-                icon_button(id, icon, cx.text(label))
-                    .disabled(to.is_none())
-                    .on_click(cx.listener(move |this, _, _, cx| {
-                        this.page = to.unwrap_or_default();
-                        cx.notify();
-                    }))
-                    .named(id)
-            };
-            row()
-                .justify_center()
-                .gap(px(8.))
-                .pt(px(8.))
-                .child(turn(
-                    "page-before",
-                    "chevron_left",
-                    "projects.graph.previous",
-                    page.checked_sub(1),
-                    cx,
-                ))
-                .child(format!("{} / {pages}", page + 1))
-                .child(turn(
-                    "page-after",
-                    "chevron_right",
-                    "projects.graph.next",
-                    Some(page + 1).filter(|to| *to < pages),
-                    cx,
-                ))
-        });
-        card(cx)
-            .relative()
-            .overflow_hidden()
-            .children((!tight).then(|| {
-                list_head(cx)
-                    .child(div().w(px(18.)))
-                    .child(title("projects.plan.item", cx).flex_1())
-                    .child(title("projects.team.owner", cx).w(px(160.)))
-                    .child(title("projects.plan.dates", cx).w(px(210.)))
-                    .child(title("projects.filter.state", cx).w(px(90.)))
-            }))
-            .children(lines)
-            .children(turn)
-            .named("items")
-            .into_any_element()
-    }
-    fn draw_tools(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
-        let views = [
-            (View::List, "view-list", "projects.plan.list"),
-            (View::Gantt, "view-gantt", "projects.panel.gantt"),
-            (View::Month, "view-month", "projects.panel.kind.calendar"),
-        ];
-        let views = views.map(|(view, id, label)| {
-            segment(id, cx.text(label), self.view == view, cx)
-                .on_click(cx.listener(move |this, _, _, cx| {
-                    this.view = view;
-                    this.arrange(cx);
-                }))
-                .named(id)
-        });
-        let this = cx.entity().downgrade();
-        let filters = [
-            ("", "projects.plan.all"),
-            ("open", "projects.plan.focus"),
-            ("task", "projects.panel.kind.task"),
-            ("event", "projects.panel.kind.event"),
-        ];
-        let filters = filters.map(|(id, label)| (id, cx.text(label))).to_vec();
-        let filter = small_choice_button(
-            "schedule-filter",
-            &self.filter,
-            filters,
-            move |filter, _, cx| {
-                let _ = this.update(cx, |this, cx| {
-                    this.filter = filter;
-                    this.page = 0;
-                    this.arrange(cx);
-                });
-            },
-        );
-        let whole = self.goal.read(cx).room == Room::Whole;
-        let narrow = (self.view != View::Month).then(|| {
-            let find = finder(&self.find, cx).cleanable(true);
-            // On a line of its own the field takes what the choice beside it leaves.
-            let field = div().relative();
-            let field = if whole {
-                field.child(find)
-            } else {
-                field.flex_1().min_w_0().child(find.w_full())
-            };
-            row()
-                .gap(px(8.))
-                .child(field.named("find-item"))
-                .child(filter)
-        });
-        let goal = self.goal.read(cx).ready();
-        let create = goal.filter(|goal| goal.editable()).map(|record| {
-            let goal = self.goal.clone();
-            let planned = record.schedule_id.is_some();
-            let meets = rooms::may(cx);
-            let button = small_button("create")
-                .primary()
-                .icon(glyph("add").size(px(16.)))
-                .worded(cx.text("projects.plan.create"))
-                .dropdown_menu(move |menu, _, cx| {
-                    let act = |then: fn(&Entity<Goal>, &mut Window, &mut App)| {
-                        let goal = goal.clone();
-                        move |_: &gpui::ClickEvent, window: &mut Window, cx: &mut App| {
-                            then(&goal, window, cx)
-                        }
-                    };
-                    let menu = menu.item(
-                        menu_item(
-                            "create-task",
-                            "checklist",
-                            cx.text("projects.panel.createTask"),
-                        )
-                        .on_click(act(|goal, window, cx| {
-                            task::create(goal, task::Draft::default(), window, cx)
-                        })),
-                    );
-                    let menu = menu.when(planned, |menu| {
-                        menu.item(
-                            menu_item(
-                                "create-event",
-                                "calendar_month",
-                                cx.text("projects.plan.createEvent"),
-                            )
-                            .on_click(act(|goal, window, cx| {
-                                rooms::schedule(goal, None, None, window, cx);
-                            })),
-                        )
-                    });
-                    let menu = menu.item(
-                        menu_item(
-                            "create-milestone",
-                            "add",
-                            cx.text("projects.plan.createMark"),
-                        )
-                        .on_click(act(|goal, window, cx| milestone(goal, None, window, cx))),
-                    );
-                    let menu = menu.when(meets, |menu| {
-                        menu.item(
-                            menu_item(
-                                "create-meeting",
-                                "videocam",
-                                cx.text("projects.plan.instant"),
-                            )
-                            .on_click(act(|goal, window, cx| rooms::begin(goal, None, window, cx))),
-                        )
-                    });
-                    menu.separator()
-                        .item(
-                            menu_item("link-task", "link", cx.text("projects.panel.add.task"))
-                                .on_click(act(|goal, window, cx| {
-                                    link::open(goal, Kind::Task, window, cx)
-                                })),
-                        )
-                        .item(
-                            menu_item("link-event", "link", cx.text("projects.panel.addSchedule"))
-                                .on_click(act(|goal, window, cx| {
-                                    link::open(goal, Kind::Event, window, cx)
-                                })),
-                        )
-                });
-            div().relative().child(button).named("create")
-        });
-        let (in_line, below) = if whole {
-            (narrow, None)
-        } else {
-            (None, narrow)
-        };
-        let line = row()
-            .gap(px(8.))
-            .child(segments(cx).children(views))
-            .child(div().flex_1())
-            .children(in_line)
-            .children(create);
-        column().gap(px(8.)).child(line).children(below)
-    }
-    fn draw_plan(&self, tasks: &[Item], cx: &mut Context<Self>) -> impl IntoElement + use<> {
-        let done = tasks.iter().filter(|task| task.done()).count();
-        let count = tasks.len();
         let meter = (count > 0).then(|| {
-            row()
-                .gap(px(8.))
-                .child(
-                    div().w(px(160.)).child(
-                        Progress::new("tasks-done")
-                            .value(done as f32 / count as f32 * 100.)
-                            .color(cx.paint().primary)
-                            .h(px(6.)),
-                    ),
-                )
-                .child(quiet(
-                    cx.text_with(
-                        "projects.plan.completedCount",
-                        &[("done", done.into()), ("count", count.into())],
-                    ),
-                    cx,
-                ))
+            [
+                bar(done as f32 / count as f32, paint.success, cx)
+                    .h(px(5.))
+                    .w(px(58.))
+                    .mx(px(4.))
+                    .into_any_element(),
+                div()
+                    .text_size(px(12.))
+                    .text_color(paint.on_surface_variant)
+                    .child(format!("{done}/{count}"))
+                    .into_any_element(),
+            ]
         });
-        let toggle = small_button("plan-overview")
-            .ghost()
-            .icon(
-                glyph(if self.planning {
-                    "keyboard_arrow_down"
-                } else {
-                    "chevron_right"
+        let told = match count {
+            0 => cx.text("projects.plan.overview"),
+            _ => cx.text_with(
+                "projects.plan.completedCount",
+                &[("done", done.into()), ("count", count.into())],
+            ),
+        };
+        use ows_ui::tip::Tip;
+        let plan = row()
+            .id("plan-overview")
+            .relative()
+            .flex_none()
+            .h(px(36.))
+            .px(px(8.))
+            .gap(px(4.))
+            .rounded(px(8.))
+            .cursor_pointer()
+            .text_size(px(14.))
+            .text_color(paint.on_surface)
+            .role(gpui::Role::Button)
+            .aria_label(cx.text("projects.plan.overview"))
+            .aria_expanded(self.planning)
+            .pressed(paint.focus_ring)
+            .hover(|button| button.bg(paint.state_hover))
+            .tip(told)
+            .child(label("planShort", cx))
+            .children(meter.into_iter().flatten())
+            .child(
+                symbol(match self.planning {
+                    true => "keyboard_arrow_up",
+                    false => "keyboard_arrow_down",
                 })
-                .size(px(16.)),
+                .size(px(18.)),
             )
-            .worded(cx.text("projects.plan.overview"))
             .on_click(cx.listener(|this, _, _, cx| {
                 this.planning = !this.planning;
                 cx.notify();
             }))
             .named("plan-overview");
-        let record = self.goal.read(cx).ready().filter(|_| self.planning);
-        let body = record.map(|record| {
-            let edit = (record.manages() && record.active()).then(|| {
-                let goal = self.goal.clone();
-                small_button("edit-plan")
-                    .worded(cx.text("projects.plan.change"))
-                    .on_click(move |_, window, cx| change(&goal, window, cx))
+        let mut parts = vec![plan.into_any_element()];
+        parts.extend(self.draw_create(cx));
+        parts
+    }
+    fn draw_create(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
+        let record = self.goal.read(cx).ready().filter(|goal| goal.editable())?;
+        let goal = self.goal.clone();
+        let planned = record.schedule_id.is_some();
+        let meets = rooms::may(cx);
+        let create = button("create")
+            .primary()
+            .rounded(px(8.))
+            .px(px(10.))
+            .icon(glyph("add").size(px(20.)))
+            .label(cx.text("projects.plan.create"))
+            .dropdown_caret(true)
+            .dropdown_menu(move |menu, _, cx| {
+                let act = |then: fn(&Entity<Goal>, &mut Window, &mut App)| {
+                    let goal = goal.clone();
+                    move |_: &gpui::ClickEvent, window: &mut Window, cx: &mut App| {
+                        then(&goal, window, cx)
+                    }
+                };
+                let entry = |name: &'static str, icon: &'static str, id: &str, cx: &App| {
+                    menu_item(name, icon, cx.text(id))
+                };
+                let menu = menu.item(
+                    entry("create-task", "checklist", "projects.panel.createTask", cx).on_click(
+                        act(|goal, window, cx| {
+                            task::create(goal, task::Draft::default(), window, cx)
+                        }),
+                    ),
+                );
+                let menu = menu.when(planned, |menu| {
+                    menu.item(
+                        entry(
+                            "create-event",
+                            "calendar_month",
+                            "projects.plan.createEvent",
+                            cx,
+                        )
+                        .on_click(act(|goal, window, cx| {
+                            rooms::schedule(goal, None, None, window, cx);
+                        })),
+                    )
+                });
+                let menu = menu.item(
+                    entry("create-milestone", "add", "projects.plan.createMark", cx)
+                        .on_click(act(|goal, window, cx| milestone(goal, None, window, cx))),
+                );
+                let menu = menu.when(meets, |menu| {
+                    menu.item(
+                        entry("create-meeting", "videocam", "projects.plan.instant", cx)
+                            .on_click(act(|goal, window, cx| rooms::begin(goal, None, window, cx))),
+                    )
+                });
+                menu.separator()
+                    .item(
+                        entry("link-task", "link", "projects.panel.add.task", cx).on_click(act(
+                            |goal, window, cx| link::open(goal, Kind::Task, window, cx),
+                        )),
+                    )
+                    .item(
+                        entry("link-event", "link", "projects.panel.addSchedule", cx).on_click(
+                            act(|goal, window, cx| link::open(goal, Kind::Event, window, cx)),
+                        ),
+                    )
             });
-            let track = track(&self.goal, &record, tasks, cx);
-            column()
-                .gap(px(12.))
-                .children(summary(&record, tasks, edit, cx))
-                .children(track)
-        });
-        column()
-            .gap(px(8.))
-            .child(row().gap(px(12.)).child(toggle).children(meter))
-            .children(body)
+        let create = div().relative().flex_none().child(create);
+        Some(create.named("create").into_any_element())
     }
     /// The tasks, events and calendars it is made of, to open them or let go of them.
     fn draw_sources(&self, edits: bool, cx: &mut Context<Self>) -> Option<AnyElement> {
@@ -532,15 +285,16 @@ impl Progressing {
         let page = self.sources.unwrap_or_default().min(pages - 1);
         let toggle = small_button("sources")
             .ghost()
-            .icon(
-                glyph(if open {
-                    "keyboard_arrow_down"
+            .text_color(cx.paint().on_surface_variant)
+            .worded(cx.text_with("projects.plan.sourceCount", &[("count", rows.len().into())]))
+            .child(
+                symbol(if open {
+                    "keyboard_arrow_up"
                 } else {
-                    "chevron_right"
+                    "keyboard_arrow_down"
                 })
                 .size(px(16.)),
             )
-            .worded(cx.text_with("projects.plan.sourceCount", &[("count", rows.len().into())]))
             .on_click(cx.listener(|this, _, _, cx| {
                 this.sources = if this.sources.is_some() {
                     None
@@ -591,18 +345,25 @@ impl Progressing {
             });
         let lines = lines.collect::<Vec<_>>();
         let turn = (open && pages > 1).then(|| {
-            let next = (page + 1) % pages;
-            row().justify_center().child(
-                small_button("sources-next")
+            let step = |id: &'static str, words: &str, to: Option<usize>, cx: &Context<Self>| {
+                small_button(id)
                     .ghost()
-                    .worded(format!("{} / {pages}", page + 1))
-                    .icon(glyph("chevron_right").size(px(16.)))
+                    .worded(cx.text(words))
+                    .disabled(to.is_none())
                     .on_click(cx.listener(move |this, _, _, cx| {
-                        this.sources = Some(next);
+                        this.sources = to;
                         cx.notify();
                     }))
-                    .named("sources-next"),
-            )
+                    .named(id)
+            };
+            let (before, next) = (page.checked_sub(1), page + 1);
+            let next = Some(next).filter(|next| *next < pages);
+            row()
+                .justify_center()
+                .gap(px(8.))
+                .child(step("sources-back", "projects.graph.previous", before, cx))
+                .child(quiet(format!("{} / {pages}", page + 1), cx))
+                .child(step("sources-next", "projects.graph.next", next, cx))
         });
         Some(
             column()
@@ -619,23 +380,33 @@ impl Render for Progressing {
         let Some(goal) = self.goal.read(cx).ready() else {
             return column();
         };
-        let tasks = self.goal.read(cx).tasks(cx);
-        let waits = tasks.is_empty() && !matches!(self.goal.read(cx).rows, Loaded::Ready(_));
-        let body = match self.view {
+        let work = self.work.read(cx);
+        let waits = work.tasks.is_empty() && !matches!(self.goal.read(cx).rows, Loaded::Ready(_));
+        let layout = work.view.layout.clone();
+        let sums = work.view.aggregate.is_some() && layout == "list" && work.group().is_empty();
+        let items = work.items.iter().collect::<Vec<_>>();
+        let sum = sums.then(|| summary(work, &items, false, cx)).flatten();
+        let body = match layout.as_str() {
+            "board" => self.board.clone().into_any_element(),
             _ if waits => waiting_rows(4).into_any_element(),
-            View::List => self.draw_list(cx),
-            View::Gantt => self.gantt.clone().into_any_element(),
-            View::Month => self.month.clone().into_any_element(),
+            "gantt" => self.gantt.clone().into_any_element(),
+            "calendar" => self.month.clone().into_any_element(),
+            _ => self.table.clone().into_any_element(),
         };
-        let plan = self.draw_plan(&tasks, cx).into_any_element();
-        let tools = self.draw_tools(cx).into_any_element();
+        let cuts = slices(&self.work, cx).filter(|_| ["list", "board"].contains(&layout.as_str()));
         let sources = self.draw_sources(goal.editable(), cx);
         column()
-            .gap(px(16.))
-            .child(tools)
-            .child(plan)
+            .gap(px(10.))
+            .child(self.tools.clone())
+            .children(cuts)
+            .children(sum.map(|sum| sum.px(px(8.))))
             .child(body)
-            .children(sources)
-            .child(self.history.clone())
+            .child(
+                column()
+                    .gap(px(8.))
+                    .mt(px(12.))
+                    .children(sources)
+                    .child(self.history.clone()),
+            )
     }
 }

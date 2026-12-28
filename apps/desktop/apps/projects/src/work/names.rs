@@ -12,7 +12,7 @@ use gpui_component::{
     input::{Escape, InputEvent, InputState},
 };
 use ows_ui::{
-    Named, Paints, Words,
+    Named, Paints,
     parts::{Worded, glyph, row, small_button, small_input, tiny_icon_button},
 };
 

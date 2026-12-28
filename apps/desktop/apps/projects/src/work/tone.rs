@@ -141,3 +141,12 @@ pub fn sign(name: &str, size: f32, ink: Hsla) -> gpui::Stateful<Div> {
         .size(px(size))
         .child(symbol(name).size(px(size)).text_color(ink))
 }
+/// The arrow of what can be closed.
+pub fn chevron(is_open: bool) -> impl IntoElement {
+    let sign = if is_open {
+        "keyboard_arrow_down"
+    } else {
+        "chevron_right"
+    };
+    symbol(sign).size(px(16.)).flex_none()
+}

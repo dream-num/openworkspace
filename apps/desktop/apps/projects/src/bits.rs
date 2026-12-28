@@ -7,7 +7,7 @@ use gpui::{
 use gpui_component::{Icon, Sizable, button::ButtonVariants};
 use ows_api::projects::project_get::Project;
 use ows_ui::{
-    MEDIUM, Named, Paints, Route, Words, open,
+    MEDIUM, Named, Paints, Route, When, Words, open,
     parts::{
         Pressed, Worded, avatar, chip, column, empty, glyph, icon_button, row, sized, small_button,
     },
@@ -266,4 +266,90 @@ pub fn wide_button(
     icon_button("wide", icon, cx.text(label))
         .on_click(move |_, _, cx| goal.update(cx, |goal, cx| goal.widen(!wide, cx)))
         .named("wide")
+}
+
+/// An id of its own for what is made here, as the page gives one: `crypto.randomUUID()`.
+pub fn new_id() -> String {
+    let mut bytes = [0u8; 16];
+    getrandom::fill(&mut bytes).expect("the system gives random bytes");
+    bytes[6] = bytes[6] & 0x0f | 0x40;
+    bytes[8] = bytes[8] & 0x3f | 0x80;
+    let hex: String = bytes.iter().map(|byte| format!("{byte:02x}")).collect();
+    let ends = [8, 12, 16, 20, 32];
+    let starts = [0, 8, 12, 16, 20];
+    let parts = starts
+        .iter()
+        .zip(ends)
+        .map(|(start, end)| &hex[*start..end]);
+    parts.collect::<Vec<_>>().join("-")
+}
+/// `Dec 23` whatever its year is, as the page says the days of a schedule.
+pub fn short_day(at: i64, cx: &App) -> String {
+    let day = cx.clock().at(at).date();
+    let form = match cx.language() {
+        ows_ui::Language::English => "%b %-d",
+        ows_ui::Language::Chinese => "%-m\u{6708}%-d\u{65e5}",
+    };
+    day.strftime(form).to_string()
+}
+/// The days of a cycle, with their year: `Jan 4 \u{2013} 17, 2027`, as the page's `formatRange` writes them.
+pub fn span_of(
+    first: jiff::civil::Date,
+    last: jiff::civil::Date,
+    language: ows_ui::Language,
+) -> String {
+    let said = |form: &str, day: jiff::civil::Date| day.strftime(form).to_string();
+    let (from, to) = match language {
+        ows_ui::Language::Chinese => (said("%Y/%-m/%-d", first), said("%Y/%-m/%-d", last)),
+        ows_ui::Language::English if first == last => {
+            return said("%b %-d, %Y", first);
+        }
+        ows_ui::Language::English if first.year() != last.year() => {
+            (said("%b %-d, %Y", first), said("%b %-d, %Y", last))
+        }
+        ows_ui::Language::English if first.month() != last.month() => {
+            (said("%b %-d", first), said("%b %-d, %Y", last))
+        }
+        ows_ui::Language::English => (said("%b %-d", first), said("%-d, %Y", last)),
+    };
+    match first == last {
+        true => from,
+        false => format!("{from} \u{2013} {to}"),
+    }
+}
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use ows_ui::Language::{Chinese, English};
+
+    #[test]
+    fn a_cycle_is_said_with_its_year() {
+        let said = |first: &str, last: &str, language| {
+            span_of(first.parse().unwrap(), last.parse().unwrap(), language)
+        };
+        for (first, last, words) in [
+            ("2027-01-04", "2027-01-17", "Jan 4 \u{2013} 17, 2027"),
+            ("2027-01-25", "2027-02-07", "Jan 25 \u{2013} Feb 7, 2027"),
+            (
+                "2026-12-28",
+                "2027-01-03",
+                "Dec 28, 2026 \u{2013} Jan 3, 2027",
+            ),
+            ("2027-01-04", "2027-01-04", "Jan 4, 2027"),
+        ] {
+            assert_eq!(said(first, last, English), words);
+        }
+        assert_eq!(
+            said("2027-01-04", "2027-01-17", Chinese),
+            "2027/1/4 \u{2013} 2027/1/17"
+        );
+    }
+    #[test]
+    fn a_new_id_is_a_random_uuid() {
+        let id = new_id();
+        assert_eq!(id.len(), 36);
+        assert_eq!(id.as_bytes()[14], b'4');
+        assert!(b"89ab".contains(&id.as_bytes()[19]));
+        assert_ne!(id, new_id());
+    }
 }

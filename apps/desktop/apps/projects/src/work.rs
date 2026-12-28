@@ -1,13 +1,17 @@
 //! The tasks and events of a project as a team works with them: which view is open, what was changed in it and not
 //! saved, what is chosen, and every change of a cell. What is drawn asks this; the page's side is `use-work.ts`.
 
+pub mod board;
 pub mod cells;
 pub mod changes;
+pub mod fields;
 pub mod grid;
 pub mod model;
 pub mod names;
 pub mod popup;
+pub mod table;
 pub mod tone;
+pub mod tools;
 pub mod value;
 
 use std::{
@@ -15,10 +19,11 @@ use std::{
     sync::Arc,
 };
 
-use gpui::{App, Context, Entity, SharedString, Subscription, Window};
+use gpui::{App, Context, Entity, EventEmitter, SharedString, Subscription, Window};
 use ows_ui::{When, Words};
 
 use crate::{
+    bits::span_of,
     goal::{Goal, Record, me},
     prefs::Prefs,
     sources::{self, Item, Kind},
@@ -82,6 +87,12 @@ pub struct Work {
     edits: Edits,
     _heard: [Subscription; 2],
 }
+
+/// Opens a task or an event, wherever it is shown.
+pub type Opens = std::rc::Rc<dyn Fn(&sources::Item, &mut Window, &mut gpui::App)>;
+/// The filters are asked for, with a new one for this field.
+pub struct Filters(pub String);
+impl EventEmitter<Filters> for Work {}
 
 pub fn label(id: &str, cx: &App) -> SharedString {
     match id {
@@ -162,7 +173,7 @@ impl Work {
         let word = |id: &str| label(id, cx);
         let says = Says {
             word: &word,
-            days: &|first, last| clock.dates(first, last),
+            days: &|first, last| span_of(first, last, cx.language()),
         };
         let tasks = &self.tasks;
         let model = Model::new(&self.current, &self.table, tasks, &says, &me(cx), today);
@@ -231,17 +242,19 @@ impl Work {
             self.slice.clone(),
         )
     }
-    fn candidates(&self, cx: &App) -> Vec<Item> {
-        let tasks = self.tasks.iter().cloned();
-        if self.view.layout == "board" {
-            return tasks.collect();
-        }
+    /// All tasks and events there are, whatever the view shows of them.
+    pub fn everything(&self, cx: &App) -> Vec<Item> {
         let rows = self.goal.read(cx).all();
         let events = sources::dated(&rows).into_iter();
-        let mut all = tasks
-            .chain(events.filter(|item| item.kind == Kind::Event))
-            .filter(|item| item.status != "dismissed")
-            .collect::<Vec<_>>();
+        let events = events.filter(|item| item.kind == Kind::Event);
+        self.tasks.iter().cloned().chain(events).collect()
+    }
+    fn candidates(&self, cx: &App) -> Vec<Item> {
+        if self.view.layout == "board" {
+            return self.tasks.to_vec();
+        }
+        let mut all = self.everything(cx);
+        all.retain(|item| item.status != "dismissed");
         // What has no time is still to be planned and comes first.
         all.sort_by_key(|item| item.start.unwrap_or(i64::MIN));
         all
@@ -380,6 +393,11 @@ impl Work {
         }
         self.look(cx);
     }
+    /// Reads the project and the person's views again.
+    pub fn reload(&mut self, cx: &mut Context<Self>) {
+        self.goal.update(cx, |goal, cx| goal.read(cx));
+        self.prefs.update(cx, |prefs, cx| prefs.read(cx));
+    }
     pub fn discard(&mut self, cx: &mut Context<Self>) {
         self.drafts.remove(&self.key());
         self.slice = None;
@@ -458,4 +476,15 @@ impl Work {
 /// What a project begins with.
 fn initial(cx: &App) -> Table {
     model::initial(&|id| label(id, cx))
+}
+
+/// How fast a list scrolls by itself while something is dragged near its edge: up to 26 a step, from 24 before the edge.
+pub fn creeps(at: f32, low: f32, high: f32) -> f32 {
+    if at < low + 24. {
+        -(((low + 24. - at) / 2.).ceil().min(26.))
+    } else if at > high - 24. {
+        ((at - high + 24.) / 2.).ceil().min(26.)
+    } else {
+        0.
+    }
 }

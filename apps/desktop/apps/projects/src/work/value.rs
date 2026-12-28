@@ -15,9 +15,8 @@ use ows_ui::{
     Named, Paints, Words,
     checkbox::Checkbox,
     cut::cut,
-    fields::{Offer, select},
     parts::{area, column, input, quiet, row},
-    pick::{Day, date_field},
+    pick::{Day, choice_line, date_field},
 };
 
 use super::{
@@ -259,18 +258,19 @@ impl Render for Value {
                 .into_any_element(),
             Holds::Many => self.draw_many(cx),
             Holds::One => {
-                let none = Offer::new("", cx.text("projects.work.none"));
-                let offers = self
-                    .options
-                    .iter()
-                    .map(|option| Offer::new(option.id.clone(), option.name.clone()));
-                let offers = std::iter::once(none).chain(offers).collect();
-                select(
-                    format!("{} value", self.name),
+                let none = (String::new(), cx.text("projects.work.none"), false);
+                let choices = self.options.iter().map(|option| {
+                    let name = SharedString::from(option.name.clone());
+                    (option.id.clone(), name, false)
+                });
+                let choices = std::iter::once(none).chain(choices).collect();
+                choice_line(
+                    format!("{} choice", self.name),
+                    self.label.clone(),
                     &first,
-                    offers,
+                    choices,
                     false,
-                    move |value, _, cx| {
+                    move |value: String, _, cx| {
                         this.update(cx, |this, cx| {
                             let value = Some(value).filter(|value| !value.is_empty());
                             this.set(value.into_iter().collect(), cx);

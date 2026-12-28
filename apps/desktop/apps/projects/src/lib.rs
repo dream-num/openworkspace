@@ -431,17 +431,63 @@ mod tests {
                 include_str!("team.rs"),
                 include_str!("team/joining.rs"),
                 include_str!("work.rs"),
+                include_str!("work/board.rs"),
+                include_str!("work/board/card.rs"),
+                include_str!("work/board/lane.rs"),
                 include_str!("work/cells.rs"),
                 include_str!("work/changes.rs"),
+                include_str!("work/fields.rs"),
+                include_str!("work/fields/form.rs"),
                 include_str!("work/grid.rs"),
                 include_str!("work/model.rs"),
                 include_str!("work/names.rs"),
+                include_str!("work/popup.rs"),
+                include_str!("work/table.rs"),
+                include_str!("work/table/cursor.rs"),
+                include_str!("work/table/draw.rs"),
+                include_str!("work/table/head.rs"),
+                include_str!("work/table/menus.rs"),
+                include_str!("work/table/reckon.rs"),
                 include_str!("work/tone.rs"),
+                include_str!("work/tools.rs"),
+                include_str!("work/tools/batch.rs"),
+                include_str!("work/tools/criteria.rs"),
+                include_str!("work/tools/options.rs"),
+                include_str!("work/tools/search.rs"),
+                include_str!("work/tools/tabs.rs"),
                 include_str!("work/value.rs"),
                 &lib,
             ],
             &["projects."],
         );
+    }
+
+    /// What the views call things: `label("title", cx)` is `projects.work.title`.
+    #[test]
+    fn labels_have_texts() {
+        use crate::work::model::{AGGREGATES, ARITHMETIC, KINDS};
+        let texts: serde_json::Value =
+            serde_json::from_str(include_str!("../texts/en.json")).unwrap();
+        let mut folders = vec![std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src")];
+        let mut ids = KINDS.to_vec();
+        ids.extend(AGGREGATES);
+        ids.extend(ARITHMETIC);
+        let mut ids = ids.into_iter().map(str::to_owned).collect::<Vec<_>>();
+        while let Some(folder) = folders.pop() {
+            for file in std::fs::read_dir(folder).unwrap() {
+                let path = file.unwrap().path();
+                if path.is_dir() {
+                    folders.push(path);
+                    continue;
+                }
+                let code = std::fs::read_to_string(&path).unwrap();
+                let calls = code.split("label(\"").skip(1);
+                ids.extend(calls.filter_map(|call| Some(call.split_once('"')?.0.to_owned())));
+            }
+        }
+        for id in ids {
+            assert!(texts[format!("projects.work.{id}")].is_string(), "{id}");
+        }
     }
 
     /// The texts whose ids are put together from what stands in a project.
