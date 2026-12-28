@@ -54,7 +54,8 @@ impl Detail {
             .account
             .as_ref()
             .filter(|account| **account != item.title && Some(*account) != item.body.as_ref());
-        if item.account.is_none() && item.facts.is_none() {
+        let part = self.part.as_ref().map(|(_, part)| part.view());
+        if item.account.is_none() && item.facts.is_none() && part.is_none() {
             return None;
         }
         let mut lines = vec![];
@@ -93,7 +94,8 @@ impl Detail {
         Some(
             section("sectionAccount", cx)
                 .children(account.map(|account| div().child(text(language, item, account))))
-                .children(lines),
+                .children(lines)
+                .children(part),
         )
     }
 

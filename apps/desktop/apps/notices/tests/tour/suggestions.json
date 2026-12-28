@@ -1,0 +1,456 @@
+{
+  "titles": {
+    "weekly": [
+      "You assemble Weekly store numbers every Monday. Make it a flow?",
+      "每星期一自动整理「Weekly store numbers」吗？"
+    ],
+    "route": [
+      "Travel request takes the same route each time. Make it a flow?",
+      "「Travel request」每次都走同样的审批路径，要做成流程吗？"
+    ],
+    "method": [
+      "You repeated a task. Review the suggested skill.",
+      "你多次完成了同类任务，要保存为技能吗？"
+    ],
+    "preference": [
+      "Save this recurring preference?",
+      "要记住你多次提到的偏好吗？"
+    ],
+    "sources": [
+      "A source changed or expired. Review the affected work.",
+      "有资料已变更或到期，查看受影响的工作"
+    ],
+    "terms": [
+      "Review recurring topics before adding a business definition.",
+      "有几个反复讨论的主题，查看相关资料"
+    ]
+  },
+  "actions": {
+    "accept": [
+      "Save draft",
+      "存为草稿"
+    ],
+    "enable": [
+      "Enable weekly",
+      "按周启用"
+    ],
+    "decline": [
+      "Decline",
+      "拒绝"
+    ]
+  },
+  "mine": {
+    "notice": "Your organization improves its AI from structure-only work patterns by default. No content is collected without administrator enablement and stated purpose. You can opt out at any time.",
+    "departmentId": "d-1",
+    "departmentName": "Store operations",
+    "structureCaptureEnabled": true,
+    "contentCaptureEnabled": false,
+    "contentEnabledApps": [
+      "mail"
+    ],
+    "applicablePolicies": [
+      {
+        "scopeType": "organization",
+        "scopeId": "default",
+        "app": "*",
+        "structureCapture": true,
+        "contentCapture": false
+      },
+      {
+        "scopeType": "department",
+        "scopeId": "d-1",
+        "app": "mail",
+        "structureCapture": true,
+        "contentCapture": true
+      }
+    ],
+    "optOut": {
+      "structureOptOut": false,
+      "contentOptOut": false
+    },
+    "erased": false,
+    "ownSummary": {
+      "totalCaptures": 42,
+      "structureOnlyCaptures": 39,
+      "contentCaptures": 3,
+      "byApp": {
+        "todos": 24,
+        "drive": 15,
+        "mail": 3
+      },
+      "byOutcome": {
+        "accepted": 38,
+        "edited": 4
+      }
+    },
+    "pendingProposals": [
+      {
+        "id": "weekly",
+        "kind": "flow",
+        "title": "Weekly store numbers",
+        "description": "",
+        "status": "proposed",
+        "targetScope": "personal",
+        "evidenceCount": 4,
+        "draftPayload": {
+          "label": "Weekly store numbers",
+          "weekday": "Monday",
+          "timeZone": "UTC",
+          "suggestedLocalTime": "14:30",
+          "canEnable": true,
+          "preserveSteps": true,
+          "capabilityIds": [
+            "todos.item.list",
+            "office.sheet.read"
+          ],
+          "sourcePreviews": [
+            {
+              "id": "f-budget",
+              "name": "Store budget",
+              "revision": "4"
+            }
+          ],
+          "schedulePreview": {
+            "actionsPerRun": 2,
+            "observedWeeks": 4
+          }
+        }
+      },
+      {
+        "id": "route",
+        "kind": "flow",
+        "title": "Travel request",
+        "description": "",
+        "status": "proposed",
+        "targetScope": "personal",
+        "evidenceCount": 6,
+        "draftPayload": {
+          "templateName": "Travel request",
+          "approvalRoute": {
+            "templateId": "travel",
+            "field": "amount",
+            "bands": [
+              {
+                "upper": 5000
+              },
+              {
+                "upper": 9007199254740991,
+                "when": {
+                  "area": "Abroad"
+                }
+              }
+            ]
+          },
+          "evidence": [
+            "r-1",
+            "r-2",
+            "r-3"
+          ],
+          "preview": {
+            "templateVersion": 3,
+            "policyCheck": {
+              "beforeEverySubmission": true
+            },
+            "cases": [
+              {
+                "formValues": {
+                  "amount": 1200,
+                  "area": "Home"
+                },
+                "steps": [
+                  {
+                    "mode": "any",
+                    "reviewers": [
+                      {
+                        "userId": "u-mia",
+                        "name": "Mia Brandt"
+                      }
+                    ]
+                  }
+                ],
+                "copies": [],
+                "warnings": []
+              },
+              {
+                "formValues": {
+                  "amount": 9800,
+                  "area": "Abroad"
+                },
+                "steps": [
+                  {
+                    "mode": "any",
+                    "reviewers": [
+                      {
+                        "userId": "u-mia",
+                        "name": "Mia Brandt"
+                      }
+                    ]
+                  },
+                  {
+                    "mode": "all",
+                    "reviewers": [
+                      {
+                        "userId": "u-tom",
+                        "name": "Tom Field"
+                      },
+                      {
+                        "userId": "u-ines",
+                        "name": "Ines Roth"
+                      }
+                    ]
+                  }
+                ],
+                "copies": [
+                  {
+                    "userId": "u-kai",
+                    "name": "Kai Moor"
+                  }
+                ],
+                "warnings": []
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "method",
+        "kind": "skill",
+        "title": "Check the balance",
+        "description": "",
+        "status": "proposed",
+        "targetScope": "personal",
+        "evidenceCount": 3,
+        "draftPayload": {
+          "label": "Check the balance",
+          "capabilityIds": [
+            "todos.item.list",
+            "todos.list.list"
+          ],
+          "sourcePreviews": [
+            {
+              "id": "f-budget",
+              "name": "Store budget",
+              "revision": "4"
+            },
+            {
+              "id": "f-limits",
+              "name": "Purchase limits",
+              "revision": "2"
+            }
+          ],
+          "methodPreview": {
+            "days": [
+              "2026-12-14",
+              "2026-12-21",
+              "2026-12-28"
+            ],
+            "outcomes": {
+              "accepted": 3,
+              "approved": 0,
+              "edited": 1
+            },
+            "effort": {
+              "distinctActions": 2,
+              "potentialReduction": 3
+            },
+            "comparison": {
+              "repeatedTasks": 3,
+              "estimatedFewerRequests": 3
+            }
+          }
+        }
+      }
+    ],
+    "governedFlows": [
+      {
+        "id": "fl-travel",
+        "template": "Travel request",
+        "expected": 2,
+        "current": 3,
+        "needsReview": true
+      }
+    ],
+    "savedMethods": [
+      {
+        "id": "m-1",
+        "assetId": "sk-reorder",
+        "title": "Reorder what runs low",
+        "capabilityIds": [
+          "office.sheet.read",
+          "todos.item.create"
+        ]
+      }
+    ]
+  },
+  "catalog": {
+    "version": "v1",
+    "items": [
+      {
+        "kind": "skill",
+        "id": "sk-post",
+        "name": "Post a supplier credit",
+        "mine": true,
+        "state": "current",
+        "revision": "1",
+        "blocked": true,
+        "dependencies": [
+          {
+            "source": {
+              "kind": "knowledge",
+              "id": "f-limits"
+            },
+            "changed": true,
+            "revision": "2"
+          },
+          {
+            "blocked": true
+          }
+        ]
+      },
+      {
+        "kind": "knowledge",
+        "id": "f-limits",
+        "name": "Purchase limits",
+        "mine": true,
+        "state": "current",
+        "revision": "3",
+        "blocked": false,
+        "dependencies": []
+      },
+      {
+        "kind": "skill",
+        "id": "sk-summary",
+        "name": "Summarise the week",
+        "mine": true,
+        "state": "current",
+        "revision": "1",
+        "blocked": false,
+        "dependencies": [],
+        "value": {
+          "action": "update"
+        }
+      },
+      {
+        "kind": "skill",
+        "id": "sk-reorder",
+        "name": "Reorder what runs low",
+        "mine": true,
+        "state": "current",
+        "revision": "1",
+        "blocked": false,
+        "dependencies": [],
+        "value": {
+          "action": "promote"
+        }
+      },
+      {
+        "kind": "skill",
+        "id": "sk-old",
+        "name": "Print the shelf labels",
+        "mine": true,
+        "state": "current",
+        "revision": "1",
+        "blocked": false,
+        "dependencies": [],
+        "value": {
+          "action": "retire"
+        }
+      },
+      {
+        "kind": "flow",
+        "id": "fl-inbox",
+        "name": "Inbox review",
+        "mine": true,
+        "state": "current",
+        "revision": "1",
+        "blocked": false,
+        "dependencies": [],
+        "value": {
+          "action": "schedule"
+        }
+      },
+      {
+        "kind": "flow",
+        "id": "fl-travel",
+        "name": "Travel request",
+        "mine": true,
+        "state": "current",
+        "revision": "1",
+        "blocked": false,
+        "dependencies": [],
+        "method": {
+          "issue": "policy"
+        }
+      },
+      {
+        "kind": "memory",
+        "id": "me-1",
+        "name": "Weekly reports go out on Friday",
+        "mine": true,
+        "state": "expired",
+        "revision": "1",
+        "blocked": true,
+        "dependencies": [],
+        "term": {
+          "validUntil": 1798400000000
+        }
+      }
+    ]
+  },
+  "topics": {
+    "enabled": true,
+    "suggestions": [
+      {
+        "label": "Dispatch credit",
+        "count": 5,
+        "evidence": []
+      },
+      {
+        "label": "Return windows",
+        "count": 3,
+        "evidence": []
+      },
+      {
+        "label": "Shelf life",
+        "count": 3,
+        "evidence": []
+      }
+    ]
+  },
+  "conversation": {
+    "notices": [
+      {
+        "id": "preference",
+        "kind": "learning",
+        "at": 1798480000000,
+        "title": "",
+        "preference": "I prefer tables for dispatch reports.",
+        "inboxOnly": true
+      }
+    ]
+  },
+  "template": {
+    "template": {
+      "id": "travel"
+    },
+    "versions": [
+      {
+        "id": "v3",
+        "templateId": "travel",
+        "versionNumber": 3,
+        "formSchema": {
+          "fields": [
+            {
+              "id": "amount",
+              "label": "Amount"
+            },
+            {
+              "id": "area",
+              "label": "Area"
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

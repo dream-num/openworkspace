@@ -163,7 +163,7 @@ impl Decisions {
     /// Everything about one of them, over the desk.
     pub fn open(&self, id: &str, window: &mut Window, cx: &mut App) {
         if !self.frame.sample {
-            card::open(id.to_owned(), window, cx);
+            card::open_by_id(id.to_owned(), window, cx);
         }
     }
 

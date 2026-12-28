@@ -5,32 +5,34 @@ mod facts;
 
 use crate::{
     act::{self, LATER},
-    notice,
-    words::{sentence, title, waits},
+    notice, suggestion,
+    words::{sentence, source, text, title, waits},
 };
 use facts::section;
 use gpui::{
     AnyElement, Context, Div, Entity, EventEmitter, FocusHandle, Focusable, IntoElement,
-    KeyDownEvent, Render, SharedString, Subscription, Window, div, prelude::*, px,
+    KeyDownEvent, Render, Role, SharedString, Subscription, Window, div, prelude::*, px,
 };
 use gpui_component::{
     Disableable,
-    button::ButtonVariants,
+    button::{Button, ButtonVariants},
     input::{Textarea, TextareaState},
     scroll::ScrollableElement,
 };
 use ows_api::notifications::{
     AttentionAct, AttentionActInput, AttentionDismiss, AttentionDismissInput, AttentionGet,
     AttentionGetInput, AttentionGetOutput, AttentionOpen, AttentionOpenInput, AttentionSnooze,
-    AttentionSnoozeInput, attention_list::Item,
+    AttentionSnoozeInput,
+    attention_list::{Action, Item},
 };
 use ows_ui::{
-    Calls, Loaded, Named, Paints, Route, When, Words, Workspace, beside,
+    Calls, Loaded, MEDIUM, Named, Paints, Route, When, Words, Workspace, beside, inside, marks,
     parts::{
-        HEAD, Waits, Worded, column, failed, glyph, heading, icon_button, quiet, row, small_button,
-        symbol, toast, waiting_rows,
+        HEAD, Waits, Worded, bare, button, column, failed, glyph, heading, icon_button, quiet, row,
+        small_button, symbol, toast, waiting_rows,
     },
     pick::{Chosen, People},
+    workspace::Opened,
 };
 
 /// What is asked for beside the buttons.
@@ -45,6 +47,10 @@ enum Asked {
 pub struct Detail {
     id: String,
     shown: Loaded<AttentionGetOutput>,
+    /// Whether it is a card with a suggestion alone. Until it was read, what the list knew of it says so.
+    private: bool,
+    /// What the app that learns draws of a suggestion, and where that is.
+    part: Option<(Route, Box<dyn Opened>)>,
     asked: Asked,
     busy: bool,
     problem: Option<SharedString>,
@@ -65,7 +71,7 @@ impl Focusable for Detail {
 }
 
 impl Detail {
-    pub fn new(id: String, window: &mut Window, cx: &mut Context<Self>) -> Self {
+    pub fn new(id: String, private: bool, window: &mut Window, cx: &mut Context<Self>) -> Self {
         let words = |hint: &str, window: &mut Window, cx: &mut Context<Self>| {
             let hint = cx.text(hint);
             cx.new(|cx| {
@@ -96,6 +102,8 @@ impl Detail {
         Self {
             id,
             shown: Loaded::Waiting,
+            private,
+            part: None,
             asked: Asked::Nothing,
             busy: false,
             problem: None,
@@ -111,7 +119,30 @@ impl Detail {
         let input = AttentionGetInput {
             id: self.id.clone(),
         };
-        cx.read::<AttentionGet>("", input, |this, answer, _| this.shown.take(answer));
+        cx.read::<AttentionGet>("", input, |this, answer, cx| {
+            this.shown.take(answer);
+            if let Some(shown) = this.shown.ready() {
+                this.private = suggestion::is_private(&shown.item);
+            }
+            cx.notify();
+        });
+    }
+
+    /// Whether it is no more than a suggestion, which stands in a card of its own.
+    pub fn is_private(&self) -> bool {
+        self.private
+    }
+    /// Has the part of a suggestion while there is one. It is made once, as it is folded and read by itself.
+    fn keep_part(&mut self, item: &Item, window: &mut Window, cx: &mut Context<Self>) {
+        let place = suggestion::place(item);
+        if self.part.as_ref().map(|(at, _)| at) == place.as_ref() {
+            return;
+        }
+        self.part = place.and_then(|at| {
+            let part = inside::page("notifications", "suggestion")?(window, cx);
+            part.go(&at, window, cx);
+            Some((at, part))
+        });
     }
 
     /// Something is being done with it; the answer closes the details, or says why it did not work.
@@ -203,6 +234,32 @@ impl Detail {
         cx.stop_propagation();
     }
 
+    /// A button that does one of the item's actions.
+    fn does(&self, button: Button, item: &Item, action: &Action, cx: &mut Context<Self>) -> Button {
+        let name = format!("action {}", action.id);
+        let is_first = action.primary == Some(true);
+        let (item, action) = (item.clone(), action.clone());
+        button
+            .when(is_first, |button| button.primary())
+            .disabled(self.busy)
+            .on_click(cx.listener(move |this, _, window, cx| {
+                let (before, action) = (item.clone(), action.clone());
+                let input = this.act(&action.id);
+                this.send::<AttentionAct>(
+                    input,
+                    move |answer, window, cx| {
+                        let after = Item {
+                            can_undo: answer.item.can_undo,
+                            ..before
+                        };
+                        act::done(&after, &action, window, cx);
+                    },
+                    window,
+                    cx,
+                );
+            }))
+            .named(name)
+    }
     fn actions(&self, item: &Item, cx: &mut Context<Self>) -> Option<Div> {
         let language = cx.language();
         let open_yet = waits(&item.state);
@@ -220,36 +277,9 @@ impl Detail {
         let mut buttons: Vec<AnyElement> = vec![];
         if open_yet {
             for action in &item.actions {
-                let (item, taken) = (item.clone(), action.clone());
-                let button = small_button(SharedString::from(format!("action {}", action.id)))
-                    .worded(sentence(language, &action.label))
-                    .disabled(self.busy);
-                let button = if action.primary == Some(true) {
-                    button.primary()
-                } else {
-                    button
-                };
-                buttons.push(
-                    button
-                        .on_click(cx.listener(move |this, _, window, cx| {
-                            let (before, action) = (item.clone(), taken.clone());
-                            let input = this.act(&action.id);
-                            this.send::<AttentionAct>(
-                                input,
-                                move |answer, window, cx| {
-                                    let after = Item {
-                                        can_undo: answer.item.can_undo,
-                                        ..before
-                                    };
-                                    act::done(&after, &action, window, cx);
-                                },
-                                window,
-                                cx,
-                            );
-                        }))
-                        .named(format!("action {}", action.id))
-                        .into_any_element(),
-                );
+                let name = SharedString::from(format!("action {}", action.id));
+                let button = small_button(name).worded(sentence(language, &action.label));
+                buttons.push(self.does(button, item, action, cx).into_any_element());
             }
             if item.decision {
                 let label = "notices.detail.askChanges";
@@ -390,13 +420,117 @@ pub fn warning(text: impl Into<SharedString>, cx: &gpui::App) -> Div {
         .child(div().flex_1().min_w_0().child(text.into()))
 }
 
+/// The page's measures of a suggestion's card.
+const EDGE: f32 = 20.;
+const BAR: f32 = 60.;
+
+impl Detail {
+    fn close(cx: &mut Context<Self>) -> impl IntoElement + use<> {
+        icon_button("close-details", "close", cx.text("notices.close"))
+            .on_click(cx.listener(|_, _, _, cx| cx.emit(Closed)))
+            .named("close-details")
+    }
+    fn problem(&self, cx: &gpui::App) -> Option<AnyElement> {
+        let problem = self.problem.clone()?;
+        let problem = div()
+            .relative()
+            .text_color(cx.paint().error)
+            .child(problem)
+            .named("problem");
+        Some(problem.into_any_element())
+    }
+
+    /// A suggestion as it stands now, and what can be done with it, from the least to the most. What the list was told
+    /// of it may be old: the choices are there only while the part has something that can be decided.
+    fn draw_private(&self, item: &Item, cx: &mut Context<Self>) -> Div {
+        let language = cx.language();
+        let part = self.part.as_ref().map(|(_, part)| part);
+        let ready = part.is_some_and(|part| part.waiting(cx) > 0);
+        let acts = ready && waits(&item.state) && !item.actions.is_empty();
+        let acts = acts.then(|| {
+            let last = item.actions.len() - 1;
+            let mut row = row().flex_wrap().justify_end().gap(px(8.));
+            for (at, action) in item.actions.iter().enumerate().rev() {
+                let name = SharedString::from(format!("action {}", action.id));
+                let button = button(name).label(sentence(language, &action.label));
+                // What turns it down stands apart, and quietest.
+                let apart = at == last && action.primary != Some(true);
+                let button = match apart {
+                    true => bare(button, cx).text_color(cx.paint().on_surface_variant),
+                    false => button,
+                };
+                row = row
+                    .child(self.does(button, item, action, cx))
+                    .when(apart, |row| row.child(div().flex_1()));
+            }
+            row
+        });
+        let title = div()
+            .text_size(px(18.))
+            .line_height(px(24.))
+            .font_weight(MEDIUM)
+            .child(title(language, item));
+        let said = match part {
+            Some(part) => Some(part.view().into_any_element()),
+            None => item.body.as_ref().map(|body| {
+                let words = div().child(text(language, item, body));
+                words.into_any_element()
+            }),
+        };
+        column()
+            .gap(px(16.))
+            .px(px(EDGE))
+            .pb(px(EDGE))
+            .child(title)
+            .children(self.problem(cx))
+            .children(said)
+            .children(acts)
+    }
+    fn private_head(&self, cx: &mut Context<Self>) -> Div {
+        let language = cx.language();
+        let item = self.shown.ready().map(|shown| &shown.item);
+        let from = item.map(|item| {
+            let time = cx.clock().time(item.at as i64);
+            row()
+                .min_w_0()
+                .gap(px(8.))
+                .child(
+                    div()
+                        .min_w_0()
+                        .font_weight(MEDIUM)
+                        .child(ows_ui::cut::cut(source(language, item))),
+                )
+                .child(quiet(time, cx).flex_none())
+        });
+        row()
+            .flex_none()
+            .h(px(BAR))
+            .pt(px(4.))
+            .pl(px(EDGE))
+            .pr(px(12.))
+            .gap(px(8.))
+            .child(marks::star(24.))
+            .children(from)
+            .child(div().flex_1())
+            .child(Self::close(cx))
+    }
+}
+
 impl Render for Detail {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let paint = cx.paint();
+        let private = self.private;
+        if let Some(item) = self.shown.ready().map(|shown| shown.item.clone()) {
+            self.keep_part(&item, window, cx);
+        }
         let content = match &self.shown {
-            Loaded::Waiting => waiting_rows(6).into_any_element(),
+            Loaded::Waiting => waiting_rows(if private { 3 } else { 6 }).into_any_element(),
             Loaded::Failed(error) => {
                 failed(error, cx.listener(|this, _, _, cx| this.read(cx)), cx).into_any_element()
+            }
+            Loaded::Ready(shown) if private => {
+                let item = shown.item.clone();
+                self.draw_private(&item, cx).into_any_element()
             }
             Loaded::Ready(shown) => {
                 let AttentionGetOutput { item, history } = shown.clone();
@@ -404,13 +538,7 @@ impl Render for Detail {
                     .gap(px(16.))
                     .p(px(16.))
                     .child(self.summary(&item, cx))
-                    .children(self.problem.clone().map(|problem| {
-                        div()
-                            .relative()
-                            .text_color(cx.paint().error)
-                            .child(problem)
-                            .named("problem")
-                    }))
+                    .children(self.problem(cx))
                     .children(self.account(&item, cx))
                     .children(self.evidence(&item, cx))
                     .children(self.effect(&item, cx))
@@ -421,6 +549,32 @@ impl Render for Detail {
                     .into_any_element()
             }
         };
+        let frame = column()
+            .id("detail")
+            .relative()
+            .bg(paint.surface)
+            .track_focus(&self.focus)
+            .on_key_down(cx.listener(Self::key));
+        if private {
+            let item = self.shown.ready().map(|shown| &shown.item);
+            let name = item.map(|item| title(cx.language(), item));
+            // As high as what it holds, up to what its place leaves it.
+            return frame
+                .role(Role::Dialog)
+                .when_some(name, |frame, name| frame.aria_label(name))
+                .w_full()
+                .min_h_0()
+                .rounded(px(EDGE))
+                .child(self.private_head(cx))
+                .child(
+                    div()
+                        .id("details")
+                        .min_h_0()
+                        .overflow_y_scroll()
+                        .child(content),
+                )
+                .named("suggested");
+        }
         let item = self.shown.ready().map(|shown| &shown.item);
         let marks = item.map(|item| {
             row()
@@ -428,12 +582,8 @@ impl Render for Detail {
                 .children(notice::level(item, cx))
                 .children(notice::behalf(item, cx))
         });
-        column()
-            .relative()
+        frame
             .size_full()
-            .bg(paint.surface)
-            .track_focus(&self.focus)
-            .on_key_down(cx.listener(Self::key))
             .child(
                 row()
                     .flex_none()
@@ -445,11 +595,7 @@ impl Render for Detail {
                     .child(heading(cx.text("notices.detail.detailsTitle")))
                     .children(marks)
                     .child(div().flex_1())
-                    .child(
-                        icon_button("close-details", "close", cx.text("notices.close"))
-                            .on_click(cx.listener(|_, _, _, cx| cx.emit(Closed)))
-                            .named("close-details"),
-                    ),
+                    .child(Self::close(cx)),
             )
             .child(
                 div()

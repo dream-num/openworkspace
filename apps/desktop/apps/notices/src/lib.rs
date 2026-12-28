@@ -17,6 +17,7 @@ mod preview;
 mod request;
 mod requests;
 mod settings;
+mod suggestion;
 mod told;
 mod words;
 

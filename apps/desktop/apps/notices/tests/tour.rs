@@ -33,6 +33,8 @@ mod inbox;
 mod plans;
 #[path = "tour/requests.rs"]
 mod requests;
+#[path = "tour/suggestions.rs"]
+mod suggestions;
 #[path = "tour/wishes.rs"]
 mod wishes;
 
