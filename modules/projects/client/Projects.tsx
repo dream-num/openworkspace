@@ -100,7 +100,7 @@ function ProjectList({ workspaceId, currentUserId, create }: { workspaceId?: str
       <h1>{t("projects.mine")}</h1>
       <div className="prj-actions">
         <a href="#/projects/focus">{t("projects.pulse.focus")}</a>
-        <a href="#/projects/portfolio">{t("projects.delivery.portfolio")}</a>
+        <a href="#/projects/portfolio">{t("projects.updates.portfolio")}</a>
         {policies && <a href="#/projects/policies">{t("projects.nav.myPolicies")}</a>}
         {identity.canInitiateGoal && assistant && <button type="button" className="text-button"
           onClick={() => focusSecretaryComposer({ starter: t("projects.secretary.prompt") })}>

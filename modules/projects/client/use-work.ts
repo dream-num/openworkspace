@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { sessionScope, useSession } from "@open-workspace/client-core/account";
+import { useSession } from "@open-workspace/client-core/account";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { displayTimeZone } from "@open-workspace/client-core/localization";
@@ -13,13 +13,6 @@ import { createProjectTask, task, type ProjectItem, type Task } from "./project-
 import { changeRows, emptyView, workModel, withoutField } from "./work-model";
 
 interface Preferences { views: WorkView[]; defaultView?: string }
-function preferences(key: string): Preferences {
-  try {
-    const value = JSON.parse(localStorage.getItem(key) ?? "null");
-    if (Array.isArray(value?.views)) return value;
-  } catch { /* Storage is optional for shared views. */ }
-  return { views: [] };
-}
 
 export function initialWork(t: ReturnType<typeof useT>): ProjectWork {
   return defaultProjectWork({
@@ -31,14 +24,10 @@ export function initialWork(t: ReturnType<typeof useT>): ProjectWork {
 export function useWork(goal: ProjectRecord, tasks: ProjectItem[], initial: WorkLayout | undefined, reload: () => void, saved: (item: ProjectItem) => void) {
   const t = useT(), locale = useLocale();
   const session = useSession();
-  const label = (id: string) => t(`projects.work.${id}`);
-  const scope = sessionScope(session);
   const me = session?.principal?.user.id;
-  const key = "projects.work.v1:" + scope + "." + goal.id;
+  const label = (id: string) => t(`projects.work.${id}`);
   const remote = useCurrentProjectPreferences();
-  const local = useMemo<Preferences>(() => remote.value?.views
-    ? { views: remote.value.views, defaultView: remote.value.defaultView }
-    : scope ? preferences(key) : { views: [] }, [key, scope, remote.value]);
+  const local: Preferences = { views: remote.value?.views ?? [], defaultView: remote.value?.defaultView };
   const [latest, setLatest] = useState<ProjectRecord>();
   const current = latest && latest.version > goal.version ? latest : goal;
   const work = useMemo(() => current.plan?.work ?? initialWork(t), [current, t]);
@@ -101,11 +90,7 @@ export function useWork(goal: ProjectRecord, tasks: ProjectItem[], initial: Work
       setError(remote.error || t("projects.loading"));
       return false;
     }
-    const success = await remote.save({ ...remote.value, ...next });
-    if (success && scope) {
-      try { localStorage.removeItem(key); } catch { /* Legacy data can be removed later. */ }
-    }
-    return success;
+    return remote.save({ ...remote.value, ...next });
   }
   const ordered = model.sorted(tasks, emptyView("list")).map(item => item.id);
   async function patch(item: ProjectItem, changes: { projectAssignee?: string; title?: string; due?: string | null }) {

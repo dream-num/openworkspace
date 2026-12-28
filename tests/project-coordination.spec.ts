@@ -1,3 +1,4 @@
+import { expectReadableHover } from "./support/contrast";
 import { expect, type APIRequestContext } from "@playwright/test";
 import { test, type TestProjects } from "./support/project-work";
 import { startEmpty, tool } from "./support/workspace";
@@ -46,22 +47,17 @@ test("team load and blocking reasons open the same task and preserve a reply", a
   await expect(drawer.locator(".pr-check")).toContainText("Brief");
   await page.screenshot({ path: info.outputPath("handoff.png") });
   const discussion = drawer.locator(".pd-updates");
-  const text = discussion.getByRole("textbox");
-  await text.fill("Check the trim and fold.");
-  await text.press("Control+Enter");
-  await discussion.getByRole("button", { name: "Reply" }).click();
-  await text.fill("Trim checked. Fold still pending.");
-  await text.press("Control+Enter");
-  await expect(discussion.locator("article blockquote")).toContainText("Check the trim");
+  await discussion.getByRole("button", { name: "Submit update" }).click();
+  await expect(discussion.getByRole("button", { name: "Withdraw update" })).toBeVisible();
   await page.reload();
-  await expect(discussion.locator("article blockquote")).toContainText("Check the trim");
-  await discussion.scrollIntoViewIfNeeded();
-  await page.screenshot({ path: info.outputPath("reply.png") });
-  const posts = (await read()).plan.posts;
-  expect(posts[1].replyTo).toBe(posts[0].id);
-  await page.goto(path + "delivery");
-  await expect(page.locator(".pd-delivery")).toBeVisible();
+  await expect(discussion.getByRole("button", { name: "Withdraw update" })).toBeVisible();
+  await page.screenshot({ path: info.outputPath("submitted.png") });
+  expect((await read()).progress.pending[0].taskId).toBe(b.id);
+  await page.goto(path + "overview");
+  await expect(page.locator(".pc-reference")).toContainText(b.title);
   await expect(page.locator(".pd-task a", { hasText: b.title })).toHaveAttribute("href", path.slice(1) + "progress&task=" + b.id);
+  await page.goto(path + "progress");
+  await page.locator(".pp-overview").click();
   await page.locator(".pd-rules > summary").click();
   await expect(page.getByRole("combobox", { name: "Apply to task" })).toHaveValue(b.id);
   const review = page.locator(".pd-stage").filter({ has: page.locator("legend").filter({ hasText: "Review" }) });
@@ -149,7 +145,7 @@ test("a reusable layout starts clean and the narrow team overview fits both lang
 });
 test("a scheduled report remains an unpublished, local-time Studio draft with optional AI", async ({ request, page, projects }, info) => {
   const { path, project } = await release(projects, request, "Spring catalogue", "Check the cover proof");
-  await page.goto(path + "delivery");
+  await page.goto(path + "overview");
   await page.locator(".pd-tool > summary", { hasText: "Draft weekly report" }).click();
   const schedule = page.locator(".pr-weekly");
   await schedule.locator("summary").click();
@@ -198,19 +194,64 @@ test("project updates keep a single stage editor on narrow screens and respect d
     const session = await response.json();
     await route.fulfill({ response, json: { ...session, modelsConfigured: false, enabledSuites: ["workspace.core", "projects.core"] } });
   });
-  await page.goto("/?pack=slack" + path.slice(1) + "delivery");
+  await page.goto("/?pack=slack" + path.slice(1) + "overview");
   const rules = page.locator(".pd-rules");
-  await expect(rules).toBeVisible();
+  await expect(page.locator(".pd-updates")).toBeVisible();
   await expect(page.locator(".pd-tool")).toHaveCount(1);
   await page.locator(".pd-tool > summary").click();
   await expect(page.locator(".pr-weekly")).toHaveCount(0);
   await page.screenshot({ path: info.outputPath("updates-zh.png") });
+  const summary = page.locator(".pd-updates");
+  await expect(page.locator(".pb-section")).toHaveCount(1);
+  await summary.locator(".pc-share").click();
+  await expect(summary.locator("textarea")).toBeFocused();
+  await expect(summary.locator(".pc-warning")).toContainText("Review the production layout");
+  await expect(summary.locator("select")).toHaveValue("");
+  await expect(summary.locator("button.primary")).toBeDisabled();
+  await summary.getByRole("combobox").selectOption("atRisk");
+  await expect(summary.locator("button.primary")).toBeEnabled();
+  await expect(summary.locator("button.text-button")).toHaveCount(0);
+  await summary.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: info.outputPath("review-zh.png") });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.evaluate(() => { document.documentElement.dataset.theme = "dark"; document.documentElement.style.colorScheme = "dark"; });
+  await summary.scrollIntoViewIfNeeded();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await page.screenshot({ path: info.outputPath("review-zh-mobile.png") });
+  await page.goto("/?pack=slack" + path.slice(1) + "progress");
+  await page.locator(".pp-overview").click();
   await rules.locator("> summary").click();
   await expect(rules.locator("fieldset")).toHaveCount(1);
   await rules.locator(".pr-conditions summary").click();
   await rules.scrollIntoViewIfNeeded();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   await page.screenshot({ path: info.outputPath("updates-mobile.png") });
+});
+
+test("overview leads with the schedule conflict and keeps the next action reachable across themes", async ({ request, page, projects }, info) => {
+  const { path } = await release(projects, request, "Product design · 2027", "Review the production layout");
+  await setLanguage(request, "zh-CN");
+  for (const pack of ["google", "slack"]) {
+    await page.goto("/?pack=" + pack + path.slice(1) + "overview");
+    const share = page.locator(".pc-share");
+    await expect(page.locator(".pb-section")).toHaveCount(1);
+    await expect(page.locator(".pb-section a")).toHaveAttribute("href", /section=progress&task=/);
+    for (const width of [1440, 390]) {
+      await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
+      for (const theme of ["light", "dark"]) {
+        await page.evaluate(theme => {
+          document.documentElement.dataset.theme = theme;
+          document.documentElement.style.colorScheme = theme;
+        }, theme);
+        await expectReadableHover(share);
+        await expect(share).toHaveCSS("height", pack === "slack" ? "36px" : "40px");
+        await expect(page.locator(".pd-updates header .prj-actions")).toHaveCSS("gap", "8px");
+        await page.mouse.move(0, 0);
+        await page.locator(".pb").evaluate(el => el.scrollIntoView({ block: "start" }));
+        await expect(page.locator(".po-focus strong")).toBeInViewport({ ratio: 0.99 });
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+        await page.screenshot({ path: info.outputPath([pack, theme, width].join("-") + ".png"), animations: "disabled" });
+      }
+    }
+  }
 });

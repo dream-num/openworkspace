@@ -682,8 +682,8 @@ test("a project can reuse a previous checklist and follow tasks without mandator
   await expect(page.getByText("Checklist based on " + previous)).toBeVisible();
   await button("Communication").click();
   await expect(button("Link meeting")).toBeVisible();
-  if (!await button("Stakeholders").count()) await page.locator(".prj-overflow").click();
-  await button("Stakeholders").click();
+  if (!await button("Members & access").count()) await page.locator(".prj-overflow").click();
+  await button("Members & access").click();
   await expect(page.getByTestId("goal-dashboard-title")).toHaveText("Renewal this year");
   await button("Progress").click();
   await expect(button("List")).toHaveAttribute("aria-pressed", "true");
@@ -740,11 +740,11 @@ test("shared drives stay separate and a project can create a team calendar, grou
   await expect(page.getByText(/A project calendar is included/)).toBeVisible();
   await page.getByRole("checkbox", { name: /Create a group with/ }).check();
   await expect(page.getByRole("checkbox", { name: /Create a Chat space/ })).toBeChecked();
-  await expect(page.getByRole("checkbox", { name: /Enable group email/ })).toBeChecked();
+  await expect(page.getByRole("checkbox", { name: /Enable group email/ })).not.toBeChecked();
   await button("Create").click();
   await expect(page.getByTestId("goal-dashboard-title")).toHaveText(title, { timeout: 20000 });
-  if (!await button("Stakeholders").count()) await page.locator(".prj-overflow").click();
-  await button("Stakeholders").click();
+  if (!await button("Members & access").count()) await page.locator(".prj-overflow").click();
+  await button("Members & access").click();
   const stakeholder = page.locator(".prj-team .pc-chip").first();
   await expect(stakeholder.locator(".pp-avatar").first()).toBeVisible();
   await stakeholder.locator(".pc-trigger").hover();

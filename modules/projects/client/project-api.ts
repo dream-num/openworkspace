@@ -3,7 +3,6 @@ import { callCapability } from "@open-workspace/client-core/capabilities";
 import {
   PROJECT_CAPABILITIES,
   type ProjectRecord,
-  type ProjectPost,
   type ProjectRole,
   type ProjectState,
   type ProjectIdentitySnapshot,
@@ -52,6 +51,10 @@ export const projectApi = {
     );
   },
 
+  progress(input: import("@open-workspace/core/projects").ProgressChange) {
+    return callCapability<ProjectRecord>(PROJECT_CAPABILITIES.progressChange, input);
+  },
+
   getGoal(projectId: string, scheduleZone?: string): Promise<ProjectRecord> {
     return callCapability<ProjectRecord>(PROJECT_CAPABILITIES.goalGet, { projectId, scheduleZone });
   },
@@ -68,7 +71,6 @@ export const projectApi = {
   },
 
   updateGoal(input: {
-    post?: Pick<ProjectPost, "taskId" | "health" | "text" | "help" | "next" | "replyTo">;
     work?: NonNullable<ProjectRecord["plan"]>["work"];
     projectId: string;
     title?: string;
@@ -198,17 +200,17 @@ export const projectApi = {
     );
   },
 
-  grantShare(projectId: string, subject: Subject, role: Role): Promise<{ goal: ProjectRecord; grants: GoalShareGrantView[] }> {
+  grantShare(projectId: string, subject: Subject, role: Role, progressOnly = false): Promise<{ goal: ProjectRecord; grants: GoalShareGrantView[] }> {
     return callCapability<{ goal: ProjectRecord; grants: GoalShareGrantView[] }>(
       PROJECT_CAPABILITIES.goalShareGrant,
-      { projectId, subject, role },
+      { projectId, subject, role, progressOnly },
     );
   },
 
-  revokeShare(projectId: string, subject: Subject): Promise<{ goal: ProjectRecord; grants: GoalShareGrantView[] }> {
+  revokeShare(projectId: string, subject: Subject, progressOnly = false): Promise<{ goal: ProjectRecord; grants: GoalShareGrantView[] }> {
     return callCapability<{ goal: ProjectRecord; grants: GoalShareGrantView[] }>(
       PROJECT_CAPABILITIES.goalShareRevoke,
-      { projectId, subject },
+      { projectId, subject, progressOnly },
     );
   },
 

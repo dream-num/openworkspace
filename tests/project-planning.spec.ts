@@ -259,6 +259,7 @@ test("select dates on the timeline, create a planned task and schedule one Calen
   await expect(baseline).toBeVisible();
   await bar.click();
   await expect(page.locator(".pt-composer form > strong")).toHaveText("Prepare launch materials");
+  await page.locator(".pt-task-menu > summary").click();
   await dialog.getByRole("button", { name: "Schedule meeting", exact: true }).click();
   const editor = page.locator(".cal-event-dialog");
   await expect(editor.getByLabel("Add title")).toHaveValue("Prepare launch materials");
@@ -453,6 +454,7 @@ test("a task schedules a recurring discussion and opens a separate instant room 
   await page.goto("/#/projects/p/" + project.id + "?section=progress");
   const entry = page.locator(".pt-entry a").filter({ hasText: task.title });
   await entry.click();
+  await page.locator(".pt-task-menu > summary").click();
   await page.getByRole("button", { name: "Schedule meeting", exact: true }).click();
   const form = page.locator(".cal-event-dialog");
   await expect(form.locator(".cal-title-field")).toHaveValue(task.title);
@@ -551,6 +553,7 @@ test("a task schedules a recurring discussion and opens a separate instant room 
   await expect(calendar.locator(".cal-time")).toBeVisible();
   await page.locator(".pt-switch button").first().click();
   await entry.first().click();
+  await page.locator(".pt-task-menu > summary").click();
   await page.getByRole("button", { name: "Meet now", exact: true }).click();
   await page.getByRole("button", { name: "Start meeting", exact: true }).click();
   await expect(page).toHaveURL(/#\/meet\//);

@@ -9,10 +9,19 @@ import { projectApi } from "./project-api";
 export const groupType = ["organization", "group"].join(".");
 export const conversationType = "chat.conversation";
 
+// The server omits direct participants from the permission-filtered execution group.
+export function projectPeople(goal: ProjectRecord) {
+  return [...goal.participants, ...goal.teamMembers ?? []];
+}
+
 export function available(id: "groups" | "chat") {
   const session = currentSession();
   const app = appById(id);
   return Boolean(app && session && !turnedOff(app, session.servicesOff) && session.principal?.workspace?.role !== "guest");
+}
+
+export function groupCreationAllowed(signal: AbortSignal) {
+  return callCapability<{ allowed: boolean }>("organization.group.creation", {}, { signal });
 }
 
 export function browseGroups(signal?: AbortSignal) {
@@ -45,12 +54,12 @@ export interface GroupOptions {
 }
 
 export function groupDefaults(goal: ProjectRecord): GroupOptions {
-  return { name: goal.title.slice(0, 160).trim(), chat: available("chat"), mail: true, email: "", subscription: "each", notify: false };
+  return { name: goal.title.slice(0, 160).trim(), chat: available("chat"), mail: false, email: "", subscription: "each", notify: false };
 }
 
 export class GroupCreatedError extends Error {}
 
-export async function createProjectGroup(goal: ProjectRecord, options = groupDefaults(goal)): Promise<void> {
+export async function createProjectGroup(goal: ProjectRecord, options = groupDefaults(goal), members: { userId: string }[] = goal.participants): Promise<void> {
   const name = options.name.trim();
   const email = options.mail ? options.email.trim() : "";
   // Check visible names again at submit. The directory enforces address uniqueness across the organization.
@@ -59,7 +68,7 @@ export async function createProjectGroup(goal: ProjectRecord, options = groupDef
   const group = await callCapability<GroupDetail>("organization.group.create", {
     name,
     ...(options.mail ? (email ? { email } : { slug }) : {}),
-    initialMembers: goal.participants.map(person => ({ id: person.userId, role: "member" })),
+    initialMembers: members.map(person => ({ id: person.userId, role: "member" })),
     subscription: options.mail ? options.subscription : "each",
     settings: {
       joinPolicy: "invited_only", discoverable: false, postPolicy: "members", archiveVisibility: "members",
@@ -69,9 +78,11 @@ export async function createProjectGroup(goal: ProjectRecord, options = groupDef
   // Record each successful step. On a later failure leave the created group accessible for repair.
   try {
     await linkGroup(goal, group.id);
+    await projectApi.grantShare(goal.id, { kind: "group", id: group.id }, "editor");
   } catch {
     throw new GroupCreatedError(translate("projects.team.linkFailed", undefined, { name: group.name }));
   }
+  let roomId: string | undefined;
   if (options.chat) {
     try {
       const plan: GroupSpacePlan = { groupId: group.id, name: group.name.slice(0, 128), mode: "incremental", add: true, remove: true };
@@ -79,10 +90,12 @@ export async function createProjectGroup(goal: ProjectRecord, options = groupDef
       if (preview.removing.length) throw new Error(translate("projects.team.chatFailed"));
       const room = await callCapability<{ conversation: string }>("chat.spacegroup.apply", { ...plan, token: preview.token });
       await linkGroup(goal, room.conversation, conversationType);
+      roomId = room.conversation;
     } catch {
       throw new GroupCreatedError(translate("projects.team.chatFailed"));
     }
   }
+  await projectApi.progress({ projectId: goal.id, version: goal.progress?.version ?? 0, action: "team", teamId: group.id, roomId });
   if (options.mail && options.notify) {
     try {
       await callCapability("organization.group.topic.create", {

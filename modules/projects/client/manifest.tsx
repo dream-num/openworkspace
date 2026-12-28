@@ -3,7 +3,7 @@ import { useFeatureSuite } from "@open-workspace/client-core/account";
 import type { AppManifest } from "@open-workspace/client-core/apps";
 import { FEATURE_SUITES } from "@open-workspace/core/feature-suites";
 import { registerProjectCommunicationPicker } from "@open-workspace/client-core/project-communication";
-import { registerEditorGoalSlot, type EditorGoalSlotProps } from "@open-workspace/client-core/project-identity";
+import { registerTaskDiscussion, type TaskDiscussionProps, registerEditorGoalSlot, type EditorGoalSlotProps } from "@open-workspace/client-core/project-identity";
 import { registerMessages } from "@open-workspace/client-core/i18n";
 import { Flag } from "@open-workspace/client-core/ui/icons";
 import { loadDialog } from "@open-workspace/client-core/ui/LoadingBar";
@@ -29,6 +29,13 @@ function LazyEditorGoalSlotRenderer(props: EditorGoalSlotProps) {
 }
 
 registerEditorGoalSlot(LazyEditorGoalSlotRenderer);
+
+const EmbeddedDiscussion = lazy(() => import("./TaskDiscussion"));
+function TaskSlot(props: TaskDiscussionProps) {
+  const enabled = useFeatureSuite(FEATURE_SUITES.projectsCore);
+  return enabled ? <Suspense fallback={null}><EmbeddedDiscussion {...props}/></Suspense> : null;
+}
+registerTaskDiscussion(TaskSlot);
 
 registerProjectCommunicationPicker(async (target) => {
   const { openAddCommunication } = await loadDialog(import("./AddCommunication"));

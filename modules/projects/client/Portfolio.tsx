@@ -35,7 +35,7 @@ function ChooseProjects({ initial, close, save, busy }: {
     return () => { active = false; clearTimeout(timer); };
   }, [query]);
   return <div className="pd-card pw-stack">
-    <label>{t("projects.delivery.portfolio")}<input autoFocus value={name} maxLength={100} onChange={e => rename(e.target.value)}/></label>
+    <label>{t("projects.updates.portfolio")}<input autoFocus value={name} maxLength={100} onChange={e => rename(e.target.value)}/></label>
     <input type="search" value={query} aria-label={t("projects.search")} placeholder={t("projects.search")} onChange={e => search(e.target.value)}/>
     {error && <p role="alert">{error}</p>}
     <div className="pd-choices">
@@ -61,7 +61,7 @@ function Summary({ goal, follows }: { goal: ProjectRecord; follows?: Follows }) 
   const time = createTimeService();
   const zone = displayTimeZone();
   const today = time.today(zone);
-  const health = goal.plan?.posts?.slice().reverse().find(p => p.health);
+  const health = goal.progress?.updates.at(-1);
   const milestone = goal.plan?.milestones.filter(m => !m.done).sort((a, b) => a.date.localeCompare(b.date))[0];
   const tasks = goal.bindings.filter(b => b.taskSchedule && b.taskSchedule.state !== "dismissed");
   const marks = goal.plan?.milestones ?? [];
@@ -76,7 +76,7 @@ function Summary({ goal, follows }: { goal: ProjectRecord; follows?: Follows }) 
   return <article className="pd-card pd-summary">
     <header className="prj-bar">
       <a href={base}><bdi>{goal.title}</bdi></a>
-      {health && <a href={base + "?section=delivery"} className="pd-health" data-health={health.health}>{t(`projects.delivery.${health.health}`)}</a>}
+      {health && <a href={base + "?section=overview"} className="pd-health" data-health={health.health}>{t(`projects.updates.${health.health}`)}</a>}
     </header>
     <small>{t("projects.links.owner")} · {goal.participants.find(p => p.userId === goal.ownerId)?.name || goal.ownerId}</small>
     {goal.deadlineAt && <small>{t("projects.panel.deadline", { date: displayDate(Date.parse(goal.deadlineAt), locale, { dateStyle: "medium" }) })}</small>}
@@ -84,7 +84,7 @@ function Summary({ goal, follows }: { goal: ProjectRecord; follows?: Follows }) 
     {(!health || Date.parse(health.at) < Date.now() - 7 * 86400000) && <small>{t("projects.brief.noneProgress")}</small>}
     {health && <p dir="auto">{health.text}</p>}
     {health?.next && <p dir="auto"><strong>{t("projects.summary.next")}</strong> · {health.next}</p>}
-    {health?.help && <p dir="auto"><strong>{t("projects.delivery.help")}</strong> · {health.help}</p>}
+    {health?.help && <p dir="auto"><strong>{t("projects.updates.help")}</strong> · {health.help}</p>}
     {!!marks.length && <a href={base + "?section=progress"}>{t("projects.plan.milestones")} · {displayNumber(marks.filter(m => m.done).length)} / {displayNumber(marks.length)}</a>}
     <a href={base + "?section=progress"}>{t("projects.plan.completedCount", { done: tasks.filter(b => b.taskSchedule?.state === "done").length, count: tasks.length })}</a>
     <progress max={tasks.length || 1} value={tasks.filter(b => b.taskSchedule?.state === "done").length} aria-label={goal.title}/>
@@ -139,10 +139,10 @@ export function Portfolio() {
   const goals = loaded?.ids === ids ? loaded.goals : undefined;
   return <section className="pd-portfolios">
     <a className="prj-back" href="#/projects">{t("projects.back")}</a>
-    <header className="prj-heading"><h1>{t("projects.delivery.portfolio")}</h1><small>{t("projects.brief.private")}</small></header>
+    <header className="prj-heading"><h1>{t("projects.updates.portfolio")}</h1><small>{t("projects.brief.private")}</small></header>
     <div className="prj-actions">
-      <SelectControl aria-label={t("projects.delivery.portfolio")} value={current?.id ?? ""} onChange={e => { choose(e.target.value); setPage(0); edit(undefined); setConfirm(false); }}>
-        <option value="">{t("projects.delivery.following")}</option>
+      <SelectControl aria-label={t("projects.updates.portfolio")} value={current?.id ?? ""} onChange={e => { choose(e.target.value); setPage(0); edit(undefined); setConfirm(false); }}>
+        <option value="">{t("projects.updates.following")}</option>
         {list.map(entry => <option key={entry.id} value={entry.id}>{entry.name}</option>)}
       </SelectControl>
       <button type="button" disabled={!prefs.value} onClick={() => edit({ id: crypto.randomUUID(), name: "", projects: [] })}>{t("projects.plan.create")}</button>
@@ -165,7 +165,7 @@ export function Portfolio() {
     </details>}
     {!goals ? <LoadingBar label={t("projects.loading")}/> : <div className="pd-grid">
       {goals.map(goal => <Summary key={goal.id} goal={goal} follows={current ? undefined : follows.filter(f => f.projectId === goal.id)}/>)}
-      {!goals.length && !editing && <p>{t("projects.delivery.empty")}</p>}
+      {!goals.length && !editing && <p>{t("projects.updates.empty")}</p>}
     </div>}
     {projects.length > 12 && <div className="prj-actions">
       <button type="button" disabled={!offset} onClick={() => setPage(offset / 12 - 1)}>{t("projects.graph.previous")}</button>

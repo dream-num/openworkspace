@@ -1,6 +1,6 @@
 import { expect } from "@playwright/test";
 import { test } from "./support/project-work";
-import { calendarDays } from "../platform/intl/src/time";
+import { addDays, calendarDays } from "../platform/intl/src/time";
 import { SERVER, startEmpty, tool } from "./support/workspace";
 
 test.beforeEach(startEmpty);
@@ -8,7 +8,8 @@ test.beforeEach(startEmpty);
 test("a project field and a saved board track the same task through Tasks and Calendar", async ({ page, request, projects }, info) => {
   const project = await projects.create("Spring release");
   const title = "Review launch brief";
-  const due = calendarDays("UTC").today;
+  // Use a future civil date across the server and browser midnight boundary.
+  const due = addDays(calendarDays("UTC").today, 2);
   const item = await tool(request, "todos_item_create", { title, list: project.scheduleId, due });
   for (const name of ["Confirm typography", "Verify mobile layout", "Draft change log", "Prepare release notes"]) {
     await tool(request, "todos_item_create", { title: name, list: project.scheduleId });
@@ -48,9 +49,6 @@ test("a project field and a saved board track the same task through Tasks and Ca
   await page.screenshot({ path: info.outputPath("before-leaving.png") });
   const savedViews = await tool(request, "projects_preferences_get", { scope: project.id });
   expect(savedViews.value.views[0].name).toBe("Weekly review");
-  await page.evaluate(() => {
-    for (const key of Object.keys(localStorage)) if (key.startsWith("projects.work.v1:")) localStorage.removeItem(key);
-  });
   await page.goto("/#/tasks");
   await expect(page.locator(".cal-card").filter({ hasText: title }).first()).toBeVisible();
   const taskRow = page.locator(".cal-todo-row").filter({ hasText: title }).first();
@@ -114,7 +112,10 @@ test("linking a Chat and a personal task preserves each source and its calendar 
   await task.getByRole("button", { name: "Add to project" }).click();
   await link("chat");
   await page.getByRole("link", { name: spaceTask.title }).first().click();
-  await expect(page.locator(".pw-drawer").getByRole("link", { name: "Chat", exact: true })).toHaveAttribute("href", new RegExp(room.id));
+  const origin = page.locator(".pw-drawer").getByRole("link", { name: "Chat", exact: true });
+  await expect(page.locator(".pt-task-menu")).not.toHaveAttribute("open", "");
+  await expect(origin).toBeVisible();
+  await expect(origin).toHaveAttribute("href", new RegExp(room.id));
   await page.screenshot({ path: info.outputPath("task-detail.png") });
   await page.keyboard.press("Escape");
   await page.goto("/#/tasks");
@@ -367,4 +368,47 @@ test("a long lane keeps its header visible while dragging, and the phone menu wo
   await moved.getByRole("button", { name: "Save", exact: true }).click();
   await expect(page.locator(".pw-title").filter({ hasText: "Check quotes" })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});
+
+test("table and board share inline renaming and preserve keyboard focus", async ({ page, request, projects }, info) => {
+  const project = await projects.create("Launch checklist");
+  const item = await tool(request, "todos_item_create", { title: "Validate sample", list: project.scheduleId });
+  await tool(request, "todos_item_create", { title: "Review sample", list: project.scheduleId });
+  await page.goto("/#/projects/p/" + project.id + "?section=progress");
+  const title = page.locator(".pw-subject a").filter({ hasText: "Validate sample" });
+  await title.press("F2");
+  const editor = page.locator(".pw-subject .pw-rename input");
+  await expect(editor).toBeFocused();
+  await editor.fill("Cancelled change");
+  await editor.press("Escape");
+  await expect(title).toBeFocused();
+  await title.hover();
+  await title.locator("..").locator(".pw-edit").click();
+  await editor.fill("Validate release candidate");
+  await page.screenshot({ path: info.outputPath("table-rename.png") });
+  await editor.press("Enter");
+  await expect.poll(async () => (await tool(request, "todos_item_get", { item: item.id })).title).toBe("Validate release candidate");
+  await page.locator(".pt-switch").getByRole("button", { name: "Board" }).click();
+  const titles = page.locator(".pw-title");
+  await expect(titles).toHaveCount(2);
+  await expect(titles.filter({ hasText: "Validate release candidate" })).toBeVisible();
+  await titles.first().press("End");
+  await expect(titles.last()).toBeFocused();
+  await titles.last().press("Home");
+  await expect(titles.first()).toBeFocused();
+  await titles.first().press("Enter");
+  const drawer = page.locator(".pw-drawer");
+  const previous = drawer.getByRole("button", { name: "Previous task", exact: true });
+  const next = drawer.getByRole("button", { name: "Next task", exact: true });
+  await expect(previous).toBeVisible();
+  await expect(next).toBeVisible();
+  const first = await drawer.locator(".pt-task-name").innerText();
+  const forward = await next.isEnabled();
+  const move = forward ? next : previous;
+  await move.hover();
+  await page.screenshot({ path: info.outputPath("task-navigation.png") });
+  await move.press("Enter");
+  await expect(drawer.locator(".pt-task-name")).toHaveText(first === "Review sample" ? "Validate release candidate" : "Review sample");
+  await (forward ? previous : next).press("Enter");
+  await expect(drawer.locator(".pt-task-name")).toHaveText(first);
 });

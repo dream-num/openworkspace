@@ -153,7 +153,7 @@ test("the project header stays in place and inspecting a person leaves the curre
       await expect(author.getByRole("dialog")).toBeHidden();
       await expect(page).toHaveURL(url);
       await tabs.locator(".prj-overflow").click();
-      await page.locator(".prj-menu").getByRole("button", { name: "Stakeholders", exact: true }).click();
+      await page.locator(".prj-menu").getByRole("button", { name: "Members & access", exact: true }).click();
       await expect(content.locator(".prj-team")).toBeVisible();
       expect(await content.evaluate(el => el.scrollTop)).toBe(0);
       await tab("Overview").click();
@@ -194,12 +194,12 @@ test("the project header stays in place and inspecting a person leaves the curre
     await tabs.locator(".prj-overflow").click();
     await expect(page.locator(".prj-menu")).toBeInViewport({ ratio: 0.99 });
     await page.screenshot({ path: info.outputPath("landscape-menu.png"), animations: "disabled" });
-    await page.locator(".prj-menu").getByRole("button", { name: "Stakeholders", exact: true }).click();
+    await page.locator(".prj-menu").getByRole("button", { name: "Members & access", exact: true }).click();
     await expect(content.locator(".prj-team")).toBeVisible();
     expect((await tabs.boundingBox())!.height).toBeLessThanOrEqual(46);
     await scrollToEnd();
     await expect.poll(() => content.evaluate(el => el.scrollTop)).toBeGreaterThan(0);
-    await expect(tab("Stakeholders")).toBeInViewport();
+    await expect(tab("Members & access")).toBeInViewport();
     await expect(title).toBeInViewport();
   } finally {
     await finishProjects(accounts, page, active);

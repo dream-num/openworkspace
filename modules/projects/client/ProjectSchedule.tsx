@@ -1,9 +1,10 @@
 import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Cell, TaskContext, TaskProperties, TaskRoom } from "./WorkCells";
+import { Cell, TaskContext, TaskProperties } from "./WorkCells";
 import { DependencyPreview, TaskLink, TaskHandoff } from "./TaskHandoff";
-import { ProjectUpdates } from "./ProjectUpdates";
+import { TaskDiscussion } from "./TaskDiscussion";
+import { PlanningTools } from "./ProjectProgress";
 import { WorkTools } from "./WorkViews";
-import { Complete, groups, SelectItem, WorkBoard } from "./WorkBoard";
+import { Complete, groups, Rename, SelectItem, WorkBoard } from "./WorkBoard";
 import { columnsOf, columnWidth } from "./WorkFields";
 import { useWork, type Work } from "./use-work";
 import "./project-work.css";
@@ -24,7 +25,7 @@ import { displayNumber, displayTimeZone } from "@open-workspace/client-core/loca
 import { displayDate, displayDateFormatter } from "@open-workspace/client-core/model";
 import { ChangeHistory } from "@open-workspace/client-core/ui/ChangeHistory";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
-import { Video, CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight, X, ListChecks, Maximize, Minimize, Search, ZoomIn, ZoomOut, CenterFocus, ArrowLeft } from "@open-workspace/client-core/ui/icons";
+import { Pencil, Video, CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight, X, ListChecks, Maximize, Minimize, Search, ZoomIn, ZoomOut, CenterFocus, ArrowLeft } from "@open-workspace/client-core/ui/icons";
 import { addDays, calendarDays, createTimeService, instant, isPlainDate, weekDayOf } from "@open-workspace/intl/time";
 import { ProjectMonth, stateOf } from "./ProjectMonth";
 import { columnWidths, rowHeight, useTimelineData, useTimelineViewport } from "./use-timeline";
@@ -476,6 +477,13 @@ function ScheduleList({ items, edit, open, filtered, w }: {
 }) {
   const t = useT(), locale = useLocale();
   const [page, setPage] = useState(0);
+  const [renaming, rename] = useState("");
+  const subject = useRef<HTMLDivElement>(null);
+  function closeRename() {
+    rename("");
+    const row = subject.current;
+    requestAnimationFrame(() => row?.querySelector("a")?.focus());
+  }
   const size = 50;
   const pages = Math.ceil(items.length / size);
   const current = Math.min(page, Math.max(0, pages - 1));
@@ -542,15 +550,23 @@ function ScheduleList({ items, edit, open, filtered, w }: {
         {!w.collapsed.includes(section.id) && section.items.map((item, index) => {
           const state = stateOf(item);
           const label = dates(item);
+          const writable = w.canEdit && item.kind === "task" && item.editable && item.status === "open";
+          const editing = writable && renaming === item.id;
           return <div className="pt-entry" key={[item.kind, item.id, item.start].join("/")} data-state={state} style={layout}>
-            <div className="pw-inline pw-subject">
+            <div ref={editing ? subject : undefined} className="pw-inline pw-subject">
               <SelectItem item={item} w={w}/>
               {item.kind === "task" ? <Complete w={w} item={item}/> : hasRoom(item) ? <Video size={18}/> : <CalendarDays size={18}/>}
-              <a href={item.href} title={item.title} onKeyDown={event => {
-                if (event.key === " ") { event.preventDefault(); open(item); }
-              }} onClick={event => {
-                if (!event.metaKey && !event.ctrlKey && !event.shiftKey) { event.preventDefault(); open(item); }
-              }}><bdi>{item.title}</bdi></a>
+              {editing ? <Rename w={w} initial={item.title} label={w.label("title")} close={closeRename}
+                save={title => w.edit(item, { title })}/> : <>
+                <a href={item.href} title={item.title} aria-keyshortcuts={writable ? "F2" : undefined} onKeyDown={event => {
+                  if (event.key === " ") { event.preventDefault(); open(item); }
+                  if (writable && event.key === "F2") { event.preventDefault(); rename(item.id); }
+                }} onClick={event => {
+                  if (!event.metaKey && !event.ctrlKey && !event.shiftKey) { event.preventDefault(); open(item); }
+                }}><bdi>{item.title}</bdi></a>
+                {writable && <button type="button" className="pw-edit" aria-label={w.label("edit") + " · " + item.title}
+                  disabled={w.busy} onClick={() => rename(item.id)}><Pencil size={16}/></button>}
+              </>}
             </div>
             {cells.map(({ field, style }) => <div key={field} style={style} data-fixed={!!style} className="pw-data"
               onCopy={event => {
@@ -577,9 +593,9 @@ function ScheduleList({ items, edit, open, filtered, w }: {
       </Fragment>)}
     </div>
     {pages > 1 && <div className="pt-pages">
-      <button type="button" aria-label={t("projects.panel.previous")} disabled={!current} onClick={() => setPage(current - 1)}><ChevronLeft size={18}/></button>
+      <button type="button" aria-label={t("projects.graph.previous")} disabled={!current} onClick={() => setPage(current - 1)}><ChevronLeft size={18}/></button>
       <span>{displayNumber(current + 1)} / {displayNumber(pages)}</span>
-      <button type="button" aria-label={t("projects.panel.next")} disabled={current + 1 >= pages} onClick={() => setPage(current + 1)}><ChevronRight size={18}/></button>
+      <button type="button" aria-label={t("projects.graph.next")} disabled={current + 1 >= pages} onClick={() => setPage(current + 1)}><ChevronRight size={18}/></button>
     </div>}
   </div>;
 }
@@ -711,7 +727,10 @@ export function ProjectSchedule({ rows, month, deadline, goal, reload, saved, cr
       </div>
     </div>
     <WorkTools w={w} items={items}/>
-    {planning && <PlanControls goal={goal} edit={editGoal} reload={reload}/>}
+    {planning && <>
+      <PlanControls goal={goal} edit={editGoal} reload={reload}/>
+      <PlanningTools goal={goal} reload={reload}/>
+    </>}
     {mark && <PlanControls goal={goal} initial={mark} dismiss={() => setMark(undefined)} reload={reload}/>}
     {view === "gantt" && <div className="pt-tools pt-timeline">
       <div className="pt-controls">
@@ -736,7 +755,7 @@ export function ProjectSchedule({ rows, month, deadline, goal, reload, saved, cr
       </div>
     </div>}
     {timeline.failed && <p className="pp-alert" role="status">{t("projects.summary.unavailable")}</p>}
-    {view === "board" ? <WorkBoard w={w} items={items} open={surface.open}/>
+    {view === "board" ? <WorkBoard reload={reload} w={w} items={items} open={surface.open}/>
       : view === "list" ? <ScheduleList w={w} key={JSON.stringify([query, filter, w.view.filters, w.view.sorts])} items={items}
       open={surface.open} edit={canEdit ? setAdjusting : undefined} filtered={!!query || !!filter || !!w.view.filters.length}/>
       : calendar ? (!surface.create && <ProjectMonth key={month.month} month={month} items={items} deadline={deadline} inspect={surface.open}/>)
@@ -817,25 +836,27 @@ function TaskTiming({ w, goal, reload, task, close, editable, start: call, sched
   return <Dialog className="psect-dialog pt-composer pw-drawer" title={t("projects.plan.timing")} onClose={() => { if (!busy) close(); }}>
     <div className="pw-nav pw-inline">
       <button type="button" disabled={!previous || busy || extras !== initial || start !== originalStart || end !== originalEnd}
-        aria-label={t("projects.panel.previous")} onClick={previous}><ChevronLeft size={18}/></button>
+        aria-label={t("projects.plan.previousTask")} onClick={previous}><ChevronLeft size={18}/></button>
       <button type="button" disabled={!next || busy || extras !== initial || start !== originalStart || end !== originalEnd}
-        aria-label={t("projects.panel.next")} onClick={next}><ChevronRight size={18}/></button>
+        aria-label={t("projects.plan.nextTask")} onClick={next}><ChevronRight size={18}/></button>
       <button type="button" disabled={busy} aria-label={t("workspace.close")} onClick={close}><X size={18}/></button>
     </div>
     <form className="psect-stack" onSubmit={e => { e.preventDefault(); void save(); }}>
       <strong className="pt-task-name" dir="auto">{task.title}</strong>
       <TaskProperties w={w} item={task}/>
       <TaskHandoff w={w} item={task}/>
-      <div className="pt-choices pt-task-actions">
-        {call && <button type="button" disabled={busy} onClick={call}><Video size={16}/>{t("projects.plan.instant")}</button>}
-        {schedule && <button type="button" disabled={busy} onClick={schedule}><CalendarDays size={16}/>{t("projects.plan.scheduleMeeting")}</button>}
-        <a href={graphLink(goal.id, "todos.item", task.id)}>{t("projects.plan.relations")}</a>
-        <a href={task.href}>{t("projects.plan.taskOpen")}</a>
-        <TaskRoom w={w} item={task}/>
-        <TaskLink goalId={goal.id} taskId={task.id}/>
-      </div>
+      <details className="pw-related pt-task-menu">
+        <summary>{t("projects.plan.taskActions")}</summary>
+        <div className="pt-choices pt-task-actions">
+          {call && <button type="button" disabled={busy} onClick={call}><Video size={16}/>{t("projects.plan.instant")}</button>}
+          {schedule && <button type="button" disabled={busy} onClick={schedule}><CalendarDays size={16}/>{t("projects.plan.scheduleMeeting")}</button>}
+          <a href={graphLink(goal.id, "todos.item", task.id)}>{t("projects.plan.relations")}</a>
+          <a href={task.href}>{t("projects.plan.taskOpen")}</a>
+          <TaskLink goalId={goal.id} taskId={task.id}/>
+        </div>
+      </details>
       <TaskContext w={w} item={task}/>
-      <ProjectUpdates goal={goal} taskId={task.id} reload={reload}/>
+      <TaskDiscussion key={task.id} goal={goal} taskId={task.id} reload={reload}/>
       {!!related.length && <TaskDiscussions items={related} open={open}/>}
       {editable && <><TaskTimes times={times} zone={zone} disabled={busy}/>
       {invalid ? <p className="pp-alert">{t("projects.plan.rangeError")}</p> :

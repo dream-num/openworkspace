@@ -1,3 +1,4 @@
+import { TaskDiscussion } from "./TaskDiscussion";
 import { useState } from "react";
 import { translateParts, useLocale, useT } from "@open-workspace/client-core/i18n";
 import { displayNumber } from "@open-workspace/client-core/localization";
@@ -26,17 +27,33 @@ function SourceMenu({ title, busy, unlink }: { title: string; busy: boolean; unl
   </Popover>;
 }
 
-export function ProjectCommunication({ goal, rows, busy, link, unlink }: {
+export function ProjectCommunication({ goal, rows, busy, link, unlink, reload }: {
+  reload(): void;
   goal: ProjectRecord; rows?: ProjectRow[]; busy: boolean; unlink?: (binding: GoalBinding) => void;
   link?: (kind: "conversation" | "meeting") => void;
 }) {
   const t = useT();
   const locale = useLocale();
+  const [opened, setOpened] = useState<string>();
   const [expanded, setExpanded] = useState(false);
   const held = projectRetention(goal)?.held;
   const excerpts = goal.bindings.filter(binding => binding.communication).sort((a, b) => b.addedAt.localeCompare(a.addedAt));
   const people = new Map(goal.participants.map(person => [person.userId, person]));
   return <div className="pcom">
+    <section>
+    {!!goal.threads?.length && <section className="pc-list">
+      <h3>{t("projects.updates.comment")} <span>{displayNumber(goal.threads.length)}</span></h3>
+      {goal.threads.map(ref => {
+        const task = goal.bindings.find(b => b.resource.type === "todos.item" && b.resource.id === ref.taskId);
+        return task && <details className="pc-thread" key={task.id} open={opened === task.id} onToggle={event => {
+          if (event.currentTarget.open) setOpened(task.id);
+          else setOpened(value => value === task.id ? undefined : value);
+        }}>
+          <summary><MessagesSquare size={16}/>{task.title}</summary>
+          {opened === task.id && <TaskDiscussion compact goal={goal} taskId={ref.taskId} reload={reload}/>}
+        </details>;
+      })}
+    </section>}
     <section>
       <h3>{t("projects.communication.excerpts")} <span>{displayNumber(excerpts.length)}</span></h3>
       {unlink && held && excerpts.length > 0 && <p>{t("projects.head.protected")}</p>}
@@ -66,6 +83,7 @@ export function ProjectCommunication({ goal, rows, busy, link, unlink }: {
           {unlink && !held && <SourceMenu title={title} busy={busy} unlink={() => unlink(binding)}/>}
         </li>;
       })}</ul>
+    </section>
     </section>
     {rows && <section className="pcom-rooms">
       <h3>{t("projects.communication.rooms")} <span>{displayNumber(rows.length)}</span>

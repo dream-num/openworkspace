@@ -12,6 +12,7 @@ import { workColors, type WorkOption } from "@open-workspace/core/projects";
 import { Cell } from "./WorkCells";
 import { columnsOf } from "./WorkFields";
 import { stateOf } from "./ProjectMonth";
+import { RulesDialog } from "./ProjectProgress";
 import type { Work } from "./use-work";
 import type { ProjectItem } from "./project-sources";
 
@@ -105,7 +106,7 @@ function CardDate({ w, item, date }: { w: Work; item: ProjectItem; date(value: n
   </Popover>;
 }
 
-function Rename({ w, initial, label, close, save }: {
+export function Rename({ w, initial, label, close, save }: {
   w: Work; initial: string; label: string; close(): void; save(value: string): Promise<boolean>;
 }) {
   const [value, set] = useState(initial);
@@ -115,13 +116,13 @@ function Rename({ w, initial, label, close, save }: {
     if (value.trim() === initial || await save(value.trim())) close();
   }}>
     <input autoFocus aria-label={label} value={value} readOnly={w.busy} onChange={e => set(e.target.value)}
-      onFocus={e => e.currentTarget.select()} onKeyDown={e => { if (e.key === "Escape" && !composing(e)) close(); }}/>
+      onFocus={e => e.currentTarget.select()} onKeyDown={e => { if (e.key === "Escape" && !composing(e) && !w.busy) { e.stopPropagation(); close(); } }}/>
     <button type="submit" disabled={!value.trim() || w.busy} aria-label={w.label("save")}><Check size={16}/></button>
     <button type="button" aria-label={w.label("cancel")} onClick={close}><X size={16}/></button>
   </form>;
 }
 
-export function WorkBoard({ w, items, open }: { w: Work; items: ProjectItem[]; open(item: ProjectItem): void }) {
+export function WorkBoard({ w, items, open, reload }: { reload(): void; w: Work; items: ProjectItem[]; open(item: ProjectItem): void }) {
   const t = useT(), locale = useLocale();
   const { group, view, model, label, selected, canEdit } = w;
   const host = useRef<HTMLDivElement>(null);
@@ -129,6 +130,7 @@ export function WorkBoard({ w, items, open }: { w: Work; items: ProjectItem[]; o
   const [target, aim] = useState<{ column: string; before: string | null }>();
   const [menu, show] = useState("");
   const [renaming, rename] = useState("");
+  const [rules, setRules] = useState<string>();
   const [stage, setStage] = useState<string>();
   const [creating, create] = useState<string>();
   const [adding, add] = useState<string>();
@@ -190,6 +192,12 @@ export function WorkBoard({ w, items, open }: { w: Work; items: ProjectItem[]; o
       rename(item.id);
       return;
     }
+    if (e.key === "Home" || e.key === "End") {
+      e.preventDefault();
+      const edge = lane.items[e.key === "Home" ? 0 : Math.min(lane.items.length, limits.get(lane.id) ?? 50) - 1];
+      if (edge) focus(edge.id);
+      return;
+    }
     if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)) return;
     e.preventDefault();
     const horizontal = e.key === "ArrowLeft" || e.key === "ArrowRight";
@@ -239,7 +247,7 @@ export function WorkBoard({ w, items, open }: { w: Work; items: ProjectItem[]; o
         gate.owner && model.people.get(gate.owner),
         gate.field && model.fields.get(gate.field)?.name,
         gate.approval && t("projects.nav.approvals"),
-        gate.dependencies && t("projects.delivery.predecessors"),
+        gate.dependencies && t("projects.updates.predecessors"),
       ].filter(Boolean) : [];
       const quick = !(gate && (gate.field || gate.approval)) && canEdit && w.goal.scheduleId && group !== "state" && (group !== "owner" || model.people.has(id));
       const composer = (top: boolean) => <QuickTask w={w} destination={id} adding={adding === id}
@@ -266,6 +274,7 @@ export function WorkBoard({ w, items, open }: { w: Work; items: ProjectItem[]; o
               triggerLabel={label("group") + " · " + name} trigger={<Ellipsis size={18}/>}>
               <div className="pw-popup psect-dialog pw-values">
                 {stageEditable && !!id && <>
+                  {w.goal.canManage && id !== "planned" && <button type="button" onClick={() => { show(""); setRules(id); }}>{t("projects.updates.rules")}</button>}
                   <button type="button" onClick={() => { show(""); setStage(id); }}><Pencil size={16}/>{label("edit")} · {name}</button>
                   <div className="pw-palette pw-inline">
                     {workColors.map((tone, i) => <button type="button" aria-label={label("color") + " " + displayNumber(i + 1)}
@@ -281,9 +290,10 @@ export function WorkBoard({ w, items, open }: { w: Work; items: ProjectItem[]; o
           </>}
         </header>
         {!folded && <>
-          {!!requirements.length && <a className="pw-requirements" href={"#/projects/p/" + encodeURIComponent(w.goal.id) + "?section=delivery"}>
+          {rules === id && <RulesDialog goal={w.goal} initial={id} reload={reload} close={() => setRules(undefined)}/>}
+          {!!requirements.length && <button type="button" className="pw-requirements" disabled={!w.goal.canManage} onClick={() => setRules(id)}>
             {requirements.join(" · ")}
-          </a>}
+          </button>}
           {quick && creating === id && composer(true)}
           {lane.slice(0, limit).map((item, index) => {
             const editable = canEdit && item.editable && item.status === "open";
@@ -307,7 +317,7 @@ export function WorkBoard({ w, items, open }: { w: Work; items: ProjectItem[]; o
               <div className="pw-inline pw-card-heading">
                 {editing ? <Rename w={w} initial={item.title} label={label("title")} close={close} save={title => w.edit(item, { title })}/> : <>
                   <Complete w={w} item={item}/>
-                  <button type="button" className="pw-title" dir="auto" aria-keyshortcuts="F2 Alt+ArrowUp Alt+ArrowDown Alt+ArrowLeft Alt+ArrowRight"
+                  <button type="button" className="pw-title" dir="auto" aria-keyshortcuts="F2 Home End Alt+ArrowUp Alt+ArrowDown Alt+ArrowLeft Alt+ArrowRight"
                     onKeyDown={e => { if (e.key === " ") { e.preventDefault(); open(item); } else navigate(e, item, column, index); }}
                     onClick={e => canEdit && (e.shiftKey || e.metaKey || e.ctrlKey) ? toggle() : open(item)}>{item.title}</button>
                   {editable && <button type="button" className="pw-edit" aria-label={label("edit") + " · " + item.title}

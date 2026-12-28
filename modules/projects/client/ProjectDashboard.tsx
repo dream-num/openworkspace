@@ -1,9 +1,11 @@
+import { projectPeople } from "./project-groups";
 import { workspaceOrigin } from "@open-workspace/client-core/server";
 import { LocalDateField } from "@open-workspace/client-core/ui/TextField";
 import { ArchiveProject, GenerateBriefingModal, ReportFormatIcon, ShareGoalModal } from "./ProjectActions";
 import { SourceLink } from "./ProjectLinks";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { displayTimeZone } from "@open-workspace/client-core/localization";
+import { groupBusinessEvents } from "@open-workspace/core/groups";
 import { useLiveEvents } from "@open-workspace/client-core/live";
 import { useProjectIdentity } from "@open-workspace/client-core/project-identity";
 import { useT } from "@open-workspace/client-core/i18n";
@@ -25,8 +27,8 @@ import { Materials } from "./Materials";
 import { ProjectForm } from "./ProjectForm";
 import { Popover } from "@open-workspace/client-core/ui/Popover";
 import { ProjectGraph } from "./ProjectGraph";
+import { PublishedProgress } from "./ProjectProgress";
 import { ProjectOverview } from "./ProjectOverview";
-import { ProjectDelivery } from "./ProjectDelivery";
 import { ProjectApprovals } from "./ProjectApprovals";
 import { ProjectSections } from "./ProjectSections";
 import { Stakeholders } from "./Stakeholders";
@@ -229,7 +231,7 @@ export function ProjectDashboard({
       setGoal(undefined);
     }).finally(() => { if (generation === request.current) setLoading(false); });
   }, [projectId]);
-  useLiveEvents(["authorization.access.changed", ...Object.values(PROJECT_EVENTS)], verifyAccess, () => {
+  useLiveEvents(["authorization.access.changed", groupBusinessEvents.groupMemberChanged.type, ...Object.values(PROJECT_EVENTS)], verifyAccess, () => {
     clearTimeout(initial.current);
     initial.current = undefined;
     void loadAll();
@@ -302,15 +304,15 @@ export function ProjectDashboard({
   }
 
   if (loading && !goal) return <LoadingBar label={t("projects.workspace.loading")}/>;
-  if (!goal) return <p className="dc-error" role="alert">{error || t("projects.workspace.notFound")}</p>;
+  if (!goal) return <PublishedProgress key={projectId} projectId={projectId} error={error || t("projects.workspace.notFound")}/>;
 
   const watchFiles = new Map(goal.bindings.filter(item => item.resource.type === FILE_RESOURCE)
     .map(item => [item.resource.id, item.title ?? files.find(file => file.id === item.resource.id)?.name ?? t("projects.file")]));
   const selectedFile = watchFiles.has(watchFile) ? watchFile : "";
   const { focus: focusFindings, other: otherFindings } = buildDisplayFindings(findings);
-  const sharedGroupsAndDepts = shares.filter((s) => s.subject.kind !== "user");
-  const visibleAvatars = goal.participants.slice(0, 3);
-  const extraCollaborators = Math.max(0, goal.participants.length - visibleAvatars.length) + sharedGroupsAndDepts.length;
+  const collaborators = projectPeople(goal);
+  const visibleAvatars = collaborators.slice(0, 3);
+  const extraCollaborators = collaborators.length - visibleAvatars.length;
 
   const actions = <>
     {canManage && goal.state === "active" && <button type="button" className="dg-btn dg-btn-ghost prj-edit"
@@ -322,7 +324,7 @@ export function ProjectDashboard({
     {canCollect && (
       <button
         type="button"
-        className="dc-primary dg-btn prj-briefing"
+        className="dg-btn dg-btn-ghost prj-briefing"
         disabled={busy !== ""}
         data-testid="goal-open-report-modal-btn"
         aria-label={t("projects.workspace.generateReportCta")}
@@ -498,7 +500,7 @@ export function ProjectDashboard({
         <a href={"#/projects/team/" + encodeURIComponent(goal.id)}>{t("projects.pulse.link")}<ChevronRight size={16}/></a>
       </div>}
       {section === "overview" ? (
-        <ProjectOverview goal={goal} files={files} watches={watches} select={setSection}
+        <ProjectOverview reload={loadAll} goal={goal} files={files} watches={watches} select={setSection}
           materials={<Materials goal={goal} files={files} canEdit={canCollect} reload={loadAll}/>}
           checks={<section className="dg-card" data-testid="goal-advisor-section">
             <div className="dg-card-head">
@@ -687,12 +689,10 @@ export function ProjectDashboard({
             )}
           </section>
         </ProjectOverview>
-      ) : section === "delivery" ? (
-        <ProjectDelivery key={goal.id} goal={goal} reload={loadAll}/>
       ) : section === "graph" ? (
         <ProjectGraph key={goal.id} goal={goal} refresh={verifyAccess}/>
       ) : section === "people" ? (
-        <Stakeholders goal={goal} currentUserId={currentUserId} reload={loadAll}/>
+        <Stakeholders share={() => setShareOpen(true)} goal={goal} currentUserId={currentUserId} reload={loadAll}/>
       ) : section === "approvals" ? (
         <ProjectApprovals goal={goal} canEdit={canCollect} reload={loadAll}/>
       ) : <ProjectSections editProject={() => setEditing(true)} section={section} goal={goal} canEdit={canCollect}

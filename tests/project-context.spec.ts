@@ -105,7 +105,13 @@ test("project references, traceable relationships, scoped follow-ups and revocat
     const briefing = reader.locator(".pb");
     await expect(briefing.locator("[data-kind=difference] a")).toContainText("\u7070\u5ea6\u53d1\u5e03\u7684\u524d\u63d0\u662f");
     await expect(briefing.locator("[data-kind=risk] a")).toContainText("\u5ef6\u671f\u98ce\u9669");
-    await expect(briefing.locator("[data-kind=progress] a").first()).toContainText("\u517c\u5bb9\u6027\u6d4b\u8bd5");
+    const more = briefing.locator(".pb-more");
+    await expect(more).toHaveAttribute("aria-expanded", "false");
+    await more.click();
+    const chatProgress = briefing.locator("[data-kind=progress] a").filter({ hasText: "\u517c\u5bb9\u6027\u6d4b\u8bd5" });
+    await expect(chatProgress).toBeVisible();
+    await expect(chatProgress).toHaveAttribute("href", new RegExp(space.id));
+    await more.click();
     await expect(briefing.locator("[data-kind=difference] a")).toHaveAttribute("href", new RegExp(space.id));
     await expect(reader.getByText("\u68b3\u7406\u8ba8\u8bba")).toHaveCount(0);
     await capture("01-overview");
@@ -420,6 +426,10 @@ test("project references, traceable relationships, scoped follow-ups and revocat
     await reader.setViewportSize({ width: 1440, height: 930 });
     await reader.goto(server.origin + "/#/projects/p/" + release.id + "?section=communication");
     await reader.reload();
+    const discussionSummary = briefing.locator(".pb-toggle");
+    await expect(discussionSummary).toHaveAttribute("aria-expanded", "false");
+    await discussionSummary.press("Enter");
+    await expect(briefing.locator(".pb-grid")).toBeVisible();
     await expect(briefing).toContainText("\u8fc1\u79fb\u6307\u5357");
     await expect(reader.getByRole("button", { name: "\u68b3\u7406\u8ba8\u8bba" })).toHaveCount(0);
     await capture("08-discussion");

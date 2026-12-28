@@ -11,6 +11,7 @@ import { Popover } from "@open-workspace/client-core/ui/Popover";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { Check, ChevronDown, ExternalLink } from "@open-workspace/client-core/ui/icons";
 import type { WorkField, WorkOption } from "@open-workspace/core/projects";
+import { available } from "./project-groups";
 import type { ProjectItem } from "./project-sources";
 import type { Work } from "./use-work";
 
@@ -139,6 +140,7 @@ export function TaskProperties({ w, item }: { w: Work; item: ProjectItem }) {
         onClick={() => void w.complete(item)}>{label(item.status === "done" ? "reopen" : "complete")}</button>}
       {writable && <button type="button" onClick={() => setEditing(true)}>{label("edit")}</button>}
     </div>}
+    <TaskRoom w={w} item={item}/>
     {["owner", "due", "priority", "stage", ...(model.blocked.has(item.id) ? ["blocked"] : []), ...model.fields.keys()].map(id => <div key={id} className="pw-prop">
       <span>{model.names.get(id)}</span>{id === "due" && item.start !== undefined ? <span>
         {item.end !== undefined && displayDate(item.start, locale, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}
@@ -150,12 +152,20 @@ export function TaskProperties({ w, item }: { w: Work; item: ProjectItem }) {
   </div>;
 }
 
-export function TaskRoom({ w, item }: { w: Work; item: ProjectItem }) {
+function TaskRoom({ w, item }: { w: Work; item: ProjectItem }) {
   const { goal } = w;
   const t = useT();
   const schedule = goal.bindings.find(b => b.resource.type === "todos.item" && b.resource.id === item.id)?.taskSchedule;
-  const room = schedule?.space ?? (schedule?.source?.type === "chat.conversation" ? schedule.source.id : undefined);
-  return room ? <a href={"#" + conversationRoute(room)}>{t("projects.panel.kind.conversation")}</a> : null;
+  const source = schedule?.source?.type === "chat.conversation" ? schedule.source : undefined;
+  const room = source?.id ?? schedule?.space;
+  if (!room || !available("chat")) return null;
+  const message = source?.anchor?.kind === "message" ? source.anchor : undefined;
+  return <div className="pw-prop">
+    <span>{t("projects.workspace.openSourceLink")}</span>
+    <a className="pw-origin" href={"#" + conversationRoute(room, message?.thread, message?.id)}>
+      {t("projects.panel.kind.conversation")}<ExternalLink size={14} aria-hidden/>
+    </a>
+  </div>;
 }
 
 export function TaskContext({ w, item }: { w: Work; item: ProjectItem }) {

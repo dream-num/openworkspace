@@ -1,3 +1,4 @@
+import { projectPeople } from "./project-groups";
 import { addDays } from "@open-workspace/intl/time";
 import { workColumns, type ProjectRecord, type ProjectWork, type WorkLayout, type WorkOption, type WorkRow, type WorkView } from "@open-workspace/core/projects";
 import type { ProjectItem } from "./project-sources";
@@ -17,7 +18,7 @@ export function workModel(goal: ProjectRecord, work: ProjectWork, tasks: Project
   const fields = new Map(work.fields.map(field => [field.id, field]));
   const names = new Map<string, string>(workColumns.map(id => [id, label(id)]));
   for (const field of work.fields) names.set(field.id, field.name);
-  const people = new Map(goal.participants.map(p => [p.userId, p.name || p.email || p.userId]));
+  const people = new Map(projectPeople(goal).map(p => [p.userId, p.name || p.email || p.userId]));
   if (!people.has(goal.ownerId)) people.set(goal.ownerId, goal.ownerId);
   const owners = new Map(people);
   for (const task of tasks) if (task.assigneeId && task.assignee) owners.set(task.assigneeId, task.assignee);
