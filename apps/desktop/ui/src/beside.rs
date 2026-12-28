@@ -19,7 +19,8 @@ pub struct Beside {
     pub name: fn(&App) -> SharedString,
     /// The face of whoever answers there, as large as asked, once it is known.
     pub face: fn(f32, &App) -> Option<AnyElement>,
-    /// Whether a place shows the same as it, and more: there its button is not drawn, and the panel closes.
+    /// Whether it does not belong beside a place, which shows the same as it, and more, or is of another app than the
+    /// one it is for: there its button is not drawn, and the panel closes.
     pub whole: fn(&Route) -> bool,
     /// The module of the workspace it belongs to.
     pub module: &'static str,

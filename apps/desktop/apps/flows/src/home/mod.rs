@@ -50,12 +50,30 @@ pub struct Discover {
     problem: Option<SharedString>,
     /// The template whose steps are shown.
     unfolded: Option<String>,
+    /// It stands beside a conversation: the description, and the way to begin from nothing.
+    small: bool,
     _typed: [Subscription; 2],
 }
 
 impl Discover {
     pub fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
-        let placeholder = cx.text("flows.describe.placeholder");
+        let this = Self::made(false, window, cx);
+        // The words of a flow can be typed at once, unless something else is typed in just now.
+        if window.focused(cx).is_none() {
+            window.focus(&this.description.focus_handle(cx), cx);
+        }
+        this
+    }
+    /// The same beside a conversation, whose field keeps the focus.
+    pub fn small(window: &mut Window, cx: &mut Context<Self>) -> Self {
+        Self::made(true, window, cx)
+    }
+    fn made(small: bool, window: &mut Window, cx: &mut Context<Self>) -> Self {
+        // The field cuts its hint at the end of the line, so where there is little room it is drawn over it.
+        let placeholder = match small {
+            true => "".into(),
+            false => cx.text("flows.describe.placeholder"),
+        };
         let description = cx.new(|cx| {
             TextareaState::new(window, cx)
                 .placeholder(placeholder)
@@ -76,10 +94,6 @@ impl Discover {
                 }
             }),
         ];
-        // The words of a flow can be typed at once, unless something else is typed in just now.
-        if window.focused(cx).is_none() {
-            window.focus(&description.focus_handle(cx), cx);
-        }
         let mut this = Self {
             answer: Loaded::Waiting,
             templates: vec![],
@@ -91,6 +105,7 @@ impl Discover {
             making: None,
             problem: None,
             unfolded: None,
+            small,
             _typed: typed,
         };
         this.read(cx);
@@ -104,7 +119,7 @@ impl Discover {
             }
             this.answer.take(answer);
         });
-        if Workspace::of(cx).has("approvals") {
+        if !self.small && Workspace::of(cx).has("approvals") {
             cx.work(
                 |api| api.call_value(ows_api::approvals::TemplateStarters::ID, &json!({})),
                 |this, answer, cx| {
@@ -304,11 +319,24 @@ impl Discover {
                     .aria_label(cx.text("flows.describe.title"))
                     .off(making, cx),
             )
+            .children(
+                (self.small && self.description.read(cx).value().is_empty()).then(|| {
+                    div()
+                        .absolute()
+                        .inset_0()
+                        // Where the words will stand: the room the field has of its own.
+                        .px(px(10.))
+                        .py(px(8.))
+                        .text_size(px(16.))
+                        .line_height(px(24.))
+                        .text_color(paint.on_surface_variant)
+                        .child(cx.text("flows.describe.placeholder"))
+                }),
+            )
             .named("description");
         let make = button("describe")
             .primary()
-            .h(px(48.))
-            .px(px(24.))
+            .when(!self.small, |make| make.h(px(48.)).px(px(24.)))
             .loading(making)
             .waits(!words || self.drafting() != "ready", cx)
             .map(|make| {
@@ -322,7 +350,8 @@ impl Discover {
             })
             .on_click(cx.listener(|this, _, window, cx| this.describe(window, cx)))
             .named("describe");
-        let note = quiet(cx.text(refused.unwrap_or("flows.describe.note")), cx);
+        let note = cx.text(refused.unwrap_or("flows.describe.note"));
+        let note = || quiet(note.clone(), cx);
         let title = row()
             .items_baseline()
             .gap(px(12.))
@@ -332,17 +361,18 @@ impl Discover {
                     .font_weight(ows_ui::MEDIUM)
                     .child(cx.text("flows.describe.title")),
             )
-            .child(note.flex_1().min_w_0());
-        let examples = row()
-            .flex_1()
-            .min_w_0()
-            .gap(px(8.))
-            .flex_wrap()
-            .when(!words, |row| row.children(examples));
+            .children((!self.small).then(|| note().flex_1().min_w_0()));
+        let foot = row().flex_1().min_w_0().gap(px(8.)).flex_wrap();
+        let foot = if self.small {
+            foot.child(note().min_w_0())
+        } else {
+            foot.when(!words, |row| row.children(examples))
+        };
+        let around = if self.small { [12., 12.] } else { [20., 16.] };
         column().child(
             column()
-                .px(px(20.))
-                .py(px(16.))
+                .px(px(around[0]))
+                .py(px(around[1]))
                 .gap(px(8.))
                 .bg(paint.surface)
                 .border_1()
@@ -364,7 +394,7 @@ impl Discover {
                         .child(symbol("error").size(px(18.)).flex_none())
                         .child(div().min_w_0().child(problem))
                 }))
-                .child(row().gap(px(12.)).child(examples).child(make)),
+                .child(row().gap(px(12.)).child(foot).child(make)),
         )
     }
 
@@ -626,6 +656,30 @@ pub fn choice(id: String, label: SharedString, on: bool, cx: &App) -> Stateful<D
         .named(id)
 }
 
+impl Discover {
+    /// Beside a conversation.
+    fn draw_small(&self, failed: Option<Div>, window: &Window, cx: &mut Context<Self>) -> Div {
+        let words = !self.description.read(cx).value().trim().is_empty();
+        let refused = self.refusal(words);
+        let field = match refused {
+            Some(refused) if !words => quiet(cx.text(refused), cx).into_any_element(),
+            _ => self
+                .box_(words, refused, window, cx)
+                .w_full()
+                .into_any_element(),
+        };
+        let scratch = button("scratch")
+            .label(cx.text("flows.discover.scratch"))
+            .on_click(cx.listener(|_, _, window, cx| from_nothing(window, cx)))
+            .named("scratch");
+        column()
+            .gap(px(16.))
+            .child(field)
+            .child(row().child(scratch))
+            .children(failed.map(|failed| failed.flex_wrap()))
+    }
+}
+
 impl Render for Discover {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let paint = cx.paint();
@@ -648,6 +702,9 @@ impl Render for Discover {
             ),
             _ => None,
         };
+        if self.small {
+            return self.draw_small(failed, window, cx);
+        }
         let waits = matches!(self.answer, Loaded::Waiting);
         // What the list at the left and the rail leave, in cards that can be read.
         let room = f32::from(ows_ui::frame::inner(window).size.width) - 360.;

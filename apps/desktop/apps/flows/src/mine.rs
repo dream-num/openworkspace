@@ -12,12 +12,12 @@ use crate::{
     start, words,
 };
 use gpui::{
-    AnyElement, App, AppContext, Context, Div, Entity, IntoElement, Render, SharedString,
-    Subscription, Window, div, prelude::*, px,
+    AnyElement, App, AppContext, Context, Div, Entity, EventEmitter, IntoElement, Render,
+    SharedString, Subscription, Window, div, prelude::*, px,
 };
 use gpui_component::{
     Disableable,
-    button::ButtonVariants,
+    button::{Button, ButtonVariants},
     input::{InputEvent, InputState},
 };
 use ows_api::automation::{FlowList, FlowTurnoff, FlowTurnon};
@@ -54,6 +54,8 @@ pub struct Mine {
     busy: Vec<String>,
     /// Whether the person looks after the flows of the organization.
     manages: bool,
+    /// It stands beside a conversation, where there is room for the names and the switches.
+    small: bool,
     _subscriptions: Vec<Subscription>,
 }
 
@@ -75,6 +77,10 @@ const VIEWS: [(&str, &str); 5] = [
     ("favorites", "flows.catalog.favorites"),
     ("attention", "flows.mine.attention"),
 ];
+
+/// A flow was started beside a conversation: what it does is in the activity there.
+pub struct Ran;
+impl EventEmitter<Ran> for Mine {}
 
 fn kept(cx: &App) -> String {
     format!("flows favorites {}", Workspace::of(cx).me.user.id)
@@ -114,7 +120,15 @@ impl Mine {
             favorites,
             busy: vec![],
             manages: false,
+            small: false,
             _subscriptions: subscriptions,
+        }
+    }
+    /// The same beside a conversation.
+    pub fn small(catalog: Entity<Catalog>, window: &mut Window, cx: &mut Context<Self>) -> Self {
+        Self {
+            small: true,
+            ..Self::new(catalog, window, cx)
         }
     }
     /// It comes to be looked at.
@@ -302,6 +316,126 @@ impl Mine {
         Some(empty(none.0, cx.text(none.1), None, cx).into_any_element())
     }
 
+    /// Runs a flow that a person starts, where this person may.
+    fn run_button(&self, flow: &Flow, cx: &mut Context<Self>) -> Option<Button> {
+        let mine = flow.enabled_by.as_ref().map(|by| &by.id) == Some(&Workspace::of(cx).me.user.id);
+        // What runs as the organization is started by those who look after its flows.
+        let may = match flow.service {
+            Some(_) => self.manages,
+            None => mine,
+        };
+        let runs = flow.by_hand() && flow.enabled && flow.report_delivery.is_none() && may;
+        runs.then(|| {
+            let label = cx.text_with("flows.mine.run", &[("name", (&flow.name).into())]);
+            let (flow, name, small) = (flow.clone(), flow.name.clone(), self.small);
+            let id = SharedString::from(format!("run {}", flow.id));
+            let run = icon_button(id, "play_arrow", label).on_click(cx.listener(
+                move |_, _, window, cx| {
+                    cx.stop_propagation();
+                    let this = cx.entity().downgrade();
+                    let then = move |run: &str, window: &mut Window, cx: &mut App| {
+                        if small {
+                            let _ = this.update(cx, |_, cx| cx.emit(Ran));
+                        } else {
+                            open(Route::of(["flows", "r", run]), window, cx);
+                        }
+                    };
+                    start::run(&flow, then, window, cx);
+                },
+            ));
+            run.named(format!("run {name}"))
+        })
+    }
+    fn on_switch(&self, flow: &Flow, cx: &mut Context<Self>) -> Div {
+        let id = flow.id.clone();
+        let on = cx.text_with("flows.mine.toggle", &[("name", (&flow.name).into())]);
+        let off = flow.can_edit != Some(true)
+            || flow.is_reviewed() && !self.manages
+            || self.busy.contains(&id);
+        let switch = switch(SharedString::from(format!("on {id}")), cx)
+            .checked(flow.enabled)
+            .accessibility_label(on)
+            .disabled(off)
+            .on_click(cx.listener(move |this, _: &bool, window, cx| {
+                cx.stop_propagation();
+                this.switch(&id, window, cx);
+            }));
+        div()
+            .relative()
+            .child(switch)
+            .named(format!("on {}", flow.name))
+    }
+    /// That a flow of another person is shared with this one, and by whom.
+    fn shared(&self, flow: &Flow, cx: &App) -> Option<impl IntoElement + use<>> {
+        (flow.shared == Some(true)).then(|| {
+            let (paint, name) = (cx.paint(), (&flow.owner.name).into());
+            let by = cx.text_with("flows.mine.sharedBy", &[("name", name)]);
+            let words = cx.text("flows.mine.shared");
+            let ground = paint.surface_container_high;
+            let shared = chip(words, ground, paint.on_surface_variant)
+                .id(SharedString::from(format!("shared {}", flow.id)))
+                .gap(px(4.))
+                .tip(by);
+            signed(shared, "group")
+        })
+    }
+
+    /// A flow beside a conversation: its name, and whether it is on.
+    fn small_line(&self, flow: &Flow, cx: &mut Context<Self>) -> impl IntoElement + use<> {
+        let route = Route::of(["flows", "f", &flow.id]);
+        column_line(SharedString::from(format!("flow {}", flow.id)), 56., cx)
+            .aria_label(flow.name.clone())
+            .px(px(12.))
+            .py(px(8.))
+            .on_click(move |_, window, cx| open(route.clone(), window, cx))
+            .child(quilt(&flow.definition, cx))
+            .child(
+                column()
+                    .flex_1()
+                    .min_w_0()
+                    .items_start()
+                    .gap(px(2.))
+                    .child(div().w_full().child(cut_in(flow.name.clone(), 2)))
+                    .children(self.shared(flow, cx)),
+            )
+            .child(
+                row()
+                    .flex_none()
+                    .gap(px(4.))
+                    .children(self.run_button(flow, cx))
+                    .child(self.on_switch(flow, cx)),
+            )
+            .named(format!("flow {}", flow.name))
+    }
+    fn small_body(&self, cx: &mut Context<Self>) -> AnyElement {
+        let none = |words: SharedString, cx: &App| {
+            let none = div().py(px(8.)).child(words);
+            none.text_color(cx.paint().on_surface_variant)
+        };
+        let flows = match &self.flows {
+            Loaded::Waiting => return waiting_rows(4).into_any_element(),
+            Loaded::Failed(error) => {
+                let again = cx.listener(|this, _, _, cx| this.read(cx));
+                return failed(error, again, cx).into_any_element();
+            }
+            Loaded::Ready(flows) if flows.is_empty() => {
+                return none(cx.text("flows.mine.empty"), cx).into_any_element();
+            }
+            Loaded::Ready(flows) => flows,
+        };
+        let names = column_names(cx)
+            .child(div().flex_1().child(cx.text("flows.mine.name")))
+            .child(div().flex_none().child(cx.text("flows.mine.on")));
+        let lines = flows.iter().map(|flow| self.small_line(flow, cx));
+        let lines: Vec<_> = lines.map(IntoElement::into_any_element).collect();
+        column()
+            .gap(px(4.))
+            .children(self.notices(flows, cx))
+            .child(names)
+            .children(lines)
+            .into_any_element()
+    }
+
     fn line(&self, flow: &Flow, cx: &mut Context<Self>) -> impl IntoElement + use<> {
         let id = flow.id.clone();
         let marked = self.favorites.contains(&id);
@@ -320,13 +454,6 @@ impl Mine {
             let when = words::when(at.as_millisecond(), cx);
             Some(cx.text_with("flows.schedule.nextRow", &[("when", when.into())]))
         });
-        let mine = flow.enabled_by.as_ref().map(|by| &by.id) == Some(&Workspace::of(cx).me.user.id);
-        // What runs as the organization is started by those who look after its flows.
-        let may = match flow.service {
-            Some(_) => self.manages,
-            None => mine,
-        };
-        let runs = flow.by_hand() && flow.enabled && flow.report_delivery.is_none() && may;
         let name = flow.name.clone();
         let last = match &flow.last_run {
             Some(run) => {
@@ -362,53 +489,8 @@ impl Mine {
             }
         }))
         .named(format!("star {}", flow.name));
-        let shared = (flow.shared == Some(true)).then(|| {
-            let paint = cx.paint();
-            let by = cx.text_with(
-                "flows.mine.sharedBy",
-                &[("name", (&flow.owner.name).into())],
-            );
-            chip(
-                cx.text("flows.mine.shared"),
-                paint.surface_container_high,
-                paint.on_surface_variant,
-            )
-            .id(SharedString::from(format!("shared {id}")))
-            .gap(px(4.))
-            .tip(by)
-        });
-        let shared = shared.map(|shared| signed(shared, "group"));
-        let on = cx.text_with("flows.mine.toggle", &[("name", (&flow.name).into())]);
-        let switch = div()
-            .relative()
-            .child(
-                switch(SharedString::from(format!("on {id}")), cx)
-                    .checked(flow.enabled)
-                    .accessibility_label(on)
-                    .disabled(
-                        flow.can_edit != Some(true)
-                            || flow.is_reviewed() && !self.manages
-                            || self.busy.contains(&id),
-                    )
-                    .on_click(cx.listener({
-                        let id = id.clone();
-                        move |this, _: &bool, window, cx| {
-                            cx.stop_propagation();
-                            this.switch(&id, window, cx);
-                        }
-                    })),
-            )
-            .named(format!("on {}", flow.name));
-        let run = runs.then(|| {
-            let label = cx.text_with("flows.mine.run", &[("name", (&flow.name).into())]);
-            let (flow, flow_name) = (flow.clone(), flow.name.clone());
-            icon_button(SharedString::from(format!("run {id}")), "play_arrow", label)
-                .on_click(move |_, window, cx| {
-                    cx.stop_propagation();
-                    start::run(&flow, window, cx);
-                })
-                .named(format!("run {}", flow_name))
-        });
+        let shared = self.shared(flow, cx);
+        let (switch, run) = (self.on_switch(flow, cx), self.run_button(flow, cx));
         let reports = flow.report_delivery.as_ref().and(flow.service.as_ref());
         let report = reports.map(|service| {
             let label = cx.text_with("flows.report.share", &[("name", (&service.name).into())]);
@@ -624,6 +706,9 @@ impl Mine {
 
 impl Render for Mine {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        if self.small {
+            return column().child(self.small_body(cx));
+        }
         let body = match &self.flows {
             Loaded::Waiting => waiting_rows(6).into_any_element(),
             Loaded::Failed(error) => {

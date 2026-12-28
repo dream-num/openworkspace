@@ -3,6 +3,7 @@
 //! flow as a chart. Definitions are read and written exactly as the page does, so that either opens the other's.
 
 mod activity;
+mod beside;
 mod catalog;
 mod chart;
 mod choose;
@@ -74,6 +75,7 @@ pub fn entry() -> Entry {
         under: "flows",
         page: page!(One),
     });
+    beside::add();
     Entry {
         id: "flows",
         name: "flows.nav.studio",

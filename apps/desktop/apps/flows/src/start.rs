@@ -11,13 +11,18 @@ use gpui::{
 use gpui_component::input::{InputEvent, InputState};
 use ows_api::automation::FlowRun;
 use ows_ui::{
-    Calls, Paints, Route, Words, open,
+    Calls, Paints, Words,
     parts::{Ask, column},
 };
 use serde_json::{Map, Value, json};
 
-/// Asks for the values a flow wants and runs it, or runs it at once where it wants none.
-pub fn run(flow: &Flow, window: &mut Window, cx: &mut App) {
+/// Asks for the values a flow wants and runs it, or runs it at once where it wants none. `then` gets the run.
+pub fn run(
+    flow: &Flow,
+    then: impl FnOnce(&str, &mut Window, &mut App) + 'static,
+    window: &mut Window,
+    cx: &mut App,
+) {
     let schema = flow
         .definition
         .pointer("/input/schema/document")
@@ -30,6 +35,7 @@ pub fn run(flow: &Flow, window: &mut Window, cx: &mut App) {
         fields,
         busy: false,
         problem: None,
+        then: Some(Box::new(then)),
     });
     let title = cx.text_with("flows.mine.run", &[("name", (&flow.name).into())]);
     let shown = form.clone();
@@ -154,7 +160,10 @@ impl Fields {
     }
 }
 
+/// What follows once the flow runs.
+type Then = Box<dyn FnOnce(&str, &mut Window, &mut App)>;
 struct Starting {
+    then: Option<Then>,
     id: String,
     fields: Fields,
     busy: bool,
@@ -173,7 +182,9 @@ impl Starting {
                 Ok(started) => {
                     gpui_component::WindowExt::close_dialog(window, cx);
                     let run = started["run"].as_str().unwrap_or_default();
-                    open(Route::of(["flows", "r", run]), window, cx);
+                    if let Some(then) = this.then.take() {
+                        then(run, window, cx);
+                    }
                 }
                 Err(error) => this.problem = Some(cx.problem(&error)),
             }

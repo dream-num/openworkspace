@@ -54,6 +54,8 @@ pub struct Activity {
     asked: bool,
     /// The one flow whose runs are shown, where the editor shows them.
     only: Option<String>,
+    /// It stands at the side of something, the chart or a conversation: the few newest, with what became of each.
+    small: bool,
     flows: Vec<(String, SharedString)>,
     flow: String,
     state: &'static str,
@@ -70,6 +72,7 @@ impl Activity {
         let mut this = Self {
             asked: false,
             flow: only.clone().unwrap_or_default(),
+            small: only.is_some(),
             only,
             flows: vec![],
             state: "",
@@ -83,6 +86,13 @@ impl Activity {
             this.show(cx);
         }
         this
+    }
+    /// The runs of all flows and what they ask the person to decide, beside a conversation.
+    pub fn small(cx: &mut Context<Self>) -> Self {
+        Self {
+            small: true,
+            ..Self::new(None, cx)
+        }
     }
     /// It comes to be looked at.
     pub fn show(&mut self, cx: &mut Context<Self>) {
@@ -139,7 +149,8 @@ impl Activity {
     }
 
     fn read(&mut self, cx: &mut Context<Self>) {
-        let mut input = json!({ "format": "document", "limit": if self.only.is_some() { FEW_RUNS } else { 100 } });
+        let mut input =
+            json!({ "format": "document", "limit": if self.small { FEW_RUNS } else { 100 } });
         if !self.flow.is_empty() {
             input["flow"] = self.flow.clone().into();
         }
@@ -231,8 +242,13 @@ impl Activity {
                         ("when", asked.into()),
                     ],
                 );
-                let until = words::when(decision.until as i64, cx);
-                let until = cx.text_with("flows.decision.until", &[("when", until.into())]);
+                // Where there is little room, by when it wants an answer is left to the run.
+                let until = (!self.small).then(|| {
+                    let until = words::when(decision.until as i64, cx);
+                    let until = cx.text_with("flows.decision.until", &[("when", until.into())]);
+                    format!(" \u{b7} {until}")
+                });
+                let until = until.unwrap_or_default();
                 let flow = decision
                     .name
                     .clone()
@@ -255,15 +271,17 @@ impl Activity {
                     };
                     button.named(format!("{key} {}", decision.message))
                 };
-                row()
-                    .gap(px(8.))
+                let answers = row().flex_none().gap(px(8.));
+                let answers = answers.child(button(&id, true)).child(button(&id, false));
+                let card = if self.small { column() } else { row() };
+                card.gap(px(8.))
                     .p(px(12.))
                     .rounded(px(8.))
                     .border_1()
                     .border_color(paint.outline_variant)
                     .child(
                         column()
-                            .flex_1()
+                            .when(!self.small, |words| words.flex_1())
                             .min_w_0()
                             .child(decision.message.clone())
                             .child(
@@ -285,11 +303,10 @@ impl Activity {
                                             })
                                             .named("decision-run"),
                                     )
-                                    .child(format!("\u{b7} {asked} \u{b7} {until}")),
+                                    .child(format!("\u{b7} {asked}{until}")),
                             ),
                     )
-                    .child(button(&id, true))
-                    .child(button(&id, false))
+                    .child(answers)
             })
             .collect();
         column()
@@ -365,15 +382,16 @@ impl Activity {
         let route = Route::of(["flows", "r", &run.id]);
         let test = (run.mode == "test").then(|| {
             let test = quiet(cx.text("flows.run.test"), cx).flex_none();
-            match self.only {
-                Some(_) => test.px(px(8.)).rounded_full().bg(paint.surface_tonal),
-                None => test,
+            if self.small {
+                test.px(px(8.)).rounded_full().bg(paint.surface_tonal)
+            } else {
+                test
             }
         });
         let actor = run.actor.as_ref().map(|actor| actor.name.clone());
         let when = words::when(run.at as i64, cx);
         let id = SharedString::from(format!("run {}", run.id));
-        let line = if self.only.is_some() {
+        let line = if self.small {
             let [state_wide, when_wide] = BESIDE;
             let name = div()
                 .id("name")
@@ -458,9 +476,10 @@ impl Activity {
         if !filtered {
             let title = cx.text("flows.activity.noActivity");
             let hint = cx.text("flows.activity.emptyHint");
-            return match self.only {
-                Some(_) => beside(title).child(hint),
-                None => nothing(title, hint, None, cx),
+            return if self.small {
+                beside(title).child(hint)
+            } else {
+                nothing(title, hint, None, cx)
             };
         }
         let clear = cx.text("flows.activity.clearFilters");
@@ -474,7 +493,7 @@ impl Activity {
             }))
             .named("clear-filters");
         let title = cx.text("flows.activity.noMatches");
-        if self.only.is_some() {
+        if self.small {
             return beside(title).child(clear);
         }
         nothing(title, SharedString::default(), Some(row().child(clear)), cx)
@@ -488,7 +507,7 @@ impl Activity {
             Loaded::Ready(runs) if runs.is_empty() => self.none(cx).into_any_element(),
             Loaded::Ready(runs) => {
                 let lines: Vec<_> = runs.iter().map(|run| self.line(run, cx)).collect();
-                let wide = self.only.is_none();
+                let wide = !self.small;
                 let head = |id: &str| div().flex_none().child(cx.text(id));
                 let heads = if wide {
                     column_names(cx)
@@ -520,20 +539,16 @@ impl Render for Activity {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let filters = self.filters(cx);
         let body = self.body(cx);
-        if self.only.is_some() {
-            return column()
-                .gap(px(12.))
-                .px(px(16.))
-                .py(px(12.))
-                .child(filters)
-                .child(body);
-        }
         let asks = (!self.decisions.is_empty()).then(|| self.decisions(cx));
         let body = column()
             .gap(px(12.))
             .children(asks)
             .child(filters)
             .child(body);
+        if self.small {
+            // The panel beside a conversation has room of its own around what it shows.
+            return body.when(self.only.is_some(), |body| body.px(px(16.)).py(px(12.)));
+        }
         let tabs = flow_tabs("activity", cx);
         place(cx.text("flows.nav.label"), Some(tabs), body, cx)
     }
