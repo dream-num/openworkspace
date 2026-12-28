@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 
 const verifier = fileURLToPath(new URL("../verified-pr-tree.sh", import.meta.url));
 
-test("reuse requires an identical merge and the newest original run's five successful checks", (t) => {
+test("reuse requires an identical merge and the newest five successful checks across both workflows", (t) => {
   const cwd = mkdtempSync(join(tmpdir(), "verify-pr-tree-"));
   t.after(() => rmSync(cwd, { recursive: true, force: true }));
   const git = (...args) => execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
@@ -39,10 +39,17 @@ test("reuse requires an identical merge and the newest original run's five succe
     conclusion: "success",
     pull_requests: [],
   };
+  const policy = {
+    ...full,
+    id: 31,
+    run_attempt: 1,
+    path: ".github/workflows/pr-policy.yml",
+    display_title: "Policy main PR #8 on " + base,
+  };
   const gates = ["changes", "docs", "check", "e2e", "image"].map((name) => ({
     name,
-    run_id: 21,
-    run_attempt: 2,
+    run_id: name === "docs" ? policy.id : full.id,
+    run_attempt: name === "docs" ? policy.run_attempt : full.run_attempt,
     head_sha: head,
     status: "completed",
     conclusion: "success",
@@ -55,14 +62,20 @@ test("reuse requires an identical merge and the newest original run's five succe
       'case "$*" in',
       '  "api --paginate --slurp repos/test/project/actions/workflows/ci.yml/runs?head_sha=$HEAD_SHA&event=pull_request&per_page=100") cat runs.json;;',
       '  "api repos/test/project/actions/runs/21/attempts/2/jobs?per_page=100") cat jobs.json;;',
+      '  "api --paginate --slurp repos/test/project/actions/workflows/pr-policy.yml/runs?head_sha=$HEAD_SHA&event=pull_request&per_page=100") cat policies.json;;',
+      '  "api repos/test/project/actions/runs/31/attempts/1/jobs?per_page=100") cat policy-jobs.json;;',
       "  *) exit 1;;",
       "esac",
     ].join("\n"),
     { mode: 0o755 },
   );
-  function proven(runs = [full], jobs = gates, current = sha, count = jobs.length, env = {}) {
+  function proven(runs = [full], jobs = gates, current = sha, count = jobs.length, env = {}, policies = [policy]) {
     writeFileSync(join(cwd, "runs.json"), JSON.stringify(runs.map((run) => ({ workflow_runs: [run] }))));
-    writeFileSync(join(cwd, "jobs.json"), JSON.stringify({ total_count: count, jobs }));
+    writeFileSync(join(cwd, "policies.json"), JSON.stringify(policies.map((run) => ({ workflow_runs: [run] }))));
+    const docs = jobs.filter((job) => job.name === "docs");
+    const checks = jobs.filter((job) => job.name !== "docs");
+    writeFileSync(join(cwd, "jobs.json"), JSON.stringify({ total_count: count - docs.length, jobs: checks }));
+    writeFileSync(join(cwd, "policy-jobs.json"), JSON.stringify({ total_count: docs.length, jobs: docs }));
     return (
       spawnSync("bash", [verifier, "8", head, base], {
         cwd,
@@ -81,6 +94,24 @@ test("reuse requires an identical merge and the newest original run's five succe
   }
 
   assert.equal(proven(), true);
+  const withPolicy = (...runs) => proven([full], gates, sha, gates.length, {}, runs);
+  const text = { ...policy, run_number: 10, display_title: "PR metadata #8" };
+  assert.equal(withPolicy(), false);
+  assert.equal(withPolicy(text), false);
+  assert.equal(withPolicy(policy, text), true);
+  assert.equal(withPolicy({ ...policy, display_title: "Policy main PR #8 on " + head }), false);
+  assert.equal(withPolicy(policy, { ...policy, run_number: 9, conclusion: "failure" }), false);
+  assert.equal(withPolicy(policy, { ...policy, run_number: 9, status: "in_progress" }), false);
+  assert.equal(withPolicy({ ...policy, id: 32 }), false);
+  for (const change of [{ run_id: full.id }, { run_attempt: 2 }, { conclusion: "skipped" }, { head_sha: base }]) {
+    assert.equal(
+      proven(
+        [full],
+        gates.map((job) => (job.name === "docs" ? { ...job, ...change } : job)),
+      ),
+      false,
+    );
+  }
   assert.equal(proven([full], gates, merge(git("rev-parse", base + "^{tree}"))), false);
   assert.equal(proven([full], gates, head), false);
   const linear = (parent, source) =>

@@ -1,0 +1,71 @@
+name: PR policy
+# Only an actual policy check can contribute the protected docs result.
+run-name: >-
+  ${{ github.base_ref == 'main' && !github.event.pull_request.draft &&
+      (github.event.action != 'edited' || github.event.changes.base) &&
+      ((github.event.action != 'labeled' && github.event.action != 'unlabeled') || github.event.label.name == 'migration') &&
+      format('Policy main PR #{0} on {1}', github.event.number, github.event.pull_request.base.sha) ||
+      format('PR metadata #{0}', github.event.number) }}
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, ready_for_review, converted_to_draft, edited, labeled, unlabeled]
+
+permissions:
+  contents: read
+
+jobs:
+  policy:
+    if: >-
+      github.event.pull_request.state == 'open' &&
+      ((github.event.action != 'labeled' && github.event.action != 'unlabeled') || github.event.label.name == 'migration')
+    name: >-
+      ${{ github.event.action == 'edited' && !github.event.changes.base && 'PR description' ||
+          ((github.event.action == 'labeled' || github.event.action == 'unlabeled') && github.event.label.name != 'migration' && 'Other label') ||
+          (github.base_ref == 'main' && !github.event.pull_request.draft && 'docs') || 'additional docs' }}
+    concurrency:
+      group: policy-${{ github.event.number }}-${{ github.event.action == 'edited' && !github.event.changes.base && 'text' || 'files' }}
+      cancel-in-progress: true
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      TEXT_ONLY: ${{ github.event.action == 'edited' && !github.event.changes.base }}
+      PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Check edited title and description
+        if: env.TEXT_ONLY == 'true'
+        run: node .github/scripts/pr-description.mjs
+      - name: Check published changes against the actual merge parent
+        id: scope
+        if: env.TEXT_ONLY != 'true'
+        run: |
+          if git rev-parse --verify -q HEAD^2 >/dev/null; then
+            PR_BASE_SHA=$(git rev-parse HEAD^1)
+          fi
+          git cat-file -e "$PR_BASE_SHA^{commit}"
+          echo "PR_BASE_SHA=$PR_BASE_SHA" >> "$GITHUB_ENV"
+          node scripts/docs.mjs
+          git diff --no-renames --name-only "$PR_BASE_SHA" HEAD | bash .github/scripts/change-scope.sh >> "$GITHUB_OUTPUT"
+        shell: bash
+      - uses: pnpm/action-setup@v6
+        if: steps.scope.outputs.schema == 'true' || steps.scope.outputs.parity_only == 'true'
+      - if: steps.scope.outputs.schema == 'true' || steps.scope.outputs.parity_only == 'true'
+        run: pnpm install --frozen-lockfile --prefer-offline
+      - if: steps.scope.outputs.parity_only == 'true'
+        run: node --experimental-strip-types scripts/capabilities.mjs --parity
+      # Static verifies live schemas on every code PR. A change to either committed snapshot,
+      # migration inputs or the verifier also needs the base comparison and current labels.
+      - name: Check destructive changes against the migration label (BP45)
+        if: steps.scope.outputs.schema == 'true'
+        env:
+          PR_LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
+        run: >-
+          node scripts/schema-snapshot.mjs --check --base-ref "$PR_BASE_SHA"
+          --pr-labels "$PR_LABELS" --require-migration-label
