@@ -5,9 +5,10 @@ import { registerPersonAction } from "@open-workspace/client-core/people/actions
 import { CalendarDays, CircleCheckBig, Clock3, ListChecks } from "@open-workspace/client-core/ui/icons";
 
 import { registerResourceCardBody } from "@open-workspace/client-core/resource-card-slot";
-import { ScheduleCard } from "./ScheduleCard";
+import { ScheduleCard, TaskCard } from "./ScheduleCard";
 
 registerResourceCardBody("event", ScheduleCard);
+registerResourceCardBody("todos.item", TaskCard);
 registerMessages("calendar", { "en-US": () => import("./messages"), "zh-CN": () => import("./messages.zh-CN") },
   locale => import(`./locales/${locale}.ts`));
 

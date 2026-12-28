@@ -3,8 +3,17 @@ import { useT } from "@open-workspace/client-core/i18n";
 import { useFormatLocale } from "@open-workspace/client-core/localization";
 import type { ResourceCardBodyProps } from "@open-workspace/client-core/resource-card-slot";
 import { Button } from "@open-workspace/client-core/ui/Button";
-import { CalendarDays } from "@open-workspace/client-core/ui/icons";
+import { CalendarDays, CircleCheckBig } from "@open-workspace/client-core/ui/icons";
 import { MeetingAttachment } from "./MeetingAttachment";
+
+// A task link uses the same reader-specific resolution as an event. File history does not apply to tasks.
+export function TaskCard({ card, href, onOpen }: ResourceCardBodyProps) {
+  const t = useT();
+  if (card.state !== "ok") return null;
+  return <div className="ow-rc-actions">
+    <Button variant="outlined" icon={CircleCheckBig} href={href} onClick={onOpen}>{t("calendar.todoDesk.open")}</Button>
+  </div>;
+}
 
 export function ScheduleCard({ card, href, onOpen }: ResourceCardBodyProps) {
   const t = useT();
