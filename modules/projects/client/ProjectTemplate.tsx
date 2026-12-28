@@ -8,6 +8,7 @@ import type { ProjectPlan, ProjectRecord } from "@open-workspace/core/projects";
 import { addDays, daysBetween, isPlainDate } from "@open-workspace/intl/time";
 import { useEffect, useState } from "react";
 import { projectApi } from "./project-api";
+import { useDay } from "./use-day";
 
 // References and saved filter values belong to the source project, even when a viewer can read them.
 export function templateFor(plan: ProjectPlan, end: string): ProjectPlan {
@@ -47,7 +48,8 @@ type Props = {
 };
 export function ProjectTemplate({ selected, select, end, shift, pending }: Props) {
   const t = useT();
-  const [source, setSource] = useState("");
+  const day = useDay();
+  const [source, setSource] = useState(selected?.id ?? "");
   const [expanded, expand] = useState(false);
   const [query, search] = useState("");
   const [choices, set] = useState<{ id: string; title: string }[]>();
@@ -154,7 +156,7 @@ export function ProjectTemplate({ selected, select, end, shift, pending }: Props
               {preview.milestones.map((mark) => (
                 <div className="prj-bar" key={mark.id}>
                   <bdi>{mark.title}</bdi>
-                  <time>{mark.date}</time>
+                  <time dateTime={mark.date}>{day(mark.date)}</time>
                 </div>
               ))}
             </>

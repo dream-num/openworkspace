@@ -46,6 +46,7 @@ import { createElement, memo, useState } from "react";
 import { available } from "./project-groups";
 import type { ProjectItem } from "./project-sources";
 import { useApprovalRows } from "./ProjectApprovals";
+import { useDay } from "./use-day";
 import type { Work } from "./use-work";
 import { validInput } from "./work-grid";
 
@@ -446,6 +447,7 @@ export function TaskProperties({
 }) {
   const t = useT();
   const locale = useLocale();
+  const day = useDay();
   const { label, model } = w;
   const [title, setTitle] = useState(item.title);
   const [date, setDate] = useState(item.dueDate ?? "");
@@ -463,7 +465,7 @@ export function TaskProperties({
             {item.end !== undefined &&
               displayDate(item.start, locale, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}
             {item.end !== undefined && item.dueDate && " · "}
-            {item.dueDate && t("projects.plan.due", { date: item.dueDate })}
+            {item.dueDate && t("projects.plan.due", { date: day(item.dueDate) })}
           </span>
         ) : (
           <Cell w={w} item={item} id={id} />

@@ -5,6 +5,7 @@ import { LocalDateField } from "@open-workspace/client-core/ui/TextField";
 import type { ProjectPlan, ProjectRecord } from "@open-workspace/core/projects";
 import { useMemo, useState } from "react";
 import { projectApi } from "./project-api";
+import { useDay } from "./use-day";
 
 export function taskExtras(plan?: ProjectPlan, id = "") {
   const baseline = plan?.baselines?.find((item) => item.taskId === id);
@@ -67,6 +68,7 @@ export function TaskExtras({
   last?: string;
 }) {
   const t = useT();
+  const day = useDay();
   const [query, setQuery] = useState("");
   const [markSearch, setMarkSearch] = useState("");
   const [creating, setCreating] = useState(false);
@@ -126,7 +128,7 @@ export function TaskExtras({
       </div>
       {!expanded.plan && value.start && (
         <small>
-          {t("projects.plan.baseline")} · {value.start} – {value.end}
+          {t("projects.plan.baseline")} · {day(value.start)} – {day(value.end)}
         </small>
       )}
       {!expanded.links && !!value.before.length && (
@@ -272,7 +274,7 @@ export function TaskExtras({
                     >
                       <Plus size={14} />
                       <bdi>{mark.title}</bdi>
-                      <small>{mark.date}</small>
+                      <small>{day(mark.date)}</small>
                     </button>
                   ))}
               </div>

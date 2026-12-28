@@ -35,6 +35,15 @@ export function useProjectMeetings() {
 export function useTaskTimes(initialStart: string, initialEnd: string, defaultHours: number) {
   const [start, setStart] = useState(initialStart);
   const [end, setEnd] = useState(initialEnd);
+  const [initial, setInitial] = useState({ start: initialStart, end: initialEnd });
+  // The task was planned elsewhere meanwhile. What was not touched here follows it.
+  if (initial.start !== initialStart || initial.end !== initialEnd) {
+    setInitial({ start: initialStart, end: initialEnd });
+    if (start === initial.start && end === initial.end) {
+      setStart(initialStart);
+      setEnd(initialEnd);
+    }
+  }
   const duration = start && end > start ? localMilliseconds(end) - localMilliseconds(start) : 0;
   // Moving just the start keeps the duration. Choosing two days keeps both wall times.
   function move(value: string) {

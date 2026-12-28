@@ -98,10 +98,13 @@ export function ProjectForm({ workspaceId, currentUserId, project, close, saved 
     criteria !== (initial.plan?.criteria ?? "") ||
     deadline !== original;
   const stale = initial?.version !== project?.version;
+  // An empty form of a new project has nothing to lose.
+  const written = [title, summary, objective, criteria, deadline, referenceId].some((value) => value.trim());
+  const unsaved = initial ? changed : written || !!template || people.length > 0;
 
   function cancel() {
     if (busy) return;
-    if (initial && changed) setDiscard(true);
+    if (unsaved) setDiscard(true);
     else close();
   }
 
@@ -157,11 +160,16 @@ export function ProjectForm({ workspaceId, currentUserId, project, close, saved 
       setBusy(false);
     }
   }
+  function keepEditing() {
+    // The question took the form's place, so a structure still on its way is chosen again.
+    pending(false);
+    setDiscard(false);
+  }
   if (discard)
     return (
-      <Dialog title={t("projects.head.discardTitle")} className="prj-dialog" onClose={() => setDiscard(false)}>
+      <Dialog title={t("projects.head.discardTitle")} className="prj-dialog" onClose={keepEditing}>
         <div className="dialog-actions">
-          <button ref={focusOnMount} type="button" className="text-button" onClick={() => setDiscard(false)}>
+          <button ref={focusOnMount} type="button" className="text-button" onClick={keepEditing}>
             {t("projects.head.keepEditing")}
           </button>
           <button type="button" className="primary" onClick={close}>
