@@ -216,6 +216,8 @@ The materials area places attachments and linked approvals side by side when it 
 
 The picker keeps 8px between options and retains selections across searches and filters. The reader can inspect linked requests before adding them and open the original from a read-only summary. Permission is checked again for each reader. A completed decision can offer the next pending approval. Following that link is optional.
 
+A linked request can be taller than the picker. Its preview stays centered and the Close button remains reachable. In Chrome at 375×812 the button measured 44×44px in both Google and Slack. At 1440×900 it measured 40×40px in Google and 36×36px in Slack. These targets accepted pointer input in light and dark themes. Escape returns to the same results.
+
 At 820px wide or less, **Version history & approvals** opens the review pane and **File information** opens the information pane. Selecting an attachment opens a full-screen reader. Returning to the approval preserves the draft comment and scroll position. **Review request** opens the same file review in the Approval Center, focused on that request.
 
 Business requests use up to 960px with the route preview alongside the fields. At 860px wide or less the preview follows the fields. Matrix questions scroll within the field. The approval list remains beside an open business request when the content area has at least 840px.

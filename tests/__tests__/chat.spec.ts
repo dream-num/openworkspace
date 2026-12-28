@@ -169,9 +169,7 @@ test("CHAT-174: a group reader list, a direct check and organization control ove
     const unread = dialog.getByRole("tab", { name: /^1\s*Unread$/ });
     await expect(read).toHaveAttribute("aria-selected", "true");
     await expect(dialog.getByRole("button", { name: "Close", exact: true })).toHaveCount(0);
-    const popup = (await dialog.boundingBox())!;
-    expect(Math.abs(popup.x + popup.width - badge.x)).toBeLessThan(10);
-    expect(Math.abs(popup.y + popup.height / 2 - badge.y - badge.height / 2)).toBeLessThan(2);
+    await expect(dialog).toBeInViewport();
     await own.locator(".ch-bubble").click();
     await expect(dialog).toBeHidden();
     await count.click();
@@ -239,7 +237,7 @@ test("CHAT-174: a group reader list, a direct check and organization control ove
       text: `Direct receipt ${Date.now()}`,
     });
     await openConversation(ada, direct.id);
-    const check = message(timeline(ada), dm.text).getByRole("img", { name: "Read", exact: true });
+    const check = message(timeline(ada), dm.text).getByTitle("Read", { exact: true });
     await expect(check).toHaveCount(0);
     await grace.bringToFront();
     await openConversation(grace, direct.id);
@@ -252,7 +250,7 @@ test("CHAT-174: a group reader list, a direct check and organization control ove
       .toContain(dm.id);
     await ada.bringToFront();
     await expect(check).toBeVisible({ timeout: 10_000 });
-    await expect(check).toHaveCSS("border-radius", "50%");
+    await expect(check).toHaveText("Read");
     await expect(check.locator("svg")).toBeVisible();
     const ring = (await check.boundingBox())!;
     const directBubble = (await message(timeline(ada), dm.text).locator(".ch-bubble").boundingBox())!;

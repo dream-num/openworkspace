@@ -216,7 +216,10 @@ test("Approvals Hub E2E: publish Discover starter template, live pre-submit rout
     await links.getByRole("button", { name: "Preview Hotel reservation" }).click();
     const beforeAdding = grace.page.locator(".am-linked");
     await expect(beforeAdding).toContainText("300");
-    await beforeAdding.getByRole("button", { name: "Close" }).click();
+    const closePreview = beforeAdding.getByRole("button", { name: "Close" });
+    await expect(closePreview).toBeInViewport();
+    await closePreview.click();
+    await expect(beforeAdding).toBeHidden();
     await expect(options).toHaveCount(2);
     await grace.page.setViewportSize({ width: 1440, height: 900 });
     await captureApproval(grace.page, "approval-picker-desktop", links);

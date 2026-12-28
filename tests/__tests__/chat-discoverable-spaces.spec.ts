@@ -41,8 +41,8 @@ test("members browse and join discoverable spaces, request access to approval-ga
   await ada.getByRole("button", { name: "New chat" }).click();
   await ada.getByRole("button", { name: "Create a space" }).click();
   const dialog = ada.getByRole("dialog", { name: "Create a space" });
-  const discoverableBox = dialog.getByLabel(/Anyone in your organization can find and join/);
-  const guestsBox = dialog.getByLabel(/Allow people outside your organization/);
+  const discoverableBox = dialog.getByRole("checkbox", { name: /Anyone in your organization can find and join/ });
+  const guestsBox = dialog.getByRole("checkbox", { name: /Allow people outside your organization/ });
   await guestsBox.check();
   await expect(discoverableBox).toBeDisabled();
   await guestsBox.uncheck();
