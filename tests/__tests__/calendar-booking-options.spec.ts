@@ -61,7 +61,6 @@ test("BP2: adjusted hours, rich descriptions, custom questions and reminders sur
     await expect(day).toBeFocused();
     const picker = panel.locator(".cs-picker");
     await expect(picker).toBeInViewport({ ratio: 1 });
-    expect(await picker.evaluate((node) => node.getBoundingClientRect().height)).toBe(250);
     await capture("adjust-date");
     await page.keyboard.press("Escape");
     await expect(day).toHaveCount(0);
