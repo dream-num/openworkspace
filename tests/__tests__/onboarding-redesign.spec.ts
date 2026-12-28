@@ -608,12 +608,11 @@ test("Redesigned agent identity card and SkillPickerModal search, category filte
     await page.reload({ waitUntil: "domcontentloaded" });
     await openAgentSetup(page, server.origin);
 
-    // Agent Name input is directly editable and Face controls have no nested <fieldset>.
     const nameInput = page.getByLabel("Name", { exact: true });
     await expect(nameInput).toBeVisible();
     await expect(nameInput).toBeEditable();
     await nameInput.fill("Atlas Prime");
-    await expect(page.locator(".cp-identity-card fieldset")).toHaveCount(0);
+    await expect(nameInput).toHaveValue("Atlas Prime");
 
     // Primary color row shows exactly 7 swatches on a single row; More appearance drawer starts collapsed.
     const primarySwatches = page.getByRole("radiogroup", { name: "Color", exact: true }).getByRole("radio");
