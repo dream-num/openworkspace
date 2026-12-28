@@ -16,6 +16,8 @@ At its first start the client asks for the workspace's address: a domain or an I
 
 Your sign-in is kept in your system's keychain. A Mac may ask once whether Open Workspace can read it, mostly after an update of a package that is not signed. Choose "Always Allow". The client says so if it waits for this, since the question may lie behind other windows.
 
+Windows may ask at your first call whether networks can reach Open Workspace. Calls work whichever you choose, and while the question is still open, because the client itself opens the connection.
+
 ## The command line
 
 The client brings the `ows` command with it. In the client, Settings › This computer puts it where the terminal finds it. Sign it in with `ows login`: a program keeps a sign-in of its own, with the access you choose for it ([MCP and programs](mcp.md)).
