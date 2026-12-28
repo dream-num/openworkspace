@@ -31,7 +31,7 @@ Start with the smallest scenario that distinguishes correct from incorrect behav
 Run focused checks for the changed area:
 - `pnpm check` (type-check, package boundaries, migrations/snapshots, capabilities, links, publication check, licenses, messages, tokens) and `node scripts/docs.mjs --staged` for doc/publication edits.
 - Targeted unit/contract suites via `pnpm test:unit` or `node --experimental-strip-types --test <files>`, plus `node --test scripts/messages.test.mjs` when catalogs change.
-- For client or interface-pack changes, `pnpm build` and `pnpm test:e2e tests/interface-states.spec.ts tests/interface-geometry.spec.ts` (plus affected feature specs).
+- For client or interface-pack changes, `pnpm build` and `pnpm test:e2e tests/interface-states.spec.ts tests/__tests__/interface-geometry.spec.ts` (plus affected feature specs).
 - Full `pnpm verify` before merging changes to `platform/` or shared core infrastructure.
 
 Verify that test filters actually matched target tests (a zero-test match is not validation). Record the exact revision, command/scenario, and result. Clearly distinguish a product regression, a stale test expectation, a pre-existing baseline or environment difference (such as local Node/ICU version drift compared with CI's Node 24), and an infrastructure failure. Report skipped or unapproved CI jobs and untested packs, locales, databases, or browsers explicitly when they limit the conclusion.

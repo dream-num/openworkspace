@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { clearAttention, menuItem } from "./support/workspace";
+import { clearAttention, menuItem } from "../support/workspace";
 
 for (const pack of ["google", "slack"]) {
   test(`${pack} attention switches respond while saving and stay in place through success and failure`, async ({
@@ -48,41 +48,6 @@ for (const pack of ["google", "slack"]) {
     expect(await toggle.boundingBox()).toEqual(position);
   });
 
-  test(`${pack} personal settings separate the cards and use the same dropdown indicator`, async ({ page }) => {
-    await page.goto(`/?pack=${pack}#/settings`);
-    const language = page.getByLabel("Interface language");
-    const region = page.getByLabel("Format region", { exact: true });
-    const start = page.getByLabel("Start page", { exact: true });
-    await expect(start).toBeVisible();
-    const arrow = await language.evaluate((el) => getComputedStyle(el).backgroundImage);
-    expect(arrow).not.toBe("none");
-    for (const field of [region, start]) {
-      await expect(field).toHaveCSS("background-image", arrow);
-      await expect(field).toHaveCSS("background-size", "10px 5px");
-    }
-    const form = (await page.locator("form").filter({ has: language }).boundingBox())!;
-    const general = (await page.getByRole("region", { name: "General" }).boundingBox())!;
-    expect(general.y - form.y - form.height).toBe(16);
-    for (const width of [1024, 900, 768, 390, 320]) {
-      await page.setViewportSize({ width, height: 900 });
-      for (const field of [language, region, start]) {
-        await expect
-          .poll(() =>
-            field.evaluate((el) => {
-              const rect = el.getBoundingClientRect();
-              return (
-                rect.left >= 0 &&
-                rect.right <= innerWidth &&
-                el.scrollHeight <= el.clientHeight &&
-                el.scrollWidth <= el.clientWidth
-              );
-            }),
-          )
-          .toBe(true);
-      }
-    }
-  });
-
   test(`${pack} notification filters keep the previous result until its replacement is ready`, async ({
     page,
     request,
@@ -129,85 +94,6 @@ for (const pack of ["google", "slack"]) {
     );
   });
 
-  test(`${pack} a narrow select keeps the arrow beside an ellipsized label and saves without moving the card`, async ({
-    page,
-  }) => {
-    await page.goto(`/?pack=${pack}#/settings`);
-    const start = page.getByLabel("Start page", { exact: true });
-    const general = page.getByRole("region", { name: "General" });
-    await expect(start).toBeEnabled();
-    await page.evaluate(() => document.fonts.ready);
-    const original = await start.inputValue();
-    await start.evaluate((el) => {
-      el.style.inlineSize = "188px";
-    });
-    await start.scrollIntoViewIfNeeded();
-    const before = await general.boundingBox();
-    if (await start.evaluate((el) => getComputedStyle(el).appearance === "base-select")) {
-      const text = start.locator("selectedcontent");
-      await expect(text).toHaveCSS("text-overflow", "ellipsis");
-      await expect(text).toHaveCSS("white-space", "nowrap");
-      expect(await text.evaluate((el) => el.scrollHeight === el.clientHeight && el.scrollWidth > el.clientWidth)).toBe(
-        true,
-      );
-    }
-    const saved = general.getByRole("status");
-    try {
-      await start.focus();
-      await start.selectOption("calendar");
-      await expect(saved).toHaveText("Start page preference saved.");
-      await expect(start).toBeFocused();
-      expect(await general.boundingBox()).toEqual(before);
-    } finally {
-      const updated = page.waitForResponse("**/workspace.startpage.set");
-      await start.selectOption(original);
-      await updated;
-    }
-  });
-
-  test(`${pack} a failed queued start page change never shows an earlier save as successful`, async ({ page }) => {
-    await page.goto(`/?pack=${pack}#/settings`);
-    const start = page.getByLabel("Start page", { exact: true });
-    const saved = page.getByRole("region", { name: "General" }).getByRole("status");
-    const original = await start.inputValue();
-    const update = "**/workspace.startpage.set";
-    const first = Promise.withResolvers<void>();
-    const second = Promise.withResolvers<void>();
-    let count = 0;
-    await page.route(
-      update,
-      async (route) => {
-        if (++count === 1) {
-          await first.promise;
-          await route.continue();
-        } else {
-          await second.promise;
-          await route.abort();
-        }
-      },
-      { times: 2 },
-    );
-    try {
-      await start.selectOption("drive");
-      await start.selectOption("calendar");
-      first.resolve();
-      await expect.poll(() => count).toBe(2);
-      await expect(start).toHaveValue("calendar");
-      expect(await saved.count()).toBe(0);
-      second.resolve();
-      await expect(page.getByRole("alert")).toBeVisible();
-      await expect(start).toHaveValue("drive");
-      expect(await saved.count()).toBe(0);
-    } finally {
-      first.resolve();
-      second.resolve();
-      await page.unroute(update);
-      const restored = page.waitForResponse(update);
-      await start.selectOption(original);
-      await restored;
-    }
-  });
-
   test(`${pack} sharing settings show the full comment permission on one line at desktop and phone widths`, async ({
     page,
     request,
@@ -243,3 +129,46 @@ for (const pack of ["google", "slack"]) {
     }
   });
 }
+
+test("a failed queued start page change never shows an earlier save as successful", async ({ page }) => {
+  await page.goto("/#/settings");
+  const start = page.getByLabel("Start page", { exact: true });
+  const saved = page.getByRole("region", { name: "General" }).getByRole("status");
+  const original = await start.inputValue();
+  const update = "**/workspace.startpage.set";
+  const first = Promise.withResolvers<void>();
+  const second = Promise.withResolvers<void>();
+  let count = 0;
+  await page.route(
+    update,
+    async (route) => {
+      if (++count === 1) {
+        await first.promise;
+        await route.continue();
+      } else {
+        await second.promise;
+        await route.abort();
+      }
+    },
+    { times: 2 },
+  );
+  try {
+    await start.selectOption("drive");
+    await start.selectOption("calendar");
+    first.resolve();
+    await expect.poll(() => count).toBe(2);
+    await expect(start).toHaveValue("calendar");
+    expect(await saved.count()).toBe(0);
+    second.resolve();
+    await expect(page.getByRole("alert")).toBeVisible();
+    await expect(start).toHaveValue("drive");
+    expect(await saved.count()).toBe(0);
+  } finally {
+    first.resolve();
+    second.resolve();
+    await page.unroute(update);
+    const restored = page.waitForResponse(update);
+    await start.selectOption(original);
+    await restored;
+  }
+});

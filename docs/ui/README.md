@@ -86,7 +86,7 @@ The [shared sidebar](../../platform/client-core/src/frames/PageSurface.tsx) keep
 
 Hover and keyboard focus keep the sidebar and adjacent pane at their resting widths. Long names use a single line with an ellipsis. Mail labels give up space for the two 32 px actions when they appear. The 16 px Mail list inset and the 12 px inset on Contacts labels and Copilot history keep small actions outside the thumb's drag area in both packs. Collapsing a group updates the visible thumb even when the pointer stays still and the list viewport keeps its size.
 
-The [Google Chat layout](chat.md#a-space-and-its-threads-measured-on-2026-11-23) keeps the drawer, conversation and replies in separate panes. The workspace follows the macOS overlay interaction across platforms so Windows reserves no extra space for scrollbars. The sizes below are workspace choices for both packs (EXT-02, GLB-044, A11Y-002), tested in [Chrome on Windows](../../tests/scrollbars.spec.ts) at 1440×900 and 390×844 on 2026-12-20.
+The [Google Chat layout](chat.md#a-space-and-its-threads-measured-on-2026-11-23) keeps the drawer, conversation and replies in separate panes. The workspace follows the macOS overlay interaction across platforms so Windows reserves no extra space for scrollbars. The sizes below are workspace choices for both packs (EXT-02, GLB-044, A11Y-002), tested in [Chrome on Windows](../../tests/__tests__/scrollbars.spec.ts) at 1440×900 and 390×844 on 2026-12-20.
 
 The track is transparent. Scrolling shows a 4 px thumb inset 4 px from the edge. Moving within 12 px of the edge widens it to 6 px around the same center. The full 12 px strip alongside the thumb accepts dragging. It follows the inline end in either reading direction and the bottom edge for horizontal scrolling. After 800 ms without scrolling it fades over the pack's short duration, unless hovered or dragged. Reduced motion skips the transitions.
 
@@ -104,7 +104,7 @@ In [Admin](../../tests/admin.spec.ts), keep the navigation and search field avai
 
 Keep existing content readable during refresh. Background preloads, decorative images and idle toolbar controls do not start page indicators. Buttons retain their own busy states and transfers keep measurable progress and recovery instructions. Test slow and failed requests, dismissal and focus return through the [Drive](../../tests/drive-search.spec.ts), [Chat](../../tests/chat-media.spec.ts) and [Mail](../../tests/mail.spec.ts) entry points.
 
-The Apps menu keeps its artwork between openings on the same page. Closing it returns keyboard focus and suspends its subscriptions. Reopening refreshes optional entries and counts. See [the navigation tests](../../tests/workspace-navigation.spec.ts).
+The Apps menu keeps its artwork between openings on the same page. Closing it returns keyboard focus and suspends its subscriptions. Reopening refreshes optional entries and counts. See [the navigation tests](../../tests/__tests__/workspace-navigation.spec.ts).
 
 In Google Drive on 2026-12-14 at 1920 × 945, the Apps button measured 40 × 40 px. Its outer menu frame measured 370 × 570 px, collapsed to zero height on close and returned to the same size on reopen. Open Workspace keeps the 40 px button and uses its own grouped menu layout. At 1440 × 900 in Chrome, reopening that menu issued no additional product SVG requests in either pack.
 
@@ -142,7 +142,7 @@ Docs and Smart Docs are two products because the SDK's switch between the paged 
 
 The workspace replaces the native ribbon. These entries use Univer `1.7.0` commands, galleries and editors. The comparison covers the desktop menus and toolbar. Context menus, floating controls and phone layouts have separate entry points.
 
-| Editor | Workspace entries | Verification in the [editor](../../tests/__tests__/editors.spec.ts) and [selection](../../tests/office-context.spec.ts) tests |
+| Editor | Workspace entries | Verification in the [editor](../../tests/__tests__/editors.spec.ts) and [selection](../../tests/__tests__/office-context.spec.ts) tests |
 | --- | --- | --- |
 | [Sheets](menus/sheets.md) | Insert › Pivot chart, Borders, Format › Shape and Slicer | Check the saved pivot reference, the four cell edges and the selected shape. Slicer actions require a slicer or timeline. |
 | [Docs and Smart Docs](menus/docs.md) | Insert › SmartArt, Symbol, Emoji, Content controls and Data formula, Format › SmartArt, Content control, Shape and Table options | Reopen the file and check the diagram, characters, control type or formula and calculated value. Data formula requires local storage. The collaboration runtime rejects the formula resource mutation. |
@@ -248,7 +248,7 @@ Use the semantic dimensions in each pack's `tokens/shared.tokens.json`. Regenera
 - Align stacked fields at both inline edges and trailing actions at the form's inline end. Center switches in their rows. Align a checkbox or radio with the first line of a multi-line label using half the difference between line height and control size.
 - Give flexible fields a zero minimum inline size. Wrap complete controls with a gap on narrow screens. Keep each selected value on one line with space for its indicator.
 - Include padding and borders in the shared dialog's width and maximum height. In Chrome at 390 px on 2026-12-22 the Admin interface confirmation measured 358 px in both packs, leaving 16 px on each side. At 320 px it measured 288 px.
-- Exercise a real page in both packs. [Geometry tests](../../tests/interface-geometry.spec.ts) check positions in CSS pixels with up to 1px for subpixel rounding. [Settings tests](../../tests/settings-layout.spec.ts) cover long values, card spacing and pending, failed and repeated changes.
+- Exercise a real page in both packs. [Geometry tests](../../tests/__tests__/interface-geometry.spec.ts) check positions in CSS pixels with up to 1px for subpixel rounding. [Settings tests](../../tests/__tests__/settings-layout.spec.ts) cover long values and pending, failed and repeated changes.
 
 ### Native selection fields
 
@@ -355,7 +355,7 @@ The consent stylesheet gives the card a 1040px maximum width, 28px radius and 36
 
 ## A task from a chat platform
 
-The [private task page](../../modules/identity/client/PlatformTaskPage.tsx) uses the chat consent card above. Its left column shows the verified mention and its origin. The right column shows the state, the question the agent asks before a write in the consent notice box, and the owner's actions: Cancel task, and Decline and Allow while an approval waits. The shared stylesheet sets a 1040px maximum card width, 28px radius, 36px padding and a 48px desktop column gap. Buttons have a 40px minimum height and a 20px radius. At 390px the columns stack with 24px side padding. These are stylesheet values. The [browser scenarios](../../tests/chat-platform-task.spec.ts) capture the signed-out, waiting, finished, cancelled and unavailable states at 1440×900 and 390×844, and pass on macOS. A side-by-side comparison was unavailable.
+The [private task page](../../modules/identity/client/PlatformTaskPage.tsx) uses the chat consent card above. Its left column shows the verified mention and its origin. The right column shows the state, the question the agent asks before a write in the consent notice box, and the owner's actions: Cancel task, and Decline and Allow while an approval waits. The shared stylesheet sets a 1040px maximum card width, 28px radius, 36px padding and a 48px desktop column gap. Buttons have a 40px minimum height and a 20px radius. At 390px the columns stack with 24px side padding. These are stylesheet values. The [browser scenarios](../../tests/__tests__/chat-platform-task.spec.ts) cover sign-in, waiting, completion and cancellation on a phone. A second desktop session checks that the task is unavailable to another person.
 
 ## Account security
 

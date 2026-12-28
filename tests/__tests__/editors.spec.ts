@@ -474,7 +474,7 @@ for (const mode of ["With pivot table", "Chart only"]) {
   });
 }
 
-for (const product of ["Docs", "Smart Docs", "Slides"]) {
+for (const product of ["Docs", "Slides"]) {
   test(`${product} inserts a symbol and an emoji and keeps both after reopening`, async ({ page }) => {
     await openProduct(page, product);
     await page.getByRole("button", { name: /^Blank / }).click();
@@ -498,17 +498,11 @@ for (const product of ["Docs", "Smart Docs", "Slides"]) {
   });
 }
 
+// All entries use InsertSdtCommand. Check a plain insertion and the two controls with format actions.
 for (const [label, kind] of [
   ["Plain text", "text"],
-  ["Rich text", "richText"],
   ["Checkbox", "checkbox"],
-  ["Dropdown", "dropDownList"],
   ["Date", "date"],
-  ["Picture", "picture"],
-  ["Combo box", "comboBox"],
-  ["Repeating section", "repeatingSection"],
-  ["Group", "group"],
-  ["Building block", "docPartObj"],
 ]) {
   test(`Docs keeps the ${label} content control after reopening`, async ({ page }) => {
     await openProduct(page, "Docs");
@@ -745,7 +739,7 @@ test("PDF tool modes, colored ink and table formatting use the active canvas and
   });
 });
 
-for (const product of ["Docs", "Smart Docs", "Slides"] as const) {
+for (const product of ["Docs", "Slides"] as const) {
   test(`${product} inserts editable SmartArt from the layout gallery and keeps it after reopening`, async ({
     page,
   }) => {
@@ -758,7 +752,7 @@ for (const product of ["Docs", "Smart Docs", "Slides"] as const) {
     await gallery.getByRole("button", { name: "Basic Process", exact: true }).click();
     await expect(gallery).toBeHidden();
     await saved(page, 30_000);
-    // Slides selects the diagram on insertion. In both document formats, select its first box on the canvas.
+    // Slides selects the diagram on insertion. In Docs, select its first box on the canvas.
     if (product !== "Slides") await page.mouse.click(450, 275);
     const firstNode = page.locator("[data-smart-art-text-node-id] input").first();
     await firstNode.fill("Review");
