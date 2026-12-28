@@ -215,7 +215,48 @@ for (const engine of ["sqlite", "postgres"] as const)
         expectedRevision: reviewed.revision,
         action: "publish",
       });
-      assert.equal((await ok("knowledge.entity.search", { query: "Ceramics", type: term.id })).entities.length, 3);
+      // A single relation page can authorize independent mentions together.
+      // A full page must not starve the other ends of a dense neighbourhood.
+      const relations = repository.relationsOf.bind(repository);
+      let dense = false;
+      const pages = t.mock.method(repository, "relationsOf", async (...args: Parameters<typeof relations>) => {
+        const page = await relations(...args);
+        if (dense && args[1].length > 1 && page.length) return Array.from({ length: args[2].limit }, () => page[0]);
+        return page;
+      });
+      const search = async () =>
+        (await ok("knowledge.entity.search", { query: "Ceramics", type: term.id })).entities as KnowledgeEntity[];
+      const sparse = await search();
+      assert.equal(sparse.length, 3);
+      assert.equal(pages.mock.callCount(), 1);
+      assert.equal(pages.mock.calls[0].arguments[1].length, 3);
+      dense = true;
+      assert.deepEqual(await search(), sparse);
+      pages.mock.restore();
+      // Hold the second-stage extraction write. A reviewed term is already visible
+      // with the current passage, even when the classifier has not published anything.
+      const replace = repository.replaceExtraction.bind(repository);
+      let finish!: () => void;
+      const waiting = new Promise<void>((resolve) => {
+        finish = resolve;
+      });
+      const blocked = t.mock.method(repository, "replaceExtraction", async (...args: Parameters<typeof replace>) => {
+        await waiting;
+        return replace(...args);
+      });
+      const matches = async () => (await ok("knowledge.entity.search", { query: "Ceramics", type: term.id })).entities;
+      try {
+        const fresh = await ok("chat.message.send", { conversation: other.id, text: "Ceramics, reviewed today." });
+        await t.waitFor(
+          async () => assert.ok((await matches()).some((e: KnowledgeEntity) => e.resource?.id === fresh.id)),
+          { timeout: 15000 },
+        );
+        await ok("chat.message.remove", { conversation: other.id, message: fresh.id });
+        assert.equal((await matches()).length, 3);
+      } finally {
+        finish();
+        blocked.mock.restore();
+      }
       const different = (await ok("knowledge.entity.search", { query: "Bearings", type: "Topic" })).entities.find(
         (entity: KnowledgeEntity) => entity.name === "Bearings",
       );

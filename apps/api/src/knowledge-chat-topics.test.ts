@@ -2,6 +2,10 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { EntityNeighbourhood, KnowledgeEntity } from "@open-workspace/core/knowledge";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
+import type { ServerModule } from "@open-workspace/server-core/module";
+import { TASKS } from "@open-workspace/server-core/tasks";
+import type { Tasks } from "@open-workspace/server-core/tasks";
+import { installed } from "./modules.ts";
 import { accountsServer } from "./testing.ts";
 
 for (const engine of ["sqlite", "postgres"] as const)
@@ -25,15 +29,43 @@ for (const engine of ["sqlite", "postgres"] as const)
       const stub = await startModelStub({ onChat: () => gate?.() });
       t.after(() => stub.close());
       const pg = engine === "postgres" ? await startTestPostgres() : undefined;
-      const app = await accountsServer(t, {
-        WORKSPACE_TESTING: "1",
-        WORKSPACE_WORKER: "embedded",
-        WORKSPACE_WORKER_INTERVAL: "50",
-        WORKSPACE_MODULES: "organization,authorization,admin,models,files,drive,chat,knowledge",
-        WORKSPACE_CHAT_MATRIX_URL: "http://127.0.0.1:" + port,
-        WORKSPACE_CHAT_MATRIX_JWT_KEY: key,
-        ...(pg && { WORKSPACE_DATABASE: engine, WORKSPACE_DATABASE_URL: await pg.database() }),
-      }).finally(() => {
+      let tasks!: Tasks;
+      const probe: ServerModule = {
+        manifest: { id: "indexfixture", version: "1.0.0", platform: 1, testing: true, requires: [TASKS] },
+        start(_host, services) {
+          tasks = services.get(TASKS);
+          tasks.defineQueue({
+            name: "indexfixture.full",
+            concurrency: 1,
+            organizationShare: 1,
+            timeoutMs: 1000,
+            maxWaiting: 1,
+            maxWaitingPerOrganization: 0,
+          });
+          tasks.define({
+            kind: "indexfixture.extract",
+            queue: "indexfixture.full",
+            description: "Exercise tenant capacity during admission.",
+            async run() {
+              assert.fail("The full queue must reject the task.");
+            },
+          });
+          return {};
+        },
+      };
+      const app = await accountsServer(
+        t,
+        {
+          WORKSPACE_TESTING: "1",
+          WORKSPACE_WORKER: "embedded",
+          WORKSPACE_WORKER_INTERVAL: "50",
+          WORKSPACE_MODULES: "organization,authorization,admin,models,files,drive,chat,knowledge,indexfixture",
+          WORKSPACE_CHAT_MATRIX_URL: "http://127.0.0.1:" + port,
+          WORKSPACE_CHAT_MATRIX_JWT_KEY: key,
+          ...(pg && { WORKSPACE_DATABASE: engine, WORKSPACE_DATABASE_URL: await pg.database() }),
+        },
+        [...installed, probe],
+      ).finally(() => {
         if (pg) t.after(() => pg.stop());
       });
       const ada = await app.person("ada", "owner"),
@@ -118,6 +150,11 @@ for (const engine of ["sqlite", "postgres"] as const)
       await script(subject);
       await allow(true);
       await t.waitFor(async () => assert.equal((await search("Project"))[0]?.name, subject), { timeout: 20000 });
+      for (const query of ["Jasperite", "Moonstone", "Peridot"]) {
+        const { entities } = await ok("knowledge.entity.search", { query, limit: 1 }, bob);
+        assert.equal(entities[0]?.name, query);
+        assert.equal(entities[0]?.sources[0]?.resource.id, original.id);
+      }
       const [project] = await search("Project");
       const { entity, entities, relations }: EntityNeighbourhood = await ok(
         "knowledge.entity.related",
@@ -221,6 +258,20 @@ for (const engine of ["sqlite", "postgres"] as const)
       await script(subject);
       await allow(true);
       await t.waitFor(async () => assert.equal((await search("Project"))[0]?.name, subject), { timeout: 20000 });
+      // Make exactly one extraction admission see a full tenant quota. Leave
+      // reservation, publication, rollback and retry to the embedded worker.
+      const enqueue = tasks.enqueue.bind(tasks);
+      const generations: number[] = [];
+      const admission = t.mock.method(tasks, "enqueue", (...args: Parameters<Tasks["enqueue"]>) => {
+        if (args[0] === "knowledge.resource.extract") {
+          const input = args[1] as { resource: { id: string }; generation: number };
+          if (input.resource.id === original.id) {
+            generations.push(input.generation);
+            if (generations.length === 1) return enqueue("indexfixture.extract", args[1], args[2], args[3]);
+          }
+        }
+        return enqueue(...args);
+      });
       const next = "Jasperite revised";
       await script(next);
       await ok(
@@ -230,6 +281,21 @@ for (const engine of ["sqlite", "postgres"] as const)
       );
       assert.notEqual((await app.capability("knowledge.entity.get", { id: project.id }, bob)).status, 200);
       await t.waitFor(async () => assert.equal((await search("Project"))[0]?.name, next), { timeout: 20000 });
+      admission.mock.restore();
+      assert.equal(generations.length, 2);
+      assert.equal(generations[0], generations[1], "retry must reuse the already published generation");
+      const extractions = await app.database.work.tasks.list({
+        workspace: "default",
+        queue: "knowledge.extract",
+        limit: 50,
+      });
+      assert.ok(
+        extractions.some(
+          (task) =>
+            task.priority === "interactive" &&
+            (task.input as { revision: string }).revision !== project.sources[0].passage?.revision,
+        ),
+      );
       assert.deepEqual(await search("Topic"), [], "phrases removed by an edit do not survive its revision");
       await ok("chat.message.remove", { conversation: space.id, message: original.id }, bob);
       assert.deepEqual(await search("Topic"), []);

@@ -2,7 +2,7 @@ import type { FileView } from "@open-workspace/core/files";
 import type { TeamDrive } from "@open-workspace/core/team-drives";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { api, call, closeAccounts, make, prepareAccounts, remove, visit } from "./support/accounts";
+import { api, call, closeAccounts, make, prepareAccounts, remove, sessionUserId, visit } from "./support/accounts";
 import { chooseAdminMember, openAdminPage } from "./support/admin";
 import { menuItem } from "./support/workspace";
 
@@ -52,6 +52,74 @@ test.beforeAll(async ({ browser }) => {
 });
 test.afterAll(async () => {
   await closeAccounts(accounts ?? []);
+});
+
+test("a department contributor can create and edit directly and request approval separately (W15)", async () => {
+  const [manager, writer, outside] = accounts;
+  const stamp = Date.now();
+  const userId = await sessionUserId(writer);
+  const division = await call<{ id: string }>(manager, "organization.department.create", { name: "Sales " + stamp });
+  const team = await call<{ id: string }>(manager, "organization.department.create", {
+    name: "North " + stamp,
+    parentId: division.id,
+  });
+  const drives: string[] = [];
+  try {
+    await call(manager, "organization.member.departments.set", { userId, primaryDepartmentId: team.id });
+    for (const audience of ["departments", "members"]) {
+      const name = audience + " " + stamp;
+      await visit(manager, "#/shared-drives");
+      await manager.getByRole("button", { name: "New shared drive", exact: true }).click();
+      const dialog = manager.getByRole("dialog", { name: "New shared drive" });
+      const scope = dialog.getByLabel("Automatic access audience");
+      await expect(scope).toHaveValue("none");
+      await dialog.getByLabel("Name", { exact: true }).fill(name);
+      await scope.selectOption(audience);
+      await expect(dialog.getByLabel("Default role")).toHaveValue("viewer");
+      const create = dialog.getByRole("button", { name: "Create", exact: true });
+      if (audience === "departments") {
+        await expect(create).toBeDisabled();
+        await dialog.getByLabel("Owning department").selectOption(division.id);
+        await dialog.getByLabel("Default role").selectOption("contributor");
+      }
+      await create.click();
+      await expect(manager.getByRole("heading", { name, exact: true })).toBeVisible();
+      const id = manager.url().split("#/project/")[1];
+      drives.push(id);
+      const drive = await call<TeamDrive>(manager, "drive.drive.get", { id });
+      expect(drive.governance).toMatchObject({ defaultAudience: audience, publishApproval: { enabled: false } });
+      if (audience === "members") {
+        expect((await file(outside, id)).role).toBe("viewer");
+        continue;
+      }
+      expect(drive.settings.creatorsManage).toBe(false);
+      await expect(manager.getByRole("button", { name: "Sales " + stamp + " and subdepartments" })).toBeVisible();
+      const doc = await make(writer, "doc", "Travel expenses", id);
+      await call(writer, "office.doc.write", { id: doc, mode: "replace", text: "Attach receipts." });
+      expect(await file(writer, doc)).toMatchObject({ role: "editor", capabilities: { canEdit: true } });
+      expect((await outside.request.get(api("files/" + doc))).status()).toBe(404);
+      await visit(writer, "#/project/" + id);
+      await writer.getByRole("button", { name: "Actions for Travel expenses" }).click();
+      await expect(writer.getByRole("menuitem", { name: "Publish to shared drive" })).toHaveCount(0);
+      await writer.getByRole("menuitem", { name: "Request approval" }).click();
+      await expect(writer.getByRole("dialog", { name: "Request file approval" })).toBeVisible();
+      await writer.keyboard.press("Escape");
+      await call(manager, "organization.member.departments.set", {
+        userId,
+        primaryDepartmentId: null,
+        secondaryDepartmentIds: [],
+      });
+      expect((await writer.request.get(api("files/" + doc))).status()).toBe(404);
+    }
+  } finally {
+    await call(manager, "organization.member.departments.set", {
+      userId,
+      primaryDepartmentId: null,
+      secondaryDepartmentIds: [],
+    });
+    for (const id of drives) await remove(manager, id);
+    for (const { id } of [team, division]) await call(manager, "organization.department.archive", { id });
+  }
 });
 
 test("a manager moves a folder between shared drives and its contents follow the destination membership (W15)", async () => {

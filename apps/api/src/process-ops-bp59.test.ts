@@ -4,6 +4,7 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 import { after, before, test } from "node:test";
 import type { TestContext } from "node:test";
+import { setTimeout as wait } from "node:timers/promises";
 import type {
   AiReleaseRecord,
   LearningProposalRecord,
@@ -53,10 +54,11 @@ async function startFakeModelServer(initialMode: "ok" | "fail") {
   let garbageMode = false;
   let leakPiiInRegression = false;
   let emitSideEffectToolCall = false;
+  let delayNextReplay = false;
   const srv = createServer((req: IncomingMessage, res: ServerResponse) => {
     const chunks: Buffer[] = [];
     req.on("data", (c: Buffer) => chunks.push(c));
-    req.on("end", () => {
+    req.on("end", async () => {
       const body = Buffer.concat(chunks).toString("utf8");
       requests.push({ method: req.method ?? "GET", url: req.url ?? "/", body });
       res.setHeader("content-type", "application/json");
@@ -134,6 +136,10 @@ async function startFakeModelServer(initialMode: "ok" | "fail") {
           systemMsg.startsWith("Sandbox replay for ") &&
           !payload.messages?.some((m) => m.role === "tool")
         ) {
+          if (delayNextReplay) {
+            delayNextReplay = false;
+            await wait(3200);
+          }
           res.end(
             JSON.stringify({
               id: `chatcmpl-tool-${model}`,
@@ -222,6 +228,9 @@ async function startFakeModelServer(initialMode: "ok" | "fail") {
     },
     setEmitSideEffectToolCall: (next: boolean) => {
       emitSideEffectToolCall = next;
+    },
+    delayNextReplay: () => {
+      delayNextReplay = true;
     },
     close: () => new Promise<void>((resolve) => srv.close(() => resolve())),
   };
@@ -3221,6 +3230,9 @@ for (const engine of engines) {
       //    while intercepting model-emitted side-effect tool calls (`mail_message_send`, `drive_file_delete`)!
       await ok("admin.setting.change", { key: "models.budget.replay", value: 10, expectedVersion: 1 }, ada);
       modelServer.setEmitSideEffectToolCall(true);
+      // A valid answer can take over three seconds while still comfortably
+      // within the configured connection timeout. Its tool calls must be intercepted.
+      modelServer.delayNextReplay();
       try {
         const ran = await ok<{
           wouldExceedReplayBudget: boolean;
@@ -3499,6 +3511,129 @@ for (const engine of engines) {
       assert.match(k9Check.rollbacks[0]!.reason, /escalation rate/i);
       assert.match(k9Check.rollbacks[0]!.reason, /detail open rate/i);
       assert.ok(k9Check.rollbacks[0]!.p0Notified.includes("ada"));
+    },
+  );
+
+  test(
+    `${engine}: L.2 proposals require matching, confirmed work in scope and a consecutive local schedule`,
+    { skip: needsPostgres(engine), timeout: 90_000 },
+    async (context) => {
+      const { ada, bob, carol, ok, database, mcp } = await setupWorkspace(context, engine);
+      const scan = async () =>
+        (await ok<{ created: LearningProposalRecord[] }>("models.learning.proposals.scan", {}, bob)).created;
+      const orgScan = async () =>
+        (
+          await ok<{ created: LearningProposalRecord[] }>(
+            "models.learning.proposals.scan",
+            { targetScope: "organization" },
+            ada,
+          )
+        ).created;
+
+      const doc = await ok<{ id: string }>("office.document.create", { kind: "doc", name: "Budget" }, bob);
+      const share = { id: doc.id, subject: { kind: "members" } };
+      await ok("drive.access.grant", { ...share, role: "viewer" }, bob);
+      for (let i = 0; i < 3; i++) {
+        const work = { kind: "trajectory", app: "copilot", outcome: "accepted", capabilityIds: ["office.doc.read"] };
+        for (const change of [
+          { capabilityIds: [] },
+          { kind: "ai_outcome", capabilityIds: ["models.learning.proposals.decide"] },
+          {
+            objectTypes: ["Invoice"],
+            outcome: "approved",
+            approvals: [{ capability: "office.doc.read", decision: "declined", at: 100 }],
+          },
+          { objectTypes: ["Restricted"], sensitivityLabels: [{ labelId: "internal", restricted: true }] },
+          { objectTypes: ["Budget"], sensitivityLabels: [{ labelId: "no-train" }] },
+          { objectTypes: ["Planning"], sourceResourceType: "projects.project", sourceResourceId: "project-" + i },
+          { objectTypes: ["Draft " + i] },
+        ])
+          await ok("models.learning.capture.record", { ...work, ...change }, bob);
+        await ok(
+          "models.learning.capture.record",
+          { ...work, objectTypes: ["Review"], audience: "group" },
+          i ? bob : carol,
+        );
+        await ok(
+          "models.learning.capture.record",
+          {
+            ...work,
+            objectTypes: ["Shared"],
+            audience: "org_wide",
+            sourceResourceType: "drive.file",
+            sourceResourceId: doc.id,
+          },
+          i ? bob : carol,
+        );
+        await ok(
+          "models.learning.capture.record",
+          {
+            ...work,
+            objectTypes: ["Project"],
+            audience: "org_wide",
+            sourceResourceType: "projects.project",
+            sourceResourceId: "project-1",
+          },
+          i ? bob : carol,
+        );
+      }
+      await ok("drive.access.revoke", share, bob);
+      assert.deepEqual(await scan(), []);
+      assert.deepEqual(await orgScan(), []);
+      await ok("drive.access.grant", { ...share, role: "viewer" }, bob);
+      assert.deepEqual(
+        (await orgScan()).map((p) => p.draftPayload.objectTypes),
+        [["Shared"]],
+      );
+
+      // Sunday mornings straddle the US spring clock change. One duplicate day and a gap cannot make a streak.
+      await ok(
+        "localization.preferences.update",
+        {
+          changes: { timeZone: { value: "America/New_York", expectedVersion: 0 } },
+        },
+        bob,
+      );
+      const capture = async (week: number, hour = 13) => {
+        const createdAt = Date.UTC(2026, 2, 1 + week * 7, hour);
+        await database.learning.addCapture({
+          id: `local-${week}-${hour}`,
+          workspace: "default",
+          userId: "bob",
+          kind: "trajectory",
+          app: "drive",
+          captureMode: "structure_only",
+          outcome: "accepted",
+          capabilityIds: ["drive.file.list"],
+          objectTypes: ["Review"],
+          approvals: [],
+          timings: { startedAt: createdAt, endedAt: createdAt, durationMs: 0 },
+          audience: "private",
+          sensitivityLabels: [],
+          deletedSinceCapture: false,
+          createdAt,
+        });
+      };
+      for (const week of [-5, -3, 0, 1, 2]) await capture(week, week < 1 ? 14 : 13);
+      await capture(2, 15);
+      const first = await scan();
+      assert.deepEqual(
+        first.map((p) => p.kind),
+        ["skill"],
+      );
+      await ok("models.learning.proposals.decide", { id: first[0].id, decision: "decline" }, bob);
+      assert.deepEqual(await scan(), [], "the same evidence cannot immediately re-offer a declined skill");
+      await capture(3);
+      const result = await mcp("tools/call", { name: "models_learning_proposals_scan", arguments: {} }, bob);
+      assert.ok(!result.body.result.isError);
+      const { created } = JSON.parse(result.body.result.content[0].text);
+      assert.deepEqual(
+        created.map((p: LearningProposalRecord) => [p.kind, p.evidenceCount]),
+        [["flow", 4]],
+      );
+      assert.equal(created[0].draftPayload.weekday, "Sunday");
+      assert.equal(created[0].draftPayload.timeZone, "America/New_York");
+      assert.deepEqual(await scan(), []);
     },
   );
 

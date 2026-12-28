@@ -47,6 +47,7 @@ test("COP-03: read only the selected Chat and review a personal draft before sen
     await call("models.connection.test", { id: connection.id });
     await call("models.default.set", { kind: "chat", model: { connection: connection.id, model: "gpt-4.1" } });
     await turnOnWithDefaults(call, ["copilot.assistant"]);
+    await call("admin.featureSuites.set", { suiteId: "ai.operations", enabled: true });
     const room = await call("chat.conversation.create", { kind: "space", name: "Launch", people: [] });
     const secret = await call("chat.conversation.create", { kind: "space", name: "Separate project", people: [] });
     const invitation = await call("organization.invitation.create", {
@@ -161,7 +162,7 @@ test("COP-03: read only the selected Chat and review a personal draft before sen
     expect(JSON.stringify(turns)).not.toContain(original);
     const reply = "I will be ready Thursday at 14:00.";
     await script([{ text: "An ungrounded draft from the title alone." }, { text: JSON.stringify({ text: reply }) }]);
-    await panel.getByText("Draft a Chat reply for me to review", { exact: true }).click();
+    await panel.getByRole("button", { name: "Draft a Chat reply for me to review", exact: true }).click();
     const useReply = panel.getByRole("button", { name: "Use in Chat draft" });
     await expect(useReply).toBeInViewport();
     const composition = (await requests()).at(-1)!;
@@ -188,11 +189,35 @@ test("COP-03: read only the selected Chat and review a personal draft before sen
       (await api(member)("chat.message.list", { conversation: room.id })).messages as { text: string }[];
     expect((await list()).filter((message) => message.text.includes(reply))).toEqual([]);
     await info.attach("reviewed-personal-chat-draft", { body: await page.screenshot(), contentType: "image/png" });
+    const signature = page.getByRole("checkbox", { name: "I only added a required signature" });
+    await expect(signature).toHaveCount(0);
+    await draft.fill("");
+    await script([{ text: "A draft for review." }, { text: JSON.stringify({ text: reply }) }]);
+    await panel.getByRole("button", { name: "Draft a Chat reply for me to review", exact: true }).click();
+    await useReply.click();
+    await expect(draft).toHaveValue(reply);
+    await draft.fill(reply + "\nDuty lead");
+    await expect(signature).toHaveCount(0);
+    await info.attach("chat-silent-signature", { body: await page.screenshot(), contentType: "image/png" });
+    await draft.fill(reply + "\nDuty lead, second shift");
+    await expect(signature).toHaveCount(0);
+    await draft.fill(reply.replace("14:00", "17:00") + "\nDuty lead");
+    await expect(signature).toHaveCount(0);
     await panel.getByRole("button", { name: "Close" }).click();
-    await draft.fill(reply + " See you then.");
+    const signed = reply + "\nAda Lovelace";
+    await draft.fill(signed);
+    const receipt = page.waitForRequest(
+      (request) =>
+        request.url().endsWith("/capabilities/models.learning.capture.record") && request.method() === "POST",
+    );
     await draft.press("Enter");
-    await expect(member.getByRole("log", { name: "Messages" })).toContainText(reply + " See you then.");
-    expect((await list()).filter((message) => message.text === reply + " See you then.")).toHaveLength(1);
+    await expect(member.getByRole("log", { name: "Messages" })).toContainText(signed);
+    expect((await list()).filter((message) => message.text === signed)).toHaveLength(1);
+    const capture = (await receipt).postDataJSON();
+    expect(capture.objectTypes).toEqual(["draft_sent:signature"]);
+    expect(capture.audience).toBe("private");
+    expect(JSON.stringify(capture)).not.toContain("Ada Lovelace");
+    expect(JSON.stringify(capture)).not.toContain(reply);
     const mcp = async (who: Page, name: string, args: object) =>
       (
         await (
@@ -265,6 +290,8 @@ test("COP-03: read only the selected Chat and review a personal draft before sen
       body: JSON.stringify(geometry),
       contentType: "application/json",
     });
+    // Capturing the row may scroll the hovered action away from the pointer.
+    await row.hover();
     await choose.click();
     const unreadShortcut = panel.getByText("Summarize unread messages", { exact: true });
     await expect(unreadShortcut).toBeVisible();

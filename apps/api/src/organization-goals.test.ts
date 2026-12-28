@@ -347,7 +347,7 @@ for (const engine of ["sqlite", "postgres"] as const)
         const answer: KnowledgeAnswer = await ok("chat.agent.ask", question, colleague);
         assert.deepEqual(
           [answer.answer, answer.sources.map((source) => [source.resource.id, source.anchor.kind])],
-          ["Friday.", [[shared, "paragraph"]]],
+          ["Lodestar reports are due Friday.", [[shared, "paragraph"]]],
         );
         const [first, ...later] = search.mock.calls.map((call) => Boolean(call.arguments[0].after));
         // Whatever else enters the index between two pages moves SQLite's scores, and the next page may repeat the last.
