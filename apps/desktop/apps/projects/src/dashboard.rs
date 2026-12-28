@@ -156,6 +156,10 @@ impl Dashboard {
         self.goal.read(cx).id.clone()
     }
     pub fn called(&self, cx: &App) -> SharedString {
+        let published = self.published.as_ref();
+        if let Some(title) = published.and_then(|one| one.read(cx).title()) {
+            return title;
+        }
         let goal = self.goal.read(cx).ready();
         goal.map_or_else(
             || cx.text("projects.nav.goals"),
@@ -173,7 +177,12 @@ impl Dashboard {
         let (view, task) = (route.get("view"), route.get("task"));
         let is_schedule = day.is_some() || view.is_some() || task.is_some();
         self.section = known.copied().unwrap_or(SECTIONS[usize::from(is_schedule)]);
-        self.prepare(window, cx);
+        if self.published.is_some() {
+            // The access may have changed since it was looked at last.
+            self.goal.update(cx, Goal::read);
+        } else {
+            self.prepare(window, cx);
+        }
         if let (Some(day), Some(progress)) = (day, &self.progress) {
             progress.update(cx, |progress, cx| progress.show_day(day, cx));
         }

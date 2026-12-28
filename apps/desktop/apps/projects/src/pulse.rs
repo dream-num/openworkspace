@@ -917,3 +917,79 @@ impl Render for Published {
             .into_any_element()
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::{Value, json};
+
+    fn task(id: &str, state: &str, done: Option<&str>) -> Value {
+        json!({
+            "id": format!("link {id}"), "projectId": "one", "bindingRole": "supporting",
+            "resource": { "workspace": "here", "type": TASK, "id": id },
+            "taskSchedule": { "state": state, "overdue": id == "late", "completedAt": done },
+            "addedBy": "ada", "addedAt": "2026-03-01T09:00:00Z",
+        })
+    }
+    fn project(value: Value) -> Project {
+        serde_json::from_value(value).expect("a project")
+    }
+
+    #[test]
+    fn counts_what_was_finished_since_the_last_update() {
+        let mut value = json!({ "id": "one", "bindings": [
+            task("before", "done", Some("2026-03-02T09:00:00Z")),
+            task("after", "done", Some("2026-03-04T09:00:00Z")),
+            task("late", "open", None),
+            task("late", "open", None),
+            task("next", "open", None),
+            task("no", "dismissed", None),
+        ] });
+        let all = tally(&project(value.clone()));
+        assert_eq!(
+            (all.completed, all.finished, all.open, all.overdue),
+            (2, 2, 2, 1)
+        );
+
+        value["progress"] = json!({
+            "version": 4,
+            "pending": [
+                { "author": "ada", "at": "2026-03-04T10:00:00Z", "taskId": "after" },
+                { "author": "grace", "at": "2026-03-04T10:00:00Z", "taskId": "after" },
+            ],
+            "updates": [{
+                "id": "u", "author": "ada", "at": "2026-03-03T09:00:00Z", "text": "On it",
+                "health": "onTrack",
+            }],
+        });
+        let project = project(value);
+        let all = tally(&project);
+        assert_eq!((all.completed, all.finished, all.submitted), (2, 1, 1));
+        assert_eq!(pending(&project), ["after"]);
+    }
+
+    #[test]
+    fn a_task_waits_only_for_what_is_not_done() {
+        let work = |id: &str, parent: Option<&str>, priority: Option<&str>| json!({ "taskId": id, "parentTask": parent, "priority": priority });
+        let value = json!({
+            "id": "one",
+            "bindings": [
+                task("done", "done", None), task("late", "open", None), task("next", "open", None),
+            ],
+            "plan": {
+                "milestones": [],
+                "dependencies": [
+                    { "before": "done", "after": "late" }, { "before": "late", "after": "next" },
+                ],
+                "work": {
+                    "stages": [],
+                    "rows": [
+                        work("next", Some("late"), Some("high")), work("done", Some("late"), Some("high")),
+                    ],
+                },
+            },
+        });
+        let all = tally(&project(value));
+        assert_eq!((all.waiting, all.urgent, all.parents), (1, 1, 1));
+    }
+}

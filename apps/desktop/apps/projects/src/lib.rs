@@ -409,6 +409,7 @@ mod tests {
                 include_str!("links.rs"),
                 include_str!("list.rs"),
                 include_str!("map.rs"),
+                include_str!("map/radial.rs"),
                 include_str!("materials.rs"),
                 include_str!("month.rs"),
                 include_str!("one.rs"),

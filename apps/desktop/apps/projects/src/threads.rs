@@ -471,3 +471,36 @@ impl Render for Threads {
             .into_any_element()
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn a_thread_goes_with_its_task() {
+        let link = |kind: &str, id: &str, title: &str| {
+            json!({
+                "id": id, "projectId": "one", "bindingRole": "supporting", "title": title,
+                "resource": { "workspace": "here", "type": kind, "id": id },
+                "addedBy": "ada", "addedAt": "2026-03-01T09:00:00Z",
+            })
+        };
+        let thread = |task: &str| json!({ "taskId": task, "conversation": "room", "root": task });
+        let value = json!({
+            "id": "one",
+            "bindings": [link(TASK, "a", "Ask for the square"), link("chat.conversation", "room", "")],
+            "threads": [thread("a"), thread("gone")],
+            "progress": { "version": 1, "updates": [], "pending": [
+                { "author": "ada", "at": "2026-03-01T09:00:00Z", "taskId": "a" },
+            ] },
+        });
+        let goal: Project = serde_json::from_value(value).expect("a project");
+        let all = threads(&goal);
+        assert_eq!(all.len(), 1);
+        assert_eq!(all[0].1, "Ask for the square");
+        // Whoever may not be in the room gets none.
+        assert!(room(&goal, &all[0].0).is_none());
+        assert!(is_handed(&goal, "a", "ada") && !is_handed(&goal, "a", "grace"));
+    }
+}
