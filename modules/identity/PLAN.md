@@ -164,7 +164,7 @@ Proves: WAT-09 and WAT-26 with `modules/copilot` and `modules/authorization` (`a
 - [x] The source of the workers' kept connections for active installations of platforms with `keep`; the connection's state and resume point by its holder (migration 272).
 - [x] The connection's state in `installation.list` and in Admin, the event of its change, no address for such a platform.
 - [x] Two-step sends (`next`, `pending`) and the connector's Authorization scheme in the sender.
-- [x] AGP-AT-09, BAT-09 and BAT-11 for Discord on SQLite and PostgreSQL (`apps/api/src/chat-platform-discord.test.ts`).
+- [x] AGP-AT-09, BAT-09 and BAT-11 for Discord on SQLite and PostgreSQL (`apps/api/src/__tests__/chat-platform-discord.spec.ts`).
 
 ## AP8.4 Speaker grants and personal agent runs (AGP-060, AGP-090)
 

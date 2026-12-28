@@ -2,7 +2,7 @@
 
 | Area | Acceptance evidence |
 | --- | --- |
-| MOD-01, AGF-011, AGF-018 · project fields, saved views, board moves, task handoff and scoped calendar | [Browser workflows](../../tests/project-work.spec.ts), [filtered plan writes](server/project-plan.test.ts), [directory pagination](server/project-service.test.ts), [both databases](../../apps/api/src/projects.test.ts) |
+| MOD-01, AGF-011, AGF-018 · project fields, saved views, board moves, task handoff and scoped calendar | [Browser workflows](../../tests/__tests__/project-work.spec.ts), [filtered plan writes](server/project-plan.test.ts), [directory pagination](server/project-service.test.ts), [both databases](../../apps/api/src/projects.test.ts) |
 | MOD-01, AGF-011, AGF-018 · task hierarchy, cycles, private drafts, team links, filtered creation, view summaries and keyboard editing | [Table and board scenarios](../../tests/project-views.spec.ts), [bounded grouping](../../tests/project-progress.spec.ts), [calendar boundaries](../../platform/core/src/project-work.test.ts), [visibility and validation](server/project-plan.test.ts) |
 | Private automatic progress, differences, risks and permission changes | [Reader scenario](../../tests/project-context.spec.ts), [discussion extracts](server/project-digest.test.ts) and [HTTP and MCP](../../apps/api/src/projects.test.ts) |
 | Goals, shared calendar access, baseline comparison, milestone membership, dependencies, drag and resize, cross-type evidence | [Browser workflow](../../tests/__tests__/project-planning.spec.ts), [civil time tests](client/task-schedule.test.ts), [both engines](../../apps/api/src/projects.test.ts) |
@@ -33,7 +33,7 @@
 
 ## Project updates and coordination checks
 
-- [Overview and coordination](../../tests/project-coordination.spec.ts) checks the risk review, keyboard focus, action size and hover contrast with both interface packs. [Daily work](../../tests/project-work.spec.ts) checks inline editing, board navigation and working with Projects disabled. These cover MOD-01, GLB-021 and A11Y-001.
+- [Overview and coordination](../../tests/project-coordination.spec.ts) checks the risk review, keyboard focus, action size and hover contrast with both interface packs. [Daily work](../../tests/__tests__/project-work.spec.ts) checks inline editing, board navigation and working with Projects disabled. These cover MOD-01, GLB-021 and A11Y-001.
 - [Execution group](../../tests/project-creation.spec.ts) checks a group member as the stage contact and the default person field, personal next steps, removal and restored access. [Digest](server/project-digest.test.ts) checks explicit resolutions and ambiguous reports.
 
 [Personal navigation](../../tests/project-pins.spec.ts) checks the three permanent entries, pin order, keyboard access, persistence, independent projects and unpinning the current page on a phone. [Project API tests](../../apps/api/src/projects.test.ts) cover private tabs and reject duplicate, unknown and permanent entries.
@@ -41,7 +41,7 @@
 - Verify [one discussion across applications](../../tests/project-collaboration.spec.ts), including withdrawal and selective publication.
 - Check [team creation and publication access](../../tests/project-creation.spec.ts), including removal and rejoining.
 - Exercise member-only preference versions, restricted approvals and signed-in submissions through [HTTP and MCP](../../apps/api/src/projects.test.ts).
-- Exercise cross-device layouts, handoffs, personal portfolios, confirmed tasks, intake workflows and weekly drafts through [project work](../../tests/project-work.spec.ts) and [project updates](../../tests/project-progress.spec.ts).
+- Exercise cross-device layouts, handoffs, personal portfolios, confirmed tasks, intake workflows and weekly drafts through [project work](../../tests/__tests__/project-work.spec.ts) and [project updates](../../tests/project-progress.spec.ts).
 - Verify model citations against [known excerpts](server/project-actions.test.ts).
 - Verify portfolio load, stage checks, guarded paste, source deduplication, layout reuse, schedule previews and disabled weekly drafts in [coordination](../../tests/project-coordination.spec.ts).
 - Verify the [program channels](../../apps/api/src/project-channels.test.ts) and both database engines. Cover stale values, private rules and previous approval versions.
