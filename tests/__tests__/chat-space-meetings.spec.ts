@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { expect, test } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
-import type { ChatMessage, ConversationView } from "../modules/chat/contracts/index.ts";
+import type { ChatMessage, ConversationView } from "../../modules/chat/contracts/index.ts";
 
 /*
  * Arranging meetings from a Chat space in the browser (CA6; requirements-agent-host, AGH-250 to AGH-253; HAT-92 to

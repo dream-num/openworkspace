@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { downloadSnapshot, menu, openProduct, resource, saved, startEmpty, tool } from "./support/workspace";
+import { downloadSnapshot, menu, openProduct, resource, saved, startEmpty, tool } from "../support/workspace";
 
 test.beforeEach(startEmpty);
 

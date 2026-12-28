@@ -1,9 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import type { AgentView } from "../modules/copilot/contracts/index.ts";
-import { api, call, closeAccounts, prepareAccounts, visit } from "./support/accounts";
-import { attachChatScreen, chatViewports, seedChatTask } from "./support/chat-platforms";
+import type { AgentView } from "../../modules/copilot/contracts/index.ts";
+import { api, call, closeAccounts, prepareAccounts, visit } from "../support/accounts";
+import { attachChatScreen, chatViewports, seedChatTask } from "../support/chat-platforms";
 
 for (const viewport of chatViewports) {
   const size = `${viewport.width}x${viewport.height}`;

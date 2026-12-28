@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { offerCapabilities, openAccountSettings, startEmpty } from "./support/workspace";
+import { offerCapabilities, openAccountSettings, startEmpty } from "../support/workspace";
 
 test.beforeEach(startEmpty);
 

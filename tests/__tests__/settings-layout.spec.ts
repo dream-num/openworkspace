@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { clearAttention, menuItem } from "./support/workspace";
+import { clearAttention, menuItem } from "../support/workspace";
 
 for (const pack of ["google", "slack"]) {
   test(`${pack} attention switches respond while saving and stay in place through success and failure`, async ({

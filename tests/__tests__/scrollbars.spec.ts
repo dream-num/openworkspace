@@ -1,6 +1,6 @@
 import { expect, test as base } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
-import { offerMailbox, startEmpty } from "./support/workspace";
+import { offerMailbox, startEmpty } from "../support/workspace";
 
 const test = base.extend<{ threadRoute: string }>({
   threadRoute: async ({ request }, provide) => {
