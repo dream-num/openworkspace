@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 import type { Request } from "@playwright/test";
-import { resetPreferences, setLanguage } from "./support/localization";
+import { resetPreferences, setLanguage } from "../support/localization";
 import {
   cell,
   downloadSnapshot,
@@ -13,7 +13,7 @@ import {
   startEmpty,
   openDriveDocument,
   confirmEditCopy,
-} from "./support/workspace";
+} from "../support/workspace";
 
 /*
  * Google Drive standard Office original preview + Edit-copy confirmation flow:

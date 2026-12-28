@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
-import { resetPreferences } from "./support/localization";
+import { resetPreferences } from "../support/localization";
 import {
   saved,
   openProduct,
@@ -12,7 +12,7 @@ import {
   madeSheet,
   startEmpty,
   tool,
-} from "./support/workspace";
+} from "../support/workspace";
 
 // The editors in the editor shell: what a person does in a file, and what the shell does around it.
 test.beforeEach(startEmpty);

@@ -4,7 +4,7 @@ import { composing, embedded, limited, limitedInput, NAME_LENGTH } from "./text.
 
 /*
  * What the page does with text people wrote (G5; GLB-044, GLB-045): keys pressed while an input method composes,
- * lengths in graphemes and names isolated inside messages. The same in a browser is tests/text.spec.ts.
+ * lengths in graphemes and names isolated inside messages. The same in a browser is tests/__tests__/text.spec.ts.
  */
 
 const family = "👨\u200D👩\u200D👧\u200D👦";

@@ -1,10 +1,10 @@
+import type { Desk, DeskWidget } from "@open-workspace/core/desk";
 import { expect, test } from "@playwright/test";
 import type { APIRequestContext, Locator, Page } from "@playwright/test";
-import type { Desk, DeskWidget } from "../platform/core/src/desk";
-import { call, closeAccounts, prepareAccounts, visit } from "./support/accounts";
-import { colors, expectContrast } from "./support/contrast";
-import { resetPreferences, setLanguage } from "./support/localization";
-import { SERVER, startEmpty, tool } from "./support/workspace";
+import { call, closeAccounts, prepareAccounts, visit } from "../support/accounts";
+import { colors, expectContrast } from "../support/contrast";
+import { resetPreferences, setLanguage } from "../support/localization";
+import { SERVER, startEmpty, tool } from "../support/workspace";
 
 const capability = (request: APIRequestContext, id: string, data: object = {}) =>
   request.post(`${SERVER}/workspace-api/capabilities/${id}`, { data });
