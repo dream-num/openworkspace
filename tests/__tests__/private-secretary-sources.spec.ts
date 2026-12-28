@@ -313,17 +313,19 @@ for (const database of ["sqlite", "postgres"])
         await info.attach("source-layout.json", { path: layout, contentType: "application/json" });
         await member.setViewportSize({ width: 800, height: 480 });
         const choices = picker.locator(".cp-menu-choices");
-        const footer = picker.locator(".cp-menu-actions");
-        await expect(footer).toBeInViewport();
-        const actionTop = (await footer.boundingBox())!.y;
+        const manage = picker.getByRole("menuitem", { name: "Manage connections" });
+        await expect(manage).toBeInViewport({ ratio: 1 });
+        const position = await manage.boundingBox();
         await choices.evaluate((element) => {
           element.scrollTop = element.scrollHeight;
         });
-        expect((await footer.boundingBox())!.y).toBe(actionTop);
+        expect(await choices.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
         const apiSource = picker.getByRole("menuitemcheckbox", { name: /Sales records API/ });
         await apiSource.scrollIntoViewIfNeeded();
         await expect(apiSource).toBeInViewport();
-        expect((await footer.boundingBox())!.y).toBe(actionTop);
+        await expect(manage).toBeInViewport({ ratio: 1 });
+        expect((await manage.boundingBox())!.y).toBe(position!.y);
+        await capture("connector-actions-after-scroll");
         await member.setViewportSize({ width: 1440, height: 747 });
         await field.click();
         await expect(field).toHaveValue(prompt + " ");
