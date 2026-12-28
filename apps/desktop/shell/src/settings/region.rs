@@ -34,6 +34,7 @@ use ows_ui::{
     pick::small_choice_button,
     pieces,
     texts::Language,
+    wording,
 };
 use serde::Deserialize;
 use serde_json::{Map, json};
@@ -236,6 +237,9 @@ impl Region {
             ..Default::default()
         };
         cx.call_in::<PreferencesGet>(window, input, |this, answer, window, cx| {
+            if let Ok(seen) = &answer {
+                wording::follow(&seen.context.catalog_revision, cx);
+            }
             if this.draft == Draft::default() && !this.busy {
                 this.seen.take(answer);
                 this.show_zone(window, cx);
@@ -324,6 +328,7 @@ impl Region {
             Ok(seen) => {
                 (self.draft, self.is_other) = (Draft::default(), false);
                 hold(&seen, cx);
+                wording::follow(&seen.context.catalog_revision, cx);
                 self.seen = Loaded::Ready(seen);
                 self.show_zone(window, cx);
                 toast(cx.text("shell.region.saved"), window, cx);

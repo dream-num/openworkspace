@@ -125,7 +125,7 @@ fn main() {
     println!("cargo:rerun-if-changed=tokens");
     for (id, pack, palette, own) in PALETTES {
         writeln!(out, "    Palette {{ id: {id:?},").unwrap();
-        let mut accent = vec![];
+        let (mut accent, mut worn, mut deep) = (vec![], vec![], false);
         for mode in ["light", "dark"] {
             let mut tokens = BTreeMap::new();
             let mut files = vec!["shared".to_owned(), mode.to_owned()];
@@ -171,7 +171,9 @@ fn main() {
                 .unwrap();
             }
             writeln!(out, "        }},").unwrap();
+            worn.push(wears(&tokens, mode == "dark", &mut deep));
         }
+        writeln!(out, "        worn: [{}],", worn.join(", ")).unwrap();
         writeln!(out, "        accent: &[").unwrap();
         for (shade, color) in SHADES.iter().zip(accent) {
             writeln!(out, "            ({shade}, {color:#08x}),").unwrap();
@@ -196,6 +198,65 @@ fn main() {
     )
     .unwrap();
     icons();
+}
+
+/// What each role becomes where an organization brings a color of its own, as a function of its shades: the page's rule,
+/// `applyBrand` and `brandFollowers` of `interfaces/tools/tokens.mjs`. What is a shade of the palette's main color is
+/// the same shade of the organization's. A frame that is deep in light takes the two darkest shades, and what is chosen
+/// the pair that is read on it; a pale frame keeps its grey. Every shade but 600 has one lightness whatever the color,
+/// so that a pair is read in every color or in none, and `palette.rs` tests them.
+fn wears(tokens: &BTreeMap<String, Value>, dark: bool, deep: &mut bool) -> String {
+    const WHITE: &str = "0xffffffff";
+    let at = |role: &str| color(tokens, &format!("color.{role}"));
+    let shade = |shade: u16, alpha: u32| {
+        let at = SHADES.iter().position(|one| *one == shade).unwrap();
+        format!("ramp[{at}] << 8 | {alpha:#04x}")
+    };
+    let channels = |color: u32| [24, 16, 8].map(|shift| color >> shift & 0xff);
+    let colored = |color: u32| {
+        let channels = channels(color);
+        channels.iter().max().unwrap() - channels.iter().min().unwrap() > 20
+    };
+    let steps = SHADES.map(|step| color(tokens, &format!("palette.primary.{step}")) >> 8);
+    // As it is in light, in both modes.
+    *deep |= !dark && channels(at("chrome")).iter().sum::<u32>() < 3 * 0x80;
+    let (chosen, ink) = if dark {
+        (shade(700, 0xff), WHITE.to_owned())
+    } else {
+        (shade(100, 0xff), shade(900, 0xff))
+    };
+    let mut out = String::from("|colors, ramp| Colors {");
+    for role in ROLES {
+        let now = at(role);
+        let ground = role.strip_prefix("on-").unwrap_or(role);
+        let is_choice = ["chrome-selected", "side-selected"].contains(&ground);
+        let follows = steps.iter().position(|step| *step == now >> 8);
+        let follows = follows.map(|step| shade(SHADES[step], now & 0xff));
+        let worn = match role {
+            "chrome" if *deep => Some(shade(900, 0xff)),
+            "chrome-container" if *deep => Some(shade(800, 0xff)),
+            "on-chrome" if *deep => Some(WHITE.to_owned()),
+            "on-chrome-container" if *deep => Some(shade(50, 0xff)),
+            "chrome-hover" if *deep => Some("0xffffff1f".to_owned()),
+            _ if is_choice && (*deep || colored(at(ground))) => Some(match role == ground {
+                true => chosen.clone(),
+                false => ink.clone(),
+            }),
+            // On a ground without a color, the palette's own ink is the main color, or a relative of it.
+            _ if is_choice && role != ground && colored(now) && follows.is_none() => {
+                Some(shade(if dark { 200 } else { 600 }, 0xff))
+            }
+            "on-primary-container" if follows.is_none() => {
+                Some(shade(if dark { 100 } else { 700 }, 0xff))
+            }
+            _ => follows,
+        };
+        if let Some(worn) = worn {
+            write!(out, " {}: {worn},", role.replace('-', "_")).unwrap();
+        }
+    }
+    out.push_str(" ..*colors }");
+    out
 }
 
 /// The icons of `icons/`, built into the client. `scripts/desktop-icons.mjs` copies them from Material Symbols.

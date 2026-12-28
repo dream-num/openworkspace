@@ -17,7 +17,10 @@ identity.connection.get
 identity.delegation.list
 identity.delegation.revoke
 identity.desktop.report
+identity.onboarding.defer
+identity.onboarding.finish
 identity.onboarding.get
+identity.onboarding.step.complete
 identity.passkey.remove
 identity.passkey.rename
 identity.password.remove

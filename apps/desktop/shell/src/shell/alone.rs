@@ -51,7 +51,7 @@ impl Shell {
         match at {
             At::App(app) => Some(*app),
             At::Alone(place) => self.with.or_else(|| self.owner(place)),
-            At::All | At::Settings => None,
+            At::All | At::Settings | At::Guide(_) => None,
         }
     }
     /// The app a place that stands alone belongs to.
@@ -205,7 +205,7 @@ impl Shell {
                 })
                 .inspect(|_| Self::rest(place, window, cx))
             }
-            At::All | At::Settings => None,
+            At::All | At::Settings | At::Guide(_) => None,
         };
         if let Some(left) = left {
             Workspace::leave(left, cx);

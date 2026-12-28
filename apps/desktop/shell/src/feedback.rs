@@ -1,10 +1,12 @@
 //! What the person tells the workspace's administrators about the product: a fault, a wish, what is hard to use. It
-//! names nobody unless they say so. The page's is `FeedbackDialog.tsx` of `platform/client-core`; its picture of the
-//! page is left out here, since the client cannot take one of its own window.
+//! names nobody unless they say so, and what goes along is listed before it does. The page's is `FeedbackDialog.tsx` of
+//! `platform/client-core`.
+
+mod shot;
 
 use gpui::{
-    AnyElement, App, Context, Div, Entity, Render, Role, SharedString, Subscription, Window, div,
-    prelude::*, px,
+    AnyElement, App, ClipboardItem, Context, Div, Entity, Render, Role, SharedString, Subscription,
+    Window, div, prelude::*, px,
 };
 use gpui_component::{
     WindowExt,
@@ -22,6 +24,7 @@ use ows_ui::{
     parts::{Pressed, Waits, area, bare, button, column, framed, input, large, quiet, row, symbol},
     pick::choice_field,
 };
+use shot::{Shot, Told};
 
 const CATEGORIES: [&str; 4] = ["bug", "suggestion", "usability", "other"];
 /// The longest summary and the longest text, as the server has them.
@@ -42,6 +45,10 @@ struct Feedback {
     sending: bool,
     failed: Option<SharedString>,
     sent: Option<Sent>,
+    shot: Option<Shot>,
+    /// Whether a picture is made into the one that goes along.
+    reading: bool,
+    trouble: Told,
     _heard: Subscription,
 }
 
@@ -58,22 +65,27 @@ pub fn ask(window: &mut Window, cx: &mut App) {
             .auto_grow(4, 10)
             .placeholder(cx.text("shell.feedback.detailsPlaceholder"))
     });
-    let first = summary.clone();
-    let view = cx.new(|cx: &mut Context<Feedback>| Feedback {
-        category: CATEGORIES[0],
-        _heard: cx.subscribe(&summary, |_, _, event: &InputEvent, cx| {
-            if matches!(event, InputEvent::Change) {
-                cx.notify();
-            }
-        }),
-        summary,
-        details,
-        path,
-        named: false,
-        open: false,
-        sending: false,
-        failed: None,
-        sent: None,
+    let view = cx.new(|cx: &mut Context<Feedback>| {
+        cx.on_release(Feedback::remove).detach();
+        Feedback {
+            category: CATEGORIES[0],
+            _heard: cx.subscribe(&summary, |_, _, event: &InputEvent, cx| {
+                if matches!(event, InputEvent::Change) {
+                    cx.notify();
+                }
+            }),
+            summary,
+            details,
+            path,
+            named: false,
+            open: false,
+            sending: false,
+            failed: None,
+            sent: None,
+            shot: None,
+            reading: false,
+            trouble: None,
+        }
     });
     let changed = view.clone();
     let details = view.read(cx).details.clone();
@@ -81,7 +93,13 @@ pub fn ask(window: &mut Window, cx: &mut App) {
         changed.update(cx, |_, cx| cx.notify())
     })
     .detach();
+    open(view, window, cx);
+}
+
+/// Shows it, also again with everything that was written.
+fn open(view: Entity<Feedback>, window: &mut Window, cx: &mut App) {
     let title = cx.text("shell.feedback");
+    let first = view.read(cx).summary.clone();
     window.open_dialog(cx, move |dialog, _, _| {
         framed(dialog, title.clone(), 760.).child(view.clone())
     });
@@ -113,7 +131,7 @@ impl Feedback {
     }
     fn send(&mut self, window: &Window, cx: &mut Context<Self>) {
         let (summary, details) = self.words(cx);
-        if self.sending || summary.is_empty() || details.is_empty() {
+        if self.sending || self.reading || summary.is_empty() || details.is_empty() {
             return;
         }
         let (viewport, locale, theme) = Self::display(window, cx);
@@ -129,7 +147,8 @@ impl Feedback {
                 locale: Some(locale.into()),
                 theme: Some(theme.into()),
             }),
-            ..Default::default()
+            screenshot_edited: self.shot.as_ref().map(|shot| shot.edited),
+            screenshot_data_url: self.shot.as_ref().map(Shot::address),
         };
         cx.call_in::<FeedbackSubmit>(window, input, |this, answer, _, cx| {
             this.sending = false;
@@ -158,7 +177,7 @@ impl Feedback {
         let lines = [
             ("labels", format!("feedback, {}", self.category).into()),
             ("route", self.path.clone().into()),
-            ("screenshot", cx.text("shell.feedback.screenshotOff")),
+            ("screenshot", cx.text(self.picture_goes())),
             (
                 "display",
                 format!("{viewport} \u{b7} {locale} \u{b7} {theme}").into(),
@@ -218,6 +237,13 @@ impl Feedback {
 
     fn form(&self, window: &Window, cx: &mut Context<Self>) -> Vec<AnyElement> {
         let this = cx.entity().downgrade();
+        let pastes = |cx: &Context<Self>| {
+            let this = cx.weak_entity();
+            move |item: &ClipboardItem, _: &mut Window, cx: &mut App| {
+                let pasted = this.update(cx, |this, cx| this.paste(item, cx));
+                pasted.unwrap_or(false)
+            }
+        };
         let offers = CATEGORIES.map(|id| (id, cx.text(&format!("shell.feedback.category.{id}"))));
         let category = choice_field(
             "category",
@@ -236,14 +262,22 @@ impl Feedback {
         let category = Self::field("shell.feedback.category", category, cx).w(px(180.));
         let summary = div()
             .relative()
-            .child(input(&self.summary, cx).disabled(self.sending))
+            .child(
+                input(&self.summary, cx)
+                    .disabled(self.sending)
+                    .on_paste(pastes(cx)),
+            )
             .named("summary");
         let summary = Self::field("shell.feedback.summary", summary, cx)
             .flex_1()
             .min_w_0();
         let details = div()
             .relative()
-            .child(area(&self.details, cx).disabled(self.sending))
+            .child(
+                area(&self.details, cx)
+                    .disabled(self.sending)
+                    .on_paste(pastes(cx)),
+            )
             .named("details");
         let this = cx.entity().downgrade();
         let named = tick(
@@ -259,7 +293,7 @@ impl Feedback {
             },
         );
         let (first, second) = self.words(cx);
-        let waits = self.sending || first.is_empty() || second.is_empty();
+        let waits = self.sending || self.reading || first.is_empty() || second.is_empty();
         let failed = self.failed.clone();
         let failed = failed.map(|text| ows_ui::fields::problem(text, cx).into_any_element());
         let label = if self.sending {
@@ -294,6 +328,7 @@ impl Feedback {
                 .child(summary)
                 .into_any_element(),
             Self::field("shell.feedback.details", details, cx).into_any_element(),
+            self.draw_shot(cx).into_any_element(),
             named.into_any_element(),
             self.goes_along(window, cx).into_any_element(),
         ];

@@ -7,7 +7,8 @@ use gpui::{
 };
 use ows_ui::{
     Named, Paints, Words, Workspace,
-    palette::PALETTES,
+    look::worn,
+    palette::{PALETTES, Palette},
     parts::{Pressed, column, row, symbol},
     pieces,
 };
@@ -30,8 +31,7 @@ impl Look {
             ("shell.look.light", Some(false)),
             ("shell.look.dark", Some(true)),
         ];
-        let now = PALETTES.iter().find(|palette| palette.id == kept.palette);
-        let now = now.unwrap_or(&PALETTES[0]);
+        let now = worn(Palette::named(&kept.palette), cx);
         let modes = modes.map(|(label, dark)| {
             let window = match dark {
                 Some(dark) => row().child(miniature(now.colors(dark), true, true)),
@@ -47,7 +47,8 @@ impl Look {
         let dark = cx.global::<ows_ui::Look>().dark;
         let palettes = palettes(cx).into_iter().zip(&PALETTES);
         let palettes = palettes.map(|((id, name), palette)| {
-            let window = row().child(miniature(palette.colors(dark), true, true));
+            let colors = worn(palette, cx).colors(dark);
+            let window = row().child(miniature(colors, true, true));
             sample(id, name, window, kept.palette == id, cx)
                 .named(format!("palette {id}"))
                 .on_click(cx.listener(move |this, _, _, cx| {

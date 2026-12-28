@@ -14,7 +14,9 @@ use gpui_component::{
     popover::{Popover, PopoverState},
 };
 use ows_ui::{
-    Named, Paints, Route, When, Words, Workspace, open,
+    Named, Paints, Route, When, Words, Workspace,
+    brand::{self, Which},
+    open,
     parts::{
         Pressed, Worded, base_button, column, quiet as small, row, shade, small_button, symbol,
     },
@@ -123,7 +125,7 @@ pub fn account_button(
 fn menu(
     own: &Entity<Settings>,
     administers: bool,
-    window: &Window,
+    window: &mut Window,
     cx: &mut Context<PopoverState>,
 ) -> impl IntoElement + use<> {
     let line = |id: &'static str, content: gpui::Div, cx: &App| {
@@ -141,7 +143,7 @@ fn menu(
     };
     let own = own.clone();
     let (keys, standing) = (own.read(cx).menu.clone(), own.read(cx).standing.clone());
-    let person = who(&standing, cx);
+    let person = who(&standing, window, cx);
     let quiets = Workspace::of(cx).has("notifications").then(|| {
         let shown = disturb(cx);
         line("quiet", shown, cx).on_click(cx.listener(|menu, _, window, cx| {
@@ -149,7 +151,7 @@ fn menu(
             quiet::ask(window, cx);
         }))
     });
-    // What the person has not done yet of what everyone is asked at first. It is done on its own page.
+    // What the person has not done yet of what everyone is asked at first.
     let first = (standing.steps > 0).then(|| {
         let paint = cx.paint();
         let left = [("count", standing.steps.into())];
@@ -167,13 +169,13 @@ fn menu(
             .child(standing.steps.to_string());
         let shown = plain("checklist", "shell.account.firstTime", cx)
             .child(count)
-            .child(away(cx));
+            .child(onward(cx));
         line("first-time", shown, cx)
             .tip(left)
             .named("account-first-time")
             .on_click(cx.listener(|menu, _, window, cx| {
                 menu.dismiss(window, cx);
-                open_in_browser(&Route::of(["onboarding"]), cx);
+                open(Route::of(["onboarding"]), window, cx);
             }))
     });
     let settings = plain("settings", "shell.settings", cx).child(onward(cx));
@@ -204,22 +206,22 @@ fn menu(
                 open_in_browser(&Route::of(["admin"]), cx);
             }))
     });
-    let help = line("help", plain("help", "shell.help", cx).child(away(cx)), cx)
-        .named("account-help")
-        .on_click(cx.listener(|menu, _, window, cx| {
-            menu.dismiss(window, cx);
-            open_in_browser(&Route::of(["help"]), cx);
-        }));
-    let guide = plain("explore", "shell.help.guide", cx).child(away(cx));
+    let help = line(
+        "help",
+        plain("help", "shell.help", cx).child(onward(cx)),
+        cx,
+    )
+    .named("account-help")
+    .on_click(cx.listener(|menu, _, window, cx| {
+        menu.dismiss(window, cx);
+        open(Route::of(["help"]), window, cx);
+    }));
+    let guide = plain("explore", "shell.help.guide", cx).child(onward(cx));
     let guide = line("guide", guide, cx)
         .named("account-guide")
         .on_click(cx.listener(|menu, _, window, cx| {
             menu.dismiss(window, cx);
-            let guides = Route {
-                query: vec![("tab".into(), "guides".into())],
-                ..Route::of(["help"])
-            };
-            open_in_browser(&guides, cx);
+            open(Route::of(["help"]).with("tab", "guides"), window, cx);
         }));
     let feedback = plain("add_comment", "shell.feedback", cx);
     let feedback = line("feedback", feedback, cx)
@@ -235,7 +237,7 @@ fn menu(
             menu.dismiss(window, cx);
             leaving.update(cx, |own, cx| own.sign_out(window, cx));
         }));
-    let organizations = organizations(&own, cx);
+    let organizations = organizations(&own, window, cx);
     let invitations = own.read(cx).elsewhere.invitations.clone();
     let invitations = invitations.into_iter();
     let invitations: Vec<_> = invitations.map(|one| invitation(one, &own, cx)).collect();
@@ -273,11 +275,16 @@ fn menu(
 }
 
 /// The organizations of the person, where there is more than the one that is open.
-fn organizations(own: &Entity<Settings>, cx: &mut Context<PopoverState>) -> Option<gpui::Div> {
+fn organizations(
+    own: &Entity<Settings>,
+    window: &mut Window,
+    cx: &mut Context<PopoverState>,
+) -> Option<gpui::Div> {
     let others = own.read(cx).others(cx);
     let here = Workspace::of(cx).me.workspace.clone();
     let here = here.filter(|_| !others.is_empty())?;
     let paint = cx.paint();
+    let mark = brand::mark(Which::Mark, 20., window, cx);
     let line = |icon: &str, ink, name: String| {
         row()
             .min_h(px(36.))
@@ -324,7 +331,11 @@ fn organizations(own: &Entity<Settings>, cx: &mut Context<PopoverState>) -> Opti
     Some(
         group
             .child(title)
-            .child(line("check", paint.primary, here.name).font_weight(ows_ui::MEDIUM))
+            .child(
+                line("check", paint.primary, here.name)
+                    .font_weight(ows_ui::MEDIUM)
+                    .children(mark),
+            )
             .children(others),
     )
 }
@@ -452,8 +463,14 @@ fn role_of(role: &str) -> Option<&'static str> {
 }
 
 /// Who is signed in, and where, on a card of the palette's color. It leads to the account.
-fn who(standing: &Standing, cx: &mut Context<PopoverState>) -> impl IntoElement + use<> {
+fn who(
+    standing: &Standing,
+    window: &mut Window,
+    cx: &mut Context<PopoverState>,
+) -> impl IntoElement + use<> {
     let me = Workspace::of(cx).me.clone();
+    let mark = brand::mark(Which::Mark, 16., window, cx);
+    let name = brand::name(cx);
     let paint = cx.paint();
     let place = me.workspace.map(|here| {
         let role = role_of(&here.role).map(|role| {
@@ -471,12 +488,15 @@ fn who(standing: &Standing, cx: &mut Context<PopoverState>) -> impl IntoElement 
         });
         row()
             .gap(px(5.))
-            .child(symbol("corporate_fare").size(px(14.)))
+            .child(match mark {
+                Some(mark) => mark,
+                None => symbol("corporate_fare").size(px(14.)).into_any_element(),
+            })
             .child(
                 div()
                     .min_w_0()
                     .truncate()
-                    .child(ows_ui::cut::cut(here.name)),
+                    .child(ows_ui::cut::cut(name.unwrap_or(here.name.into()))),
             )
             .children(role.map(|role| div().pl(px(3.)).child(role)))
     });

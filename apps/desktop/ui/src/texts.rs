@@ -7,8 +7,10 @@
 use gpui::SharedString;
 use std::{
     collections::{BTreeSet, HashMap},
-    sync::{LazyLock, RwLock},
+    sync::{LazyLock, Mutex, RwLock},
 };
+
+use crate::wording::{self, Entries};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Language {
@@ -79,12 +81,34 @@ fn parse(file: &str) -> Texts {
     serde_json::from_str(file).expect("texts are JSON")
 }
 
-/// Adds a crate's texts. An id belongs to one crate: it begins with the app's name.
+/// Adds a crate's texts. An id belongs to one crate: it begins with the app's name. They are all added before a
+/// workspace opens, so that an organization's words reach every one.
 pub fn add(english: &'static str, chinese: &'static str) {
     let mut all = TEXTS.write().unwrap();
     for (language, file) in [(Language::English, english), (Language::Chinese, chinese)] {
         all.entry(language).or_default().extend(parse(file));
     }
+}
+
+/// The client's own texts that an organization's stand in the place of.
+static UNDER: Mutex<Option<(Language, Texts)>> = Mutex::new(None);
+
+/// Puts an organization's words in the place of the client's in one language, or takes them away again.
+pub(crate) fn lay(own: Option<(Language, Entries)>) {
+    let (mut under, mut all) = (UNDER.lock().unwrap(), TEXTS.write().unwrap());
+    if let Some((language, texts)) = under.take() {
+        all.entry(language).or_default().extend(texts);
+    }
+    let Some((language, entries)) = own else {
+        return;
+    };
+    let own = wording::matched(all[&Language::English].iter(), &entries);
+    let texts = all.entry(language).or_default();
+    let packed = own.into_iter().filter_map(|(id, text)| {
+        let before = texts.insert(id.clone(), text)?;
+        Some((id, before))
+    });
+    *under = Some((language, packed.collect()));
 }
 
 /// What a text is given.
@@ -346,7 +370,7 @@ fn cases_of(mut text: &str) -> Vec<(&str, &str)> {
 }
 
 /// The names a message is given values by.
-fn arguments(message: &str) -> BTreeSet<String> {
+pub(crate) fn arguments(message: &str) -> BTreeSet<String> {
     let mut names = BTreeSet::new();
     let mut rest = message;
     while let Some(at) = rest.find('{') {
@@ -457,12 +481,45 @@ mod tests {
                 include_str!("start/gallery.rs"),
                 include_str!("start/published.rs"),
                 include_str!("start/recent.rs"),
+                include_str!("stopped.rs"),
                 include_str!("when.rs"),
                 include_str!("voice/player.rs"),
                 include_str!("voice/recorder.rs"),
             ],
             &["ui."],
         );
+    }
+
+    #[test]
+    fn an_organizations_words_stand_over_the_clients_and_go_again() {
+        add(
+            r#"{"laid.trash": "Trash", "laid.from": "From {who}"}"#,
+            r#"{"laid.trash": "T", "laid.from": "F {who}"}"#,
+        );
+        let entry = |source: &str, text: &str| wording::Entry {
+            source: source.into(),
+            text: text.into(),
+        };
+        let entries: Entries = [
+            ("laid.one".to_owned(), entry("Trash", "Bin")),
+            ("laid.two".to_owned(), entry("From {who}", "By {who}")),
+        ]
+        .into();
+        let said = |language: Language| {
+            let from = language.text_with("laid.from", &[("who", "Ada".into())]);
+            [language.text("laid.trash"), from].map(|text| text.to_string())
+        };
+        lay(Some((Language::Chinese, entries.clone())));
+        assert_eq!(said(Language::Chinese), ["Bin", "By Ada"]);
+        assert_eq!(said(Language::English), ["Trash", "From Ada"]);
+        // Those of another language take their place, though the English that they are known by is laid over too.
+        lay(Some((Language::English, entries.clone())));
+        assert_eq!(said(Language::Chinese), ["T", "F Ada"]);
+        assert_eq!(said(Language::English), ["Bin", "By Ada"]);
+        lay(Some((Language::English, entries)));
+        assert_eq!(said(Language::English), ["Bin", "By Ada"]);
+        lay(None);
+        assert_eq!(said(Language::English), ["Trash", "From Ada"]);
     }
 
     #[test]

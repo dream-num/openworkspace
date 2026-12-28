@@ -114,6 +114,8 @@ pub struct Profile {
     /// The portraits that are shown, while the person chooses one.
     choosing: Option<Portraits>,
     busy: bool,
+    /// Whether it is a step of something else, whose button saves it.
+    within: bool,
     _heard: Vec<Subscription>,
 }
 
@@ -144,10 +146,22 @@ impl Profile {
             bio,
             choosing: None,
             busy: false,
+            within: false,
             _heard: heard.into(),
         };
         this.read(window, cx);
         this
+    }
+
+    /// The same as a step of something else.
+    pub fn within(window: &mut Window, cx: &mut Context<Self>) -> Self {
+        Self {
+            within: true,
+            ..Self::new(window, cx)
+        }
+    }
+    pub fn is_busy(&self) -> bool {
+        self.busy
     }
 
     /// Asks again, where nothing is being written.
@@ -177,8 +191,29 @@ impl Profile {
     }
 
     fn save(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let Some(edits) = self.edits(cx).filter(|_| !self.busy) else {
+        // Enter in a field of a step leaves the saving to its button.
+        if self.edits(cx).is_some() && !self.within {
+            self.keep(window, cx, |_, _| {});
+        }
+    }
+    /// Saves what is new and then goes on, also where nothing is. A name that is empty keeps the person here.
+    pub fn keep(
+        &mut self,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+        then: impl FnOnce(&mut Window, &mut gpui::App) + 'static,
+    ) {
+        if self.busy || matches!(self.who, Loaded::Waiting) {
             return;
+        }
+        let may_name = self.who.ready().is_some_and(|who| who.can_edit_name);
+        if may_name && self.name.read(cx).value().trim().is_empty() {
+            let text = cx.text("shell.profile.enterName");
+            return Said::new(Kind::Problem, text).say(window, cx);
+        }
+        let Some(edits) = self.edits(cx) else {
+            // Whoever waits is in the middle of a change of their own.
+            return window.defer(cx, then);
         };
         self.busy = true;
         cx.call_in::<AccountProfileUpdate>(window, edits, |this, answer, window, cx| {
@@ -190,6 +225,7 @@ impl Profile {
                     }
                     this.fill(window, cx);
                     this.changed(window, cx);
+                    window.defer(cx, then);
                 }
                 Err(error) => toast_problem(&error, window, cx),
             }
@@ -407,7 +443,9 @@ impl Profile {
             .children(gallery.map(|which| self.gallery(who, which, cx)))
             .child(div().relative().child(named).named("display-name"))
             .child(div().relative().child(about).named("signature"))
-            .child(row().justify_end().child(save))
+            .when(!self.within, |form| {
+                form.child(row().justify_end().child(save))
+            })
     }
 }
 
@@ -424,7 +462,8 @@ impl Render for Profile {
                 self.form(&who, cx).into_any_element()
             }
         };
-        pieces::group(Some(cx.text("shell.profile.edit")), vec![content], cx)
+        let title = (!self.within).then(|| cx.text("shell.profile.edit"));
+        pieces::group(title, vec![content], cx)
     }
 }
 

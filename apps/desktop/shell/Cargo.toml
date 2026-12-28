@@ -10,6 +10,7 @@ publish.workspace = true
 testing = ["ows-ui/testing", "ows-client/testing", "ows-computer/testing"]
 
 [dependencies]
+base64.workspace = true
 futures-channel.workspace = true
 futures-util.workspace = true
 gpui.workspace = true
@@ -26,6 +27,9 @@ url.workspace = true
 # The handle of the window, which carries the number on the taskbar.
 [target.'cfg(windows)'.dependencies]
 raw-window-handle = "0.6"
+
+[build-dependencies]
+serde_json.workspace = true
 
 [dev-dependencies]
 ows-shell = { path = ".", features = ["testing"] }

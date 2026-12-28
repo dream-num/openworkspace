@@ -35,7 +35,7 @@ use ows_ui::{
     people::person,
     pieces,
 };
-use profile::Profile;
+pub use profile::Profile;
 use region::Region;
 use std::{collections::HashMap, rc::Rc};
 use told::Told;
@@ -90,8 +90,8 @@ impl Settings {
                 News::Reread => true,
                 _ => false,
             };
-            if changed("localization.preferences.") {
-                this.region.update(cx, |region, cx| region.read(window, cx));
+            if changed("localization.") {
+                this.read_words(window, cx);
             }
             if changed("identity.account.") {
                 this.profile
@@ -116,6 +116,11 @@ impl Settings {
             computer: cx.new(Computer::new),
             _subscriptions: vec![heard],
         }
+    }
+
+    /// Asks for the person's language and what the organization says in it.
+    pub fn read_words(&mut self, window: &Window, cx: &mut Context<Self>) {
+        self.region.update(cx, |region, cx| region.read(window, cx));
     }
 
     /// What the menu says of the person, asked when it opens.
@@ -323,16 +328,21 @@ fn details(card: &PeopleItem) -> Option<SharedString> {
     (!parts.is_empty()).then(|| parts.join(" \u{b7} ").into())
 }
 
+/// The steps of what everyone is asked at first that are for this person, in their order.
+pub fn steps_shown(is_guest: bool, models: bool) -> &'static [&'static str] {
+    match (is_guest, models) {
+        (true, _) => &["profile"],
+        (_, false) => &["profile", "skills"],
+        _ => &["profile", "agent", "skills"],
+    }
+}
+
 /// How many of the steps are left that the page shows this person: `onboardingFor` of `platform/client-core`.
 fn steps_left(progress: &OnboardingGetOutput, is_guest: bool, models: bool) -> usize {
     if progress.state == "completed" {
         return 0;
     }
-    let shown: &[&str] = match (is_guest, models) {
-        (true, _) => &["profile"],
-        (_, false) => &["profile", "skills"],
-        _ => &["profile", "agent", "skills"],
-    };
+    let shown = steps_shown(is_guest, models);
     let left = progress.remaining_steps.iter();
     left.filter(|step| shown.contains(&step.as_str())).count()
 }

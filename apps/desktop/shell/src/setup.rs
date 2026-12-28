@@ -10,10 +10,14 @@ use gpui::{
     prelude::*, px,
 };
 use gpui_component::{Sizable, button::ButtonVariants};
+use ows_api::identity::{
+    OnboardingGet, OnboardingGetInput, OnboardingStepComplete, OnboardingStepCompleteInput,
+};
 use ows_client::Store;
 use ows_computer::{command_line, notify::Allowed, start_up};
 use ows_ui::{
-    Named, Paints, Route, Words,
+    Calls, Named, Paints, Route, Words,
+    brand::{self, Which},
     parts::{Worded, button, column, icon_button, lifted, row, small_button, switch, symbol},
     pieces,
     setup::{Place, SetupPart, Stands},
@@ -33,7 +37,11 @@ pub struct Setup {
     command: Option<bool>,
     /// What an app has the person set up on the page itself.
     within: Option<(SetupPart, AnyView)>,
+    /// Whether they met their agent before, in what everyone is asked at first (`first.rs`).
+    met: bool,
 }
+/// The line of the person's own agent, and the step of those that is the same.
+const AGENT: &str = "agent";
 impl EventEmitter<Offered> for Setup {}
 
 impl Setup {
@@ -57,12 +65,18 @@ impl Setup {
             if let Some(system) = System::of(cx) {
                 cx.observe(&system, |_, _, cx| cx.notify()).detach();
             }
+            cx.call::<OnboardingGet>(OnboardingGetInput {}, |this: &mut Self, answer, cx| {
+                let done = answer.map(|answer| answer.completed_steps);
+                this.met = done.is_ok_and(|done| done.iter().any(|step| step == AGENT));
+                cx.notify();
+            });
             Self {
                 store,
                 starts: true,
                 notifies: true,
                 command: None,
                 within: None,
+                met: false,
             }
         }))
     }
@@ -98,6 +112,11 @@ impl Setup {
     }
 
     fn set_up(&mut self, part: &SetupPart, window: &mut Window, cx: &mut Context<Self>) {
+        // Whoever sets it up here is not asked for it again.
+        if part.id == AGENT {
+            let step = AGENT.into();
+            cx.call::<OnboardingStepComplete>(OnboardingStepCompleteInput { step }, |_, _, _| {});
+        }
         match &part.place {
             Place::Here(view) => self.within = Some((part.clone(), view(window, cx))),
             Place::App(route) => self.end(true, Some(route()), window, cx),
@@ -253,7 +272,7 @@ impl Setup {
 }
 
 impl Render for Setup {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let paint = cx.paint();
         let page = row()
             .size_full()
@@ -265,10 +284,14 @@ impl Render for Setup {
         if let Some((part, view)) = &self.within {
             return page.child(self.draw_within(part, view, cx));
         }
+        let mark = brand::mark(Which::Entry, 40., window, cx);
         let parts = SetupPart::all(cx);
         let parts: Vec<_> = parts
             .into_iter()
-            .map(|(part, stands)| self.draw_part(part, stands, cx))
+            .map(|(part, stands)| match self.met && part.id == AGENT {
+                true => self.draw_part(part, Stands::Done, cx),
+                false => self.draw_part(part, stands, cx),
+            })
             .collect();
         page.child(
             column()
@@ -280,6 +303,7 @@ impl Render for Setup {
                 .border_color(paint.card_outline)
                 .bg(paint.surface)
                 .shadow(lifted())
+                .children(mark.map(|mark| row().child(mark)))
                 .child(pieces::page_title(
                     cx.text("shell.setup"),
                     Some(cx.text("shell.setup.lead")),

@@ -8,6 +8,8 @@ mod account;
 pub mod announce;
 mod computer;
 mod feedback;
+mod first;
+mod help;
 mod notices;
 pub mod report;
 mod search;
@@ -18,7 +20,6 @@ mod shell;
 pub mod testing;
 pub mod updates;
 
-pub use computer::keeps_running;
 pub use settings::arrived;
 pub use setup::{Offered, Setup};
 pub use shell::{Appearance, Begin, Ended, Shell};
@@ -37,9 +38,10 @@ pub fn init() {
         id: settings::told::NAME,
         page: |_, cx| Box::new(cx.new(settings::told::Told::new)),
     });
+    // The page's own words, and those only this client says.
     ows_ui::texts::add(
-        include_str!("../texts/en.json"),
-        include_str!("../texts/zh-CN.json"),
+        include_str!(concat!(env!("OUT_DIR"), "/en.json")),
+        include_str!(concat!(env!("OUT_DIR"), "/zh-CN.json")),
     );
 }
 
@@ -48,13 +50,17 @@ mod tests {
     #[test]
     fn the_shells_texts() {
         ows_ui::texts::check(
-            include_str!("../texts/en.json"),
-            include_str!("../texts/zh-CN.json"),
+            include_str!(concat!(env!("OUT_DIR"), "/en.json")),
+            include_str!(concat!(env!("OUT_DIR"), "/zh-CN.json")),
             &[
                 include_str!("account.rs"),
                 include_str!("announce.rs"),
                 include_str!("computer.rs"),
                 include_str!("feedback.rs"),
+                include_str!("feedback/shot.rs"),
+                include_str!("first.rs"),
+                include_str!("help.rs"),
+                include_str!("help/quick.rs"),
                 include_str!("notices.rs"),
                 include_str!("report.rs"),
                 include_str!("search.rs"),
@@ -78,6 +84,8 @@ mod tests {
                 include_str!("settings/region.rs"),
                 include_str!("settings/told.rs"),
                 include_str!("shell.rs"),
+                include_str!("shell/guides.rs"),
+                include_str!("shell/links.rs"),
                 include_str!("shell/rail.rs"),
                 include_str!("updates.rs"),
             ],

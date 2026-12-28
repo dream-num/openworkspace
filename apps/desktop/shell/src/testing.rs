@@ -2,11 +2,13 @@
 
 mod desk;
 mod line;
+mod says;
 mod screens;
 pub mod system;
 pub use crate::search::compose;
 pub use desk::desk;
 pub use line::Line;
+pub use says::Says;
 pub use screens::screens;
 
 use crate::{Appearance, Begin, Shell};

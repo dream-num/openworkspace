@@ -1,6 +1,10 @@
 admin.event.list
 admin.feedback.submit
+admin.import.cancel
+admin.import.get
+admin.import.list
 admin.import.preview
+admin.import.start
 admin.me
 admin.role.assignment.list
 admin.setting.change

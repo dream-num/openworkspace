@@ -1,5 +1,10 @@
 //! The shell, looked at: `OWS_TOUR=… OWS_TOUR_COOKIE=… cargo test -p ows-shell --test tour -- --ignored`.
 
+#[path = "tour/feedback.rs"]
+mod feedback;
+#[path = "tour/organization.rs"]
+mod organization;
+
 use gpui::{App, AppContext, Context, IntoElement, ParentElement, Render, Styled, Window, div, px};
 use ows_client::gate;
 use ows_shell::{

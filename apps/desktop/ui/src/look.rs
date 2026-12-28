@@ -1,6 +1,6 @@
 //! The packs' colors on the components' roles (decision 0139, item 6).
 
-use crate::palette::{Colors, PALETTES, Paint, Palette};
+use crate::palette::{Colors, PALETTES, Paint, Palette, Ramp};
 use gpui::{Anchor, App, Global, Hsla, WindowAppearance, px, rgba};
 use gpui_component::{Theme, ThemeMode};
 
@@ -22,6 +22,28 @@ impl Global for Look {}
 
 struct Painted(Paint);
 impl Global for Painted {}
+
+/// The color of the organization that is open, which every palette wears.
+struct Worn(Ramp);
+impl Global for Worn {}
+
+/// Draws the client in an organization's color, or in the palette's own again.
+pub fn wear(ramp: Option<Ramp>, cx: &mut App) {
+    if cx.try_global::<Worn>().map(|worn| worn.0) == ramp {
+        return;
+    }
+    match ramp {
+        Some(ramp) => cx.set_global(Worn(ramp)),
+        None => drop(cx.remove_global::<Worn>()),
+    }
+    if let Some(look) = cx.try_global::<Look>().copied() {
+        look.apply(cx);
+    }
+}
+/// A palette as it is drawn now, for whoever shows it.
+pub fn worn(palette: &Palette, cx: &App) -> &'static Palette {
+    palette.wearing(cx.try_global::<Worn>().map(|worn| &worn.0))
+}
 
 /// The colors in use, by role, wherever there is an `App`. Nothing else names a color.
 pub trait Paints {
@@ -111,11 +133,8 @@ pub fn hsla(color: u32) -> Hsla {
 impl Look {
     /// A palette by its id, or the first where there is none of that name.
     pub fn new(palette: &str, dark: bool) -> Self {
-        let palette = PALETTES.iter().find(|known| known.id == palette);
-        Self {
-            palette: palette.unwrap_or(&PALETTES[0]),
-            dark,
-        }
+        let palette = Palette::named(palette);
+        Self { palette, dark }
     }
 
     /// The first palette, light or dark as the system is.
@@ -148,7 +167,8 @@ impl Look {
         self.palette.colors(self.dark)
     }
 
-    pub fn apply(self, cx: &mut App) {
+    pub fn apply(mut self, cx: &mut App) {
+        self.palette = worn(self.palette, cx);
         Theme::change(
             if self.dark {
                 ThemeMode::Dark

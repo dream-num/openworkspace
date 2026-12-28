@@ -28,6 +28,7 @@ use ows_ui::{
     Entry, Look, Named, News, Paints, Route, When, Words, Workspace,
     apart::{self, alone_at, has_window},
     beside::{self, Asked, Beside, Leaves, Now, Visited},
+    brand::{self, Brand},
     edge::{Limits, Moved, Side, edge},
     frame::{inner, window_bar},
     look::over,
@@ -39,16 +40,22 @@ use ows_ui::{
     },
     pieces,
     quiet::Quiet,
+    stopped::{self, Stopped},
     texts::Language,
     voice::summon::{self, Summon},
     when::Clock,
+    wording,
     workspace::{Here, Me, Opened, open_in_browser, overs, speak},
 };
 use std::{cell::Cell, collections::HashMap, rc::Rc};
 
+mod again;
 mod alone;
+mod guides;
+mod links;
 mod rail;
 use alone::Alone;
+use guides::{Guide, Guides};
 
 actions!(shell, [Find, OpenSettings, Back, Forward, CloseBeside]);
 const CONTEXT: &str = "Shell";
@@ -79,6 +86,9 @@ pub struct Begin {
     models: Models,
     /// The app that the person, their groups or the organization chose to start on.
     start: Option<String>,
+    /// How the organization looks, and what it says in its own words.
+    brand: Option<serde_json::Value>,
+    wording: Option<wording::Pack>,
 }
 
 /// Whether the person was given any part of the administration. What it is, Admin asks itself, in the browser. Without
@@ -145,6 +155,8 @@ impl Begin {
                 (one.app, answer.map(one.read).unwrap_or_default())
             })
             .collect();
+        let preferences: PreferencesGetOutput =
+            read(kept("preferences", call(PreferencesGet::ID))?)?;
         let me = here.principal;
         let role = me.workspace.as_ref().map(|here| here.role.as_str());
         Ok(Self {
@@ -152,7 +164,11 @@ impl Begin {
             me,
             portraits: here.default_avatar_style.as_deref() != Some("initials"),
             modules: read(kept("modules", call(ModuleList::ID))?)?,
-            preferences: read(kept("preferences", call(PreferencesGet::ID))?)?,
+            // Without it the client says everything in its own words.
+            wording: wording::read(api, store, &preferences.context.catalog_revision)
+                .ok()
+                .flatten(),
+            preferences,
             offers,
             models: Models {
                 there: here.models_configured == Some(true),
@@ -160,6 +176,7 @@ impl Begin {
                     .enabled_suites
                     .is_some_and(|on| on.iter().any(|suite| suite == LEARNS)),
             },
+            brand: kept("brand", call(brand::READ)).ok(),
             start: kept("startpage", call("workspace.startpage.get"))
                 .ok()
                 .and_then(|answer| chosen_start(&answer)),
@@ -213,6 +230,8 @@ enum At {
     App(usize),
     /// A place that is no part of an app, such as a file.
     Alone(Route),
+    /// The help centre, or a person's first steps.
+    Guide(Guide),
     All,
     Settings,
 }
@@ -243,6 +262,8 @@ pub struct Shell {
     field: Rc<Cell<Bounds<Pixels>>>,
     notices: Entity<Notices>,
     settings: Entity<Settings>,
+    guides: Guides,
+    models: Models,
     updates: Entity<Updates>,
     notices_open: bool,
     /// The panels that stand beside an app, those of them that were opened, and how wide one is.
@@ -278,6 +299,7 @@ impl Shell {
     ) -> Self {
         let language = begin.language().unwrap_or_else(|| cx.language());
         speak(language, cx);
+        wording::wear(begin.wording, cx);
         let clock = clock(&begin.preferences, language);
         let modules = begin
             .modules
@@ -322,6 +344,7 @@ impl Shell {
             },
             cx,
         );
+        Brand::begin(begin.brand, cx);
         let workspace = Workspace::of(cx);
         let administers = workspace.me.administers() || begin.delegated;
         let entries: Rc<Vec<Entry>> = Rc::new(
@@ -341,6 +364,7 @@ impl Shell {
             .new(|cx| Settings::new(begin.preferences, entries.clone(), begin.models, window, cx));
         let updates = Updates::of(cx);
         let quiet = Quiet::of(cx);
+        let stopped = Stopped::begin(administers, cx);
         let _subscriptions = vec![
             cx.observe(&updates, |_, _, cx| cx.notify()),
             cx.subscribe(&hub, |_, _, news: &News, cx| match news {
@@ -351,6 +375,7 @@ impl Shell {
             cx.subscribe(&settings, |_, _, ended: &Ended, cx| cx.emit(ended.clone())),
             cx.observe(&notices, |_, _, cx| cx.notify()),
             cx.observe(&quiet, |_, _, cx| cx.notify()),
+            cx.observe_window_activation(window, again::on_return(stopped, settings.clone(), cx)),
             cx.observe_in(&Workspace::now(cx), window, |this, now, window, cx| {
                 let Now { at, beside, .. } = now.read(cx);
                 let mut besides = this.besides.iter();
@@ -410,6 +435,8 @@ impl Shell {
             field: Rc::default(),
             notices,
             settings,
+            guides: Guides::default(),
+            models: begin.models,
             updates,
             notices_open: false,
             besides: beside::all(cx),
@@ -471,6 +498,9 @@ impl Shell {
             }
             self.pressed = Some(apart::Pressed::now(route.clone()));
             return self.open(At::Alone(place), Some(route), window, cx);
+        }
+        if let Some(guide) = Guide::of(&route) {
+            return self.open(At::Guide(guide), Some(route), window, cx);
         }
         let first = route.part(0).unwrap_or_default().to_owned();
         if first == "settings" {
@@ -555,6 +585,10 @@ impl Shell {
                 place
             }
             At::Alone(place) => self.show_alone(place, route, window, cx),
+            At::Guide(guide) => {
+                self.show_guide(guide, route.as_ref(), window, cx);
+                Some(guide.place())
+            }
             At::Settings => {
                 self.settings.update(cx, |settings, cx| settings.alone(cx));
                 None
@@ -967,6 +1001,7 @@ impl Shell {
             })
         });
         let groups: Vec<_> = groups.flatten().collect();
+        let links = self.links(columns, cx);
         column()
             .size_full()
             .bg(paint.content)
@@ -977,10 +1012,13 @@ impl Shell {
             )
             .child(
                 div().flex_1().min_h_0().child(
-                    div()
-                        .size_full()
-                        .overflow_y_scrollbar()
-                        .child(column().p(px(16.)).gap(px(28.)).children(groups)),
+                    div().size_full().overflow_y_scrollbar().child(
+                        column()
+                            .p(px(16.))
+                            .gap(px(28.))
+                            .children(groups)
+                            .children(links),
+                    ),
                 ),
             )
     }
@@ -995,8 +1033,8 @@ const GROUPS: [(&str, &[&str]); 5] = [
     (
         "shell.all.content",
         &[
-            "drive", "doc", "smartdoc", "sheet", "slide", "base", "board", "pdf", "sync", "forms",
-            "sites", "company",
+            "drive", "doc", "smartdoc", "sheet", "slide", "base", "board", "pdf", "forms", "sites",
+            "company",
         ],
     ),
     (
@@ -1138,7 +1176,7 @@ const RIM: f32 = 4.;
 /// The least an app can be used in beside a panel.
 const APP: f32 = 560.;
 
-const FIND: &str = if cfg!(target_os = "macos") {
+pub(crate) const FIND: &str = if cfg!(target_os = "macos") {
     "\u{2318}K"
 } else {
     "Ctrl K"
@@ -1167,9 +1205,16 @@ impl Render for Shell {
                 let (place, free) = (place.clone(), room - taken - px(RIM));
                 self.draw_alone(&place, free, cx)
             }
+            At::Guide(guide) => (self.guides.view(*guide)).map(IntoElement::into_any_element),
             At::Settings => Some(self.settings.clone().into_any_element()),
             At::All => None,
         };
+        let filling = match &self.at {
+            At::App(entry) => self.pages.get(entry),
+            _ => None,
+        };
+        let filling = filling.filter(|page| page.fills(window, cx));
+        let filling = filling.map(|page| page.view());
         summon::hears(column(), cx)
             .key_context(CONTEXT)
             .on_action(cx.listener(|this, _: &Find, window, cx| this.find(window, cx)))
@@ -1187,20 +1232,25 @@ impl Render for Shell {
             // A place of its own, without a size: a click beside a field leaves the focus where it is.
             .child(div().absolute().track_focus(&self.focus))
             .child(second_press(cx.entity()))
-            .child(self.bar(whole, window, cx))
-            .child(
-                self.with_panel(room, cx)
-                    .child(self.rail(rail, inner(window).size.height, cx))
-                    .child(sheet(
-                        match page {
-                            Some(page) => page,
-                            None => self.all(room - taken, cx).into_any_element(),
-                        },
-                        cx,
-                    ))
-                    .children(self.panel(room, cx))
-                    .child(self.rail_edge(rail, whole, cx)),
-            )
+            .map(|shell| match filling {
+                Some(page) => shell.child(div().flex_1().min_h_0().child(page)),
+                None => shell
+                    .child(self.bar(whole, window, cx))
+                    .children(stopped::banner(cx))
+                    .child(
+                        self.with_panel(room, cx)
+                            .child(self.rail(rail, inner(window).size.height, cx))
+                            .child(sheet(
+                                match page {
+                                    Some(page) => page,
+                                    None => self.all(room - taken, cx).into_any_element(),
+                                },
+                                cx,
+                            ))
+                            .children(self.panel(room, cx))
+                            .child(self.rail_edge(rail, whole, cx)),
+                    ),
+            })
             .children(self.over.clone())
             .child(ows_ui::who::layer(window, cx))
     }

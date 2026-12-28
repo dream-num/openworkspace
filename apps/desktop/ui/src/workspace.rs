@@ -265,6 +265,9 @@ impl Workspace {
     /// Leaves the workspace: the live channel ends with it.
     pub fn end(cx: &mut App) {
         crate::apart::close_all(cx);
+        // The color and the wording were the organization's.
+        crate::look::wear(None, cx);
+        crate::wording::wear(None, cx);
         if cx.has_global::<Self>() {
             cx.remove_global::<Self>();
         }
