@@ -23,13 +23,12 @@ use ows_ui::{
 use crate::{
     axis::{State, state},
     bits::{face_of, small, whose},
-    dashboard::change,
     gantt::{Gantt, Unscheduled, show},
     goal::{Goal, Record, Room},
     history::History,
     link,
     month::Month,
-    plan::{milestone, summary, track},
+    plan::{Planning, milestone},
     rooms,
     sources::{self, Item, Kind},
     task,
@@ -53,6 +52,7 @@ pub struct Progressing {
     filter: &'static str,
     page: usize,
     planning: bool,
+    plan: Entity<Planning>,
     sources: Option<usize>,
     gantt: Entity<Gantt>,
     month: Entity<Month>,
@@ -90,6 +90,7 @@ impl Progressing {
             filter: "",
             page: 0,
             planning: false,
+            plan: cx.new(|cx| Planning::new(work, window, cx)),
             sources: None,
             gantt,
             _heard: heard,
@@ -498,20 +499,7 @@ impl Progressing {
                 cx.notify();
             }))
             .named("plan-overview");
-        let record = self.goal.read(cx).ready().filter(|_| self.planning);
-        let body = record.map(|record| {
-            let edit = (record.manages() && record.active()).then(|| {
-                let goal = self.goal.clone();
-                small_button("edit-plan")
-                    .worded(cx.text("projects.plan.change"))
-                    .on_click(move |_, window, cx| change(&goal, window, cx))
-            });
-            let track = track(&self.goal, &record, tasks, cx);
-            column()
-                .gap(px(12.))
-                .children(summary(&record, tasks, edit, cx))
-                .children(track)
-        });
+        let body = self.planning.then(|| self.plan.clone());
         column()
             .gap(px(8.))
             .child(row().gap(px(12.)).child(toggle).children(meter))

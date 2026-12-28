@@ -25,6 +25,7 @@ mod graph;
 mod groups;
 mod handoff;
 mod history;
+mod intake;
 mod link;
 mod links;
 mod list;
@@ -33,7 +34,6 @@ mod materials;
 mod month;
 mod one;
 mod overview;
-mod pick_task;
 mod plan;
 mod policies;
 mod prefs;
@@ -44,6 +44,7 @@ mod reminders;
 mod report;
 mod review;
 mod rooms;
+mod rules;
 mod share;
 mod sources;
 mod span;
@@ -414,6 +415,8 @@ mod tests {
                 include_str!("groups.rs"),
                 include_str!("handoff.rs"),
                 include_str!("history.rs"),
+                include_str!("intake.rs"),
+                include_str!("intake/proposal.rs"),
                 include_str!("link.rs"),
                 include_str!("links.rs"),
                 include_str!("list.rs"),
@@ -422,8 +425,9 @@ mod tests {
                 include_str!("month.rs"),
                 include_str!("one.rs"),
                 include_str!("overview.rs"),
-                include_str!("pick_task.rs"),
                 include_str!("plan.rs"),
+                include_str!("plan/links.rs"),
+                include_str!("plan/milestone.rs"),
                 include_str!("policies.rs"),
                 include_str!("prefs.rs"),
                 include_str!("progress.rs"),
@@ -433,6 +437,7 @@ mod tests {
                 include_str!("report.rs"),
                 include_str!("review.rs"),
                 include_str!("rooms.rs"),
+                include_str!("rules.rs"),
                 include_str!("share.rs"),
                 include_str!("sources.rs"),
                 include_str!("sources/offered.rs"),
