@@ -23,6 +23,7 @@ use ows_ui::{
 use serde_json::json;
 
 use crate::{
+    bits::plain_day,
     fold::{act, wrong},
     form::written,
     goal::Record,
@@ -420,8 +421,7 @@ impl Extras {
             .filter(|mark| !on(mark) && mark.title.to_lowercase().contains(&wanted))
             .map(|mark| {
                 let id = mark.id.clone();
-                let day = mark.date.parse::<Date>();
-                let day = day.map_or_else(|_| mark.date.clone(), |day| cx.clock().date_of(day));
+                let day = plain_day(&mark.date, cx);
                 let take = move |place: &mut Place| place.marks.push(id.clone());
                 self.draw_offer(
                     format!("mark {}", mark.title),

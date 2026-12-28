@@ -53,6 +53,25 @@ impl Timeline {
         }
     }
 
+    /// The card of a poll, or of what the reader's secretary asks, already says the words of its message. What was
+    /// written later and a translation stand nowhere else.
+    pub fn card_says(&self, post: &Post) -> bool {
+        let translated = matches!(
+            self.read_in.get(&post.id),
+            Some(Read::Translated {
+                original: false,
+                ..
+            })
+        );
+        let opens = post.poll.as_ref();
+        let opens = opens.is_some_and(|poll| poll.message_id == post.id);
+        let reviewed = post.sender.kind == "app"
+            && post.sender.personal_agent == Some(true)
+            && post.id.starts_with("secretary-");
+        (opens && post.edited.is_none() && !translated)
+            || (reviewed && (post.poll.is_some() || post.survey.is_some()))
+    }
+
     pub fn translate(&mut self, id: &str, window: &mut Window, cx: &mut Context<Self>) {
         let input = translation::MessageTranslateInput {
             conversation: self.room.id.clone(),

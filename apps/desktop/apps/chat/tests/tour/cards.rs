@@ -33,6 +33,11 @@ fn cards(look: &str, language: Language, mark: &str) {
     tour.wait("poll Lunch");
     // The word of a new poll comes before the answer to who asked it, so the dialog may still lie over it.
     tour.wait_gone("confirm");
+    tour.wait("said What do we eat?");
+    // The card has the question, so no bubble above it says the same.
+    let words = "Poll: Lunch 1. Soup 2. Noodles";
+    tour.wait(&format!("message {words}"));
+    tour.wait_gone(&format!("said {words}"));
     tour.click("vote Soup");
     let poll = tour.until("the vote on the server", |_| {
         let poll = sample.last()["poll"].clone();

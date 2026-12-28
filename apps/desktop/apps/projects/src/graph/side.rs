@@ -2,7 +2,7 @@
 
 use super::{Graph, SOME, Shown};
 use crate::{
-    bits::{assistant, on_day, small, tool, way, whose},
+    bits::{assistant, on_day, plain_day, small, tool, way, whose},
     goal::role_text,
     map::icon,
     relations::{Group, Path, overlap},
@@ -300,7 +300,10 @@ fn draw_proof(at: usize, row_of: &Path, cx: &App) -> AnyElement {
     let role = row_of.role.as_ref().map(|role| role_text(role, cx));
     let state = row_of.status.as_ref();
     let state = state.map(|state| cx.text(&format!("projects.approval.state.{state}")));
-    let note = row_of.note.clone();
+    let note = row_of.note.clone().map(|note| match row_of.category {
+        "milestone" => plain_day(&note, cx),
+        _ => note,
+    });
     let note = note.map(|note| div().line_clamp(6).text_ellipsis().child(note));
     let project = div()
         .min_w_0()

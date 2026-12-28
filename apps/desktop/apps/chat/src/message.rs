@@ -501,7 +501,10 @@ fn said(
     let ground = layout.style.fill(mine).ground(cx);
     let ground = ground.filter(|_| speaks && voice.is_none());
     let quote = quote(timeline, post, ground.is_some(), cx);
-    let words = !post.text.is_empty() && voice.is_none() && timeline.task_of(post).is_none();
+    let words = !post.text.is_empty()
+        && voice.is_none()
+        && timeline.task_of(post).is_none()
+        && !timeline.card_says(post);
     let words = words.then(|| {
         let blocks = crate::text::without_addresses(timeline.shown_blocks(post), &carded(post));
         let large = (stickers::is_one(&post.text) || is_one_emoji(&post.text))
@@ -523,6 +526,7 @@ fn said(
         .children(origin)
         .children(voice)
         .children(words.map(|(words, ..)| words));
+    let body = body.relative().named(format!("said {}", post.line(cx)));
     Some(body.into_any_element())
 }
 

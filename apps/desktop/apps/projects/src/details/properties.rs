@@ -12,14 +12,14 @@ use gpui_component::{
 };
 use jiff::civil::Date;
 use ows_ui::{
-    MEDIUM, Named, Paints, Route, When, Words, Workspace,
+    MEDIUM, Named, Paints, Route, Words, Workspace,
     cut::cut,
     parts::{Off, Worded, column, glyph, row, small_button, small_input, symbol},
     pick::{Day, date_field},
 };
 
 use crate::{
-    bits::short_time,
+    bits::{plain_day, short_time},
     fold::{fold, way, wrong},
     goal::me,
     sources::{Item, TASK},
@@ -263,8 +263,7 @@ impl Properties {
             ("due", Some(start)) => {
                 let planned = item.end.map(|_| short_time(start, cx).to_string());
                 let due = item.due_date.as_ref().map(|due| {
-                    let day = due.parse::<Date>();
-                    let day = day.map_or_else(|_| due.clone(), |day| cx.clock().date_of(day));
+                    let day = plain_day(due, cx);
                     cx.text_with("projects.plan.due", &[("date", day.into())])
                         .to_string()
                 });

@@ -25,6 +25,7 @@ use ows_ui::{
 };
 
 use crate::{
+    bits::plain_day,
     focus::{fold, small},
     work::tone::dot,
 };
@@ -241,6 +242,7 @@ impl Template {
                 .named("template-work")
         });
         let marks = plan.milestones.iter().map(|mark| {
+            let day = plain_day(&mark.date, cx);
             row()
                 .relative()
                 .justify_between()
@@ -248,7 +250,7 @@ impl Template {
                 .text_size(px(13.))
                 .line_height(px(20.))
                 .child(div().min_w_0().child(mark.title.clone()))
-                .child(div().flex_none().child(mark.date.clone()))
+                .child(div().flex_none().child(day))
                 .named(format!("template mark {} {}", mark.title, mark.date))
         });
         let marks = marks.collect::<Vec<_>>();

@@ -341,6 +341,11 @@ pub fn way(
         .on_click(move |_, window, cx| open(to.clone(), window, cx))
         .child(words)
 }
+/// A plain day such as `2027-01-04` as its reader writes dates. The year is left out while it is this one.
+pub fn plain_day(day: &str, cx: &App) -> String {
+    let known = day.parse::<jiff::civil::Date>();
+    known.map_or_else(|_| day.to_owned(), |day| cx.clock().date_of(day))
+}
 /// A day with its year and the time, as the page writes when something is due.
 pub fn on_day(at: i64, cx: &App) -> SharedString {
     let clock = cx.clock();
