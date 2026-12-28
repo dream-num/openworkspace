@@ -119,7 +119,7 @@ impl Notices {
         let states = STATES.iter().map(|(id, icon, label)| {
             let new = if *id == "unread" { unread } else { 0 };
             let open_now = on_inbox && state == *id;
-            side_row(*id, open_now, cx)
+            side_row(*id, cx.text(label), open_now, cx)
                 .child(place_icon(icon, open_now))
                 .child(
                     div()
@@ -143,7 +143,7 @@ impl Notices {
         let roles = ROLES.iter().enumerate().map(|(at, (id, icon, label, _))| {
             let waits = if at == 0 { waiting } else { 0 };
             let open_now = on_requests && role == at;
-            side_row(*id, open_now, cx)
+            side_row(*id, cx.text(label), open_now, cx)
                 .child(place_icon(icon, open_now))
                 // The page's words are longer than a narrow side: they go on in a second line.
                 .child(div().flex_1().min_w_0().py(px(4.)).child(cx.text(label)))
@@ -172,7 +172,7 @@ impl Notices {
         }));
         // While nothing pops up, the side says so, and until when.
         let quiet = until.map(|until| {
-            side_row("quiet-on", false, cx)
+            side_row("quiet-on", cx.text("ui.quiet.on"), false, cx)
                 .child(symbol("bedtime-fill").size(px(18.)))
                 .child(
                     column()

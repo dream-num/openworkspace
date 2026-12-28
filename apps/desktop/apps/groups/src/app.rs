@@ -174,9 +174,10 @@ impl Groups {
                 .named("create")
         });
         let rows = VIEWS.map(|(view, icon)| {
-            side_row(view, self.view == view, cx)
+            let name = cx.text(&format!("groups.app.filter.{view}"));
+            side_row(view, name.clone(), self.view == view, cx)
                 .child(symbol(icon).size(px(18.)))
-                .child(cx.text(&format!("groups.app.filter.{view}")))
+                .child(name)
                 .on_click(cx.listener(move |this, _, window, cx| {
                     this.lists.chose();
                     open(Route::of(["groups"]).with("view", view), window, cx);

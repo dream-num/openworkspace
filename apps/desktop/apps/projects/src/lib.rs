@@ -297,7 +297,7 @@ impl Projects {
             } else {
                 cx.text(&format!("projects.filter.{id}"))
             };
-            side_row(id, here, cx)
+            side_row(id, label.clone(), here, cx)
                 .child(symbol(icon).size(px(18.)))
                 .child(div().flex_1().truncate().child(ows_ui::cut::cut(label)))
                 .on_click(cx.listener(move |this, _, window, cx| {
@@ -313,16 +313,21 @@ impl Projects {
                 .named("new-project")
         });
         let policies = self.policies.unwrap_or(false).then(|| {
-            side_row("policies", self.shown.is_some(), cx)
-                .child(symbol("admin_panel_settings").size(px(18.)))
-                .child(
-                    div()
-                        .flex_1()
-                        .truncate()
-                        .child(ows_ui::cut::cut(cx.text("projects.nav.myPolicies"))),
-                )
-                .on_click(|_, window, cx| open(Route::of(["projects", "policies"]), window, cx))
-                .named("my-policies")
+            side_row(
+                "policies",
+                cx.text("projects.nav.myPolicies"),
+                self.shown.is_some(),
+                cx,
+            )
+            .child(symbol("admin_panel_settings").size(px(18.)))
+            .child(
+                div()
+                    .flex_1()
+                    .truncate()
+                    .child(ows_ui::cut::cut(cx.text("projects.nav.myPolicies"))),
+            )
+            .on_click(|_, window, cx| open(Route::of(["projects", "policies"]), window, cx))
+            .named("my-policies")
         });
         side(cx)
             .child(side_head(

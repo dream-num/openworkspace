@@ -589,12 +589,18 @@ pub fn side_section(title: impl Into<SharedString>) -> Div {
         .opacity(0.76)
         .child(title.into())
 }
-/// An entry of the list. It is a button to a screen reader, and shows whether it is the one that is open.
-pub fn side_row(id: impl Into<ElementId>, open: bool, cx: &App) -> Stateful<Div> {
+/// An entry of the list. It is a button of this name to a screen reader, and shows whether it is the one that is open.
+pub fn side_row(
+    id: impl Into<ElementId>,
+    name: impl Into<SharedString>,
+    open: bool,
+    cx: &App,
+) -> Stateful<Div> {
     let paint = cx.paint();
     row()
         .id(id)
         .role(Role::Button)
+        .aria_label(name)
         .relative()
         .gap(px(8.))
         .mx(px(8.))

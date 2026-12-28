@@ -209,7 +209,7 @@ impl Forms {
             "assignment" | "draft" | "send" | "lock" if open => symbol(&format!("{icon}-fill")),
             icon => symbol(icon),
         };
-        side_row(view, open, cx)
+        side_row(view, cx.text(&format!("forms.view.{view}")), open, cx)
             .child(icon.size(px(18.)))
             .child(
                 div()

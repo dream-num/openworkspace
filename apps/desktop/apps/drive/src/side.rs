@@ -53,7 +53,7 @@ impl Drive {
                 _ if open => symbol(&format!("{icon}-fill")),
                 _ => symbol(icon),
             };
-            let mut entry = side_row(name, open, cx)
+            let mut entry = side_row(name, cx.text(&text), open, cx)
                 .child(icon.size(px(18.)))
                 .child(
                     div()
@@ -145,32 +145,37 @@ impl Drive {
         let place = Place::Folder(drive.id.clone());
         let (open, id) = (self.is_open(&place), drive.id.clone());
         let ground = cx.paint().side_selected;
-        side_row(SharedString::from(drive.id.clone()), open, cx)
-            // Its icon stands under the first letter of what it belongs to.
-            .ml(px(34.))
-            .child(
-                symbol(if open {
-                    "folder_special-fill"
-                } else {
-                    "folder_special"
-                })
-                .size(px(18.)),
-            )
-            .child(
-                div()
-                    .flex_1()
-                    .truncate()
-                    .child(ows_ui::cut::cut(drive.name.clone())),
-            )
-            .on_click(cx.listener(move |_, _, window, cx| go(&place, window, cx)))
-            .when(drive.capabilities.can_create_child, |row| {
-                row.drag_over::<Dragged>(move |row, _, _, _| row.bg(ground))
-                    .on_drop(cx.listener(move |this, dragged: &Dragged, window, cx| {
-                        this.move_to(dragged.files.clone(), Some(id.clone()), window, cx);
-                    }))
+        side_row(
+            SharedString::from(drive.id.clone()),
+            drive.name.clone(),
+            open,
+            cx,
+        )
+        // Its icon stands under the first letter of what it belongs to.
+        .ml(px(34.))
+        .child(
+            symbol(if open {
+                "folder_special-fill"
+            } else {
+                "folder_special"
             })
-            .named(format!("drive {}", drive.name))
-            .into_any_element()
+            .size(px(18.)),
+        )
+        .child(
+            div()
+                .flex_1()
+                .truncate()
+                .child(ows_ui::cut::cut(drive.name.clone())),
+        )
+        .on_click(cx.listener(move |_, _, window, cx| go(&place, window, cx)))
+        .when(drive.capabilities.can_create_child, |row| {
+            row.drag_over::<Dragged>(move |row, _, _, _| row.bg(ground))
+                .on_drop(cx.listener(move |this, dragged: &Dragged, window, cx| {
+                    this.move_to(dragged.files.clone(), Some(id.clone()), window, cx);
+                }))
+        })
+        .named(format!("drive {}", drive.name))
+        .into_any_element()
     }
 
     /// Whether a place is the open one, or holds the folder that is.

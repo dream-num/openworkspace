@@ -29,7 +29,7 @@ impl Contacts {
                 } else {
                     icon.to_owned()
                 };
-                side_row(id, open, cx)
+                side_row(id, cx.text(text), open, cx)
                     .child(symbol(&icon).size(px(18.)))
                     .child(div().flex_1().truncate().child(cut(cx.text(text))))
                     .on_click(cx.listener(move |this, _, window, cx| {
@@ -67,7 +67,7 @@ impl Contacts {
             entry("trash", "delete", "contacts.trash", Place::Trash, cx),
         ];
         let tool = |id: &'static str, icon: &str, text: &str, cx: &App| {
-            side_row(id, false, cx)
+            side_row(id, cx.text(text), false, cx)
                 .child(symbol(icon).size(px(18.)))
                 .child(div().flex_1().truncate().child(cut(cx.text(text))))
                 .named(id)
@@ -228,24 +228,29 @@ impl Contacts {
                     },
                 ),
             );
-        side_row(SharedString::from(label.id.clone()), open, cx)
-            .group("label")
-            .child(symbol(if open { "label-fill" } else { "label" }).size(px(18.)))
-            .child(div().flex_1().truncate().child(cut(label.name.clone())))
-            // The count stands in one column with the others, and gives its place to the menu under the pointer.
-            .child(
-                div()
-                    .text_size(px(12.))
-                    .opacity(0.8)
-                    .group_hover("label", |count| count.opacity(0.))
-                    .child(label.contact_count.to_string()),
-            )
-            .child(menu)
-            .on_click(cx.listener(move |this, _, window, cx| {
-                this.show(place.clone(), window, cx);
-            }))
-            .named(format!("label {}", label.name))
-            .into_any_element()
+        side_row(
+            SharedString::from(label.id.clone()),
+            label.name.clone(),
+            open,
+            cx,
+        )
+        .group("label")
+        .child(symbol(if open { "label-fill" } else { "label" }).size(px(18.)))
+        .child(div().flex_1().truncate().child(cut(label.name.clone())))
+        // The count stands in one column with the others, and gives its place to the menu under the pointer.
+        .child(
+            div()
+                .text_size(px(12.))
+                .opacity(0.8)
+                .group_hover("label", |count| count.opacity(0.))
+                .child(label.contact_count.to_string()),
+        )
+        .child(menu)
+        .on_click(cx.listener(move |this, _, window, cx| {
+            this.show(place.clone(), window, cx);
+        }))
+        .named(format!("label {}", label.name))
+        .into_any_element()
     }
 
     pub(crate) fn title(&self, cx: &App) -> (SharedString, Option<i64>) {

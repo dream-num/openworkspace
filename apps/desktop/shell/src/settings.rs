@@ -307,8 +307,7 @@ impl Settings {
         } else {
             symbol(place.icon).size(px(18.)).into_any_element()
         };
-        side_row(place.id, self.open.id == place.id, cx)
-            .aria_label(label.clone())
+        side_row(place.id, label.clone(), self.open.id == place.id, cx)
             .child(icon)
             .child(div().min_w_0().truncate().child(ows_ui::cut::cut(label)))
             .named(format!("settings {}", place.id))

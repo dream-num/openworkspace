@@ -148,7 +148,7 @@ impl Frame {
             let chosen = self.is(part.name);
             let route = Route::of([self.app, part.name]);
             let title: SharedString = cx.text(part.title);
-            side_row(part.name, chosen, cx)
+            side_row(part.name, title.clone(), chosen, cx)
                 .child(symbol(part.icon).size(px(18.)))
                 .child(
                     div()

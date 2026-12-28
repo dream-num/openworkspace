@@ -506,14 +506,15 @@ impl Mail {
             let open = self.view == *view;
             let view = view.clone();
             let unread = view == View::Inbox && waits > 0;
-            side_row(*folder, open, cx)
+            let name = cx.text(&format!("mail.folder.{folder}"));
+            side_row(*folder, name.clone(), open, cx)
                 .when(unread, |row| row.font_weight(FontWeight::BOLD))
                 .child(filled(icon, open).size(px(18.)))
                 .child(
-                    div().flex_1().truncate().child(cut::cut_of([Said::new(
-                        &cx.text(&format!("mail.folder.{folder}")),
-                    )
-                    .weight(weight(unread, open))])),
+                    div()
+                        .flex_1()
+                        .truncate()
+                        .child(cut::cut_of([Said::new(&name).weight(weight(unread, open))])),
                 )
                 .children(waiting(waits))
                 .on_click(cx.listener(move |this, _, window, cx| {
@@ -599,7 +600,7 @@ impl Mail {
                 .right(px(8.))
                 .group_hover(group.clone(), |count| count.opacity(0.))
         });
-        side_row(group.clone(), open, cx)
+        side_row(group.clone(), label.name.clone(), open, cx)
             .group(group)
             .pr(px(0.))
             .when(unread > 0, |row| row.font_weight(FontWeight::BOLD))

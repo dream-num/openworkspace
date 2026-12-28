@@ -155,7 +155,7 @@ impl Chat {
                 .named("go apps"),
         );
         let create = (!absent).then(|| {
-            side_row("new section", false, cx)
+            side_row("new section", cx.text("chat.sections.create"), false, cx)
                 .min_h(px(LINE))
                 .opacity(0.8)
                 .child(symbol("add").size(px(20.)).flex_none())
@@ -245,15 +245,19 @@ impl Chat {
             Group::Section(id) => id.clone(),
             _ => icon.to_owned(),
         };
-        side_row(SharedString::from(format!("group {id}")), here, cx)
-            .min_h(px(LINE))
-            .aria_label(name.clone())
-            .child(symbol(sign).size(px(20.)).flex_none())
-            .child(self.words(name))
-            .children(new)
-            .on_click(cx.listener(move |this, _, window, cx| {
-                this.turn_to(group.clone(), window, cx);
-            }))
+        side_row(
+            SharedString::from(format!("group {id}")),
+            name.clone(),
+            here,
+            cx,
+        )
+        .min_h(px(LINE))
+        .child(symbol(sign).size(px(20.)).flex_none())
+        .child(self.words(name))
+        .children(new)
+        .on_click(cx.listener(move |this, _, window, cx| {
+            this.turn_to(group.clone(), window, cx);
+        }))
     }
 
     /// A group that takes conversations that are dropped on it, and has a menu.

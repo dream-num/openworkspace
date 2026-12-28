@@ -248,7 +248,7 @@ impl Sites {
             "visibility" | "draft" if open => symbol(&format!("{icon}-fill")),
             icon => symbol(icon),
         };
-        side_row(view, open, cx)
+        side_row(view, cx.text(&format!("sites.view.{view}")), open, cx)
             .child(icon.size(px(18.)))
             .child(
                 div()

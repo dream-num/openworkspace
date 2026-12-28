@@ -257,17 +257,22 @@ impl Flows {
                 } else {
                     (*icon).into()
                 };
-                side_row(SharedString::from(format!("place {place}")), is_here, cx)
-                    .on_click(cx.listener(move |this, _, window, cx| {
-                        this.lists.chose();
-                        open(route(place), window, cx);
-                    }))
-                    .child(symbol(&shown).size(px(18.)))
-                    .child(div().flex_1().min_w_0().child(cx.text(label)))
-                    .when(outside, |row| {
-                        row.child(symbol("open_in_new").size(px(14.)).opacity(0.7))
-                    })
-                    .named(format!("place {place}"))
+                side_row(
+                    SharedString::from(format!("place {place}")),
+                    cx.text(label),
+                    is_here,
+                    cx,
+                )
+                .on_click(cx.listener(move |this, _, window, cx| {
+                    this.lists.chose();
+                    open(route(place), window, cx);
+                }))
+                .child(symbol(&shown).size(px(18.)))
+                .child(div().flex_1().min_w_0().child(cx.text(label)))
+                .when(outside, |row| {
+                    row.child(symbol("open_in_new").size(px(14.)).opacity(0.7))
+                })
+                .named(format!("place {place}"))
             });
         let places: Vec<_> = places.collect();
         // Beside an open flow the list has it.

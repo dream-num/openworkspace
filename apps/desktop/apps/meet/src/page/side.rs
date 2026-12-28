@@ -48,7 +48,7 @@ impl Meet {
                 Place::Meetings if open => "videocam-fill",
                 _ => icon,
             };
-            side_row(name, open, cx)
+            side_row(name, cx.text(label), open, cx)
                 .child(symbol(icon).size(px(18.)))
                 .child(
                     div()
@@ -119,7 +119,7 @@ impl Meet {
                     .bg(cx.paint().error)
             });
             parts.push(
-                side_row(SharedString::from(id.clone()), false, cx)
+                side_row(SharedString::from(id.clone()), name.clone(), false, cx)
                     .children(dot)
                     .child(
                         div()

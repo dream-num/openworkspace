@@ -181,7 +181,7 @@ impl Copilot {
                         .update(cx, |past, cx| past.remove(&gone, window, cx));
                 }));
             let title = session.title.clone();
-            let line = side_row(("session", at), is_open, cx)
+            let line = side_row(("session", at), title.clone(), is_open, cx)
                 .group("session")
                 .h(px(HISTORY))
                 .child(
@@ -259,7 +259,7 @@ impl Copilot {
             cx,
         );
         let line = |id: &'static str, icon: &str, words: &str, chosen: bool| {
-            side_row(id, chosen, cx)
+            side_row(id, cx.text(words), chosen, cx)
                 .child(symbol(icon).size(px(18.)))
                 .child(
                     div()

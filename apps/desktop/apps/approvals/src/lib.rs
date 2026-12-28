@@ -384,7 +384,7 @@ impl Approvals {
             } else {
                 symbol(icon)
             };
-            side_row(id, open_now, cx)
+            side_row(id, cx.text(label), open_now, cx)
                 .child(icon.size(px(18.)))
                 .child(
                     div()

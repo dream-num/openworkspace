@@ -622,7 +622,7 @@ impl Todos {
                 } else {
                     *icon
                 };
-                side_row(*view, open, cx)
+                side_row(*view, cx.text(&format!("todos.view.{view}")), open, cx)
                     .child(symbol(icon).size(px(18.)))
                     .child(
                         div()
@@ -732,7 +732,7 @@ impl Todos {
             }))
             .named(format!("{} {name}", if shown { "hide" } else { "unhide" }));
         let left = self.left(list, cx);
-        side_row(SharedString::from(list.id.clone()), open, cx)
+        side_row(SharedString::from(list.id.clone()), name.clone(), open, cx)
             .child(check)
             .child(
                 div()

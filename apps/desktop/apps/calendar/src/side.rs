@@ -255,7 +255,7 @@ impl Calendar {
 
     fn draw_schedules_line(&self, cx: &mut Context<Self>) -> Option<Stateful<Div>> {
         self.may_schedule(cx).then(|| {
-            side_row("schedules", false, cx)
+            side_row("schedules", cx.text("calendar.schedule.pages"), false, cx)
                 .mt(px(12.))
                 .child(symbol("schedule").size(px(18.)))
                 .child(
@@ -270,7 +270,7 @@ impl Calendar {
     }
 
     fn draw_insights_line(&self, cx: &mut Context<Self>) -> Stateful<Div> {
-        side_row("insights", false, cx)
+        side_row("insights", cx.text("calendar.insights.title"), false, cx)
             .child(symbol("insert_chart").size(px(18.)))
             .child(
                 div()
@@ -399,6 +399,7 @@ impl Calendar {
         });
         side_row(
             SharedString::from(format!("calendar {}", one.id)),
+            label.clone(),
             false,
             cx,
         )

@@ -52,7 +52,7 @@ impl Agents {
         chosen: bool,
         cx: &Context<Self>,
     ) -> AnyElement {
-        side_row(name, chosen, cx)
+        side_row(name, title.clone(), chosen, cx)
             .child(symbol(icon).size(px(18.)))
             .child(
                 div()
