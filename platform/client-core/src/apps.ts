@@ -478,6 +478,8 @@ export interface AppManifest {
    * manifest stays small.
    */
   count?: () => Promise<number>;
+  /** The address of the first of what waits for the person in the app. Two clicks on the app in a rail go there. */
+  nextWaiting?: () => Promise<string | undefined>;
   /** A panel or file editor can be usable without having its own launcher tile. */
   launcher?: false;
   /** Preferred group for an offered app. Each interface pack controls placement. */

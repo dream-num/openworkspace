@@ -1257,3 +1257,21 @@ test("CHAT-020, AGH-230, AGH-260: composer tools expand Home and keep personal t
     await call(ada, "chat.conversation.delete", { conversation: space.id });
   }
 });
+
+test("CHAT-010: two clicks on Chat in the rail go on to what has not been read", async () => {
+  const [, ada, grace] = accounts;
+  const tag = Date.now().toString(36);
+  const quiet = await call(ada, "chat.conversation.create", { kind: "space", name: `Quiet ${tag}`, people: [ids.grace] }) as Conversation;
+  const waiting = await call(ada, "chat.conversation.create", { kind: "space", name: `Waiting ${tag}`, people: [ids.grace] }) as Conversation;
+  await call(ada, "chat.preference.update", { conversation: quiet.id, muted: true });
+  for (const { id } of [waiting, quiet]) await call(grace, "chat.message.send", { conversation: id, text: `Hello ${tag}` });
+
+  await visit(ada, "?pack=slack#/files");
+  const chat = ada.getByTestId("slack-rail").getByRole("link", { name: "Chat", exact: true });
+  await chat.click();
+  await expect(ada).toHaveURL(/#\/chat(\?|$)/);
+  // The newer message is in a muted conversation, which is passed over.
+  await chat.dblclick();
+  await expect(ada).toHaveURL(new RegExp(`#/chat/c/${waiting.id}`));
+  await expect(ada.getByText(`Hello ${tag}`).last()).toBeVisible();
+});

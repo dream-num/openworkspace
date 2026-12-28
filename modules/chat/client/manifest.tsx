@@ -151,6 +151,16 @@ export const chat: AppManifest = {
       return 0;
     }
   },
+  // The first of them in the order of the list.
+  nextWaiting: async () => {
+    const [{ callCapability }, { conversationRoute }] = await Promise.all([
+      import("@open-workspace/client-core/capabilities"),
+      import("@open-workspace/core/navigation"),
+    ]);
+    const unread = await callCapability<{ id: string; muted?: boolean }[]>("chat.conversation.list", { unread: true });
+    const first = unread.find(view => !view.muted);
+    return first && `#${conversationRoute(first.id)}`;
+  },
   resourceLinks: [
     {
       module: "chat",
