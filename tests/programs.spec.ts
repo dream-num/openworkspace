@@ -376,6 +376,7 @@ test("tells who is asking and serves its modules' tools to MCP clients", async (
     "automation_outcomes_record", "automation_outcomes_list", "automation_outcomes_summary",
     "authorization_project_policy_get", "authorization_project_policy_set",
     "projects_identity_me", "projects_work_change", "projects_work_check", "projects_work_query",
+    "projects_progress_change", "projects_progress_draft", "projects_progress_get", "projects_thread_attach",
     "projects_material_read", "projects_project_remove", "projects_project_transfer",
     "workbench_activity_list", "workbench_activity_summary", "workbench_desk_get", "workbench_desk_restore", "workbench_desk_update", "workbench_upload_prepare",
     "projects_project_create", "projects_project_get", "projects_project_digest", "projects_project_actions", "projects_preferences_get", "projects_preferences_save", "projects_project_list", "projects_project_update",
