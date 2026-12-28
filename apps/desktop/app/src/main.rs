@@ -181,6 +181,9 @@ fn main() {
         ows_ui::capture::use_capture(ows_capture::devices(), cx);
         ows_ui::capture::use_calls(ows_meet::call::goes_on, cx);
         ows_shell::keys(cx);
+        if ows_computer::command_line::brought().is_some() {
+            ows_ui::command::brings(cx);
+        }
         if let Some(memory) = ows_computer::memory() {
             ows_ui::apart::has_memory(memory);
         }

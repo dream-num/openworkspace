@@ -240,6 +240,10 @@ fn connects(look: &str, language: Language) {
     let Some(mut tour) = start("connect", look, language) else {
         return;
     };
+    // As the installed client has it.
+    if language == Language::Chinese {
+        tour.update(|_, cx| ows_ui::command::brings(cx));
+    }
     go(&mut tour, "connect");
     tour.wait("mcp");
     tour.shot("core");

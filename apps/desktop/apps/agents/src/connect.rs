@@ -8,7 +8,7 @@ use ows_ui::{
     Named, Paints, Route, Words, Workspace,
     board::{Board, Body, Reading, Sheet, press, reading},
     cards::copied,
-    open,
+    command, open,
     parts::{bare, column, glyph, pointed, quiet, row},
     radio::Radio,
 };
@@ -123,18 +123,39 @@ impl Sheet for Connect {
             cx,
         );
 
+        let brought = command::is_brought(cx);
+        let ows = if brought { "ows" } else { "pnpm cli" };
         let install = column()
             .w_full()
             .gap(px(8.))
             .child(over("agents.connect.install", cx))
-            .child(quiet(cx.text("agents.connect.installLater"), cx));
-        let skills = "pnpm cli skills get core";
+            .child(if brought {
+                quiet(cx.text("agents.own.command"), cx)
+            } else {
+                quiet(cx.text("agents.connect.installLater"), cx)
+            })
+            .children(brought.then(|| {
+                let turn = press("computer", "agents.own.commandOpen", cx);
+                let computer = Route::of(["settings", "computer"]);
+                row().child(turn.on_click(move |_, window, cx| open(computer.clone(), window, cx)))
+            }));
+        let skills = format!("{ows} skills get core");
         let (install, skills) = if *accounts {
-            let login = format!("pnpm cli login --server {origin} --scope read");
+            let login = format!("{ows} login --server {origin} --scope read");
             let install = install
                 .child(copied("login", login, cx))
                 .child(cx.text("agents.connect.deviceCode"));
-            (install, skills.to_owned())
+            (install, skills)
+        } else if brought {
+            let told = if cfg!(windows) {
+                format!("$env:WORKSPACE_SERVER = '{origin}'")
+            } else {
+                format!("export WORKSPACE_SERVER='{origin}'")
+            };
+            let install = install
+                .child(cx.text("agents.own.commandLocal"))
+                .child(copied("login", told, cx));
+            (install, skills)
         } else {
             let install = install.child(cx.text("agents.connect.localCli"));
             (install, format!("WORKSPACE_SERVER={origin} {skills}"))

@@ -15,6 +15,7 @@ pub mod checkbox;
 pub mod cited;
 pub mod clear;
 pub mod collect;
+pub mod command;
 pub mod count;
 pub mod cut;
 pub mod desk;

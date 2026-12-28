@@ -123,16 +123,46 @@ fn write(command: &Path, place: &Path) -> io::Result<()> {
 
 #[cfg(windows)]
 fn leads(place: &Path, command: &Path) -> bool {
-    fs::read_to_string(place).is_ok_and(|text| text == shim(command))
+    fs::read_to_string(place).is_ok_and(|text| text == own_shim(command))
 }
 #[cfg(windows)]
 fn write(command: &Path, place: &Path) -> io::Result<()> {
     fs::create_dir_all(place.parent().expect("a folder"))?;
-    fs::write(place, shim(command))
+    fs::write(place, own_shim(command))
 }
 #[cfg(windows)]
-fn shim(command: &Path) -> String {
-    format!("@\"{}\" %*\r\n", command.display())
+fn own_shim(command: &Path) -> String {
+    let local = ows_client::named_folder("LOCALAPPDATA").unwrap_or_default();
+    shim(command, &local)
+}
+/// The command prompt reads a script in the letters of its own code page. A person's folder can have a name in Chinese,
+/// so the script names it by the variable that has it.
+#[cfg(windows)]
+fn shim(command: &Path, local: &Path) -> String {
+    let command = match command.strip_prefix(local) {
+        Ok(rest) if !local.as_os_str().is_empty() => {
+            format!(r"%LOCALAPPDATA%\{}", rest.display())
+        }
+        _ => command.display().to_string(),
+    };
+    format!("@\"{command}\" %*\r\n")
+}
+
+#[cfg(all(test, windows))]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_persons_folder_is_not_written_out() {
+        let local = Path::new("C:\\Users\\\u{738b}\\AppData\\Local");
+        let ours = local.join(r"Programs\Open Workspace\command\ows.exe");
+        assert_eq!(
+            shim(&ours, local),
+            "@\"%LOCALAPPDATA%\\Programs\\Open Workspace\\command\\ows.exe\" %*\r\n"
+        );
+        let elsewhere = Path::new(r"D:\Programs\ows.exe");
+        assert_eq!(shim(elsewhere, local), "@\"D:\\Programs\\ows.exe\" %*\r\n");
+    }
 }
 
 #[cfg(all(test, unix))]

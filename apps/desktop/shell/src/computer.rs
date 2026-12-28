@@ -191,7 +191,14 @@ impl Computer {
         let lead = match self.command.as_ref()? {
             State::Absent => return None,
             State::Ready => cx.text("shell.computer.command.lead"),
-            State::Placed { .. } => cx.text("shell.computer.command.placed"),
+            State::Placed { .. } => {
+                let address = Workspace::of(cx).api.address().to_string();
+                let address = address.trim_end_matches('/');
+                cx.text_with(
+                    "shell.computer.command.placed",
+                    &[("address", address.into())],
+                )
+            }
             State::Other(path) => {
                 let path = path.display().to_string();
                 cx.text_with(
