@@ -259,6 +259,19 @@ test("BP22: Admin provisions a domain mailbox, adds an alias, toggles POP/IMAP a
     await expect(accessDialog.getByRole("region", { name: "POP3 (incoming mail)" })).toContainText("Allowed");
     await expect(accessDialog.getByRole("region", { name: "POP3 (incoming mail)" })).toContainText("995");
     await accessDialog.getByRole("button", { name: "Close" }).click();
+    await setAccountLanguage(grace, "zh-CN");
+    await grace.reload();
+    await grace.getByRole("button", { name: "邮件设置" }).click();
+    await grace.getByRole("button", { name: "POP 与 IMAP 客户端设置" }).click();
+    const setup = grace.getByRole("dialog", { name: "POP 与 IMAP 客户端设置" });
+    await expect(setup.getByRole("region", { name: "IMAP（收件）" })).toContainText(
+      "组织管理员已禁用外部 IMAP 客户端访问。",
+    );
+    await expect(setup.getByRole("region", { name: "POP3（收件）" })).toContainText(
+      "通过 TLS 连接 POP3 服务器（端口 995）",
+    );
+    await expect(setup).not.toContainText("IMAP_DISABLED");
+    await setAccountLanguage(grace, "en-US");
 
     // Admin re-enables IMAP and verifies IMAP enforcement + client setup.
     await imapSwitch.check();

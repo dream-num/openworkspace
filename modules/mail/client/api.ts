@@ -1,5 +1,6 @@
 import { currentSession } from "@open-workspace/client-core/account";
 import { callCapability } from "@open-workspace/client-core/capabilities";
+import { getLocale } from "@open-workspace/client-core/i18n";
 import type { AnchorResolutionResult } from "@open-workspace/core/anchors";
 import type { PassageAnchorQuote } from "@open-workspace/core/knowledge";
 import type {
@@ -132,17 +133,20 @@ export function canAddMailbox(status?: MailStatus) {
   return Boolean(status?.connect?.some((option) => option.available));
 }
 
-// The page, its rail and a person card can open together. Share only outstanding reads in the same session.
+// The page, its rail and a person card can open together. Provider hints belong to one session and language.
 function shareRead<T>(read: () => Promise<T>) {
-  const pending = new WeakMap<object, Promise<T>>();
+  const pending = new WeakMap<object, { locale: string; result: Promise<T> }>();
   return () => {
     const session = currentSession();
     if (!session) return read();
+    const locale = getLocale();
     const active = pending.get(session);
-    if (active) return active;
-    const next = read().finally(() => pending.delete(session));
-    pending.set(session, next);
-    return next;
+    if (active?.locale === locale) return active.result;
+    const result = read().finally(() => {
+      if (pending.get(session)?.result === result) pending.delete(session);
+    });
+    pending.set(session, { locale, result });
+    return result;
   };
 }
 

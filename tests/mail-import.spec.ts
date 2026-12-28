@@ -5,7 +5,7 @@ import type { AddressInfo } from "node:net";
 import { createInterface } from "node:readline";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { call, closeAccounts, prepareAccounts, sessionUserId, visit } from "./support/accounts";
+import { call, closeAccounts, prepareAccounts, sessionUserId, setAccountLanguage, visit } from "./support/accounts";
 
 /*
  * BP23 Mail import E2E tests (MIG-001 to MIG-005, MIG-AT-01 to MIG-AT-03):
@@ -324,6 +324,15 @@ test("BP23: Member self-service mail import respects org policy and imports pers
     await expect(dialog).toContainText("Personal mail import is disabled by your organization administrator.");
     await expect(dialog.getByRole("button", { name: "Start import" })).toBeDisabled();
     await dialog.getByRole("button", { name: "Dismiss" }).click();
+    await setAccountLanguage(grace, "zh-CN");
+    await grace.reload();
+    await grace.getByRole("button", { name: "邮件设置" }).click();
+    await grace.getByRole("button", { name: "导入旧邮件" }).click();
+    const chinese = grace.getByRole("dialog", { name: "导入旧邮件" });
+    await expect(chinese).toContainText("组织管理员已禁用个人邮件导入。");
+    await expect(chinese.getByRole("button", { name: "开始导入" })).toBeDisabled();
+    await setAccountLanguage(grace, "en-US");
+    await grace.reload();
 
     // 2. Admin enables personal imports; Grace imports an MBOX archive and an IMAP mailbox!
     await setSetting(hedy, "mail.import.personal", true);

@@ -639,7 +639,9 @@ export function Delivery({ mailbox, message }: { mailbox: string; message: strin
     let current = true;
     void mailApi.delivery(mailbox, message).then(
       (found) => {
-        if (current) setAnswer(found);
+        if (!current) return;
+        setProblem("");
+        setAnswer(found);
       },
       (failure) => {
         if (current) setProblem(errorText(failure));
@@ -648,7 +650,7 @@ export function Delivery({ mailbox, message }: { mailbox: string; message: strin
     return () => {
       current = false;
     };
-  }, [mailbox, message]);
+  }, [mailbox, message, locale]);
   if (problem) return <p className="ml-delivery ml-why">{problem}</p>;
   if (!answer) return null;
   if (!answer.available)

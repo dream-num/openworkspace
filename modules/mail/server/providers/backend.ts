@@ -5,6 +5,7 @@ import type {
   MailMove,
   MailPage,
   MailProvider,
+  MailProviderState,
   MailSearch,
   MailStarChange,
   MailMessage,
@@ -20,6 +21,7 @@ import type {
 } from "@open-workspace/mail-contracts";
 import type { SenderSignature } from "@open-workspace/mail-contracts/signature";
 import type { VacationReply, VacationUpdate } from "@open-workspace/mail-contracts/vacation";
+import type { Text } from "../texts.ts";
 
 /*
  * Unified contract for the organization's self-hosted mail backend (`open-workspace-mail`, provider `"native"`, decision 0105).
@@ -155,5 +157,6 @@ export interface SelfHostedMailboxClient {
 
 export interface SelfHostedMailBackend extends MailProvider {
   readonly kind: SelfHostedProviderKind;
+  state(workspace: string, t?: Text): Promise<MailProviderState>;
   client(workspace: string): Promise<SelfHostedMailboxClient>;
 }

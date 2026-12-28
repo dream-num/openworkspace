@@ -32,6 +32,7 @@ import type {
   MailCard,
   MailCardCheck,
   MailCheck,
+  MailCondition,
   MailConnectKind,
   MailConnectionTest,
   MailDelivery,
@@ -429,6 +430,24 @@ function labelName(name: string) {
   return clean;
 }
 
+/** Why a provider cannot do something, as each declares it (COM-08). */
+type ProviderReasons = Partial<Record<MailAbility | MailCondition, Parameters<Text>[0]>>;
+const REASONS: Record<MailProviderKind, ProviderReasons> = {
+  native: {},
+  gmail: gmailReasons,
+  microsoft: microsoftReasons,
+  imap: imapReasons,
+};
+
+/** Use the same reason for a refused operation as for its disabled control. */
+async function unsupportedAbility(context: ExecutionContext, mailbox: Mailbox, ability: MailAbility) {
+  const reason = mailbox.abilities?.find((entry) => entry.ability === ability && !entry.available)?.reason;
+  return new WorkspaceError(
+    "unsupported",
+    `${mailbox.address}: ${reason ?? (await texts(context))("mail.ability.unsupported")}`,
+  );
+}
+
 export const activeOrganizationSender = (binding: MailBindingRecord) =>
   isSelfHostedProvider(binding.provider) &&
   binding.kind === "organization-sender" &&
@@ -498,12 +517,6 @@ export function createMail(deps: {
   const wait = deps.wait ?? ((ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms)));
   const fetchRemote = deps.fetchRemote ?? remoteFetcher();
 
-  /** Why a provider cannot do something, as each declares it (COM-08). */
-  const REASONS: Partial<Record<MailProviderKind, Partial<Record<string, string>>>> = {
-    gmail: gmailReasons,
-    microsoft: microsoftReasons,
-    imap: imapReasons,
-  };
   function providerFor(kind: MailProviderKind): MailProvider {
     if (isSelfHostedProvider(kind)) return provider;
     const found = deps.providers?.[kind];
@@ -521,50 +534,27 @@ export function createMail(deps: {
     const placed = deps.regions ? await deps.regions.of(context, kind) : {};
     return declared ? { regional: { ...declared, ...placed } } : {};
   };
-  const abilitiesOf = (kind: MailProviderKind, features?: ImapFeatures, t?: Text): MailAbilityState[] =>
-    isSelfHostedProvider(kind)
-      ? abilities(true)
-      : mailAbilities.map((ability) => {
-          const found = deps.providers?.[kind];
-          const discover =
-            kind === "imap" &&
-            (ability === "push" || ability === "drafts" || ability === "archive" || ability === "trash");
-          if (discover && !features)
-            return {
-              ability,
-              available: false,
-              reason:
-                "Use Add another mailbox, choose Other mail (IMAP) and reconnect this address to check its server features.",
-            };
-          const supported = discover ? features?.[ability] : found?.abilities[ability];
-          if (
-            !supported &&
-            ability === "deliveryStatus" &&
-            t &&
-            (kind === "gmail" || kind === "microsoft" || kind === "imap")
-          ) {
-            return { ability, available: false, reason: t(`mail.delivery.${kind}`) };
-          }
-          return supported
-            ? { ability, available: true }
-            : { ability, available: false, reason: REASONS[kind]?.[ability] ?? "This provider does not offer it." };
-        });
-
-  function abilities(on: boolean): MailAbilityState[] {
-    return mailAbilities.map((ability) =>
-      on && provider.abilities[ability]
+  function abilitiesOf(kind: MailProviderKind, t: Text, features?: ImapFeatures): MailAbilityState[] {
+    const found = isSelfHostedProvider(kind) ? provider : deps.providers?.[kind];
+    return mailAbilities.map((ability) => {
+      const discover =
+        kind === "imap" && (ability === "push" || ability === "drafts" || ability === "archive" || ability === "trash");
+      if (discover && !features) return { ability, available: false, reason: t("mail.imap.reconnect") };
+      const supported = discover ? features?.[ability] : found?.abilities[ability];
+      return supported
         ? { ability, available: true }
-        : {
-            ability,
-            available: false,
-            reason: on
-              ? "The mail server does not offer it."
-              : "The organization's mail server is not set up or does not answer.",
-          },
-    );
+        : { ability, available: false, reason: t(REASONS[kind][ability] ?? "mail.ability.unsupported") };
+    });
+  }
+
+  function serverAbilities(ready: boolean, t: Text): MailAbilityState[] {
+    if (ready) return abilitiesOf(provider.kind, t);
+    const reason = t("mail.ability.offline");
+    return mailAbilities.map((ability) => ({ ability, available: false, reason }));
   }
 
   async function status(context: ExecutionContext, admin = false): Promise<MailStatus> {
+    const t = await texts(context);
     const selfHosted = await settings.selfHosted(context.workspace);
     const mode = await settings.mode(context.workspace);
     const security = await settings.securityPolicy(context.workspace);
@@ -590,15 +580,13 @@ export function createMail(deps: {
         mode,
         configured: false,
         ready: false,
-        abilities: abilities(false),
+        abilities: serverAbilities(false, t),
         ...connect,
         ...extra,
-        reason: selfHosted
-          ? "The organization has no mail server. An administrator sets one in Admin › Apps › Mail."
-          : "This deployment does not offer self-hosted mail.",
+        reason: t(selfHosted ? "mail.outbound.problem.noServer" : "mail.ability.noHosting"),
       };
     }
-    const state = await provider.state(context.workspace);
+    const state = await provider.state(context.workspace, t);
     const selfHostedKind = await kindOf(context.workspace);
     return {
       selfHosted,
@@ -607,7 +595,7 @@ export function createMail(deps: {
       ready: state.ready,
       ...(state.reason ? { reason: state.reason } : {}),
       provider: selfHostedKind,
-      abilities: abilities(state.ready),
+      abilities: serverAbilities(state.ready, t),
       ...connect,
       ...extra,
     };
@@ -636,24 +624,23 @@ export function createMail(deps: {
   }
   async function configured(context: ExecutionContext) {
     if ((await settings.mode(context.workspace)) === "off")
-      throw new WorkspaceError(
-        "not_configured",
-        "The organization has no mail server. An administrator sets one in Admin › Apps › Mail.",
-      );
+      throw new WorkspaceError("not_configured", (await texts(context))("mail.outbound.problem.noServer"));
   }
-  const conditions = (kind: MailProviderKind) =>
-    mailConditions.map((condition) => {
-      const reason = (isSelfHostedProvider(kind) ? provider : deps.providers?.[kind])?.unsupportedConditions?.[
-        condition
-      ];
-      return reason ? { condition, available: false, reason } : { condition, available: true };
+  function conditions(kind: MailProviderKind, t: Text) {
+    const unsupported = (isSelfHostedProvider(kind) ? provider : deps.providers?.[kind])?.unsupportedConditions;
+    return mailConditions.map((condition) => {
+      const reason = unsupported?.[condition];
+      if (!reason) return { condition, available: true };
+      const id = REASONS[kind][condition];
+      return { condition, available: false, reason: id ? t(id) : reason };
     });
+  }
 
   /**
    * A person's own mailboxes, in the order the menu shows them: in test mode the administrators have Alice and Bob,
    * Alice first (MAIL-011); then those an administrator bound to them, oldest first.
    */
-  async function personal(context: ExecutionContext): Promise<Mailbox[]> {
+  async function personal(context: ExecutionContext, t: Text): Promise<Mailbox[]> {
     if (context.actor.kind === "service") return [];
     const mode = await settings.mode(context.workspace);
     const selfHostedKind = await kindOf(context.workspace);
@@ -670,8 +657,8 @@ export function createMail(deps: {
           kind: "personal",
           ...(owned.has(address) && { personalSettings: true }),
           rights: { read: true, sendAs: true, manage: true },
-          conditions: conditions(selfHostedKind),
-          abilities: abilitiesOf(selfHostedKind),
+          conditions: conditions(selfHostedKind, t),
+          abilities: abilitiesOf(selfHostedKind, t),
           ...own,
         });
       }
@@ -705,9 +692,9 @@ export function createMail(deps: {
             "deliveryStatus",
             "stars",
           ];
-          const available = abilitiesOf(selfHostedKind).map((entry) =>
+          const available = abilitiesOf(selfHostedKind, t).map((entry) =>
             writable.includes(entry.ability)
-              ? { ...entry, available: false, reason: "This retained mailbox is read-only." }
+              ? { ...entry, available: false, reason: t("mail.ability.retained") }
               : entry,
           );
           found.push({
@@ -716,7 +703,7 @@ export function createMail(deps: {
             provider: binding.provider,
             kind: "delegated",
             rights: { read: true, sendAs: false, manage: false },
-            conditions: conditions(selfHostedKind),
+            conditions: conditions(selfHostedKind, t),
             abilities: available,
             ...own,
           });
@@ -740,7 +727,6 @@ export function createMail(deps: {
         } satisfies MailExternalSync,
       ]),
     );
-    const t = bindings.length ? await texts(context) : undefined;
     for (const binding of bindings) {
       if (
         isSelfHostedProvider(binding.provider) ||
@@ -758,8 +744,8 @@ export function createMail(deps: {
         // A mailbox Microsoft 365 shares is read and sent as with what Microsoft allows, which it decides at each call; one
         // delegated in Gmail is read and sent from as Gmail lets delegates, which Google is asked about each hour (MAIL-025).
         rights: { read: true, sendAs: true, manage: false },
-        conditions: conditions(binding.provider),
-        abilities: abilitiesOf(binding.provider, binding.server?.features, t),
+        conditions: conditions(binding.provider, t),
+        abilities: abilitiesOf(binding.provider, t, binding.server?.features),
         ...(await regionalFor(context, binding.provider)),
         state: binding.state,
         ...(sync ? { sync } : {}),
@@ -771,7 +757,8 @@ export function createMail(deps: {
   /** The mailboxes the caller may use (MAIL-022): their own first, then the shared ones they may read. */
   async function mailboxes(context: ExecutionContext): Promise<Mailbox[]> {
     if (context.actor.kind === "service") return [];
-    const available = await personal(context);
+    const t = await texts(context);
+    const available = await personal(context, t);
     const directory = await settings.directory(context.workspace);
     const own: Mailbox[] = [];
     const external = available.some((item) => !isSelfHostedProvider(item.provider));
@@ -819,8 +806,8 @@ export function createMail(deps: {
         provider: record.provider,
         kind: "shared",
         rights: { read: member.read, sendAs: member.sendAs, manage: member.manage },
-        conditions: conditions(selfHostedKind),
-        abilities: abilitiesOf(selfHostedKind),
+        conditions: conditions(selfHostedKind, t),
+        abilities: abilitiesOf(selfHostedKind, t),
         ...(await regionalFor(context, selfHostedKind)),
       });
     }
@@ -868,23 +855,20 @@ export function createMail(deps: {
     if (context.actor.kind === "service")
       throw new WorkspaceError("forbidden", "An organization sending address does not grant mailbox access.");
     const wanted = address.trim().toLowerCase();
-    const own = await personal(context);
+    const t = await texts(context);
+    const own = await personal(context, t);
     const mine = own.find((mailbox) => mailbox.address === wanted);
     if (mine && !isSelfHostedProvider(mine.provider)) {
       if (!(await settings.externalAccountsAllowed(context.workspace))) {
-        throw new WorkspaceError(
-          "forbidden",
-          "External mail accounts are disabled by your organization administrator.",
-          { detail: { reason: "EXTERNAL_ACCOUNTS_DISABLED", provider: mine.provider } },
-        );
+        throw new WorkspaceError("forbidden", t("mail.accounts.disabled"), {
+          detail: { reason: "EXTERNAL_ACCOUNTS_DISABLED", provider: mine.provider },
+        });
       }
       const allowedProviders = await settings.providers(context.workspace);
       if (!allowedProviders.includes(mine.provider)) {
-        throw new WorkspaceError(
-          "forbidden",
-          "This external mail provider is disabled by your organization administrator.",
-          { detail: { reason: "EXTERNAL_PROVIDER_DISABLED", provider: mine.provider } },
-        );
+        throw new WorkspaceError("forbidden", t("mail.accounts.providerDisabled"), {
+          detail: { reason: "EXTERNAL_PROVIDER_DISABLED", provider: mine.provider },
+        });
       }
     }
     if (mine?.state === "reconnect") {
@@ -911,7 +895,7 @@ export function createMail(deps: {
       };
     }
     if (mine?.kind === "delegated") {
-      if (need !== "read") throw new WorkspaceError("forbidden", "This retained mailbox is read-only.");
+      if (need !== "read") throw new WorkspaceError("forbidden", t("mail.ability.retained"));
       const bindings = await repository.bindings(context.workspace, context.actor.id);
       const binding = bindings.find(
         (row) => row.address === wanted && isSelfHostedProvider(row.provider) && row.kind === "delegated",
@@ -933,7 +917,7 @@ export function createMail(deps: {
     );
     const record = member && (await repository.sharedMailbox(context.workspace, wanted));
     if (!member || !record || !(member.read || member.sendAs)) {
-      throw new WorkspaceError("forbidden", (await texts(context))("mail.refusal.mailbox", { address: wanted }), {
+      throw new WorkspaceError("forbidden", t("mail.refusal.mailbox", { address: wanted }), {
         hint: "`mail.mailbox.list` names the ones you may use.",
         hintCapabilities: ["mail.mailbox.list"],
       });
@@ -959,8 +943,8 @@ export function createMail(deps: {
         provider: record.provider,
         kind: "shared",
         rights: { read: member.read, sendAs: member.sendAs, manage: member.manage },
-        conditions: conditions(selfHostedKind),
-        abilities: abilitiesOf(selfHostedKind),
+        conditions: conditions(selfHostedKind, t),
+        abilities: abilitiesOf(selfHostedKind, t),
         ...regionalOf(selfHostedKind),
       },
       access: { address: wanted, via },
@@ -1955,14 +1939,8 @@ export function createMail(deps: {
 
   // --- E2: drafts, labels, archive and the Trash, counts, new mail (MAIL-023) ----------------------------------------
 
-  /** Why a provider cannot do something, as it declares it (COM-08). */
-  const reasonOf = (kind: MailProviderKind, ability: MailAbility) =>
-    REASONS[kind]?.[ability] ??
-    (isSelfHostedProvider(kind)
-      ? "The organization's mail server does not offer it."
-      : "This provider does not offer it.");
   /** What a provider does for an ability, or `unsupported` with why where it does not. */
-  function able<
+  async function able<
     K extends
       | "star"
       | "folders"
@@ -1973,15 +1951,20 @@ export function createMail(deps: {
       | "move"
       | "saveDraft"
       | "discardDraft",
-  >(mailbox: Mailbox, ability: MailAbility, method: K): NonNullable<MailProvider[K]> {
+  >(
+    context: ExecutionContext,
+    mailbox: Mailbox,
+    ability: MailAbility,
+    method: K,
+  ): Promise<NonNullable<MailProvider[K]>> {
     const found = providerFor(mailbox.provider);
     const run = found[method];
-    const unavailable = mailbox.abilities?.find((entry) => entry.ability === ability && !entry.available);
-    if (!found.abilities[ability] || unavailable || !run)
-      throw new WorkspaceError(
-        "unsupported",
-        `${mailbox.address}: ${unavailable?.reason ?? reasonOf(mailbox.provider, ability)}`,
-      );
+    if (
+      !found.abilities[ability] ||
+      !run ||
+      mailbox.abilities?.some((entry) => entry.ability === ability && !entry.available)
+    )
+      throw await unsupportedAbility(context, mailbox, ability);
     return (run as (...args: unknown[]) => unknown).bind(found) as NonNullable<MailProvider[K]>;
   }
   /** A send given an id that already went answers its outcome again, before anything it names is read (MAIL-021). */
@@ -2746,7 +2729,7 @@ export function createMail(deps: {
   const writingAvailable = async (context: ExecutionContext): Promise<Availability> =>
     deps.models
       ? deps.models.available(MAIL_WRITING_USE, context)
-      : { state: "not_configured", reason: "Install AI models and enable writing in Mail." };
+      : { state: "not_configured", reason: (await texts(context))("mail.ai.enableWriting") };
   async function prepared(context: ExecutionContext, capability: SendCapability, input: Record<string, unknown>) {
     const target: Target =
       capability === "mail.message.send"
@@ -3109,14 +3092,13 @@ export function createMail(deps: {
         (state) => !state.available && input[state.condition] !== undefined && input[state.condition] !== "",
       );
       if (unavailable.length)
-        throw new WorkspaceError(
-          "unsupported",
-          unavailable.map((state) => `${state.condition}: ${state.reason}`).join(" "),
-        );
+        throw new WorkspaceError("unsupported", unavailable.map((state) => state.reason).join(" "), {
+          detail: { conditions: unavailable.map((state) => state.condition) },
+        });
       if (input.after !== undefined && input.before !== undefined && input.after >= input.before)
         throw new WorkspaceError("invalid_input", "after comes before before.");
       if (input.label && !providerFor(mailbox.provider).abilities.labels)
-        throw new WorkspaceError("unsupported", `${mailbox.address}: ${reasonOf(mailbox.provider, "labels")}`);
+        throw await unsupportedAbility(context, mailbox, "labels");
       const { mailbox: _mailbox, ...query } = input;
       // The inbox unless another folder is named, for every provider alike.
       const effectiveFolder = query.folder ?? "inbox";
@@ -3292,7 +3274,7 @@ export function createMail(deps: {
           throw new WorkspaceError("not_found", "The connected IMAP account is no longer available.");
         scope.push(binding.server.imap.host, String(binding.server.imap.port), binding.server.user);
       }
-      const star = able(mailbox, "stars", "star");
+      const star = await able(context, mailbox, "stars", "star");
       return setMessageStar(context, scope, { ...input, mailbox: mailbox.address }, async (change) => {
         const checked = await openMailbox(context, input.mailbox, "modify");
         if (checked.mailbox.provider !== mailbox.provider)
@@ -3647,7 +3629,7 @@ export function createMail(deps: {
      */
     async draftSave(context: ExecutionContext, input: DraftInput): Promise<{ mailbox: string; draft: MailDraft }> {
       const { mailbox, access } = await openMailbox(context, input.mailbox, "sendAs");
-      const save = able(mailbox, "drafts", "saveDraft");
+      const save = await able(context, mailbox, "drafts", "saveDraft");
       if (input.draft) await assertDraftAvailable(context, mailbox.address, input.draft);
       const before = input.draft ? await draftOf(context, mailbox, access, input.draft) : undefined;
       let to = valid(input.to);
@@ -3751,7 +3733,7 @@ export function createMail(deps: {
       input: { mailbox: string; draft: string },
     ): Promise<{ mailbox: string; draft: MailDraft }> {
       const { mailbox, access } = await openMailbox(context, input.mailbox, "sendAs");
-      able(mailbox, "drafts", "saveDraft");
+      await able(context, mailbox, "drafts", "saveDraft");
       await assertDraftAvailable(context, mailbox.address, input.draft);
       return { mailbox: mailbox.address, draft: await draftOf(context, mailbox, access, input.draft) };
     },
@@ -3762,7 +3744,7 @@ export function createMail(deps: {
       input: { mailbox: string; draft: string; send?: string; groupFrom?: string },
     ): Promise<SendOutcome> {
       const target = await openMailbox(context, input.mailbox, "sendAs");
-      able(target.mailbox, "drafts", "discardDraft");
+      await able(context, target.mailbox, "drafts", "discardDraft");
       const again = await sentAlready(context, input.send);
       if (again) return again;
       const { draft, message } = await composedDraft(context, target, input.draft, input.groupFrom);
@@ -3779,7 +3761,8 @@ export function createMail(deps: {
     async draftDiscard(context: ExecutionContext, input: { mailbox: string; draft: string }) {
       const { mailbox, access } = await openMailbox(context, input.mailbox, "sendAs");
       await assertDraftAvailable(context, mailbox.address, input.draft);
-      await able(mailbox, "drafts", "discardDraft")(context.workspace, access, input.draft);
+      const discardDraft = await able(context, mailbox, "drafts", "discardDraft");
+      await discardDraft(context.workspace, access, input.draft);
       await deps.events?.publish(
         context,
         "mail.draft.changed",
@@ -3841,7 +3824,7 @@ export function createMail(deps: {
       const { mailbox, access } = await openMailbox(context, input.mailbox);
       const found = providerFor(mailbox.provider);
       if (!found.folders || (!found.abilities.counts && !found.abilities.labels))
-        throw new WorkspaceError("unsupported", `${mailbox.address}: ${reasonOf(mailbox.provider, "counts")}`);
+        throw await unsupportedAbility(context, mailbox, "counts");
       return { mailbox: mailbox.address, ...(await found.folders(context.workspace, access)) };
     },
 
@@ -3851,7 +3834,8 @@ export function createMail(deps: {
     ): Promise<{ mailbox: string; label: MailLabel }> {
       const { mailbox, access } = await openMailbox(context, input.mailbox, "modify");
       const name = labelName(input.name);
-      const label = await able(mailbox, "labels", "createLabel")(context.workspace, access, name);
+      const createLabel = await able(context, mailbox, "labels", "createLabel");
+      const label = await createLabel(context.workspace, access, name);
       await deps.events?.publish(
         context,
         "mail.label.changed",
@@ -3866,12 +3850,8 @@ export function createMail(deps: {
       input: { mailbox: string; label: string; name: string },
     ): Promise<{ mailbox: string; label: MailLabel }> {
       const { mailbox, access } = await openMailbox(context, input.mailbox, "modify");
-      const label = await able(mailbox, "labels", "renameLabel")(
-        context.workspace,
-        access,
-        input.label,
-        labelName(input.name),
-      );
+      const renameLabel = await able(context, mailbox, "labels", "renameLabel");
+      const label = await renameLabel(context.workspace, access, input.label, labelName(input.name));
       await deps.events?.publish(
         context,
         "mail.label.changed",
@@ -3883,7 +3863,8 @@ export function createMail(deps: {
 
     async labelDelete(context: ExecutionContext, input: { mailbox: string; label: string }) {
       const { mailbox, access } = await openMailbox(context, input.mailbox, "modify");
-      await able(mailbox, "labels", "deleteLabel")(context.workspace, access, input.label);
+      const deleteLabel = await able(context, mailbox, "labels", "deleteLabel");
+      await deleteLabel(context.workspace, access, input.label);
       await deps.events?.publish(
         context,
         "mail.label.changed",
@@ -3904,7 +3885,8 @@ export function createMail(deps: {
       if (!add.length && !remove.length)
         throw new WorkspaceError("invalid_input", "Name a label to put on (add) or to take off (remove).");
       const messages = [...new Set(input.messages)];
-      await able(mailbox, "labels", "label")(context.workspace, access, messages, add, remove);
+      const label = await able(context, mailbox, "labels", "label");
+      await label(context.workspace, access, messages, add, remove);
       await deps.events?.publish(
         context,
         "mail.message.labeled",
@@ -3926,7 +3908,8 @@ export function createMail(deps: {
           : input.to === "spam"
             ? "trash"
             : input.to;
-      await able(mailbox, ability, "move")(context.workspace, access, messages, input.to);
+      const move = await able(context, mailbox, ability, "move");
+      await move(context.workspace, access, messages, input.to);
       await deps.events?.publish(
         context,
         "mail.message.moved",
@@ -4553,15 +4536,16 @@ export function createMail(deps: {
       context: ExecutionContext,
       input: { mailbox?: string; protocol?: "imap" | "pop"; enforce?: boolean } = {},
     ): Promise<MailAccessPolicy> {
+      const t = await texts(context);
       const imapEnabled = await settings.imapEnabled(context.workspace);
       const popEnabled = await settings.popEnabled(context.workspace);
       if (input.enforce && input.protocol === "imap" && !imapEnabled) {
-        throw new WorkspaceError("forbidden", "External IMAP access is disabled by your organization administrator.", {
+        throw new WorkspaceError("forbidden", t("mail.access.blocked", { protocol: "IMAP" }), {
           detail: { reason: "IMAP_DISABLED" },
         });
       }
       if (input.enforce && input.protocol === "pop" && !popEnabled) {
-        throw new WorkspaceError("forbidden", "External POP access is disabled by your organization administrator.", {
+        throw new WorkspaceError("forbidden", t("mail.access.blocked", { protocol: "POP" }), {
           detail: { reason: "POP_DISABLED" },
         });
       }
@@ -4592,8 +4576,8 @@ export function createMail(deps: {
           security: "tls",
           ...(username ? { username } : {}),
           guidance: imapEnabled
-            ? "Use IMAP over TLS (port 993) with your full mailbox address and an application password."
-            : "IMAP access is turned off by your organization administrator.",
+            ? t("mail.access.guidance", { protocol: "IMAP", port: "993" })
+            : t("mail.access.blocked", { protocol: "IMAP" }),
           ...(!imapEnabled ? { reason: "IMAP_DISABLED" } : {}),
         },
         pop: {
@@ -4603,8 +4587,8 @@ export function createMail(deps: {
           security: "tls",
           ...(username ? { username } : {}),
           guidance: popEnabled
-            ? "Use POP3 over TLS (port 995) with your full mailbox address and an application password."
-            : "POP access is turned off by your organization administrator.",
+            ? t("mail.access.guidance", { protocol: "POP3", port: "995" })
+            : t("mail.access.blocked", { protocol: "POP" }),
           ...(!popEnabled ? { reason: "POP_DISABLED" } : {}),
         },
         smtp: { ...(host ? { host } : {}), port: 587, security: "starttls" },
@@ -5057,14 +5041,11 @@ export function createMail(deps: {
     async gatewayGet(context: ExecutionContext): Promise<MailGatewayConfig> {
       administrator(context, "view outgoing mail gateway settings");
       const gw = await settings.gateway(context.workspace);
-      const ready = gw.enabled && Boolean(gw.host) && (gw.security !== "none" || isLoopback(gw.host!));
-      const reason = !gw.enabled
-        ? "Outgoing mail gateway is turned off."
-        : !gw.host
-          ? "Set the outgoing gateway host name."
-          : gw.security === "none" && !isLoopback(gw.host)
-            ? "Unencrypted SMTP is allowed only for loopback addresses."
-            : undefined;
+      const t = await texts(context);
+      let reason: string | undefined;
+      if (!gw.enabled) reason = t("mail.gateway.disabled");
+      else if (!gw.host) reason = t("mail.gateway.host");
+      else if (gw.security === "none" && !isLoopback(gw.host)) reason = t("mail.gateway.loopback");
       return {
         enabled: gw.enabled,
         relayDomains: gw.relayDomains,
@@ -5075,7 +5056,7 @@ export function createMail(deps: {
         ...(gw.from ? { from: gw.from } : {}),
         ...(gw.fromName ? { fromName: gw.fromName } : {}),
         hasSecret: Boolean(gw.secret),
-        ready,
+        ready: reason === undefined,
         ...(reason ? { reason } : {}),
       };
     },
@@ -5120,10 +5101,7 @@ export function createMail(deps: {
         await resolveGatewayHost(nextHost, { allowLoopback, allowUnresolved: !nextEnabled });
       }
       if (nextSecurity === "none" && nextHost && (!allowLoopback || !isLoopback(nextHost))) {
-        throw new WorkspaceError(
-          "invalid_input",
-          "Unencrypted SMTP gateway (security: none) is permitted only on loopback hosts in test mode.",
-        );
+        throw new WorkspaceError("invalid_input", (await texts(context))("mail.gateway.loopback"));
       }
       // A domain must never switch to a half-updated relay.
       const configuration = deps.configuration;
@@ -5178,17 +5156,14 @@ export function createMail(deps: {
     ): Promise<{ ok: boolean; host?: string; port: number; security: string; detail: string }> {
       administrator(context, "test the outgoing mail gateway");
       const gw = await settings.gateway(context.workspace);
+      const t = await texts(context);
       if (!gw.enabled || !gw.host)
-        throw new WorkspaceError("not_configured", "Configure and enable the outgoing mail gateway before testing.");
+        throw new WorkspaceError("not_configured", t(gw.enabled ? "mail.gateway.host" : "mail.gateway.disabled"));
       const allowLoopback = (await settings.mode(context.workspace)) === "test";
       if (gw.security === "none" && (!allowLoopback || !isLoopback(gw.host))) {
-        throw new WorkspaceError(
-          "invalid_input",
-          "Unencrypted SMTP gateway is permitted only on loopback hosts in test mode.",
-        );
+        throw new WorkspaceError("invalid_input", t("mail.gateway.loopback"));
       }
       const pinned = await resolveGatewayHost(gw.host, { allowLoopback });
-      const t = await texts(context);
       try {
         const creds = gw.user && gw.secret ? { user: gw.user, secret: gw.secret } : undefined;
         await smtpGatewayCheck(
@@ -5822,10 +5797,7 @@ export function createMail(deps: {
       if (gw.enabled && gw.host) {
         const allowLoopback = (await settings.mode(context.workspace)) === "test";
         if (gw.security === "none" && (!allowLoopback || !isLoopback(gw.host))) {
-          throw new WorkspaceError(
-            "invalid_input",
-            "Unencrypted SMTP gateway is permitted only on loopback hosts in test mode.",
-          );
+          throw new WorkspaceError("invalid_input", (await texts(context))("mail.gateway.loopback"));
         }
         const pinned = await resolveGatewayHost(gw.host, { allowLoopback });
         const creds = gw.user && gw.secret ? { user: gw.user, secret: gw.secret } : undefined;
@@ -5982,10 +5954,7 @@ export function createMail(deps: {
         settings.popEnabled(context.workspace),
       ]);
       if (!imapEnabled && !popEnabled) {
-        throw new WorkspaceError(
-          "forbidden",
-          "External IMAP and POP client access are disabled by your organization administrator.",
-        );
+        throw new WorkspaceError("forbidden", (await texts(context))("mail.access.blocked", { protocol: "IMAP/POP" }));
       }
       const name = input.name.trim();
       if (!name || name.length > 80) {

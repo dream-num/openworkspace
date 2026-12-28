@@ -20,6 +20,7 @@ import {
   prepareAccounts,
   remove,
   sessionUserId,
+  setAccountLanguage,
   visit,
 } from "./support/accounts";
 import { openAdminPage } from "./support/admin";
@@ -1578,7 +1579,39 @@ test("MAT-06, MAT-07, MAT-08: a person adds an IMAP mailbox, Gmail and Microsoft
     await dialog.getByRole("button", { name: "Add mailbox" }).click();
     await expect(ada).toHaveURL(/#\/mail\/grace%40imap\.test\/inbox$/);
     await expect(ada.getByRole("list", { name: "Messages" })).toContainText("Plan by IMAP");
-    await expect(ada.getByText("Connected at IMAP")).toBeVisible();
+    const labels = ada.getByRole("region", { name: "Labels", exact: true });
+    await expect(labels).toHaveCount(0);
+    await expect(ada.locator(".ml-nav")).not.toContainText(
+      /Connected at|Not synced yet|Last synced|Disconnect mailbox/,
+    );
+    await ada.getByRole("button", { name: "Mail settings" }).click();
+    const settings = ada.getByRole("dialog", { name: "Mail settings" });
+    await expect(settings).toContainText("grace@imap.test");
+    await expect(settings).toContainText("Connected at IMAP");
+    await expect(settings).not.toContainText("Not synced yet");
+    await ada.keyboard.press("Escape");
+    await setAccountLanguage(ada, "zh-CN");
+    await ada.reload();
+    const gear = ada.getByRole("button", { name: "邮件设置" });
+    await gear.click();
+    const menu = ada.getByRole("dialog", { name: "邮件设置" });
+    await menu.getByRole("button", { name: "添加其他邮箱" }).click();
+    await expect(menu).toHaveCount(0);
+    await expect(ada.getByRole("dialog", { name: "添加邮箱" }).getByRole("button", { name: "Gmail" })).toBeEnabled();
+    await ada.keyboard.press("Escape");
+    await expect(gear).toBeFocused();
+    await ada.getByRole("link", { name: /Plan by IMAP/ }).click();
+    await expect(ada.locator(".ml-nav")).not.toContainText(/标签|IMAP|尚未同步|立即同步|断开邮箱连接/);
+    const labelAction = ada.getByRole("button", { name: "标签", exact: true });
+    await expect(labelAction).toBeDisabled();
+    await expect(labelAction).toHaveAttribute("title", "IMAP 使用文件夹，不支持标签。");
+    await ada.getByRole("link", { name: "返回列表" }).click();
+    await ada.getByRole("button", { name: "显示搜索选项" }).click();
+    const options = ada.getByRole("dialog", { name: "显示搜索选项" });
+    await expect(options.getByRole("checkbox", { name: "包含附件" })).toBeDisabled();
+    await expect(options).toContainText("IMAP 不支持按是否包含附件搜索邮件。");
+    await setAccountLanguage(ada, "en-US");
+    await ada.reload();
 
     // MAT-06: Gmail through the organization's application; Google sends her back to the mailbox.
     await ada.getByRole("button", { name: "Mailbox: grace@imap.test" }).click();
@@ -1586,6 +1619,7 @@ test("MAT-06, MAT-07, MAT-08: a person adds an IMAP mailbox, Gmail and Microsoft
     await ada.getByRole("dialog", { name: "Add a mailbox" }).getByRole("button", { name: "Gmail" }).click();
     await expect(ada).toHaveURL(/#\/mail\/ada%40gmail\.test\/inbox$/);
     const list = ada.getByRole("list", { name: "Messages" });
+    await expect(labels.getByRole("button", { name: "Create new label" })).toBeEnabled();
     await list.getByRole("link", { name: /Hello in Gmail/ }).click();
     await ada.getByRole("button", { name: "Reply", exact: true }).click();
     const composer = ada.getByRole("dialog", { name: "Re: Hello in Gmail" });
@@ -1601,11 +1635,12 @@ test("MAT-06, MAT-07, MAT-08: a person adds an IMAP mailbox, Gmail and Microsoft
     await switchTo(ada, "ada@gmail.test", "grace@imap.test");
 
     // Revoked at Google, the mailbox says reconnect, and signing in again brings it back.
+    await switchTo(ada, "grace@imap.test", "ada@gmail.test");
+    await expect(list).toContainText("Hello in Gmail");
     await control("revoke", { provider: "gmail", address: "ada@gmail.test" });
-    // The next call to Gmail finds the grant gone.
-    await call(ada, "mail.message.search", { mailbox: "ada@gmail.test" }).catch(() => undefined);
-    await visit(ada, `#/mail/${encodeURIComponent("ada@gmail.test")}/inbox`);
+    await ada.getByRole("button", { name: "Refresh", exact: true }).click();
     await expect(ada.getByRole("alert").filter({ hasText: "needs to be reconnected" })).toBeVisible();
+    await expect(ada.getByRole("button", { name: "Refresh", exact: true })).toBeDisabled();
     await ada.getByRole("button", { name: "Reconnect", exact: true }).click();
     await ada.getByRole("dialog", { name: "Reconnect a mailbox" }).getByRole("button", { name: "Gmail" }).click();
     await expect(ada).toHaveURL(/#\/mail\/ada%40gmail\.test\/inbox$/);
@@ -1616,6 +1651,7 @@ test("MAT-06, MAT-07, MAT-08: a person adds an IMAP mailbox, Gmail and Microsoft
     await ada.getByRole("menu", { name: "Mailboxes" }).getByRole("menuitem", { name: "Add another mailbox" }).click();
     await ada.getByRole("dialog", { name: "Add a mailbox" }).getByRole("button", { name: "Microsoft 365" }).click();
     await expect(ada).toHaveURL(/#\/mail\/ada%40contoso\.test\/inbox$/);
+    await expect(labels).toHaveCount(0);
     await ada.getByRole("button", { name: "Mailbox: ada@contoso.test" }).click();
     await ada.getByRole("menu", { name: "Mailboxes" }).getByRole("menuitem", { name: "Add another mailbox" }).click();
     const share = ada.getByRole("dialog", { name: "Add a mailbox" });

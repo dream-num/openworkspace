@@ -44,6 +44,7 @@ import type { AccountAddresses, Memberships } from "@open-workspace/server-core/
 import { compactEvidence, excerpts, proofreadingSample } from "@open-workspace/server-core/models";
 import type { ModelService } from "@open-workspace/server-core/models";
 import type { OutsideConnectionsService } from "@open-workspace/server-core/outside-connections";
+import { texts } from "./texts.ts";
 
 /*
  * Mail AI service (BP24; MAI-001 to MAI-005).
@@ -391,12 +392,12 @@ export function createMailAi(deps: MailAiDeps) {
   const assistantAvailable = async (context: ExecutionContext): Promise<Availability> =>
     deps.models
       ? deps.models.available(MAIL_ASSISTANT_USE, context)
-      : { state: "not_configured", reason: "Install AI models and enable Mail AI assistant." };
+      : { state: "not_configured", reason: (await texts(context))("mail.ai.enableAssistant") };
 
   const writingAvailable = async (context: ExecutionContext): Promise<Availability> =>
     deps.models
       ? deps.models.available(MAIL_WRITING_USE, context)
-      : { state: "not_configured", reason: "Install AI models and enable writing in Mail." };
+      : { state: "not_configured", reason: (await texts(context))("mail.ai.enableWriting") };
 
   async function recheck(
     capability: string,

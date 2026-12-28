@@ -1,4 +1,34 @@
 export default {
+  "mail.ability.unsupported": "Ten dostawca poczty nie obsługuje tej funkcji.",
+  "mail.ability.offline": "Serwer poczty organizacji nie jest skonfigurowany lub nie odpowiada.",
+  "mail.ability.noHosting": "Ta instalacja nie obsługuje własnego serwera poczty.",
+  "mail.ability.retained": "Ta zachowana skrzynka pocztowa jest tylko do odczytu.",
+  "mail.access.blocked": "Administrator organizacji wyłączył dostęp zewnętrzny przez {protocol}.",
+  "mail.access.guidance": "Użyj protokołu {protocol} z TLS (port {port}), pełnego adresu e-mail i hasła do aplikacji.",
+  "mail.ai.enableAssistant": "Zainstaluj modele AI i włącz asystenta AI w Poczcie.",
+  "mail.ai.enableWriting": "Zainstaluj modele AI i włącz pomoc w pisaniu w Poczcie.",
+  "mail.gmail.sendAs": "Skonfiguruj inne adresy nadawcy w Gmailu.",
+  "mail.gmail.push": "Gdy Poczta jest otwarta, regularnie sprawdza nowe wiadomości w Gmailu bez użycia Cloud Pub/Sub.",
+  "mail.gmail.manageAccounts": "Kontami Gmail zarządza się w Google.",
+  "mail.gmail.body":
+    "Gmail nie pozwala przeszukiwać samej treści wiadomości. Użyj opcji „Zawiera słowa”, aby przeszukać całą wiadomość.",
+  "mail.imap.sharedMailboxes": "Nie można wykryć udostępnionych skrzynek pocztowych przez IMAP.",
+  "mail.imap.sendAs": "Serwer SMTP określa, jakich adresów nadawcy możesz używać.",
+  "mail.imap.threadHistory":
+    "IMAP odczytuje pojedyncze wiadomości i nie może ustalić, czy w rozmowie jest już odpowiedź.",
+  "mail.imap.push": "Ten serwer nie obsługuje IMAP IDLE. Poczta regularnie sprawdza nowe wiadomości.",
+  "mail.imap.manageAccounts": "Tymi kontami zarządza administrator serwera.",
+  "mail.imap.drafts": "Na serwerze IMAP nie ma folderu wersji roboczych.",
+  "mail.imap.labels": "IMAP porządkuje wiadomości w folderach i nie obsługuje etykiet.",
+  "mail.imap.archive": "Archiwizacja wymaga obsługi IMAP MOVE i folderu archiwum.",
+  "mail.imap.trash": "Usuwanie wymaga obsługi IMAP MOVE i folderu kosza.",
+  "mail.imap.hasAttachment": "IMAP nie pozwala filtrować wiadomości według obecności załączników.",
+  "mail.imap.reconnect":
+    "Wybierz „Dodaj kolejną skrzynkę pocztową”, a następnie „Inna poczta (IMAP)”, aby połączyć się ponownie i sprawdzić funkcje serwera.",
+  "mail.microsoft.push":
+    "Gdy Poczta jest otwarta, regularnie sprawdza nowe wiadomości bez użycia powiadomień Microsoft Graph.",
+  "mail.microsoft.manageAccounts": "Skrzynkami i ich udostępnianiem zarządza się w Microsoft 365.",
+  "mail.microsoft.labels": "Microsoft 365 używa folderów i kategorii. Tutaj nie można używać kategorii jako etykiet.",
   "mail.accounts.application":
     "Organizacja nie skonfigurowała aplikacji u dostawcy {provider}. Administrator może to zrobić w sekcji Administracja › Aplikacje › Poczta.",
   "mail.accounts.disabled": "Administrator organizacji wyłączył zewnętrzne konta pocztowe.",
@@ -12,10 +42,15 @@ export default {
   "mail.delivery.missingRecord":
     "W obszarze roboczym nie ma wpisu o dostarczeniu tej wiadomości. Wysłano ją inną drogą lub minął okres przechowywania wpisów przez organizację.",
   "mail.gateway.connected": "Połączono z {host}:{port} ({security}).",
+  "mail.gateway.disabled": "Brama poczty wychodzącej jest wyłączona.",
   "mail.gateway.failed": "Nie udało się nawiązać połączenia SMTP ze skonfigurowaną bramą.",
+  "mail.gateway.host": "Ustaw nazwę hosta bramy poczty wychodzącej.",
   "mail.gateway.hostedOnly": "Wybierz domenę hostowaną na serwerze poczty tej organizacji.",
+  "mail.gateway.loopback":
+    "Nieszyfrowane połączenia SMTP są dozwolone tylko w trybie testowym dla adresów pętli zwrotnej.",
   "mail.gateway.refused": "Brama odrzuciła skonfigurowane poświadczenia SMTP.",
   "mail.gateway.signedIn": "Połączono i zalogowano się do {host}:{port} ({security}).",
+  "mail.import.disabled": "Administrator organizacji wyłączył import poczty osobistej.",
   "mail.import.notify.ended": "{actor} zakończył(-a) migrację Twojej skrzynki pocztowej.",
   "mail.import.notify.started": "{actor} rozpoczął(-ęła) kopiowanie Twojej skrzynki pocztowej.",
   "mail.outbound.problem.credentials": "Adres wbudowanego serwera poczty nie może zawierać danych logowania.",
