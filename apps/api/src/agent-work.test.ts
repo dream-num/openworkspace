@@ -326,25 +326,40 @@ copilotScenario(
 );
 
 copilotScenario("only the creator receives the initial background check notice and only once", async (context, db) => {
-  const { ok, person, until, ada } = await workspace(context, db, MODULES + ",notifications");
-  const bob = await person("bob", "member");
-  const agent = await ok<{ name: string }>("copilot.agent.get", {}, bob);
+  const { ok, person, until, ada, database } = await workspace(context, db, MODULES + ",notifications");
   const notices = async (who: Headers) =>
     (
-      await ok<{ notifications: { title: string; link?: string }[] }>(
+      await ok<{ notifications: { id: string; title: string; link?: string }[] }>(
         "notifications.notification.list",
         { app: "copilot" },
         who,
       )
     ).notifications.filter((n) => n.link === "/#/copilot/tasks");
-  await until(
+  // The workspace fixture has already created Ada's agent. Force a name collision so titles cannot prove ownership.
+  const owner = await ok<{ id: string; name: string }>("copilot.agent.get", {}, ada);
+  const original = await until(
+    () => notices(ada),
+    (items) => items.length === 1 && items[0].title.includes(owner.name),
+    "owner's onboarding notice",
+  );
+  await ok("admin.setting.change", { key: "copilot.agentNames", value: [owner.name], expectedVersion: 0 }, ada);
+  const bob = await person("bob", "member");
+  const agent = await ok<{ id: string; name: string }>("copilot.agent.get", {}, bob);
+  assert.equal(agent.name, owner.name);
+  assert.notEqual(agent.id, owner.id);
+  const received = await until(
     () => notices(bob),
     (items) => items.some((n) => n.title.includes(agent.name)),
     "onboarding notice",
   );
+  assert.equal(received.length, 1);
+  assert.notEqual(received[0].id, original[0].id);
   await ok("copilot.agent.get", {}, bob);
-  assert.equal((await notices(bob)).length, 1);
-  assert.ok(!(await notices(ada)).some((n) => n.title.includes(agent.name)));
+  assert.deepEqual(await notices(bob), received);
+  assert.deepEqual(await notices(ada), original);
+  const key = "copilot.welcome:" + agent.id;
+  assert.equal(await database.notifications.told("default", "bob", key), true);
+  assert.equal(await database.notifications.told("default", "ada", key), false);
 });
 
 copilotScenario(
