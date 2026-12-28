@@ -165,5 +165,13 @@ fn reads_the_policies() {
         settle(&mut tour);
         settle(&mut tour);
         tour.shot("answer");
+        tour.some_day("policy-day");
+        tour.wait("reset-policy-day");
+        settle(&mut tour);
+        tour.shot("on-a-day");
+        tour.click("reset-policy-day");
+        tour.wait_gone("reset-policy-day");
+        tour.wait_gone("answer");
+        tour.wait("policy Travel and expenses");
     }
 }

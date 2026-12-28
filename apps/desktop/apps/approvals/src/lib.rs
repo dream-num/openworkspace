@@ -21,6 +21,7 @@ mod edit;
 mod fields;
 mod filter;
 mod form;
+mod hold;
 mod inbox;
 mod lines;
 mod linked;

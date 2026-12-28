@@ -2,39 +2,58 @@
 //! works on it, and what somebody sees who may only look.
 
 use crate::common::*;
-use ows_client::Api;
 use ows_shell::testing::tour_at;
 use ows_ui::{Language, Route, Words, tour::Tour};
 use serde_json::{Value, json};
 
-/// Asks the workspace for something that the walk needs and does not look at.
-fn asks(api: &Api, capability: &str, input: Value) -> Value {
-    let answer = api.call_value(capability, &input);
-    answer.unwrap_or_else(|error| panic!("{capability}: {error:?}"))
+/// A project of the walk alone, with two tasks that both wait to be shared. It is put away when the walk is over,
+/// however that ends, and its group and its chat with it.
+struct Evening {
+    id: String,
+    title: String,
 }
-/// A project with two tasks, both of which wait to be shared.
-fn prepared(words: &str) -> (String, String) {
-    let api = workspace();
-    let title = of_now(words);
-    let input = json!({
-        "title": title, "summary": "A quiet evening, with lanterns.", "participants": [],
-    });
-    let made = asks(&api, "projects.project.create", input);
-    let id = made["id"].as_str().expect("an id").to_owned();
-    for (version, task) in ["Ask for the square", "Find a band"].iter().enumerate() {
-        let task = asks(&api, "todos.item.create", json!({ "title": task }));
-        let link = json!({
-            "projectId": id,
-            "resource": { "workspace": made["workspaceId"], "type": "todos.item", "id": task["id"] },
-            "bindingRole": "supporting",
-        });
-        asks(&api, "projects.project.bind", link);
-        let submit = json!({
-            "projectId": id, "version": version, "action": "submit", "taskId": task["id"],
-        });
-        asks(&api, "projects.progress.change", submit);
+impl Evening {
+    fn new(words: &str) -> Self {
+        let title = of_now(words);
+        let input = json!({ "title": title, "summary": "A quiet evening, with lanterns." });
+        let made = call("projects.project.create", &input);
+        let id = made["id"].as_str().expect("an id").to_owned();
+        let own = Self { id, title };
+        for (version, task) in ["Ask for the square", "Find a band"].iter().enumerate() {
+            let task = call("todos.item.create", &json!({ "title": task }));
+            let resource = json!({
+                "workspace": made["workspaceId"], "type": "todos.item", "id": task["id"],
+            });
+            let link = json!({
+                "projectId": own.id, "resource": resource, "bindingRole": "supporting",
+            });
+            call("projects.project.bind", &link);
+            let submit = json!({
+                "projectId": own.id, "version": version, "action": "submit", "taskId": task["id"],
+            });
+            call("projects.progress.change", &submit);
+        }
+        own
     }
-    (id, title)
+}
+impl Drop for Evening {
+    fn drop(&mut self) {
+        let input = json!({ "projectId": self.id });
+        let known = workspace().call_value("projects.project.get", &input);
+        let progress = known.map_or(Value::Null, |goal| goal["progress"].clone());
+        away(&self.id);
+        for (made, capability, key) in [
+            ("teamId", "organization.group.delete", "id"),
+            ("roomId", "chat.conversation.delete", "conversation"),
+        ] {
+            if progress[made].is_string()
+                && let Err(error) =
+                    workspace().call_value(capability, &json!({ key: progress[made] }))
+            {
+                eprintln!("the {made} is still there: {error:?}");
+            }
+        }
+    }
 }
 fn opened(tour: &mut Tour, id: &str) {
     go(tour, Route::of(["projects", "p", id]));
@@ -50,8 +69,8 @@ fn keeps_a_section_in_the_line() {
         let Some(mut tour) = begin("projects-sections", look, language) else {
             return;
         };
-        let (id, _) = prepared("Tour sections");
-        opened(&mut tour, &id);
+        let own = Evening::new("Tour sections");
+        opened(&mut tour, &own.id);
         tour.click("more-sections");
         tour.wait("pin graph");
         settle(&mut tour);
@@ -90,7 +109,6 @@ fn keeps_a_section_in_the_line() {
         tour.keys("escape");
         tour.wait_gone("pin graph");
         tour.wait_gone("section graph");
-        clear(&mut tour);
     }
 }
 
@@ -101,8 +119,8 @@ fn shares_progress() {
         let Some(mut tour) = begin("projects-progress", look, language) else {
             return;
         };
-        let (id, _) = prepared("Tour progress");
-        opened(&mut tour, &id);
+        let own = Evening::new("Tour progress");
+        opened(&mut tour, &own.id);
         let pane = "project overview";
         reach(&mut tour, pane, "asked Find a band");
         tour.shot("waits");
@@ -141,7 +159,6 @@ fn shares_progress() {
         tour.shot("follows");
         press(&mut tour, pane, "following");
         tour.wait("follow");
-        clear(&mut tour);
     }
 }
 
@@ -149,18 +166,18 @@ fn shares_progress() {
 #[ignore = "needs a workspace that runs"]
 fn works_with_a_group() {
     for (look, language) in LOOKS {
-        let Some(mut tour) = begin("projects-group", look, language) else {
+        let Some(mut tour) = begin("projects-team-group", look, language) else {
             return;
         };
-        let (id, title) = prepared("Tour group");
-        opened(&mut tour, &id);
+        let own = Evening::new("Tour group");
+        opened(&mut tour, &own.id);
         section(&mut tour, "people");
         tour.click("make-group");
         opens(&mut tour, "group-name");
         tour.shot("asked");
         tour.click("confirm");
         tour.wait_gone("group-name");
-        tour.wait(&format!("group {title}"));
+        tour.wait(&format!("group {}", own.title));
         settle(&mut tour);
         tour.shot("made");
         // The name is taken now.
@@ -181,9 +198,6 @@ fn works_with_a_group() {
         section(&mut tour, "overview");
         reach(&mut tour, "project overview", "chat-words");
         tour.shot("chat");
-        act(&mut tour, "archive-project");
-        agree(&mut tour);
-        tour.wait_gone("confirm");
     }
 }
 
@@ -213,14 +227,14 @@ fn only_looks() {
         let Some(mut tour) = as_another("projects-reader", look, language) else {
             return;
         };
-        let api = workspace();
         let me = tour.update(|_, cx| ows_ui::Workspace::of(cx).me.user.id.clone());
-        let (id, _) = prepared("Tour reader");
+        let own = Evening::new("Tour reader");
+        let id = own.id.as_str();
         let publish = json!({
             "projectId": id, "version": 2, "action": "publish", "text": "The band has said yes.",
             "health": "onTrack", "next": "Walk the route once", "tasks": [], "confirm": true,
         });
-        asks(&api, "projects.progress.change", publish);
+        call("projects.progress.change", &publish);
         let grant = |only: bool| {
             json!({
                 "projectId": id, "subject": { "kind": "user", "id": me }, "role": "viewer",
@@ -228,8 +242,8 @@ fn only_looks() {
             })
         };
         // Who may know the progress alone gets what was published, and no way to anything else.
-        asks(&api, "projects.project.share.grant", grant(true));
-        go(&mut tour, Route::of(["projects", "p", id.as_str()]));
+        call("projects.project.share.grant", &grant(true));
+        go(&mut tour, Route::of(["projects", "p", id]));
         tour.wait("project-published");
         settle(&mut tour);
         tour.shot("published");
@@ -238,10 +252,10 @@ fn only_looks() {
         let take = json!({
             "projectId": id, "subject": { "kind": "user", "id": me }, "progressOnly": true,
         });
-        asks(&api, "projects.project.share.revoke", take);
-        asks(&api, "projects.project.share.grant", grant(false));
+        call("projects.project.share.revoke", &take);
+        call("projects.project.share.grant", &grant(false));
         go(&mut tour, Route::of(["projects"]));
-        opened(&mut tour, &id);
+        opened(&mut tour, id);
         for (section_, withheld) in [
             (
                 "overview",
@@ -265,6 +279,5 @@ fn only_looks() {
         tour.shot("menu");
         assert!(!tour.sees("edit-project") && !tour.sees("archive-project"));
         tour.keys("escape");
-        asks(&api, "projects.project.archive", json!({ "projectId": id }));
     }
 }

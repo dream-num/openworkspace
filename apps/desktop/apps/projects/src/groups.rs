@@ -82,7 +82,19 @@ pub fn is_taken<'a>(
         is_same || (!name.is_empty() && even(one) == name)
     })
 }
+/// Makes the group out of those who take part in the project.
 pub fn create(api: &Api, goal: &Project, options: &Options) -> Result<(), Failure> {
+    let members = goal.participants.iter();
+    let members = members.map(|person| person.user_id.clone()).collect();
+    create_of(api, goal, options, members)
+}
+/// The same for these people. Those of a group take part through it, and are not named in the project besides.
+pub fn create_of(
+    api: &Api,
+    goal: &Project,
+    options: &Options,
+    members: Vec<String>,
+) -> Result<(), Failure> {
     let name = options.name.trim();
     let address = options.address.trim();
     let all = browse(api).map_err(Failure::Refused)?;
@@ -93,10 +105,9 @@ pub fn create(api: &Api, goal: &Project, options: &Options) -> Result<(), Failur
     if is_taken(all, name, if options.mail { address } else { "" }) {
         return Err(Failure::Taken);
     }
-    let members = goal
-        .participants
+    let members = members
         .iter()
-        .map(|person| json!({ "id": person.user_id, "role": "member" }))
+        .map(|id| json!({ "id": id, "role": "member" }))
         .collect::<Vec<_>>();
     let mut input = json!({
         "name": name,

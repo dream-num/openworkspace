@@ -161,7 +161,8 @@ pub struct Mail {
     collects: bool,
     /// Where a link led before the mailboxes were known.
     asked: Option<Route>,
-    syncing: bool,
+    /// The mailbox whose provider is asked at the moment.
+    syncing: Option<String>,
     scroll: VirtualListScrollHandle,
     /// How high each row is, as the list was last drawn.
     heights: Rc<Vec<Size<Pixels>>>,
@@ -203,7 +204,7 @@ impl Mail {
             // A mailbox can be added and connected again on the page as well.
             cx.follow(
                 &["mail.account.", "mail.binding.", "mail.external."],
-                Self::read_mailboxes,
+                Self::read,
             ),
             // The questions are opened and closed in the assistant as well.
             cx.observe(&ows_ui::beside::now(window, cx), |_, _, cx| cx.notify()),
@@ -244,7 +245,7 @@ impl Mail {
             held: HashSet::new(),
             collects: false,
             asked: None,
-            syncing: false,
+            syncing: None,
             scroll: VirtualListScrollHandle::new(),
             heights: Rc::default(),
             unrolled: HashSet::new(),

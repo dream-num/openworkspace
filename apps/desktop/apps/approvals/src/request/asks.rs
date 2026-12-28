@@ -3,6 +3,7 @@
 use super::{RequestView, sum_of};
 use crate::{
     decide,
+    hold::Holds,
     model::{ApproverAdd, RequestDecide, RequestReturn, RequestWithdraw},
     tone::dated,
 };
@@ -59,9 +60,12 @@ impl RequestView {
         })
         .detach();
         let (question, action) = decide::words(approve);
+        // It is decided at the step it is read at now, which stays on the screen until then.
+        let asked = self.asks(cx);
         let (shown, view) = (note.clone(), cx.entity());
         Ask::new(cx.text(question), cx.text(action)).careful().open(
             move |_, cx| {
+                let _held = &asked;
                 let first = row()
                     .flex_wrap()
                     .child(div().font_weight(FontWeight::BOLD).child(title.clone()))

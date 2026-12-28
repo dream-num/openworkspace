@@ -33,6 +33,7 @@ mod overview;
 mod periods;
 mod place;
 mod preview;
+mod project;
 mod questions;
 mod save;
 mod schedule;
@@ -176,6 +177,8 @@ pub struct Calendar {
     kept: Kept,
     /// The one calendar a link asked for.
     only: Option<String>,
+    /// What the project of that calendar is linked with.
+    linked: project::Linked,
     /// The occurrence a link leads to.
     marked: Option<String>,
     drawn: Drawn,
@@ -223,6 +226,10 @@ impl Calendar {
                 Self::read,
             ),
             cx.follow(&["todos."], Self::read_todos),
+            cx.follow(
+                &["projects.project.", "authorization.access."],
+                Self::read_linked,
+            ),
             cx.subscribe(&met, |this, _, _: &Chosen, cx| this.read_busy(cx)),
             cx.observe_window_activation(window, |this, window, cx| this.look(None, window, cx)),
         ];
@@ -247,6 +254,7 @@ impl Calendar {
             busy: vec![],
             kept,
             only: None,
+            linked: project::Linked::default(),
             marked: None,
             drawn: Drawn::default(),
             places: Rc::default(),
@@ -476,18 +484,25 @@ impl Calendar {
         self.events.ready().map_or(&[], Vec::as_slice)
     }
     fn is_shown(&self, one: &Shown) -> bool {
-        match &self.only {
-            Some(only) => one.it.calendar == *only,
+        match self.scope() {
+            Some(only) => {
+                one.it.calendar == only.id
+                    || self.linked.events.contains(&one.it.event)
+                    || self.linked.calendars.contains(&one.it.calendar)
+            }
             None => one.it.invited == Some(true) || !self.kept.hidden.contains(&one.it.calendar),
         }
     }
     /// The to-dos of the calendars that are shown, and of those the person's own.
     fn is_shown_todo(&self, item: &Item, cx: &App) -> bool {
-        if (self.kept.no_done && item.state == "done") || self.kept.hidden.contains(&item.list) {
+        if self.kept.no_done && item.state == "done" {
             return false;
         }
-        if let Some(only) = &self.only {
-            return item.list == *only;
+        if let Some(only) = self.scope() {
+            return item.list == only.id || self.linked.tasks.contains(&item.id);
+        }
+        if self.kept.hidden.contains(&item.list) {
+            return false;
         }
         model::is_mine(item, &Workspace::of(cx).me.user.id, self.kept.followed)
     }
@@ -642,11 +657,14 @@ impl Render for Calendar {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         self.go_on(window, cx);
         let paint = cx.paint();
+        // Beside the list on the left the head has no room for the project in a small window.
+        let small = window.viewport_size().width < px(960.);
         let main = match &self.full {
             Some(full) => div().size_full().child(full.view.clone()),
             None => column()
                 .size_full()
-                .child(self.draw_head(cx))
+                .child(self.draw_head(!small, cx))
+                .children(self.draw_project_line(small, cx))
                 .children(self.draw_trouble(cx))
                 .child(div().flex_1().min_h_0().child(self.draw_view(cx))),
         };
@@ -719,6 +737,7 @@ mod tests {
                 include_str!("overview.rs"),
                 include_str!("place.rs"),
                 include_str!("preview.rs"),
+                include_str!("project.rs"),
                 include_str!("questions.rs"),
                 include_str!("save.rs"),
                 include_str!("schedule.rs"),

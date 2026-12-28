@@ -415,12 +415,20 @@ pub struct Point {
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default, rename_all = "camelCase")]
 pub struct Approval {
+    pub request_id: String,
     pub title: String,
     pub requester_name: String,
     pub summary: String,
     pub status: String,
     pub can_decide: bool,
     pub link: String,
+}
+impl Approval {
+    /// Whether what was told of a request, or of any where none is named, changes this card. What is decided stays so.
+    pub fn follows(&self, request: Option<&str>) -> bool {
+        let waits = matches!(self.status.as_str(), "pending" | "returned");
+        waits && request.is_none_or(|request| self.request_id == request)
+    }
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -443,6 +451,20 @@ pub struct Found {
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn a_card_follows_its_request_until_it_is_decided() {
+        let card = |status: &str| Approval {
+            request_id: "leave".into(),
+            status: status.into(),
+            ..Default::default()
+        };
+        assert!(card("pending").follows(Some("leave")));
+        assert!(card("returned").follows(Some("leave")));
+        assert!(card("pending").follows(None), "nothing was heard meanwhile");
+        assert!(!card("pending").follows(Some("purchase")));
+        assert!(!card("approved").follows(Some("leave")));
+    }
 
     #[test]
     fn only_a_person_goes_on_under_one_name() {

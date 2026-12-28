@@ -304,7 +304,7 @@ fn ruled(cx: &App) -> Div {
 /// The sign at the start of a line, on a ground that changes from line to line.
 fn sign(icon: &str, at: usize, cx: &App) -> Div {
     let paint = cx.paint();
-    let (ground, ink) = if at % 2 == 0 {
+    let (ground, ink) = if at.is_multiple_of(2) {
         (paint.primary_container, paint.on_primary_container)
     } else {
         (paint.success_container, paint.on_success_container)

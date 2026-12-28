@@ -150,7 +150,6 @@ impl Inbox {
         cx.notify();
     }
 
-    /// What can be done with an item from its row.
     /// What can be done with an item from its row, while the pointer is over it.
     fn actions(&self, item: &Item, group: &SharedString, cx: &mut Context<Self>) -> AnyElement {
         let new = item.read_at.is_none();
@@ -159,9 +158,9 @@ impl Inbox {
         };
         let (read, gone) = (item.id.clone(), item.id.clone());
         let (icon, label) = if new {
-            ("check", "notices.markRead")
+            ("drafts", "notices.markRead")
         } else {
-            ("mark_chat_unread", "notices.markUnread")
+            ("mail", "notices.markUnread")
         };
         let mark = button(icon, label, cx)
             .named(format!(
@@ -176,7 +175,7 @@ impl Inbox {
                     .update(cx, |told, cx| told.mark(ids, new, window, cx));
             }));
         let dismiss = waits(&item.state).then(|| {
-            button("close", "notices.attention.dismiss", cx)
+            button("archive", "notices.attention.dismiss", cx)
                 .named(format!("dismiss {}", item.id))
                 .on_click(cx.listener(move |this, _, window, cx| {
                     cx.stop_propagation();

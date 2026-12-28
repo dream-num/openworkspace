@@ -1,14 +1,18 @@
-//! What an earlier project had, as a list to prepare the next one by. It counts and names nothing: the people and
-//! files of the earlier one stay its own.
+//! What an earlier project had, as a list to prepare the next one by. It only says who was there and how much of each
+//! there was: nothing of it comes along.
 
-use gpui::{App, Div, prelude::*, px};
+use gpui::{App, Div, SharedString, div, prelude::*, px};
 use ows_api::projects::project_get::Project;
 use ows_ui::{
-    Paints, Words,
-    parts::{column, quiet, row, symbol},
+    MEDIUM, Named, Paints, Words,
+    parts::{column, quiet, row},
 };
 
-use crate::{goal::Record, sources::Kind};
+use crate::{
+    bits::whose,
+    goal::{Record, name_of},
+    sources::Kind,
+};
 
 /// The parts of the list, in the order the page has them.
 pub const PARTS: [(&str, &str); 7] = [
@@ -45,25 +49,68 @@ impl Counts {
     }
 }
 
-pub fn checklist(counts: &Counts, cx: &App) -> Div {
+/// What stands of it under its name in the form of a new project: who was there, and how much of each it had.
+pub fn checklist(goal: &Project, cx: &App) -> Div {
     let paint = cx.paint();
-    let lines = PARTS.iter().zip(counts.0).map(|((id, icon), count)| {
-        row()
-            .gap(px(8.))
-            .py(px(4.))
-            .child(symbol(icon).size(px(18.)))
-            .child(cx.text(&format!("projects.panel.check.{id}")))
-            .child(quiet(
-                cx.text_with("projects.panel.precedent", &[("count", count.into())]),
-                cx,
-            ))
+    let people = goal.participants.iter().map(|person| {
+        let (id, name) = (&person.user_id, name_of(person));
+        let at = SharedString::from(format!("then {id}"));
+        whose(at, (id, &name), None, 20., cx)
     });
+    let people = (!goal.participants.is_empty()).then(|| {
+        row()
+            .flex_wrap()
+            .gap_x(px(16.))
+            .gap_y(px(10.))
+            .pt(px(4.))
+            .pb(px(8.))
+            .text_size(px(13.))
+            .line_height(px(18.))
+            .text_color(paint.on_surface_variant)
+            .child(cx.text("projects.links.historyPeople"))
+            .children(people)
+    });
+    let counts = PARTS.iter().zip(Counts::of(goal).0);
+    let lines = counts
+        .filter(|(_, count)| *count > 0)
+        .map(|((id, _), count)| {
+            column()
+                .py(px(10.))
+                .gap(px(3.))
+                .border_b_1()
+                .border_color(paint.outline_variant)
+                .child(cx.text(&format!("projects.panel.check.{id}")))
+                .child(quiet(
+                    cx.text_with("projects.panel.precedent", &[("count", count.into())]),
+                    cx,
+                ))
+        });
+    let title = cx.text_with(
+        "projects.panel.plan",
+        &[("title", goal.title.clone().into())],
+    );
     column()
-        .p(px(12.))
-        .rounded(px(8.))
-        .bg(paint.surface_container)
+        .relative()
+        .p(px(16.))
+        .border_1()
+        .border_color(paint.outline_variant)
+        .rounded(px(12.))
+        .child(
+            div()
+                .text_size(px(16.))
+                .line_height(px(22.))
+                .font_weight(MEDIUM)
+                .child(title),
+        )
+        .children(people)
         .children(lines)
-        .child(quiet(cx.text("projects.panel.noCopy"), cx))
+        .child(
+            quiet(cx.text("projects.panel.noCopy"), cx)
+                .pt(px(14.))
+                .text_size(px(14.))
+                .line_height(px(22.)),
+        )
+        .named("learned")
 }
 
 #[cfg(test)]

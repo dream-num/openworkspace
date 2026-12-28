@@ -1196,6 +1196,8 @@ pub struct Ask {
     pub closes: bool,
     /// A second, quieter way on beside its action, as keeping a draft of what the action sends.
     also: Option<(SharedString, Rc<Agreed>)>,
+    /// What stands before its buttons, as what deletes the thing that is changed here.
+    aside: Option<Body>,
     /// Whether something written would be lost if it closed now.
     pub unsaved: Option<Unsaved>,
     /// Whether there is something to do yet. Until then the button waits.
@@ -1218,6 +1220,7 @@ impl Ask {
             careful: false,
             closes: false,
             also: None,
+            aside: None,
             unsaved: None,
             ready: None,
         }
@@ -1249,6 +1252,12 @@ impl Ask {
         then: impl Fn(&mut Window, &mut App) -> bool + 'static,
     ) -> Self {
         self.also = Some((words.into(), Rc::new(then)));
+        self
+    }
+
+    /// Puts something of its own before the buttons. What takes the room that is left stands apart from them.
+    pub fn aside(mut self, draw: impl Fn(&mut Window, &mut App) -> AnyElement + 'static) -> Self {
+        self.aside = Some(Box::new(draw));
         self
     }
 
@@ -1343,6 +1352,7 @@ impl Ask {
                     })
                     .named("also")
             });
+            let aside = self.aside.as_ref().map(|draw| draw(window, cx));
             framed(dialog, self.title.clone(), self.width)
                 .child(body(window, cx))
                 .footer(
@@ -1350,6 +1360,7 @@ impl Ask {
                         .w_full()
                         .justify_end()
                         .gap(px(8.))
+                        .children(aside)
                         .children(cancel)
                         .children(also)
                         .child(agree.named("confirm").on_click(move |_, window, cx| {

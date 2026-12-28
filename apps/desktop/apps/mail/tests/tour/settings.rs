@@ -67,7 +67,8 @@ impl Walk {
         self.tour.wait("new-password");
         self.tour.click("copy-password");
         self.tour.pass(Duration::from_millis(200));
-        assert!(self.tour.sees(&format!("revoke Laptop {}", self.mark)));
+        self.tour.bring(&format!("revoke Laptop {}", self.mark));
+        self.tour.shot("access-password");
         self.tour.click(&format!("revoke Laptop {}", self.mark));
         self.tour.wait_gone(&format!("revoke Laptop {}", self.mark));
         self.close_setting();

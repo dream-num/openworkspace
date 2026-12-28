@@ -6,6 +6,7 @@ mod draw;
 use crate::{
     about::About,
     answers, decide,
+    hold::{Held, Holds},
     materials::Materials,
     model::{Request, RequestComment, RequestGet, RequestSummarize, Summary},
     paper::{self, Paper},
@@ -56,10 +57,11 @@ pub struct RequestView {
     decided: bool,
     busy: bool,
     thinking: bool,
+    held: Held,
     scroll: ScrollHandle,
     /// How much room it has at the right of the list, or in a window of its own.
     room: Pixels,
-    _heard: [Subscription; 2],
+    _heard: [Subscription; 3],
 }
 impl EventEmitter<Changed> for RequestView {}
 
@@ -73,7 +75,8 @@ impl RequestView {
         let hint = cx.text("approvals.detail.commentPlaceholder");
         let comment = cx.new(|cx| InputState::new(window, cx).placeholder(hint));
         let heard = [
-            cx.follow(&["approvals."], Self::read),
+            cx.follow(&["approvals."], Self::heard),
+            cx.observe_self(Self::catch_up),
             cx.subscribe_in(&comment, window, |this, _, event, window, cx| {
                 match event {
                     InputEvent::PressEnter { .. } => this.post(window, cx),
@@ -103,6 +106,7 @@ impl RequestView {
             decided: false,
             busy: false,
             thinking: false,
+            held: Held::default(),
             scroll: ScrollHandle::new(),
             room: px(0.),
             _heard: heard,
@@ -155,19 +159,21 @@ impl RequestView {
         }))
     }
 
-    fn read(&mut self, cx: &mut Context<Self>) {
-        let input = api::RequestGetInput {
-            id: self.id.clone(),
-        };
-        let name = self.id.clone();
-        cx.read::<RequestGet>(&name, input, |this, answer, cx| match answer {
-            Ok(request) => this.show(request, cx),
-            // What this person may not read any more is not left on the screen.
-            Err(error) if matches!(&error, CallError::Refused(refused) if matches!(refused.code.as_str(), "not_found" | "forbidden")) => {
-                this.request = Loaded::Failed(error);
+    /// Shows it as it is now. What was said of it before it moved on is put away.
+    fn follow(&mut self, request: Request, cx: &mut Context<Self>) {
+        if self
+            .request
+            .ready()
+            .is_some_and(|known| moved(known, &request))
+        {
+            self.summary = None;
+            self.decided &= !request.can_decide;
+            // It is written anew from what it says now.
+            if request.can_resubmit && !self.writing {
+                self.paper = None;
             }
-            Err(error) => this.request.take(Err(error)),
-        });
+        }
+        self.show(request, cx);
     }
     fn show(&mut self, request: Request, cx: &mut Context<Self>) {
         let known = self.request.ready();
@@ -315,8 +321,63 @@ impl RequestView {
     }
 }
 
+impl Holds for RequestView {
+    fn held(&mut self) -> &mut Held {
+        &mut self.held
+    }
+    fn decides(&self) -> bool {
+        self.busy || self.writing || self.back.is_some() || self.approver.is_some()
+    }
+    fn read(&mut self, cx: &mut Context<Self>) {
+        let input = api::RequestGetInput {
+            id: self.id.clone(),
+        };
+        let name = self.id.clone();
+        cx.read::<RequestGet>(&name, input, |this, answer, cx| match answer {
+            Ok(request) => this.follow(request, cx),
+            // What this person may not read any more is not left on the screen.
+            Err(error) if matches!(&error, CallError::Refused(refused) if matches!(refused.code.as_str(), "not_found" | "forbidden")) => {
+                this.request = Loaded::Failed(error);
+            }
+            Err(error) => this.request.take(Err(error)),
+        });
+    }
+}
+
+/// Whether a request went on since it was read: a comment alone does not change what is decided.
+fn moved(known: &Request, now: &Request) -> bool {
+    known.status != now.status
+        || known.updated_at != now.updated_at
+        || known.can_decide != now.can_decide
+        || known.steps != now.steps
+}
+
 /// The amount a request asks for, written out.
 pub fn sum_of(request: &Request, cx: &App) -> Option<SharedString> {
     let (sum, currency) = request.form_schema.as_ref()?.amount(&request.form_values)?;
     Some(money(sum, currency.as_deref(), cx))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_comment_alone_moves_no_request_on() {
+        let known = Request {
+            status: "pending".into(),
+            can_decide: true,
+            ..Default::default()
+        };
+        let mut now = known.clone();
+        now.comments = Default::default();
+        assert!(!moved(&known, &now));
+        now.can_decide = false;
+        assert!(moved(&known, &now), "somebody else has decided this step");
+        let now = Request {
+            status: "returned".into(),
+            ..known.clone()
+        };
+        assert!(moved(&known, &now));
+    }
 }

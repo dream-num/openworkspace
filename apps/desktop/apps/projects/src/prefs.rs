@@ -41,7 +41,7 @@ impl Prefs {
         prefs.read(cx);
         prefs
     }
-    fn read(&mut self, cx: &mut Context<Self>) {
+    pub fn read(&mut self, cx: &mut Context<Self>) {
         let input = api::PreferencesGetInput {
             scope: self.scope.clone(),
         };

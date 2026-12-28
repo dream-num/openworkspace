@@ -72,10 +72,10 @@ fn beside(tour: &mut Tour) {
     tour.wait("scope all");
 
     // Another group and a search change the list, and the project stays.
-    tour.click("scope archived");
+    tour.click("state archived");
     tour.wait_gone(&one);
     tour.wait(&format!("name {second}"));
-    tour.click("scope all");
+    tour.click("state active");
     tour.wait(&one);
     tour.click("search");
     tour.write(&first);

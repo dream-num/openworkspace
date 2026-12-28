@@ -26,7 +26,6 @@ use ows_ui::{
     people::person,
     pieces::open_card,
 };
-use std::collections::BTreeSet;
 
 /// How wide the requests are in Studio.
 const WIDE: f32 = 960.;
@@ -145,7 +144,7 @@ impl Inbox {
             small_button("choose-several")
                 .worded(cx.text("approvals.batch.choose"))
                 .on_click(cx.listener(|this, _, _, cx| {
-                    this.chosen = Some(BTreeSet::new());
+                    this.chosen = Some(vec![]);
                     cx.notify();
                 }))
                 .named("choose-several")
@@ -203,7 +202,8 @@ impl Inbox {
 
     fn draw_tick(&self, item: &HubItem, cx: &mut Context<Self>) -> Option<AnyElement> {
         let chosen = self.chosen.as_ref().filter(|_| decide::joins(item))?;
-        let (id, on) = (item.id.clone(), chosen.contains(&item.id));
+        let on = chosen.iter().any(|one| one.id == item.id);
+        let chosen = item.clone();
         Some(
             div()
                 .relative()
@@ -216,7 +216,7 @@ impl Inbox {
                 .id("tick")
                 .on_click(cx.listener(move |this, _, _, cx| {
                     cx.stop_propagation();
-                    this.toggle(&id, cx);
+                    this.toggle(&chosen, cx);
                 }))
                 .named(format!("choose {}", item.title))
                 .into_any_element(),
@@ -473,7 +473,7 @@ impl Inbox {
             .children(summary)
             .on_click(cx.listener(move |this, _, window, cx| {
                 if this.chosen.is_some() && decide::joins(&opened) {
-                    return this.toggle(&opened.id.clone(), cx);
+                    return this.toggle(&opened, cx);
                 }
                 window.focus(&this.focus, cx);
                 this.open_item(&opened, window, cx);

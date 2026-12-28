@@ -249,6 +249,22 @@ impl Clock {
         };
         format!("{}{join}{}", self.date(ms), self.time(ms))
     }
+
+    /// `Dec 23, 2026, 9:46:05 PM`, or with two figures for each hour of a day of 24: the page's `displayDateTime`.
+    pub fn exact(&self, ms: i64) -> String {
+        let time = self.at(ms);
+        let join = if self.language == Language::English {
+            ", "
+        } else {
+            " "
+        };
+        let hours = if self.twelve_hours {
+            "%-I:%M:%S %p"
+        } else {
+            "%H:%M:%S"
+        };
+        format!("{}{join}{}", self.dated(time.date()), time.strftime(hours))
+    }
 }
 
 /// [`Clock::short`] and its kin, wherever there is an `App`.
@@ -332,6 +348,11 @@ mod tests {
         );
         let before = ms("2025-03-01T04:00:00Z");
         assert_eq!(english.long(before), "Mar 1, 2025, 12:00 PM");
+        assert_eq!(english.exact(before), "Mar 1, 2025, 12:00:00 PM");
+        assert_eq!(
+            chinese.exact(today),
+            "2026\u{5e74}12\u{6708}23\u{65e5} 09:05:00"
+        );
         assert_eq!(
             chinese.day(before),
             "2025\u{5e74}3\u{6708}1\u{65e5}\u{661f}\u{671f}\u{516d}"

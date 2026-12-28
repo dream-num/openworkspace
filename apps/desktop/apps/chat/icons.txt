@@ -11,6 +11,7 @@ content_cut-upright
 explore
 folder_open
 folder_open-fill
+folder_special
 format_color_text
 format_quote
 grid_view
