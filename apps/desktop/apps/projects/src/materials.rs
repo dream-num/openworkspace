@@ -6,7 +6,7 @@ use gpui::{
     AnyElement, App, AppContext, Context, Div, Entity, FontWeight, Image, ImageFormat, IntoElement,
     Render, SharedString, Subscription, Window, div, img, prelude::*, px,
 };
-use gpui_component::{Disableable, WindowExt, button::ButtonVariants};
+use gpui_component::{Disableable, WindowExt};
 use ows_api::{Value, projects::project_get::Binding};
 use ows_ui::{
     Calls, Loaded, MEDIUM, Named, Paints, Route, When, Words,

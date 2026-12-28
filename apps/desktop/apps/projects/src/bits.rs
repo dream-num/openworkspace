@@ -12,7 +12,7 @@ use ows_api::projects::project_get::Project;
 use ows_ui::{
     Language, MEDIUM, Named, Paints, Route, When, Words, open,
     parts::{
-        Pressed, Worded, avatar, bare, chip, column, empty, glyph, icon_button, row, sized,
+        Pressed, Worded, avatar, bare, chip, column, empty, glyph, icon_button, quiet, row, sized,
         small_button,
     },
     people::person,
@@ -59,6 +59,86 @@ pub fn head(title: impl Into<SharedString>, end: impl IntoElement) -> Div {
                 .child(ows_ui::cut::cut(title.into())),
         )
         .child(row().flex_none().gap(px(8.)).child(end))
+}
+/// The title of a section, with what may be done in all of it.
+pub fn section_head(title: impl Into<SharedString>, tools: impl IntoElement) -> Div {
+    row()
+        .flex_wrap()
+        .justify_between()
+        .gap(px(8.))
+        .child(
+            div()
+                .text_size(px(17.))
+                .line_height(px(25.))
+                .font_weight(FontWeight::SEMIBOLD)
+                .child(title.into()),
+        )
+        .child(row().flex_wrap().gap(px(6.)).child(tools))
+}
+/// The title of a part of a section, and how many there are of what stands in it.
+pub fn counted(title: impl Into<SharedString>, count: Option<usize>, cx: &App) -> Div {
+    let count = count.map(|count| quiet(count.to_string(), cx).text_size(px(13.)));
+    row()
+        .gap(px(8.))
+        .text_size(px(15.))
+        .line_height(px(22.))
+        .child(div().font_weight(FontWeight::SEMIBOLD).child(title.into()))
+        .children(count)
+}
+/// Something that can be done, as words in the palette's color with a sign before them.
+pub fn tool(
+    id: impl Into<ElementId>,
+    icon: &str,
+    words: impl Into<SharedString>,
+    cx: &App,
+) -> Button {
+    let button = bare(small_button(id), cx);
+    let button = if icon.is_empty() {
+        button
+    } else {
+        button.icon(glyph(icon).size(px(16.)))
+    };
+    button.worded(words)
+}
+/// Reads the project again, as the page's button does at the end of a section's title.
+pub fn again(goal: &Entity<Goal>, cx: &App) -> AnyElement {
+    let goal = goal.clone();
+    icon_button("read-again", "refresh", cx.text("projects.panel.refresh"))
+        .text_color(cx.paint().primary)
+        .on_click(move |_, _, cx| goal.update(cx, |goal, cx| goal.read(cx)))
+        .named("read-again")
+        .into_any_element()
+}
+/// The track of a few ways to see a section, each a `pill`.
+pub fn pills(cx: &App) -> Div {
+    row()
+        .p(px(4.))
+        .gap(px(2.))
+        .rounded_full()
+        .bg(cx.paint().surface_container_low)
+}
+pub fn pill(id: impl Into<ElementId>, on: bool, cx: &App) -> Stateful<Div> {
+    let paint = cx.paint();
+    row()
+        .id(id)
+        .relative()
+        .flex_none()
+        .justify_center()
+        .h(px(34.))
+        .px(px(12.))
+        .gap(px(6.))
+        .rounded_full()
+        .font_weight(MEDIUM)
+        .whitespace_nowrap()
+        .aria_selected(on)
+        .pressed(paint.focus_ring)
+        .text_color(if on {
+            paint.primary
+        } else {
+            paint.on_surface_variant
+        })
+        .when(on, |pill| pill.bg(paint.surface).shadow_sm())
+        .when(!on, |pill| pill.hover(|pill| pill.bg(paint.state_hover)))
 }
 /// Nothing is here. The first sentence says so, and what follows it says what comes here, below and quieter.
 pub fn nothing(icon: &str, words: SharedString, cx: &App) -> Div {
@@ -304,6 +384,16 @@ pub fn when(at: i64, cx: &App) -> SharedString {
     }
 }
 
+/// How a linked project or flow stands.
+pub fn state_badge(status: &str, cx: &App) -> Div {
+    let paint = cx.paint();
+    let (ground, ink) = match status {
+        "enabled" | "active" => (paint.success_container, paint.on_success_container),
+        _ => (paint.surface_container, paint.on_surface_variant),
+    };
+    let words = cx.text(&format!("projects.panel.status.{status}"));
+    badge(words, ground, ink)
+}
 /// Words in the small type, in a color that says how it stands.
 pub fn small(text: impl Into<SharedString>, urgent: bool, cx: &App) -> Div {
     let paint = cx.paint();

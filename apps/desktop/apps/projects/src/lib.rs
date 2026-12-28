@@ -48,6 +48,7 @@ mod suggest;
 mod talk;
 mod task;
 mod team;
+mod threads;
 mod work;
 
 use gpui::{
@@ -433,6 +434,7 @@ mod tests {
                 include_str!("span.rs"),
                 include_str!("suggest.rs"),
                 include_str!("talk.rs"),
+                include_str!("threads.rs"),
                 include_str!("task.rs"),
                 include_str!("task/timing.rs"),
                 include_str!("team.rs"),

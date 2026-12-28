@@ -2,31 +2,41 @@
 //! belong to it.
 
 use gpui::{
-    AnyElement, App, AppContext, Context, Entity, IntoElement, Render, SharedString, Subscription,
-    Window, div, prelude::*, px,
+    AnyElement, App, AppContext, Context, Div, Entity, FontWeight, IntoElement, Render,
+    SharedString, Subscription, Window, div, prelude::*, px,
 };
-use gpui_component::{Disableable, button::ButtonVariants};
+use gpui_component::{Disableable, menu::DropdownMenu};
 use ows_api::projects::{
     project_advisor_list::Anchor,
     project_get::{Binding, Project},
 };
 use ows_ui::{
-    Loaded, MEDIUM, Named, Paints, Route, When, Words, open,
-    parts::{Worded, card, column, glyph, quiet, row, small_button, symbol, waiting_rows},
-    pieces::{app_color, soft_tile},
+    Named, Paints, Route, Words,
+    cut::cut,
+    open,
+    parts::{
+        Pressed, Worded, bare, column, glyph, icon_button, measured, menu_item, quiet, row,
+        small_button, symbol, waiting_rows,
+    },
 };
 
 use crate::{
-    bits::{head, line, small, told, whose},
+    bits::{again, counted, section_head, small, told, tool, when, whose},
     brief::Brief,
     goal::{Goal, Record, name_of},
-    link, rooms,
+    link,
     sources::{Kind, Row, ms},
+    threads::Threads,
 };
 
 pub struct Communication {
     goal: Entity<Goal>,
     brief: Entity<Brief>,
+    threads: Entity<Threads>,
+    /// Whether the rooms are unfolded where they stand above what was said.
+    shows_rooms: bool,
+    /// How wide the section is, as it was drawn last.
+    room: f32,
     _heard: Subscription,
 }
 
@@ -69,31 +79,51 @@ pub fn origin(source: &Anchor) -> Option<Route> {
 }
 
 impl Communication {
-    pub fn new(goal: Entity<Goal>, cx: &mut Context<Self>) -> Self {
+    pub fn new(goal: Entity<Goal>, window: &mut Window, cx: &mut Context<Self>) -> Self {
         let heard = cx.observe(&goal, |_, _, cx| cx.notify());
         Self {
-            brief: cx.new(|cx| Brief::new(goal.clone(), cx)),
+            brief: cx.new(|cx| Brief::of_talks(goal.clone(), cx)),
+            threads: cx.new(|cx| Threads::new(goal.clone(), window, cx)),
             goal,
+            shows_rooms: false,
+            room: 0.,
             _heard: heard,
         }
     }
-    fn unlink(&self, binding: &Binding, name: &str, cx: &App) -> AnyElement {
+    /// What else can be done with something that is linked.
+    fn more(&self, binding: &Binding, name: &str, cx: &App) -> AnyElement {
+        let label = cx.text_with(
+            "projects.communication.actions",
+            &[("title", name.to_owned().into())],
+        );
+        let id = SharedString::from(format!("more {}", binding.id));
+        let words = cx.text_with(
+            "projects.panel.unlinkItem",
+            &[("title", name.to_owned().into())],
+        );
         let (goal, binding) = (self.goal.clone(), binding.clone());
-        small_button(SharedString::from(format!("unlink {}", binding.id)))
-            .ghost()
-            .worded(cx.text("projects.panel.unlink"))
-            .disabled(self.goal.read(cx).busy)
-            .on_click(move |_, window, cx| {
-                cx.stop_propagation();
-                goal.update(cx, |goal, cx| goal.unlink(&binding, window, cx));
-            })
-            .named(format!("unlink {name}"))
-            .into_any_element()
+        let named = format!("unlink {name}");
+        let menu = icon_button(id, "more_vert", label).dropdown_menu(move |menu, _, cx| {
+            let (goal, binding) = (goal.clone(), binding.clone());
+            let is_busy = goal.read(cx).busy;
+            let unlink = menu_item(named.clone(), "", words.clone())
+                .disabled(is_busy)
+                .on_click(move |_, window, cx| {
+                    goal.update(cx, |goal, cx| goal.unlink(&binding, window, cx));
+                });
+            menu.item(unlink)
+        });
+        let menu = div()
+            .relative()
+            .flex_none()
+            .child(menu)
+            .named(format!("more {name}"));
+        menu.into_any_element()
     }
     fn draw_quote(
         &self,
         goal: &Project,
-        binding: &Binding,
+        (at, binding): (usize, &Binding),
         edits: bool,
         cx: &mut Context<Self>,
     ) -> Option<AnyElement> {
@@ -107,14 +137,10 @@ impl Communication {
         };
         let who = goal.person(&binding.added_by).map(name_of);
         let who = who.unwrap_or_else(|| cx.text("projects.summary.member").to_string());
-        let quote = source
-            .anchor
-            .quote
-            .as_ref()
-            .map(|quote| quote.exact.clone())
-            .unwrap_or_default();
+        let quote = source.anchor.quote.as_ref();
+        let quote = quote.map(|quote| quote.exact.clone()).unwrap_or_default();
         let when = ms(&binding.added_at)
-            .map(|at| cx.short(at))
+            .map(|at| when(at, cx))
             .unwrap_or_default();
         let title = cx.text(&format!("projects.communication.kind.{kind}"));
         let who = whose(
@@ -125,181 +151,281 @@ impl Communication {
             cx,
         );
         let by = told(who, "projects.communication.addedBy", &[], cx)
-            .text_size(px(12.))
+            .text_size(px(13.))
             .text_color(paint.on_surface_variant);
-        let see = origin(source).map(|to| {
-            small_button(SharedString::from(format!("origin {}", binding.id)))
-                .ghost()
-                .worded(cx.text("projects.communication.open"))
-                .child(glyph("open_in_new").size(px(16.)))
-                .on_click(move |_, window, cx| open(to.clone(), window, cx))
-                .named(format!("origin {quote}"))
+        let is_narrow = self.is_narrow();
+        let see = match origin(source) {
+            Some(to) => {
+                let id = SharedString::from(format!("origin {}", binding.id));
+                let button = bare(small_button(id), cx)
+                    .when(is_narrow, |button| button.ml(px(-10.)))
+                    .worded(cx.text("projects.communication.open"))
+                    .child(glyph("open_in_new").size(px(16.)))
+                    .on_click(move |_, window, cx| open(to.clone(), window, cx));
+                button.named(format!("origin {quote}")).into_any_element()
+            }
+            None => quiet(cx.text("projects.panel.unavailable"), cx).into_any_element(),
+        };
+        let menu = edits.then(|| self.more(binding, &title, cx));
+        let about = row()
+            .flex_wrap()
+            .gap_x(px(12.))
+            .gap_y(px(4.))
+            .child(div().font_weight(FontWeight::SEMIBOLD).child(title))
+            .child(by)
+            .child(small(when, false, cx));
+        let words = div()
+            .mt(px(8.))
+            .pl(px(10.))
+            .border_l_3()
+            .border_color(paint.outline_variant)
+            .line_height(px(22.))
+            .child(quote);
+        let said = column().flex_1().min_w_0().child(about).child(words);
+        let line = row().items_start().gap(px(12.)).py(px(16.));
+        let line = if is_narrow {
+            // What leads to the passage goes below it.
+            let below = row().child(see);
+            line.py(px(10.))
+                .child(said.gap(px(4.)).child(below))
+                .children(menu)
+        } else {
+            let sign = div()
+                .flex()
+                .flex_none()
+                .size(px(34.))
+                .items_center()
+                .justify_center()
+                .rounded(px(10.))
+                .bg(paint.surface_tonal)
+                .text_color(paint.primary)
+                .child(symbol(icon).size(px(18.)));
+            line.child(sign)
+                .child(said)
+                .child(row().flex_none().child(see).children(menu))
+        };
+        let line = line.when(at > 0, |line| {
+            line.border_t_1().border_color(paint.outline_variant)
         });
-        let unlink = edits.then(|| self.unlink(binding, &quote, cx));
-        Some(
-            row()
-                .items_start()
-                .gap(px(12.))
-                .py(px(10.))
-                .border_t_1()
-                .border_color(paint.divider_soft)
-                .child(soft_tile(icon, app_color("chat"), 32., cx))
-                .child(
-                    column()
-                        .flex_1()
-                        .min_w_0()
-                        .gap(px(6.))
-                        .child(
-                            row()
-                                .flex_wrap()
-                                .gap(px(8.))
-                                .child(div().font_weight(MEDIUM).child(title))
-                                .child(by)
-                                .child(small(when, false, cx)),
-                        )
-                        .child(
-                            div()
-                                .pl(px(10.))
-                                .border_l_2()
-                                .border_color(paint.primary)
-                                .child(quote.clone()),
-                        ),
-                )
-                .child(row().flex_none().children(see).children(unlink))
-                .into_any_element(),
-        )
+        Some(line.into_any_element())
     }
-    fn draw_room(&self, one: &Row, edits: bool, cx: &mut Context<Self>) -> AnyElement {
+    fn draw_room(&self, at: usize, one: &Row, edits: bool, cx: &mut Context<Self>) -> AnyElement {
+        let paint = cx.paint();
         let label = cx.text(&format!("projects.panel.kind.{}", one.kind.id()));
         let title = match &one.item {
             Some(item) if !item.title.is_empty() => item.title.clone(),
-            Some(_) => label.to_string(),
-            None => cx.text("projects.panel.unavailable").to_string(),
+            _ => label.to_string(),
         };
-        let start = one.item.as_ref().and_then(|item| item.start);
-        let under = start.map_or(label, |at| cx.long(at));
-        let unlink = edits.then(|| self.unlink(&one.binding, &title, cx));
-        line(
-            format!("channel {title}"),
-            symbol(one.kind.icon()).size(px(20.)),
-            title,
-            Some(small(under, false, cx).into_any_element()),
-            unlink,
-            one.item.as_ref().and_then(|item| item.route.clone()),
-            cx,
-        )
+        let about = match &one.item {
+            Some(item) => {
+                let start = item.start.map(|at| small(when(at, cx), false, cx));
+                column()
+                    .child(div().truncate().child(cut(title.clone())))
+                    .children(start)
+            }
+            None => column().child(quiet(cx.text("projects.panel.unavailable"), cx)),
+        };
+        let words = if one.kind == Kind::Meeting {
+            "projects.communication.viewMeeting"
+        } else {
+            "projects.communication.openChat"
+        };
+        let to = one.item.as_ref().and_then(|item| item.route.clone());
+        let way = to.map(|to| {
+            let id = SharedString::from(format!("channel {}", one.binding.id));
+            bare(small_button(id), cx)
+                .worded(cx.text(words))
+                .child(glyph("chevron_right").size(px(16.)))
+                .on_click(move |_, window, cx| open(to.clone(), window, cx))
+                .named(format!("channel {title}"))
+        });
+        let menu = edits.then(|| self.more(&one.binding, &title, cx));
+        row()
+            .gap(px(10.))
+            .py(px(12.))
+            .when(at > 0, |line| {
+                line.border_t_1().border_color(paint.outline_variant)
+            })
+            .child(
+                symbol(one.kind.icon())
+                    .size(px(20.))
+                    .flex_none()
+                    .text_color(paint.primary),
+            )
+            .child(about.flex_1().min_w_0())
+            .children(way)
+            .children(menu)
+            .into_any_element()
+    }
+    /// Whether the rooms have no place beside what was said. Before it is measured the section is as wide as it can be.
+    fn is_folded(&self) -> bool {
+        self.room > 0. && self.room <= BESIDE
+    }
+    fn is_narrow(&self) -> bool {
+        self.room > 0. && self.room <= NARROW
+    }
+    /// The chats and meetings of the project, beside what was said or folded above it.
+    fn draw_rooms(&self, edits: bool, cx: &mut Context<Self>) -> Div {
+        let paint = cx.paint();
+        let is_read = self.goal.read(cx).rows.ready().is_some();
+        let rows = self.goal.read(cx).all();
+        let rooms = rows
+            .iter()
+            .filter(|row| matches!(row.kind, Kind::Conversation | Kind::Meeting));
+        let rooms = rooms.collect::<Vec<_>>();
+        let is_folded = self.is_folded();
+        let title = cx.text("projects.communication.rooms");
+        let head = counted(title.clone(), is_read.then_some(rooms.len()), cx);
+        let head = if is_folded {
+            let icon = if self.shows_rooms {
+                "keyboard_arrow_up"
+            } else {
+                "keyboard_arrow_down"
+            };
+            row()
+                .id("show-rooms")
+                .relative()
+                .min_h(px(36.))
+                .justify_between()
+                .rounded(px(8.))
+                .pressed(paint.focus_ring)
+                .on_click(cx.listener(|this, _, _, cx| {
+                    this.shows_rooms = !this.shows_rooms;
+                    cx.notify();
+                }))
+                .child(head)
+                .child(symbol(icon).size(px(18.)))
+                .named("show-rooms")
+                .into_any_element()
+        } else {
+            head.into_any_element()
+        };
+        let panel = column()
+            .relative()
+            .rounded(px(12.))
+            .bg(paint.surface_tonal)
+            .child(head);
+        if is_folded && !self.shows_rooms {
+            return panel.px(px(14.)).py(px(6.)).named("rooms");
+        }
+        let none = rooms.is_empty().then(|| {
+            if is_read {
+                quiet(cx.text("projects.communication.noRooms"), cx).py(px(6.))
+            } else {
+                waiting_rows(2)
+            }
+        });
+        let link = edits.then(|| {
+            let act = |id: &'static str, kind: Kind, cx: &App| {
+                let goal = self.goal.clone();
+                let words = cx.text(&format!("projects.panel.add.{}", kind.id()));
+                tool(id, "link", words, cx)
+                    .disabled(self.goal.read(cx).busy)
+                    .on_click(move |_, window, cx| link::open(&goal, kind, window, cx))
+                    .named(id)
+            };
+            row()
+                .flex_wrap()
+                .gap(px(4.))
+                .pt(px(8.))
+                .when(!rooms.is_empty(), |line| {
+                    line.border_t_1().border_color(paint.outline_variant)
+                })
+                .child(act("link-chat", Kind::Conversation, cx))
+                .child(act("link-meeting", Kind::Meeting, cx))
+        });
+        let lines = rooms.iter().enumerate();
+        let lines = lines.map(|(at, one)| self.draw_room(at, one, edits, cx));
+        let lines = lines.collect::<Vec<_>>();
+        let panel = if is_folded {
+            panel.px(px(14.)).py(px(8.))
+        } else {
+            let wide = (self.room * 0.3).max(320.);
+            panel
+                .flex_none()
+                .w(px(wide))
+                .px(px(20.))
+                .pt(px(18.))
+                .pb(px(10.))
+        };
+        panel
+            .children(none)
+            .children(lines)
+            .children(link)
+            .named("rooms")
+    }
+    fn draw_said(&self, goal: &Project, cx: &mut Context<Self>) -> Div {
+        let (edits, held) = (goal.editable(), goal.keeps() == Some(true));
+        let quotes = goal.bindings.iter();
+        let quotes = quotes.filter(|binding| binding.communication.is_some());
+        let mut quotes = quotes.cloned().collect::<Vec<_>>();
+        quotes.sort_by(|a, b| b.added_at.cmp(&a.added_at));
+        let count = quotes.len();
+        let lines = quotes.iter().enumerate();
+        let lines = lines.filter_map(|one| self.draw_quote(goal, one, edits && !held, cx));
+        let lines = lines.collect::<Vec<_>>();
+        let title = cx.text("projects.communication.excerpts");
+        let held = (edits && held && count > 0)
+            .then(|| quiet(cx.text("projects.head.protected"), cx).mt(px(6.)));
+        let none = (count == 0)
+            .then(|| quiet(cx.text("projects.panel.empty.communication"), cx).mt(px(6.)));
+        column()
+            .relative()
+            .child(counted(title, Some(count), cx))
+            .children(held)
+            .children(none)
+            .children(lines)
+            .named("passages")
     }
 }
+/// Up to which width the rooms are folded above what was said, and up to which the passages leave their signs away.
+const BESIDE: f32 = 800.;
+const NARROW: f32 = 600.;
+
 impl Render for Communication {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let Some(goal) = self.goal.read(cx).ready() else {
             return column();
         };
-        let (edits, held) = (goal.editable(), goal.keeps() == Some(true));
-        let mut quotes = goal
-            .bindings
-            .iter()
-            .filter(|binding| binding.communication.is_some())
-            .cloned()
-            .collect::<Vec<_>>();
-        quotes.sort_by(|a, b| b.added_at.cmp(&a.added_at));
-        let count = quotes.len();
-        let lines = quotes
-            .iter()
-            .filter_map(|one| self.draw_quote(&goal, one, edits && !held, cx))
-            .collect::<Vec<_>>();
         let subject = goal.title.clone();
-        let mail = small_button("search-mail")
-            .ghost()
-            .icon(glyph("mail").size(px(16.)))
-            .worded(cx.text("projects.panel.mail"))
+        let words = cx.text("projects.panel.mail");
+        let mail = tool("search-mail", "mail", words, cx)
             .on_click(move |_, window, cx| {
-                open(
-                    Route::of(["mail", "", "search", subject.as_str()]),
-                    window,
-                    cx,
-                );
+                let to = Route::of(["mail", "", "search", subject.as_str()]);
+                open(to, window, cx);
             })
             .named("search-mail");
-        let title = format!(
-            "{} \u{b7} {count}",
-            cx.text("projects.communication.excerpts")
+        let tools = row().gap(px(2.)).child(mail).child(again(&self.goal, cx));
+        let said = column()
+            .flex_1()
+            .min_w_0()
+            .child(self.threads.clone())
+            .child(self.draw_said(&goal, cx));
+        let rooms = self.draw_rooms(goal.editable(), cx);
+        let both = if self.is_folded() {
+            column().gap(px(16.)).child(rooms).child(said)
+        } else {
+            row().items_start().gap(px(28.)).child(said).child(rooms)
+        };
+        let measure = measured(
+            |this: &mut Self, room, cx| {
+                let now = f32::from(room.width);
+                if std::mem::replace(&mut this.room, now) != now {
+                    cx.notify();
+                }
+            },
+            cx,
         );
-        let passages = card(cx)
-            .relative()
-            .p(px(16.))
-            .gap(px(8.))
-            .child(head(title, mail))
-            .children(
-                (edits && held && count > 0).then(|| quiet(cx.text("projects.head.protected"), cx)),
-            )
-            .children(
-                (count == 0).then(|| quiet(cx.text("projects.panel.empty.communication"), cx)),
-            )
-            .children(lines)
-            .named("passages");
-        let loaded = matches!(self.goal.read(cx).rows, Loaded::Ready(_));
-        let rows = self.goal.read(cx).all();
-        let channels = rows
-            .iter()
-            .filter(|row| matches!(row.kind, Kind::Conversation | Kind::Meeting))
-            .collect::<Vec<_>>();
-        let add = edits.then(|| {
-            let act = |id: &'static str, icon: &str, label: &str, cx: &App| {
-                small_button(id)
-                    .icon(glyph(icon).size(px(16.)))
-                    .worded(cx.text(label))
-            };
-            let (chat, meeting, now) = (self.goal.clone(), self.goal.clone(), self.goal.clone());
-            row()
-                .gap(px(6.))
-                .child(
-                    act("link-chat", "link", "projects.panel.add.conversation", cx)
-                        .on_click(move |_, window, cx| {
-                            link::open(&chat, Kind::Conversation, window, cx)
-                        })
-                        .named("link-chat"),
-                )
-                .child(
-                    act("link-meeting", "link", "projects.panel.add.meeting", cx)
-                        .on_click(move |_, window, cx| {
-                            link::open(&meeting, Kind::Meeting, window, cx)
-                        })
-                        .named("link-meeting"),
-                )
-                .children(rooms::may(cx).then(|| {
-                    act("meet-now", "videocam", "projects.plan.instant", cx)
-                        .on_click(move |_, window, cx| rooms::begin(&now, None, window, cx))
-                        .named("meet-now")
-                }))
-        });
-        let title = format!(
-            "{} \u{b7} {}",
-            cx.text("projects.communication.rooms"),
-            channels.len()
-        );
-        let none = channels.is_empty().then(|| {
-            if loaded {
-                quiet(cx.text("projects.communication.noRooms"), cx)
-            } else {
-                waiting_rows(2)
-            }
-        });
-        let lines = channels
-            .iter()
-            .map(|one| self.draw_room(one, edits, cx))
-            .collect::<Vec<_>>();
-        let channels = card(cx)
-            .p(px(16.))
-            .gap(px(4.))
-            .child(head(title, row().children(add)))
-            .children(none)
-            .children(lines);
         column()
-            .gap(px(16.))
+            .relative()
+            .gap(px(14.))
+            .child(measure)
+            .child(section_head(
+                cx.text("projects.panel.title.communication"),
+                tools,
+            ))
             .child(self.brief.clone())
-            .child(passages)
-            .child(channels)
+            .child(both.mt(px(8.)))
     }
 }
 

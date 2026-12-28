@@ -55,7 +55,7 @@ pub fn room_of(goal: &Project, rows: &[Row]) -> Option<Item> {
 }
 
 /// What is read here: words that stay, and nothing the chat hides or takes back.
-fn plain(message: &Message) -> bool {
+pub fn plain(message: &Message) -> bool {
     message.removed.is_none()
         && !message.unavailable.unwrap_or(false)
         && message.notice.is_none()

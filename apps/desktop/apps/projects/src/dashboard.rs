@@ -201,7 +201,7 @@ impl Dashboard {
         }
         let goal = self.goal.clone();
         let view: AnyView = match section {
-            "communication" => cx.new(|cx| Communication::new(goal, cx)).into(),
+            "communication" => cx.new(|cx| Communication::new(goal, window, cx)).into(),
             "people" => cx.new(|cx| Team::new(goal, cx)).into(),
             "progress" => {
                 let progress = cx.new(|cx| Progressing::new(self.work.clone(), window, cx));
