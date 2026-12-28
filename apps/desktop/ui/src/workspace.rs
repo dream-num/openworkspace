@@ -268,9 +268,41 @@ impl Workspace {
         // The color and the wording were the organization's.
         crate::look::wear(None, cx);
         crate::wording::wear(None, cx);
-        if cx.has_global::<Self>() {
-            cx.remove_global::<Self>();
-        }
+        let Some(left) = cx.try_global::<Self>().map(Self::mark) else {
+            return;
+        };
+        // What stood in those windows goes first.
+        cx.defer(move |cx| {
+            if cx.try_global::<Self>().map(Self::mark) == Some(left) {
+                cx.remove_global::<Self>();
+            }
+        });
+    }
+    /// Leaves the workspace once nothing of `shell` is left. The last frame may still hold its views, and one that goes
+    /// asks for the workspace, as a composer that keeps what is written in it. `cleans` comes after all of them.
+    pub fn end_after<T: 'static>(shell: &Entity<T>, cleans: impl FnOnce() + 'static, cx: &mut App) {
+        let left = Self::of(cx).mark();
+        let gone = cx.observe_release(shell, move |_, cx| {
+            // What the shell held is gone with it by then.
+            cx.defer(move |cx| {
+                // Meanwhile the person may have come into another one.
+                if cx.try_global::<Self>().map(Self::mark) == Some(left) {
+                    Self::end(cx);
+                }
+                // The windows of their own went with it.
+                cx.defer(move |_| cleans());
+            });
+        });
+        gone.detach();
+    }
+    /// What answers a view. Whatever outlives its workspace, as the telephone that looks for calls, asks and hears
+    /// nothing until there is one again.
+    fn asked(cx: &App) -> Option<Api> {
+        Self::try_of(cx).map(|workspace| workspace.api.clone())
+    }
+    /// Tells it from every other that is opened.
+    fn mark(&self) -> EntityId {
+        self.now.entity_id()
     }
 
     pub fn of(cx: &App) -> &Self {
@@ -701,8 +733,10 @@ fn tell<V: 'static>(work: Finds, mut then: Then<V>, cx: &Context<V>) {
     ));
     let then = move |answer, cx: &mut AsyncApp| {
         let told = view.update(cx, |view, cx| {
-            then(view, answer, cx);
-            cx.notify();
+            if Workspace::asked(cx).is_some() {
+                then(view, answer, cx);
+                cx.notify();
+            }
         });
         told.is_ok()
     };
@@ -712,8 +746,10 @@ fn tell_in<V: 'static>(work: work::Finds, then: ThenIn<V>, window: &Window, cx: 
     let view = cx.weak_entity();
     let then = move |answer, cx: &mut AsyncWindowContext| {
         let _ = view.update_in(cx, |view, window, cx| {
-            then(view, answer, window, cx);
-            cx.notify();
+            if Workspace::asked(cx).is_some() {
+                then(view, answer, window, cx);
+                cx.notify();
+            }
         });
     };
     hand_in(work::aside(work), Box::new(then), window, cx);
@@ -785,7 +821,9 @@ impl<V: 'static> Calls<V> for Context<'_, V> {
         input: C::Input,
         mut then: impl FnMut(&mut V, Answer<C::Output>, &mut Context<V>) + 'static,
     ) {
-        let api = Workspace::of(self).api.clone();
+        let Some(api) = Workspace::asked(self) else {
+            return;
+        };
         let name = name.to_owned();
         let this = (self.entity_id(), format!("{} {name}", C::ID));
         let first = self.global_mut::<Workspace>().shown.insert(this);
@@ -835,7 +873,9 @@ impl<V: 'static> Calls<V> for Context<'_, V> {
         work: impl FnOnce(Api) -> T + Send + 'static,
         then: impl FnOnce(&mut V, T, &mut Context<V>) + 'static,
     ) {
-        let api = Workspace::of(self).api.clone();
+        let Some(api) = Workspace::asked(self) else {
+            return;
+        };
         let work = move |send: &mpsc::UnboundedSender<Found>| {
             let _ = send.unbounded_send(Box::new(work(api)));
         };
@@ -854,7 +894,9 @@ impl<V: 'static> Calls<V> for Context<'_, V> {
         work: impl FnOnce(Api) -> T + Send + 'static,
         then: impl FnOnce(&mut V, T, &mut Window, &mut Context<V>) + 'static,
     ) {
-        let api = Workspace::of(self).api.clone();
+        let Some(api) = Workspace::asked(self) else {
+            return;
+        };
         let work = move || Box::new(work(api)) as Found;
         let then = move |view: &mut V, answer, window: &mut Window, cx: &mut Context<V>| {
             then(view, found(answer), window, cx);

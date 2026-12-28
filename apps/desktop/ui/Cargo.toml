@@ -47,5 +47,9 @@ required-features = ["testing"]
 name = "presses"
 required-features = ["testing"]
 
+[[test]]
+name = "leaving"
+required-features = ["testing"]
+
 [dev-dependencies]
 ows-page.workspace = true

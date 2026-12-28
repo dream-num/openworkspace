@@ -244,19 +244,26 @@ impl Home {
     /// the workspace where their session ended, while what they wrote and could not send waits for them. Where they only
     /// move to another organization of theirs, everything stays. Says whether anything was open.
     fn close(&mut self, ended: &Ended, window: &mut Window, cx: &mut Context<Self>) -> bool {
-        if self.shell.take().is_none() {
+        let Some((shell, _)) = self.shell.take() else {
             return false;
-        }
+        };
         let workspace = Workspace::of(cx);
+        let account = workspace.account();
         match ended {
-            Ended::SignOut => self.store.sign_out(&workspace.account()),
-            Ended::SignedOut => self.store.forget(&workspace.account()),
+            Ended::SignOut => self.store.sign_out(&account),
+            Ended::SignedOut => self.store.forget(&account),
             Ended::Moved(_) => {}
         }
         self.store.forget(&workspace.api.address().to_string());
         window.close_all_dialogs(cx);
-        // The shell's views may still be on their way out: the workspace ends after them.
-        window.defer(cx, |_, cx| Workspace::end(cx));
+        // The shell's views may still be on their way out, and keep what was written in them when they go.
+        let kept = (*ended == Ended::SignOut).then(|| (self.store.clone(), account));
+        let cleans = move || {
+            if let Some((store, account)) = kept {
+                store.sign_out(&account);
+            }
+        };
+        Workspace::end_after(&shell, cleans, cx);
         true
     }
 
