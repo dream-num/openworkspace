@@ -1075,6 +1075,9 @@ test("tells who is asking and serves its modules' tools to MCP clients", async (
       "copilot_research_get",
       "copilot_research_list",
       "copilot_apps_status",
+      "copilot_assets_check",
+      "copilot_assets_list",
+      "copilot_assets_review",
       // The agent at work on its own: its state, its wakes and stop (WA2). Its proposals are requests its person decides (AP3).
       "copilot_agent_status",
       "copilot_agent_wake",
