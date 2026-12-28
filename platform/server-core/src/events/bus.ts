@@ -700,7 +700,7 @@ export function createEvents(options: {
           }
           if (subscriber.wants && !(await subscriber.wants(event))) continue;
           let projection: Projection | undefined;
-          if (outbox.claim && tasks.enqueuePage && subscriber.project && events.length > 1) {
+          if (outbox.claim && tasks.enqueuePage && subscriber.project) {
             try {
               const candidate = subscriber.project(event);
               if (candidate && candidate.kind.split(".")[0] === subscriber.name.split(".")[0]) projection = candidate;

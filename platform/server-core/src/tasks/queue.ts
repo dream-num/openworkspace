@@ -866,14 +866,12 @@ export function createTasks(options: TaskOptions): Tasks {
   const outside = AsyncResource.bind((work: () => void) => work());
   // One pass fills every free slot. A callback per enqueue or completion can monopolize the event loop on SQLite.
   let scheduled = false;
-  const deferred = new Set<string>();
-  let resume: ReturnType<typeof setTimeout> | undefined;
+  const deferred = new Map<string, ReturnType<typeof setTimeout>>();
   function cancelDeferred() {
-    clearTimeout(resume);
-    resume = undefined;
+    for (const wake of deferred.values()) clearTimeout(wake);
     deferred.clear();
   }
-  function soon(queue?: string, workspace?: string) {
+  function soon(queue?: string, workspace?: string, priority?: TaskRecord["priority"]) {
     // A local completion always wakes this queue. A new task for an already
     // saturated organization cannot use a slot sooner. Keep full polls and
     // wake-ups for other organizations independent of this hint.
@@ -886,20 +884,34 @@ export function createTasks(options: TaskOptions): Tasks {
       )
         return;
     }
-    // Coalesce completion wakeups while the page is loading. A fixed timer
-    // (never reset by new traffic) and the independent poll both guarantee progress.
-    if (queue && queues.get(queue)?.sharesDatabase && options.foreground?.()) {
-      deferred.add(queue);
-      resume ??= setTimeout(() => {
-        resume = undefined;
-        for (const name of deferred) pending.add(name);
-        deferred.clear();
-        if (timer) outside(() => void runPending().catch(() => undefined));
-      }, 128);
+    // A new interactive page can wake an idle queue on the next turn.
+    // Keep batching completions and yield whenever foreground checkouts wait.
+    const wakeIdle =
+      queue && priority === "interactive" && !runningHere.get(queue) && !options.databasePool?.()?.waiting;
+    if (queue && !wakeIdle && queues.get(queue)?.sharesDatabase && options.foreground?.()) {
+      if (deferred.has(queue)) return;
+      // Coalesce a page of independent serial keys. A single-slot
+      // background queue must not determine when these pages can resume.
+      const definition = queues.get(queue)!;
+      const paged = definition.pageCompletions && definition.serialKey && (definition.foregroundConcurrency ?? 1) > 1;
+      const delay = paged && !options.databasePool?.()?.waiting ? 16 : 128;
+      deferred.set(
+        queue,
+        setTimeout(() => {
+          deferred.delete(queue);
+          if (!timer) return;
+          pending.add(queue);
+          outside(() => void runPending().catch(() => undefined));
+        }, delay),
+      );
       return;
     }
     if (queue === undefined) requestAll();
-    else pending.add(queue);
+    else {
+      clearTimeout(deferred.get(queue));
+      deferred.delete(queue);
+      pending.add(queue);
+    }
     if (scheduled) return;
     scheduled = true;
     setImmediate(() => {
@@ -1051,7 +1063,7 @@ export function createTasks(options: TaskOptions): Tasks {
         throw new CapacityWait("rate_limited", "The queue has no room for this page.");
       }
     });
-    if (timer) soon(queue.name, records[0].workspace);
+    if (timer) soon(queue.name, records[0].workspace, records[0].priority);
     return records.map(() => undefined);
   });
 
@@ -1087,7 +1099,7 @@ export function createTasks(options: TaskOptions): Tasks {
       }
       return { task: added, position: added.state === "queued" ? counts?.position : undefined };
     });
-    if (timer) soon(task.queue, task.workspace);
+    if (timer) soon(task.queue, task.workspace, task.priority);
     return position === undefined ? view(task) : viewOf(task, position);
   }
 
@@ -1152,7 +1164,7 @@ export function createTasks(options: TaskOptions): Tasks {
           throw new CapacityWait("rate_limited", "The queue has no room for this page.");
         }
       });
-      if (timer) soon(queue.name, caller.workspace);
+      if (timer) soon(queue.name, caller.workspace, priority);
     },
     ...(repository.addDeliveries && {
       async enqueueDeliveries(kindId: string, deliveries: readonly TaskDelivery[]) {

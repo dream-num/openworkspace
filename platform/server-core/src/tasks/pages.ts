@@ -3,6 +3,7 @@
 export function collectPage<Input, Result>(
   limit: number,
   execute: (scope: string, items: Input[]) => Promise<Result[]>,
+  schedule: (flush: () => void) => void = setImmediate,
 ) {
   if (!Number.isSafeInteger(limit) || limit <= 0) throw new RangeError("A page needs a positive integer limit.");
   type Entry = { input: Input; resolve: (value: Result) => void; reject: (error: unknown) => void };
@@ -34,6 +35,8 @@ export function collectPage<Input, Result>(
       }
       const first = [{ input, resolve, reject }];
       pending.set(scope, first);
-      setImmediate(() => void drain(scope, first));
+      // Interactive sources can group siblings within this turn without waiting
+      // behind the next wave of foreground readers. Bulk queues keep a full turn.
+      schedule(() => void drain(scope, first));
     });
 }
