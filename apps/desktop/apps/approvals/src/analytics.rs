@@ -377,7 +377,7 @@ impl Analytics {
         let text = write_lines(&lines);
         files::place(&name, window, cx, move |_: &mut Self, path, window, cx| {
             if let Err(error) = std::fs::write(&path, text) {
-                ows_ui::parts::toast(error.to_string(), window, cx);
+                ows_ui::parts::toast_note(error.to_string(), window, cx);
             }
         });
     }

@@ -21,7 +21,7 @@ use ows_api::chat;
 use ows_ui::{
     Calls, Loaded, Named, Paints, Words, Workspace, files,
     parts::{
-        Parts, Pressed, Worded, column, glyph, input, quiet, row, small_button, toast, waiting,
+        Parts, Pressed, Worded, column, glyph, input, quiet, row, small_button, toast_note, waiting,
     },
     pick::choice_button,
     tip::Tip,
@@ -316,7 +316,7 @@ impl Picker {
                 return;
             };
             let Ok(bytes) = std::fs::read(&path) else {
-                return toast(cx.text("chat.cover.unreadable"), window, cx);
+                return toast_note(cx.text("chat.cover.unreadable"), window, cx);
             };
             let content = base64::engine::general_purpose::STANDARD.encode(bytes);
             let name = path

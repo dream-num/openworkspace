@@ -22,7 +22,7 @@ use gpui_component::input::{InputEvent, InputState};
 use ows_api::approvals as api;
 use ows_ui::{
     Calls, Loaded, Words,
-    parts::{confirm, toast, toast_problem},
+    parts::{confirm, toast, toast_note, toast_problem},
     pick::{Chosen, People, Someone},
 };
 use serde_json::{Value, json};
@@ -466,7 +466,7 @@ impl Paper {
                 };
                 this.busy = false;
                 this.form.update(cx, |form, _| form.disabled = false);
-                toast(trouble, window, cx);
+                toast_note(trouble, window, cx);
                 cx.notify();
             },
         );

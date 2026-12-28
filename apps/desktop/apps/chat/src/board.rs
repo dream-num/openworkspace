@@ -19,7 +19,7 @@ use ows_ui::{
     Calls, Named, Paints, When, Words, Workspace, kind, open, open_link,
     parts::{
         Pressed, Worded, column, empty, glyph, icon_button, quiet, row, small_button, small_input,
-        symbol, toast, toast_problem,
+        symbol, toast_note, toast_problem,
     },
 };
 
@@ -344,7 +344,7 @@ impl Panel {
     fn share(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let link = self.link.read(cx).value().trim().to_owned();
         if !(link.starts_with("https://") || link.starts_with("http://")) || link.len() < 10 {
-            return toast(cx.text("chat.board.invalid"), window, cx);
+            return toast_note(cx.text("chat.board.invalid"), window, cx);
         }
         self.link
             .update(cx, |input, cx| input.set_value("", window, cx));

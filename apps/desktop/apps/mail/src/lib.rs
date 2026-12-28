@@ -50,7 +50,7 @@ use ows_ui::{
     lists::Lists,
     page,
     pane::{Pane, Room},
-    parts::{column, row, symbol, toast},
+    parts::{column, row, symbol, toast, toast_note},
     workspace::Opened,
 };
 use pages::{Key, Pages};
@@ -707,7 +707,7 @@ impl Page for Mail {
         if let Some(said) = route.get("connect").or(route.get("import")) {
             let known = ["denied", "unknown", "expired", "failed"];
             if let Some(reason) = known.iter().find(|reason| **reason == said) {
-                toast(cx.text(&format!("mail.web.connect.{reason}")), window, cx);
+                toast_note(cx.text(&format!("mail.web.connect.{reason}")), window, cx);
             }
             return self.read(cx);
         }

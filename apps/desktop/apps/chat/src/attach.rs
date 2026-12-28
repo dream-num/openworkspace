@@ -24,7 +24,7 @@ use ows_ui::{
     Answer, Calls, Named, Paints, When, Words, Workspace,
     capture::{Made, Picture, Scrap, capture as computer},
     files, kind,
-    parts::{column, icon_button, quiet, row, symbol, toast, toast_note, toast_problem},
+    parts::{column, icon_button, quiet, row, symbol, toast_note, toast_problem},
     small::Maker,
     when, work,
 };
@@ -293,12 +293,12 @@ impl Composer {
             return false;
         }
         if let Err(why) = self.room.may("shareFiles", cx) {
-            toast(why, window, cx);
+            toast_note(why, window, cx);
             return false;
         }
         if self.files.len() + files.len() > MOST {
             let most = [("max", (MOST as i64).into())];
-            toast(cx.text_with("chat.upload.tooMany", &most), window, cx);
+            toast_note(cx.text_with("chat.upload.tooMany", &most), window, cx);
             return false;
         }
         for new in files {

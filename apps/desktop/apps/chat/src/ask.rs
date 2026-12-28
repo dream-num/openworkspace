@@ -65,7 +65,7 @@ pub fn open(room: &Room, agent: &str, window: &mut Window, cx: &mut App) {
     let found = agents.find(|one| one.id == agent);
     let Some(agent) = found.cloned() else {
         let title = cx.text("chat.spaceQuestion.unavailable");
-        return ows_ui::parts::toast(title, window, cx);
+        return ows_ui::parts::toast_note(title, window, cx);
     };
     let hint = cx.text("chat.spaceQuestion.prompt");
     let line = cx.new(|cx| InputState::new(window, cx).placeholder(hint));

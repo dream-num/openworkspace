@@ -32,7 +32,7 @@ use ows_ui::{
     pane::{Pane, Room},
     parts::{
         Ask, button, chip, column, confirm, empty, failed, field, glyph, heading, icon_button,
-        main_head, menu_item, quiet, row, toast, toast_problem, waiting,
+        main_head, menu_item, quiet, row, toast, toast_note, toast_problem, waiting,
     },
     pick::{People, choice_button},
     tip::Tip,
@@ -153,7 +153,7 @@ impl Reader {
             move |this, found, window, cx| match (found, recording) {
                 (Some(found), _) => this.show(found, window, cx),
                 (None, Some(id)) => {
-                    toast(cx.text("meet.transcript.citationUnavailable"), window, cx);
+                    toast_note(cx.text("meet.transcript.citationUnavailable"), window, cx);
                     this.source = Source::recording(id);
                     this.open(window, cx);
                 }

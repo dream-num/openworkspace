@@ -13,7 +13,7 @@ use ows_client::{
 };
 use ows_ui::{
     Answer, Calls, Named, Paints, Words, Workspace, files, kind,
-    parts::{column, icon_button, quiet, row, toast},
+    parts::{column, icon_button, quiet, row, toast_note},
     when, work,
 };
 use std::{
@@ -114,7 +114,7 @@ impl Chat {
     fn add(&mut self, files: Vec<(String, PathBuf)>, window: &mut Window, cx: &mut Context<Self>) {
         if self.attached.len() + files.len() > MOST {
             let most = [("max", MOST.into())];
-            return toast(cx.text_with("meet.call.tooManyFiles", &most), window, cx);
+            return toast_note(cx.text_with("meet.call.tooManyFiles", &most), window, cx);
         }
         for (name, path) in files {
             let size = path.metadata().map_or(0, |about| about.len());

@@ -1,7 +1,11 @@
 //! Files of the person's computer: the ones they choose, and the place they choose for one that is saved. The system's
 //! own dialogs ask. The tour, which has no screen, says beforehand what the person would answer.
 
-use crate::{parts::toast, work, workspace::Words};
+use crate::{
+    parts::{toast, toast_note},
+    work,
+    workspace::Words,
+};
 use gpui::{App, Context, PathPromptOptions, Window};
 use std::path::{Path, PathBuf};
 
@@ -119,8 +123,11 @@ pub fn keep<V: 'static>(name: &str, content: Vec<u8>, window: &Window, cx: &mut 
         cx.spawn_in(window, async move |_, cx| {
             let kept = matches!(kept.await, Ok(Ok(())));
             let _ = cx.update(|window, cx| {
-                let said = if kept { "ui.saved" } else { "ui.error.other" };
-                toast(cx.text(said), window, cx);
+                if kept {
+                    toast(cx.text("ui.saved"), window, cx);
+                } else {
+                    toast_note(cx.text("ui.error.other"), window, cx);
+                }
             });
         })
         .detach();

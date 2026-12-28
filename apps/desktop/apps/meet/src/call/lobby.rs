@@ -31,7 +31,9 @@ use ows_calls::{
 };
 use ows_ui::{
     Loaded, Named, Paints, Words,
-    parts::{Worded, avatar, button, column, failed, row, small_button, symbol, toast, waiting},
+    parts::{
+        Worded, avatar, button, column, failed, row, small_button, symbol, toast_note, waiting,
+    },
     people::agent,
 };
 use std::{sync::Arc, time::Duration};
@@ -352,7 +354,7 @@ impl Lobby {
             let _ = lobby.update_in(cx, |lobby, window, cx| {
                 lobby.chimes = false;
                 if !matches!(played, Ok(Ok(()))) {
-                    toast(cx.text("meet.devices.testFailed"), window, cx);
+                    toast_note(cx.text("meet.devices.testFailed"), window, cx);
                 }
                 cx.notify();
             });

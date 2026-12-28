@@ -31,7 +31,7 @@ use ows_api::mail::{
 };
 use ows_ui::{
     CallError, Calls, Words, Workspace,
-    parts::{confirm, toast, toast_problem},
+    parts::{confirm, toast_note, toast_problem},
     pick::{Chosen, People, Someone},
     share::Letter,
 };
@@ -349,7 +349,7 @@ impl Composer {
                 Err(error) => {
                     let reason = cx.problem(&error);
                     let given = [("reason", reason.to_string().into())];
-                    toast(cx.text_with("mail.signature.missing", &given), window, cx);
+                    toast_note(cx.text_with("mail.signature.missing", &given), window, cx);
                 }
             },
         );

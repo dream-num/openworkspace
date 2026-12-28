@@ -22,7 +22,7 @@ use ows_ui::{
     Calls, Loaded, Named, Paints, Route, When, Words, Workspace, open, open_link,
     parts::{
         Worded, column, empty, failed, glyph, heading, icon_button, main_head, menu_words, quiet,
-        resting, row, small_button, symbol, toast, toast_problem, waiting_rows,
+        resting, row, small_button, symbol, toast, toast_note, toast_problem, waiting_rows,
     },
     pick::small_choice_button,
 };
@@ -93,7 +93,7 @@ impl Inbox {
                     let text = cx.text_with("notices.attention.digestCreated", &given);
                     toast(text, window, cx);
                 }
-                Ok(_) => toast(cx.text("notices.attention.digestEmpty"), window, cx),
+                Ok(_) => toast_note(cx.text("notices.attention.digestEmpty"), window, cx),
                 Err(error) => toast_problem(&error, window, cx),
             }
             this.read(cx);

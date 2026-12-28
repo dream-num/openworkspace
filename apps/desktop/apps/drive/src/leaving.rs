@@ -4,7 +4,7 @@
 use crate::{Drive, disk::name_on_disk, file::File};
 use gpui::{App, Context, Entity, ExternalDragPayload, FileDragPaths, Window};
 use ows_client::{CallError, transfer};
-use ows_ui::{Answer, Calls, Words, parts::toast};
+use ows_ui::{Answer, Calls, Words, parts::toast_note};
 use std::{collections::HashMap, path::PathBuf};
 
 /// What is fetched ahead for a drag, in bytes. More would seldom arrive in time.
@@ -66,7 +66,7 @@ pub fn payload(
     cx: &mut App,
 ) -> Option<ExternalDragPayload> {
     if !can_leave(files) {
-        toast(cx.text("drive.dragDownload"), window, cx);
+        toast_note(cx.text("drive.dragDownload"), window, cx);
         return None;
     }
     let copies = &drive.read(cx).leaving.0;
@@ -75,7 +75,7 @@ pub fn payload(
         .map(|file| Some((copies.get(&file.id)?.clone()?, false)))
         .collect();
     if paths.is_none() {
-        toast(cx.text("drive.dragTooSoon"), window, cx);
+        toast_note(cx.text("drive.dragTooSoon"), window, cx);
     }
     paths.map(|paths| ExternalDragPayload::Files(FileDragPaths::new(paths)))
 }

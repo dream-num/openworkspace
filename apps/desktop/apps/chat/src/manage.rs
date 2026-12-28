@@ -11,7 +11,7 @@ use gpui::{App, Context, SharedString, Window};
 use ows_api::chat;
 use ows_ui::{
     Answer, Calls, Words, files,
-    parts::{confirm, toast, toast_problem},
+    parts::{confirm, toast, toast_note, toast_problem},
 };
 
 /// The largest cover the workspace takes, and what it may be.
@@ -355,13 +355,13 @@ impl Chat {
             };
             let kind = ows_client::transfer::media_type(&path.to_string_lossy());
             if !matches!(kind, Some("image/png" | "image/jpeg" | "image/webp")) {
-                return toast(cx.text("chat.cover.invalidType"), window, cx);
+                return toast_note(cx.text("chat.cover.invalidType"), window, cx);
             }
             if std::fs::metadata(&path).is_ok_and(|file| file.len() > COVER) {
-                return toast(cx.text("chat.cover.tooLarge"), window, cx);
+                return toast_note(cx.text("chat.cover.tooLarge"), window, cx);
             }
             let Ok(bytes) = std::fs::read(&path) else {
-                return toast(cx.text("chat.cover.unreadable"), window, cx);
+                return toast_note(cx.text("chat.cover.unreadable"), window, cx);
             };
             type Cover = As<chat::ConversationAvatarSet, Room>;
             let input = chat::ConversationAvatarSetInput {

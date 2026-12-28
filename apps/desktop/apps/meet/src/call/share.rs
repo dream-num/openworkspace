@@ -11,7 +11,7 @@ use image::{Frame, RgbaImage};
 use ows_calls::engine::Shareable;
 use ows_ui::{
     Named, Paints, Words,
-    parts::{Ask, column, large, quiet, row, toast},
+    parts::{Ask, column, large, quiet, row, toast_note},
 };
 use std::sync::Arc;
 
@@ -38,7 +38,7 @@ pub fn ask(room: &Entity<Room>, window: &mut Window, cx: &mut App) {
             let _ = cx.update(|window, cx| match found {
                 Ok(found) if found.is_empty() => room.read(cx).share(None),
                 Ok(found) => choose(room, found, window, cx),
-                Err(failure) => toast(cx.text(look::failed(&failure, true)), window, cx),
+                Err(failure) => toast_note(cx.text(look::failed(&failure, true)), window, cx),
             });
         })
         .detach();

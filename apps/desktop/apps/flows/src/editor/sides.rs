@@ -17,7 +17,9 @@ use ows_api::automation::{
 };
 use ows_ui::{
     Calls, Loaded, Named, Paints, Words, files,
-    parts::{Waits, bare, button, chip, column, failed, glyph, row, toast, waiting_rows},
+    parts::{
+        Waits, bare, button, chip, column, failed, glyph, row, toast, toast_note, waiting_rows,
+    },
 };
 use serde_json::{Value, json};
 use std::time::Duration;
@@ -197,7 +199,7 @@ impl Export {
                     window.close_dialog(cx);
                     toast(cx.text("flows.export.saved"), window, cx);
                 }
-                Err(error) => toast(error.to_string(), window, cx),
+                Err(error) => toast_note(error.to_string(), window, cx),
             });
         });
     }

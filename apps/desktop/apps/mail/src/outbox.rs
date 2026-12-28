@@ -11,7 +11,7 @@ use ows_api::mail::{
 };
 use ows_ui::{
     CallError, Calls, Named, Paints, Words, Workspace,
-    parts::{Worded, icon_button, row, small_button},
+    parts::{Worded, icon_button, row, small_button, toast, toast_note},
 };
 use serde::{Deserialize, Serialize};
 use std::time::{Duration, Instant};
@@ -94,10 +94,10 @@ impl Mail {
         cx: &mut Context<Self>,
     ) {
         if let Some(outcome) = outcome {
-            let words = outcome
-                .words(cx)
-                .unwrap_or_else(|| cx.text("mail.web.sent"));
-            self.say(words, cx);
+            match outcome.words(cx) {
+                Some(words) => self.warn(words, cx),
+                None => self.say(cx.text("mail.web.sent"), cx),
+            }
             return self.refresh(cx);
         }
         self.held.extend(receipt.draft.clone());
@@ -147,7 +147,12 @@ impl Mail {
             ("total", outcome.total.into()),
             ("failed", outcome.failed.into()),
         ];
-        self.say(cx.text_with("mail.merge.sentSummary", &given), cx);
+        let words = cx.text_with("mail.merge.sentSummary", &given);
+        if outcome.failed > 0 {
+            self.warn(words, cx);
+        } else {
+            self.say(words, cx);
+        }
         if let Some(draft) = draft {
             let input = ows_api::mail::DraftDiscardInput { mailbox, draft };
             cx.call::<ows_api::mail::DraftDiscard>(input, |this, answer, cx| {
@@ -206,7 +211,7 @@ impl Mail {
                     .map(|outcome| Outcome::of(&outcome.recipients));
                 let words = outcome.and_then(|outcome| outcome.words(cx));
                 if let Some(words) = words.or(state.error.map(Into::into)) {
-                    this.say(words, cx);
+                    this.warn(words, cx);
                 }
                 this.ended(&receipt, cx);
             }
@@ -290,7 +295,14 @@ impl Mail {
     fn say(&self, words: SharedString, cx: &mut Context<Self>) {
         let window = self.window;
         cx.defer(move |cx| {
-            let _ = window.update(cx, |_, window, cx| ows_ui::parts::toast(words, window, cx));
+            let _ = window.update(cx, |_, window, cx| toast(words, window, cx));
+        });
+    }
+    /// Says that something did not go as it was meant to.
+    fn warn(&self, words: SharedString, cx: &mut Context<Self>) {
+        let window = self.window;
+        cx.defer(move |cx| {
+            let _ = window.update(cx, |_, window, cx| toast_note(words, window, cx));
         });
     }
 

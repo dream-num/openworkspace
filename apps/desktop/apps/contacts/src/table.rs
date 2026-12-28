@@ -24,7 +24,7 @@ use ows_ui::{
     open,
     parts::{
         Worded, avatar, button, empty, failed, glyph, icon_button, menu_item, row, small_button,
-        symbol, toast, toast_problem, waiting_rows,
+        symbol, toast, toast_note, toast_problem, waiting_rows,
     },
     who::{Card, Knows},
 };
@@ -477,7 +477,7 @@ impl Contacts {
             .filter_map(|one| one.emails.first().cloned())
             .collect();
         if to.is_empty() {
-            return toast(cx.text("contacts.unavailable"), window, cx);
+            return toast_note(cx.text("contacts.unavailable"), window, cx);
         }
         open(
             Route::of(["mail"]).with("composeTo", to.join(",")),
