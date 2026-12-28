@@ -70,6 +70,8 @@ pub struct Desk {
     pub shown: bool,
     /// Whether the person shares their screen.
     shares: bool,
+    /// What of this computer can be shared is looked for now.
+    chooses: bool,
     _observed: Option<Subscription>,
 }
 

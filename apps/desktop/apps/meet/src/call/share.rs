@@ -25,10 +25,16 @@ pub fn ask(room: &Entity<Room>, window: &mut Window, cx: &mut App) {
     let Some(engine) = super::library(cx) else {
         return;
     };
+    // It takes a moment to look at every window, and whoever presses again meanwhile is not asked twice.
+    let desk = super::Desk::of(cx);
+    if desk.update(cx, |desk, _| std::mem::replace(&mut desk.chooses, true)) {
+        return;
+    }
     let (room, found) = (room.clone(), engine.screens());
     window
         .spawn(cx, async move |cx| {
             let found = found.await;
+            desk.update(cx, |desk, _| desk.chooses = false);
             let _ = cx.update(|window, cx| match found {
                 Ok(found) if found.is_empty() => room.read(cx).share(None),
                 Ok(found) => choose(room, found, window, cx),
@@ -45,10 +51,21 @@ fn choose(room: Entity<Room>, found: Vec<Shareable>, window: &mut Window, cx: &m
         let points = RgbaImage::from_raw(frame.width, frame.height, points)?;
         Some(Arc::new(RenderImage::new(vec![Frame::new(points)])))
     };
-    let found: Vec<_> = found
-        .into_iter()
-        .map(|it| (it.clone(), drawn(&it)))
-        .collect();
+    // Not every system names its screens.
+    let screens = found.iter().filter(|it| !it.window).count();
+    let named = |(at, mut it): (usize, Shareable)| {
+        if it.name.is_empty() && !it.window {
+            let number = [("number", (at + 1).to_string().into())];
+            it.name = match screens {
+                1 => cx.text("meet.share.entire"),
+                _ => cx.text_with("meet.share.screen", &number),
+            }
+            .into();
+        }
+        let picture = drawn(&it);
+        (it, picture)
+    };
+    let found: Vec<_> = found.into_iter().enumerate().map(named).collect();
     let chosen = found.first().map(|(it, _)| it.id.clone());
     let view = cx.new(|_| Choose { found, chosen });
     let asked = view.clone();

@@ -53,6 +53,9 @@ fn chooser() -> Option<DesktopCapturer> {
     None
 }
 
+/// How many of the small pictures are made at once. Each window takes its moment, and a computer has many.
+const TOGETHER: usize = 6;
+
 const LISTED: [(Source, &str); 2] = [(Source::Screen, "screen"), (Source::Window, "window")];
 
 /// Every screen and window that can be shared, or none where the system shows them itself.
@@ -61,19 +64,33 @@ pub fn list() -> Vec<Shareable> {
         return vec![];
     }
     let mut all = Vec::new();
+    let mut sources = Vec::new();
     for (kind, word) in LISTED {
-        let Some(sources) = capturer(kind).map(|it| it.get_source_list()) else {
+        let Some(found) = capturer(kind).map(|it| it.get_source_list()) else {
             continue;
         };
-        for source in sources {
+        for source in found {
             all.push(Shareable {
                 id: format!("{word}:{}", source.id()),
                 name: source.title(),
                 window: kind == Source::Window,
-                picture: small(kind, source),
+                picture: None,
             });
+            sources.push((kind, source));
         }
     }
+    let waiting = Mutex::new(all.iter_mut().zip(sources));
+    let next = || waiting.lock().unwrap().next();
+    std::thread::scope(|scope| {
+        for _ in 0..TOGETHER {
+            scope.spawn(|| {
+                while let Some((shareable, (kind, source))) = next() {
+                    shareable.picture = small(kind, source);
+                }
+            });
+        }
+    });
+    drop(waiting);
     all
 }
 
