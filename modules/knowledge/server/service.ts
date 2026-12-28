@@ -50,6 +50,20 @@ function segmentedWords(text: string, segmenter: Intl.Segmenter) {
 }
 
 const keyOf = (value: unknown) => createHash("sha256").update(JSON.stringify(value)).digest("hex");
+
+export function mentionsTopic(text: string, label: string) {
+  if (!label.trim()) return false;
+  // Use the same word boundaries as the passage index, including scripts without spaces.
+  let words: Intl.Segments | undefined;
+  for (let pos = text.indexOf(label); pos !== -1; pos = text.indexOf(label, pos + 1)) {
+    words ??= wordSegmenter("und").segment(text);
+    const end = pos + label.length;
+    if (words.containing(pos)?.index === pos && (end === text.length || words.containing(end)?.index === end))
+      return true;
+  }
+  return false;
+}
+
 const identityOf = (ref: ResourceRef) => [ref.workspace, ref.type, ref.id, ref.source?.connection, ref.source?.id];
 export const passageId = (resource: ResourceRef, key: string) => keyOf([...identityOf(resource), key]);
 const notFound = () => new WorkspaceError("not_found", "This passage is unavailable.");
@@ -59,6 +73,23 @@ interface SharedAnswerScope {
   passages?: SharedFileAccess["passages"];
   readable(resource: ResourceRef): Promise<boolean>;
   authorize(): Promise<void>;
+}
+
+/** Workers indexing the same workspace can overlap the availability check.
+ * Each model call still admits its own request and verifies the source. */
+export function indexAvailability(models: ModelService | undefined, use: Parameters<ModelService["available"]>[0]) {
+  const checking = new Map<string, Promise<boolean>>();
+  return async (context: ExecutionContext) => {
+    if (!models) return false;
+    const ready = async () => (await models.available(use, context)).state === "ready";
+    if (context.actor.kind !== "system" || context.delegation || context.channel !== "automation") return ready();
+    const key = JSON.stringify([context.workspace, context.actor.id, context.scopes]);
+    const current = checking.get(key);
+    if (current) return current;
+    const pending = ready().finally(() => checking.delete(key));
+    checking.set(key, pending);
+    return pending;
+  };
 }
 
 export interface ServiceBitemporalHooks {
@@ -85,7 +116,9 @@ export function knowledgeService(
   bitemporal?: () => ServiceBitemporalHooks | undefined,
   authorization?: Pick<Authorization, "indexTokensFor">,
   repair?: (resource: ResourceRef, revision: string) => Promise<void>,
+  extractionEnabled?: (workspace: string, type: string) => Promise<boolean>,
 ) {
+  const embeds = indexAvailability(models, knowledgeEmbeddingUse);
   /**
    * Indexes a resource as it is now. `facts` are what an event stated with this resource as their source (KG2): they
    * are kept only together with a current index of the resource, so a fact is never held for a source that is gone,
@@ -163,7 +196,7 @@ export function knowledgeService(
         words: source.original ? productIndexWords(words, entry.language) : words,
       });
     }
-    if (models && (await models.available(knowledgeEmbeddingUse, context)).state === "ready") {
+    if (models && passages.length && (await embeds(context))) {
       const metadata = () => (source.metadata ? source.metadata(resource) : source.read(resource, snapshot.checkpoint));
       const isCurrent = async () => {
         signal?.throwIfAborted();
@@ -237,7 +270,48 @@ export function knowledgeService(
     });
     // Project current ownership and links from the same revision as the indexed text. A new
     // snapshot replaces its predecessors, including an explicitly empty set after a removal.
-    const projected = citedFacts ?? (snapshot.links ? [] : undefined);
+    const chat = resource.type === "chat.message";
+    const projected = citedFacts ?? (snapshot.links || chat ? [] : undefined);
+    // A published literal needs no classification. Attach only a mention, never a decision.
+    // Use the same identity as later extraction so both witnesses describe one entity.
+    const extraction = snapshot.extraction;
+    if (
+      chat &&
+      projected &&
+      extraction?.subject.type === "Message" &&
+      extraction.subject.resource.workspace === resource.workspace &&
+      passages.length &&
+      (await extractionEnabled?.(resource.workspace, resource.type))
+    ) {
+      const published = await store.publishedMappings(resource.workspace);
+      const from = entityOf(resource.workspace, "Message", { resource: extraction.subject.resource });
+      for (const term of published?.mappings ?? []) {
+        if (term.kind !== "type" || term.source !== "Topic" || !term.topic || term.outside) continue;
+        const quote = term.topic;
+        for (const point of snapshot.passages) {
+          if (extraction.points.get(point.key)?.kind !== "Topic" || !mentionsTopic(point.text, quote)) continue;
+          const passage = { id: passageId(resource, point.key), revision: snapshot.revision, anchor: point.anchor };
+          const to = {
+            id: keyOf(["observation", resource.workspace, "Topic", passage.id, quote]),
+            type: "Topic",
+            resource,
+            passage: passage.id,
+            quote,
+          };
+          const id = relationId(resource.workspace, "about", from.id, to.id);
+          if (!projected.some((f) => f.id === id))
+            projected.push({
+              id,
+              type: "about",
+              from,
+              to,
+              module: source.module,
+              origin: "module",
+              evidence: { passage },
+            });
+        }
+      }
+    }
     const first = passages[0]?.passage;
     if (first && projected && snapshot.links) {
       const passage = { id: first.id, revision: first.revision, anchor: first.anchor };

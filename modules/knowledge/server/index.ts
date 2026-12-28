@@ -40,6 +40,7 @@ import { CONFIGURATION } from "@open-workspace/server-core/config/service";
 import { PRIVATE_DATA_SETTING } from "@open-workspace/server-core/data-policy";
 import { DOCUMENTS, EDITOR_SNAPSHOTS } from "@open-workspace/server-core/documents";
 import { EVENTS } from "@open-workspace/server-core/events";
+import type { Subscriber } from "@open-workspace/server-core/events";
 import { FEATURE_SUITES } from "@open-workspace/server-core/feature-suites";
 import { IDENTITY, LOCAL_USER } from "@open-workspace/server-core/identity";
 import {
@@ -86,7 +87,7 @@ import { searchRankers } from "./ranker.ts";
 import { replicaRanking } from "./replicas.ts";
 import { KNOWLEDGE_REPOSITORY } from "./repository.ts";
 import type { GraphFact } from "./repository.ts";
-import { knowledgeService } from "./service.ts";
+import { indexAvailability, knowledgeService } from "./service.ts";
 import settingsTranslations from "./settings.translations.ts";
 import { passageSources } from "./sources.ts";
 import { tantivy } from "./tantivy.ts";
@@ -622,8 +623,17 @@ export const knowledge: ServerModule = {
       // An edit can be indexed before the open task runs. Retain that checkpoint for subsequent deltas.
       await indexNative(resource, JSON.stringify(["knowledge.open", resource, revision]));
     };
-    port.snapshotSaved = async (resource, revision) => {
+    port.snapshotSaved = async (resource, revision, change) => {
       if (!types.has(resource.type) || !(await host.isOn(resource.workspace, { fresh: true }))) return;
+      if (change === "edit") {
+        const key = JSON.stringify(["knowledge.edit", resource, revision]);
+        await scheduleResources(
+          [{ input: resource, key, refresh: true }],
+          syncContext(resource.workspace, key),
+          "interactive",
+        );
+        return;
+      }
       const key = JSON.stringify(["knowledge.snapshot", resource, revision]);
       await scheduleResources(
         [{ input: { ...resource, rebuild: true }, key }],
@@ -725,6 +735,7 @@ export const knowledge: ServerModule = {
           host.app.log.warn({ err: error }, "Could not schedule a stale Drive index update");
         }
       },
+      extractionEnabled,
     );
     async function extractionEnabled(workspace: string, type: string) {
       const source = extractionSources.find((entry) => entry.type === type);
@@ -734,16 +745,17 @@ export const knowledge: ServerModule = {
         (await services.get(CONFIGURATION).value<boolean>(source.setting, { organization: workspace })),
       );
     }
-    const extractionTypes = async (workspace: string) =>
-      new Set(
-        (
-          await Promise.all(
-            extractionSources.map(async (source) =>
-              (await extractionEnabled(workspace, source.type)) ? source.type : undefined,
-            ),
-          )
-        ).filter((type) => type !== undefined),
+    async function extractionTypes(workspace: string) {
+      const enabled = new Set<string>();
+      if (!(await host.isOn(workspace, { fresh: true }))) return enabled;
+      await Promise.all(
+        extractionSources.map(async (source) => {
+          if (await services.get(CONFIGURATION).value<boolean>(source.setting, { organization: workspace }))
+            enabled.add(source.type);
+        }),
       );
+      return enabled;
+    }
     const expertiseEnabled = async (workspace: string) =>
       (await host.isOn(workspace, { fresh: true })) &&
       (await services.get(CONFIGURATION).value<boolean>("knowledge.expertise", { organization: workspace })) === true;
@@ -1121,20 +1133,24 @@ export const knowledge: ServerModule = {
     );
     const tasks = services.get(TASKS);
     const timings = { index_jobs: 0, index_queue_ms: 0, index_run_ms: 0 };
-    // Let one page of independent originals reach a bulk publisher. SQLite and
-    // adapters that publish one at a time keep their original scheduler.
-    const pageSize = store.publish && tasks.enqueuePage ? 8 : 1;
+    // Overlap independent source reads even when writes are serialized.
+    // A backfill can occupy only one slot and revisions of one original never race.
+    const sourceKey = (ref: ResourceRef) => JSON.stringify([ref.type, ref.id, ref.source?.connection, ref.source?.id]);
+    const pageSize = store.publish && tasks.enqueuePage ? (store.publicationPageSize ?? 8) : 1;
+    const share = tasks.enqueuePage ? Math.max(2, pageSize) : 1;
     tasks.defineQueue({
       name: "knowledge.index",
       concurrency: 2 * pageSize,
-      organizationShare: pageSize,
+      organizationShare: share,
       sharesDatabase: true,
-      ...(pageSize > 1 && {
+      ...(share > 1 && {
+        // The batched store can publish one full page per SQLite turn.
+        // Leave the other half of the queue for other workspaces.
+        foregroundConcurrency: share,
         backgroundShare: 1,
         serialKey(kind: string, input: unknown) {
           if (kind !== "knowledge.resource.index" && kind !== "knowledge.acl.refresh") return;
-          const ref = input as ResourceRef;
-          return JSON.stringify([ref.type, ref.id, ref.source?.connection, ref.source?.id]);
+          return sourceKey(input as ResourceRef);
         },
       }),
       pageCompletions: true,
@@ -1204,14 +1220,27 @@ export const knowledge: ServerModule = {
       },
     });
     const models = services.find(MODELS);
+    const canExtract = indexAvailability(models, knowledgeExtractionUse);
     const extract = knowledgeExtraction(store, types, models, extractionEnabled, now);
+    // Publish searchable passages before spending the foreground database
+    // budget on optional classification. A free worker still drains all slots.
     tasks.defineQueue({
       name: "knowledge.extract",
-      concurrency: 2,
-      organizationShare: 1,
+      concurrency: 3,
+      organizationShare: 3,
+      backgroundShare: 1,
+      // Let independent incremental jobs make progress during interactive
+      // reads. A backfill still has one slot and revisions share a lease.
+      sharesDatabase: true,
+      foregroundConcurrency: 2,
+      pageCompletions: true,
+      serialKey: (_kind, input) => sourceKey((input as ExtractionJob).resource),
       timeoutMs: 10 * 60_000,
       maxWaiting: 1000,
-      maxWaitingPerOrganization: 50,
+      // Pending jobs carry only a source reference and revision. Let a
+      // burst drain without consuming the other tenants' reserved space
+      // or increasing the number of concurrent model calls.
+      maxWaitingPerOrganization: 250,
     });
     tasks.define({
       kind: "knowledge.resource.extract",
@@ -1222,21 +1251,22 @@ export const knowledge: ServerModule = {
         await scheduleSearch(context.workspace);
       },
     });
-    async function indexResource(
+    async function queueExtraction(
       resource: ResourceRef,
+      revision: string,
       context: ExecutionContext,
-      signal: AbortSignal,
-      facts: GraphFact[],
       incremental: boolean,
     ) {
-      const job = await index.index(resource, context, signal, facts, incremental);
-      await scheduleSearch(resource.workspace);
-      if (!job || !models || !(await extractionEnabled(resource.workspace, resource.type))) return;
-      const generation = await store.extractionGeneration(resource, job.revision);
-      if (generation === undefined || (await models.available(knowledgeExtractionUse, context)).state !== "ready")
-        return;
-      const task = await tasks.enqueue("knowledge.resource.extract", { ...job, generation }, context, {
-        idempotencyKey: JSON.stringify(["knowledge.extract.v1", resource, generation]),
+      if (!models || !(await extractionEnabled(resource.workspace, resource.type))) return;
+      const generation = await store.extractionGeneration(resource, revision);
+      if (generation === undefined || !(await canExtract(context))) return;
+      const kind = "knowledge.resource.extract";
+      const key = JSON.stringify(["knowledge.extract.v1", resource, generation]);
+      const input = { resource, revision, generation };
+      const task = await tasks.enqueue(kind, input, context, {
+        priority: incremental ? "interactive" : "batch",
+        idempotencyKey: key,
+        waitForCapacity: true,
       });
       if (task.state === "failed") await tasks.retry(task.id);
     }
@@ -1247,7 +1277,10 @@ export const knowledge: ServerModule = {
       waitForService: true,
       description: "Update the passages of a changed resource.",
       // `facts`: what the event that asked for this said for certain, with this resource as its source (KG2).
-      async run({ facts = [], rebuild, ...resource }: IndexInput, { context, signal, task }) {
+      async run(
+        { facts = [], rebuild, ...resource }: IndexInput,
+        { context, signal, task, checkpoint, saveCheckpoint },
+      ) {
         if (context.actor.kind !== "system" || resource.workspace !== context.workspace)
           throw new Error("The indexing task does not own this resource.");
         const start = performance.now();
@@ -1255,7 +1288,23 @@ export const knowledge: ServerModule = {
         if (task.attempts === 1 && task.startedAt !== undefined)
           timings.index_queue_ms += Math.max(0, task.startedAt - task.createdAt);
         try {
-          await indexResource(resource, context, signal, facts, !rebuild);
+          // A full classification queue must not cause another publication
+          // of the passages and graph facts. Resume only the handoff, and
+          // check its revision and access again before scheduling extraction.
+          if (typeof checkpoint === "string") {
+            await queueExtraction(resource, checkpoint, context, !rebuild);
+            return;
+          }
+          const job = await index.index(resource, context, signal, facts, !rebuild);
+          await scheduleSearch(resource.workspace);
+          if (job) {
+            try {
+              await queueExtraction(resource, job.revision, context, !rebuild);
+            } catch (error) {
+              if (isWorkspaceError(error) && error.code === "rate_limited") await saveCheckpoint(job.revision);
+              throw error;
+            }
+          }
         } catch (error) {
           // Re-read the current source and permissions on a revision race. A text-only task
           // gets one fresh attempt. Facts are unique to this event and keep the queue's retry budget.
@@ -1606,7 +1655,7 @@ export const knowledge: ServerModule = {
         );
       },
     });
-    services.get(EVENTS).subscribe({
+    const indexSubscriber: Subscriber = {
       name: "knowledge.index",
       types: ["*"],
       wants: (event) =>
@@ -1678,6 +1727,40 @@ export const knowledge: ServerModule = {
           "interactive",
         );
       },
+    };
+    const events = services.get(EVENTS);
+    events.subscribe(indexSubscriber);
+    // A local commit can precede outbox dispatch by a whole backlog. Offer
+    // single originals to the same durable queue with the same event key.
+    // Immutable facts keep separate jobs. The outbox owns recovery and fan-out.
+    let stopListening: (() => void) | undefined;
+    const admissions = new Set<Promise<void>>();
+    host.app.addHook("onReady", async () => {
+      if (!tasks.enqueuePage) return;
+      const direct = [...types.values()].filter((source) => source.directOriginal && !source.affectedPlaces);
+      if (!direct.length) return;
+      stopListening = events.listen(
+        (event) => {
+          if (admissions.size >= 32) return;
+          const admission = (async () => {
+            const entry = indexSubscriber.project?.(event);
+            if (!entry || !(await host.isOn(event.workspace, { fresh: true }))) return;
+            const context = {
+              ...syncContext(event.workspace, event.requestid),
+              correlationId: event.correlationid,
+              causationId: event.id,
+            };
+            await scheduleResources(
+              [{ key: entry.key, input: entry.input as IndexInput, refresh: entry.replace !== undefined }],
+              context,
+              "interactive",
+            );
+          })().catch(() => undefined);
+          admissions.add(admission);
+          void admission.finally(() => admissions.delete(admission));
+        },
+        [...new Set(direct.flatMap((source) => source.events))],
+      );
     });
     const sourceList: Capability = {
       definition: knowledgeCapabilities.sources,
@@ -1851,7 +1934,11 @@ export const knowledge: ServerModule = {
       authorization: services.find(AUTHORIZATION),
     });
     return {
-      close: local.close,
+      async close() {
+        stopListening?.();
+        await Promise.all(admissions);
+        await local.close();
+      },
       measures() {
         const { state, docs, lag, diskBytes } = local.summary();
         return {

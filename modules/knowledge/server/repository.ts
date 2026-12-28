@@ -343,6 +343,8 @@ export interface KnowledgeRepository {
    * Omitting the index removes all its content, and every fact it is the source of with the relations and entities
    * nothing else states. A disabled scope must reject repopulation.
    */
+  /** Limit the number of concurrent originals that can share a writer. */
+  publicationPageSize?: number;
   /** A worker may publish fresh sources in pages, preserving the generation fence. */
   publish?(resource: ResourceRef, generation: number, index: ResourceIndex): Promise<boolean>;
   replace(resource: ResourceRef, generation: number, index?: ResourceIndex): Promise<boolean>;

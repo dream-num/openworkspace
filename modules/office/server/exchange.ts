@@ -13,6 +13,7 @@ import type { ExecutionContext } from "@open-workspace/core/context";
 import { fileLockRefusalMessage } from "@open-workspace/core/drive-approvals";
 import { isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
 import { partNamesInText } from "@open-workspace/core/file-parts";
+import { fileRef } from "@open-workspace/core/files";
 import type { SourcePassage } from "@open-workspace/core/knowledge";
 import { UNIVER_LICENSE as BUNDLED_BROWSER_LICENSE } from "@open-workspace/core/license";
 import { workspaceAccess } from "@open-workspace/server-core/address";
@@ -564,6 +565,7 @@ export const exchange: ServerModule = {
       toolChanges: events && tasks ? toolChanges(storage.database, events, tasks) : undefined,
       runtime,
       log: (error) => app.log.error(error),
+      snapshotSaved: snapshots,
       reviewHolds: holds,
       ...(pipeline ? { pipeline } : {}),
       presentations: () => services.find(CALL_PRESENTATIONS),
@@ -578,7 +580,10 @@ export const exchange: ServerModule = {
         return brandedBlankSnapshot(kind, id, name, defaults.effective);
       },
       nativeOpened: passages?.nativeOpened,
-      onContentEdited: async (context, file) => {
+      onContentEdited: async (context, file, revision) => {
+        // Start indexing the committed native revision without waiting for
+        // Drive's debounced mirror. The mirror still covers queue failures.
+        await snapshots?.(fileRef(context.workspace, file), revision, "edit").catch((error) => app.log.error(error));
         const notifications = services.find(NOTIFICATIONS);
         if (!notifications?.resourceSubscribers) return;
         const subscribers = (
@@ -990,6 +995,10 @@ export const exchange: ServerModule = {
             )
         : undefined;
     services.provide(EDITOR_SNAPSHOTS, {
+      async revision(caller, id) {
+        if (!(await isOn(caller.workspace))) throw new WorkspaceError("not_enabled", turnedOffReason("exchange"));
+        return collaborating.revision(caller, id);
+      },
       async download(caller, id) {
         if (await isOn(caller.workspace)) return collaborating.download(caller, id);
       },

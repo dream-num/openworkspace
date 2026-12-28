@@ -4,7 +4,7 @@ import { isPresentableKind } from "@open-workspace/core/call-presentation";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { fileLockRefusalMessage } from "@open-workspace/core/drive-approvals";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { fileRef, portableSnapshot } from "@open-workspace/core/files";
+import { contentRevision, fileRef, portableSnapshot } from "@open-workspace/core/files";
 import { agentCall } from "@open-workspace/server-core/agents";
 import type { AgentAccounts } from "@open-workspace/server-core/agents";
 import type { AiDisclosurePort } from "@open-workspace/server-core/ai-disclosure";
@@ -254,6 +254,7 @@ export interface CollaborationOptions {
   baseRecordLocks?: () => BaseRecordLocks | undefined;
   /** Authoritative locked Base record IDs from Approvals reporting sync (BP55 B.6). */
   approvalRecordLocks?: () => BaseRecordLocks | undefined;
+  snapshotSaved?: PassageSources["snapshotSaved"];
   /** Optional organization-branded initial snapshot builder for newly opened blank documents (BP30, DOCM-003). */
   brandedBlank?: (workspace: string, kind: string, id: string, name: string) => Promise<unknown | undefined>;
   /** BP65 (W.1/W.2): clears inline AI text marks on human edits and logs AI-authored document comments. */
@@ -1395,6 +1396,9 @@ export function setUpCollaboration(options: CollaborationOptions) {
           // A mirror already announces files.file.saved. A read-only open has no Drive event.
           await options.nativeOpened?.(fileRef(caller.workspace, id), result.headRevision).catch(log);
         }
+        // Even an unchanged first open switches the search source from Drive
+        // content to a native revision. No edit event follows a read-only open.
+        await options.snapshotSaved?.(fileRef(caller.workspace, id), result.headRevision).catch(log);
         return { type: made.type, revision: result.headRevision };
       })().finally(() => opening.delete(key));
       opening.set(key, pending);
@@ -1770,6 +1774,19 @@ export function setUpCollaboration(options: CollaborationOptions) {
     download,
     presentationCollab,
     exportSource: presentationExportSource(service, materializer),
+    async revision(caller: Caller, id: string) {
+      const file = await fileFor(caller, id);
+      if (file.protected) await protectedFor(caller, id, "collaborate");
+      const head = await unitOf(id);
+      if (head && head.file?.workspace !== caller.workspace)
+        throw new WorkspaceError("conflict", "This document belongs elsewhere.");
+      // Revision one is initialized from the existing Drive snapshot. Opening
+      // that snapshot alone must not invalidate a human review.
+      if (head && head.unit.headRevision > 1) return head.unit.headRevision;
+      if (!head && (file.source || file.importName))
+        throw new WorkspaceError("precondition_failed", "The document is not available in the editor.");
+      return contentRevision(file);
+    },
     async close() {
       clearInterval(sweep);
       for (const [unitID, { timer, by, contentBy, lastContentRevision }] of waiting) {
@@ -1909,7 +1926,7 @@ function previewOf(type: UniverType, snapshot: unknown): string {
   return "";
 }
 
-const SLIDE_TITLE_ROLES: string[] = [PlaceholderTypeEnum.Title, PlaceholderTypeEnum.CenterTitle];
+const SLIDE_TITLE_ROLES = new Set<string>([PlaceholderTypeEnum.Title, PlaceholderTypeEnum.CenterTitle]);
 
 /** Extracts ordered narratable slides, worksheets, document text, or PDF pages from a live Univer snapshot (AGH-133). */
 function extractPresentationPages(
@@ -1935,7 +1952,7 @@ function extractPresentationPages(
         if (
           !title &&
           element.type === PageElementTypeEnum.Placeholder &&
-          SLIDE_TITLE_ROLES.includes(element.placeholder.type)
+          SLIDE_TITLE_ROLES.has(element.placeholder.type)
         ) {
           title = text;
         }

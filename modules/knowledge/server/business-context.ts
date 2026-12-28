@@ -151,10 +151,20 @@ export async function businessContext(
     actions: string[] = [];
   if (resources.has("todos.item")) resources.add("todos.todo");
   if (resources.size) {
-    for (const entry of await registry.catalog(context)) {
+    const relevant = registry
+      .definitions()
+      .filter(
+        (entry) =>
+          !entry.administrative &&
+          entry.acts.some((act) => resources.has(act.resource)) &&
+          (entry.effect === "none" || (entry.effect === "write" && !entry.openWorld)),
+      );
+    for (const entry of await registry.catalog(
+      context,
+      relevant.map((entry) => entry.id),
+    )) {
       if (entry.administrative || entry.availability.state !== "ready" || !entry.channels.includes("automation"))
         continue;
-      if (!entry.acts.some((act) => resources.has(act.resource))) continue;
       if (entry.effect === "none") reads.push(entry.id);
       else if (entry.effect === "write" && !entry.openWorld) actions.push(entry.id);
     }
