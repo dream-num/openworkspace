@@ -98,7 +98,7 @@ Drive, Chat and Mail check for a PDF header before opening a PDF in the browser.
 
 ## Office files: kept as they are, or converted
 
-Both ways exist, as in Google Drive, and keeping the original is the default ([drive-office-preview.spec.ts](../../tests/drive-office-preview.spec.ts)).
+Both ways exist, as in Google Drive, and keeping the original is the default ([drive-office-preview.spec.ts](../../tests/__tests__/drive-office-preview.spec.ts)).
 
 | Way | Entry | Result |
 | --- | --- | --- |

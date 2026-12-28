@@ -1,8 +1,8 @@
 import { writeFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 import type { APIRequestContext, Page } from "@playwright/test";
-import { resetPreferences, setLanguage } from "./support/localization";
-import { menuItem, row, SERVER, side, startEmpty } from "./support/workspace";
+import { resetPreferences, setLanguage } from "../support/localization";
+import { menuItem, row, SERVER, side, startEmpty } from "../support/workspace";
 
 /*
  * Text and fonts in the browser (G5; GLB-043 to GLB-048; GAT-23 to GAT-26): names in any language and direction in

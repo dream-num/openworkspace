@@ -1,7 +1,7 @@
 import type { AppointmentSchedule } from "@open-workspace/calendar-contracts/booking";
 import { expect, test } from "@playwright/test";
-import { captureSmtp, mailText } from "../apps/api/src/testing-smtp";
-import { CORE, freshServer, makeAdministrator, skipStarterPack } from "./support/first-run";
+import { captureSmtp, mailText } from "../../apps/api/src/testing-smtp";
+import { CORE, freshServer, makeAdministrator, skipStarterPack } from "../support/first-run";
 
 test.use({ timezoneId: "Asia/Tokyo" });
 
