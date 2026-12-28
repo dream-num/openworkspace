@@ -197,6 +197,16 @@ export const knowledge: ServerModule = {
     // Its runbooks for administrators' agents, beside its code (AGF-018, X9): the registry is the server's, absent in a test that binds none.
     services.find(SERVER_SKILLS)?.add("knowledge", new URL("../skills/", import.meta.url));
     const { port, types, queries } = passageSources();
+    async function indexNative(resource: ResourceRef, key: string) {
+      // A full queue must not block opening or searching a file.
+      const task = await tasks.enqueue("knowledge.resource.index", resource, syncContext(resource.workspace, key), { idempotencyKey: key, priority: "batch" });
+      if (task.state === "failed") await tasks.retry(task.id);
+    }
+    port.nativeOpened = async (resource, revision) => {
+      if (!types.has(resource.type) || !await host.isOn(resource.workspace, { fresh: true })) return;
+      // An edit can be indexed before the open task runs. Retain that checkpoint for subsequent deltas.
+      await indexNative(resource, JSON.stringify(["knowledge.open", resource, revision]));
+    };
     port.snapshotSaved = async (resource, revision) => {
       if (!types.has(resource.type) || !await host.isOn(resource.workspace, { fresh: true })) return;
       const key = JSON.stringify(["knowledge.snapshot", resource, revision]);
@@ -234,7 +244,22 @@ export const knowledge: ServerModule = {
     services.provide(UPLOAD_PASSAGES, uploads.port);
     const now = host.now ?? Date.now;
     let bitemporalRef: ReturnType<typeof createBitemporalKnowledge> | undefined;
-    const index = knowledgeService(store, types, key, services.find(MODELS), (id, context) => graph.require(id, context), ranking, now, () => bitemporalRef, authorization);
+    const index = knowledgeService(store, types, key, services.find(MODELS), (id, context) => graph.require(id, context), ranking, now, () => bitemporalRef, authorization,
+      async (resource, revision) => {
+        const id = JSON.stringify(["knowledge.stale", resource, revision]);
+        try {
+          // A native checkpoint means normal incremental indexing already owns this file.
+          // A Drive projection from before the first native open has no such checkpoint.
+          if (await store.checkpoint(resource) !== undefined) return;
+          // Installation backfills own old Drive projections that have never been opened in an editor.
+          const current = await types.get(resource.type)?.metadata?.(resource);
+          if (current?.native === undefined || current.revision !== revision) return;
+          await indexNative(resource, id);
+        } catch (error) {
+          // Search must remain available when the background queue is full.
+          host.app.log.warn({ err: error }, "Could not schedule a stale Drive index update");
+        }
+      });
     async function extractionEnabled(workspace: string, type: string) {
       const source = extractionSources.find(entry => entry.type === type);
       return Boolean(source && await host.isOn(workspace, { fresh: true }) && await services.get(CONFIGURATION).value<boolean>(source.setting, { organization: workspace }));

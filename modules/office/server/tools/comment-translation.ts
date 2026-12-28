@@ -4,7 +4,7 @@ import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { TextTranslator } from "@open-workspace/server-core/translation";
 import type { OfficeComments } from "../comments.ts";
 import { readComment } from "./comment-text.ts";
-import { command, id } from "./define.ts";
+import { command, editorKinds, id } from "./define.ts";
 
 const identifier = { type: "string", minLength: 1, maxLength: 200 };
 const unavailable = "This organization has no translator for comments.";
@@ -12,7 +12,7 @@ const unavailable = "This organization has no translator for comments.";
 export function commentTranslation(comments: Pick<OfficeComments, "threads">, translator: () => TextTranslator | undefined): Capability {
   return {
     definition: {
-      ...command, id: "office.comment.translate", effect: "external", openWorld: true, idempotent: false, requires: { scopes: ["read"] },
+      ...command, id: "office.comment.translate", targetKinds: editorKinds, effect: "external", openWorld: true, idempotent: false, requires: { scopes: ["read"] },
       acts: [{ act: "translate", resource: "drive.file", target: "id", reaches: ["outside"] }, { act: "spend", resource: "models.use" }],
       description: "Translates one visible Office comment for its reader with the organization's translator. Neither the comment nor its document is changed.",
       input: { type: "object", additionalProperties: false, required: ["id", "threadId", "commentId", "to"], properties: {

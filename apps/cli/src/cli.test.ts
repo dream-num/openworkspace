@@ -22,7 +22,7 @@ const catalog = [
     input: { type: "object", properties: { query: { type: "string" }, after: { type: "string" }, limit: { type: "integer" } } } },
   { id: "chat.message.send", kind: "command", description: "Sends a message.", input: { type: "object" }, channels: ["http", "cli"], availability: { state: "not_enabled", reason: "Your organization has turned chat off." } },
   {
-    id: "drive.folder.create", kind: "command", description: "Makes a folder.", channels: ["http", "cli", "mcp"], availability: { state: "ready" },
+    id: "drive.folder.create", kind: "command", targetKinds: ["folder"], description: "Makes a folder.", channels: ["http", "cli", "mcp"], availability: { state: "ready" },
     input: { type: "object", required: ["name"], properties: { name: { type: "string", description: "What to call it." }, folder: { type: "string" }, project: { type: "boolean" } } },
   },
   {
@@ -336,6 +336,7 @@ test("every HTTP capability offered to the CLI is a command, its flags read by i
   // Help comes from the description and the schema.
   assert.equal(await run("drive", "folder", "create", "--help"), 0);
   assert.match(out.join("\n"), /^drive folder create {3}\(drive\.folder\.create, a command\)/);
+  assert.match(out.join("\n"), /Target kinds: folder/);
   assert.match(out.join("\n"), /--name <string> {2}required {2}What to call it\./);
   out.length = 0;
 

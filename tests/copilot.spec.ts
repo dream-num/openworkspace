@@ -1,4 +1,6 @@
 import { clickOnceWhilePending } from "./support/pending-action";
+import { setTimeout as pause } from "node:timers/promises";
+import { checkSecretaryDelivery, followSecretary, startSecretary, verifySecretaryOutputs } from "./support/secretary-harness";
 import { readFile } from "node:fs/promises";
 import { deviceVoices, voiceFixture } from "./support/device-voices";
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
@@ -171,6 +173,168 @@ test("the secretary offers only approved personal model services and clears the 
   } finally {
     await setForOrganization(request, "models.policy.memberKeys", []);
   }
+});
+
+test("starting a spreadsheet prompt or a smart table leaves the draft editable (COP-03, COP-08)", async ({ page }) => {
+  await page.goto("/#/copilot");
+  const composer = page.locator(".cp-main .cp-composer");
+  const draft = composer.getByRole("textbox", { name: /^Ask / });
+  await expect(draft).toHaveValue("");
+  await expect(draft).toHaveAttribute("placeholder", /today/);
+  await draft.press("Shift+ArrowRight");
+  await expect(draft).toHaveValue("");
+  await draft.press("ArrowRight");
+  await expect(draft).toHaveValue(/today/);
+  await draft.fill("SKU 0012");
+  await draft.press("ArrowRight");
+  await expect(draft).toHaveValue("SKU 0012");
+  await draft.fill("@Smart table");
+  await composer.getByRole("option", { name: "Smart table", exact: true }).click();
+  await expect(draft).toHaveAttribute("aria-placeholder", /single-select status/);
+  await expect(composer.locator(".cp-send")).toBeDisabled();
+  await draft.press("Enter");
+  await draft.press("ArrowRight");
+  await expect(draft).toContainText("single-select status");
+  await draft.press("Control+z");
+  await expect(draft).not.toContainText("single-select status");
+  await draft.press("Backspace");
+  await expect(draft).toHaveValue("");
+  await composer.getByRole("button", { name: "Add to prompt" }).click();
+  await composer.getByRole("menuitem", { name: "Apps", exact: true }).click();
+  await composer.getByRole("menuitem", { name: "Spreadsheet", exact: true }).click();
+  await expect(draft).toBeFocused();
+  await expect(composer.locator("button[aria-keyshortcuts=ArrowRight]")).toHaveCount(0);
+  await draft.press("ArrowRight");
+  await expect(draft).toContainText("formula totals");
+  await expect(page.locator(".cp-main .cp-turn")).toHaveCount(0);
+});
+
+test("an empty board is not a completed diagram and the editor remains available (COP-09)", async ({ request }) => {
+  const name = "Dispatch diagram";
+  await script([
+    { toolCalls: [{ name: "office_document_create", arguments: { kind: "board", name } }] },
+    { text: "The board is still empty." },
+    { text: "The board is still empty." },
+  ]);
+  const transport = { agent: (name: string, input: object) => tool(request, name, input, SERVER, "/agent"), read: ok(request), pause };
+  const start = await startSecretary(transport, "《Dispatch diagram》 用白板可编辑节点画一张流程，收单后分配，最后验收。不要发布。", "board-" + Date.now());
+  await followSecretary(transport, start.id);
+  const check = await ok(request)("copilot.run.read", { id: start.id, expectedFiles: [{ name, kind: "board" }] });
+  expect(check.run).toMatchObject({ state: "done", taskOutcome: "partial", missing: [0] });
+  const requests = (await (await fetch(`http://127.0.0.1:${stub.port}/stub/requests`)).json())
+    .filter((entry: { messages?: unknown[] }) => entry.messages);
+  expect(requests[1].tools).toContain("office_board_add");
+});
+
+test("a failed save keeps the other card and gives a localized recovery step (COP-09, AGF-019)", async ({ page, request }) => {
+  const name = "Delivery review";
+  await script([
+    { toolCalls: [{ name: "office_document_create", arguments: { kind: "base", name } }] },
+    { toolCalls: [{ name: "office_document_create", arguments: { kind: "sheet", name, rows: [["=SUM(A1:A2)"]] } }] },
+    { text: "Only the smart table was saved." },
+  ]);
+  const transport = { agent: (name: string, input: object) => tool(request, name, input, SERVER, "/agent"), read: ok(request), pause };
+  const start = await startSecretary(transport, "Create a smart table and a spreadsheet called Delivery review.", "partial-" + Date.now());
+  const result = await followSecretary(transport, start.id);
+  const saved = result.run.steps.find(step => step.outputFile)?.outputFile;
+  expect(saved).toBeTruthy();
+  expect(verifySecretaryOutputs(result, [saved!]).passed).toBe(false);
+  const readback = await tool(request, "copilot_run_read", {
+    id: start.id, expectedFiles: [{ name, kind: "base" }, { name, kind: "sheet" }],
+  });
+  expect(readback.run).toMatchObject({
+    taskOutcome: "partial", missing: [1], recovery: { code: "invalid_input", nextAction: "correct_input", safeToReplay: false },
+  });
+  await page.goto("/#/copilot");
+  await page.locator(".cp-history li").filter({ hasText: name }).first().locator("button").first().click();
+  const turn = page.locator('.cp-turn[data-run="' + start.id + '"]');
+  await expect(turn.locator(".cp-recovery")).toContainText("Some files were saved");
+  await expect(turn.locator(".cp-recovery")).toContainText("The total in row 1, column 1 includes itself");
+  await expect(turn.locator('.cp-output[data-kind="base"] a.cp-output-open')).toHaveAttribute("href", "#/file/" + saved);
+  await expect(turn.locator(".cp-output")).toHaveCount(1);
+  await turn.screenshot({ path: test.info().outputPath("recovery-desktop.png") });
+  try {
+    await setLanguage(request, "zh-CN");
+    await page.reload();
+    await page.locator(".cp-history li").filter({ hasText: name }).first().locator("button").first().click();
+    await expect(turn.locator(".cp-recovery")).toContainText("已保留部分文件");
+    await expect(turn.locator(".cp-recovery")).toContainText("第 1 行第 1 列");
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(turn.locator(".cp-recovery")).toBeVisible();
+    await turn.screenshot({ path: test.info().outputPath("recovery-phone.png") });
+  } finally {
+    await resetPreferences({ request });
+  }
+  expect(await turn.locator(".cp-recovery").evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
+});
+
+test("same-name smart table and spreadsheet cards open their own native files (COP-09, T1)", async ({ page, request }) => {
+  const name = "Paired stock counts";
+  const base = { fields: [{ name: "Code" }, { name: "Qty", type: "number" }], records: [{ values: { Code: "0009", Qty: 3 } }] };
+  await script([
+    { toolCalls: [{ name: "office_document_create", arguments: { kind: "base", name, base } }] },
+    { toolCalls: [{ name: "office_document_create", arguments: { kind: "sheet", name, rows: [[3, 2, "=A1+B1"]] } }] },
+    { text: "Saved both files." },
+  ]);
+  const transport = { agent: (name: string, input: object) => tool(request, name, input, SERVER, "/agent"), read: ok(request), pause };
+  const started = await startSecretary(transport, "Create a smart table and a spreadsheet, both named Paired stock counts.", "paired-" + Date.now());
+  const result = await followSecretary(transport, started.id);
+  const expected = [{ name, kind: "base", minimumItems: 1 }, { name, kind: "sheet" }];
+  const ids: Record<string, string> = {};
+  const check = await checkSecretaryDelivery(transport, result, expected, async files => {
+    const entries = await tool(request, "drive_file_list", { ids: files });
+    for (const file of entries) ids[file.kind] = file.id;
+    const table = await tool(request, "office_base_read", { id: ids.base });
+    const sheet = await tool(request, "office_sheet_read", { id: ids.sheet });
+    expect(table.records).toMatchObject(base.records);
+    expect(sheet.values[0][2]).toBe(5);
+    expect(Object.values(sheet.formulas)).toContain("=A1+B1");
+    return Object.keys(ids).length === 2;
+  });
+  expect(check.passed).toBe(true);
+  await page.goto("/#/copilot");
+  await page.locator(".cp-history li").filter({ hasText: name }).first().locator("button").first().click();
+  const turn = page.locator('.cp-turn[data-run="' + started.id + '"]');
+  await expect(turn.locator(".cp-output")).toHaveCount(2);
+  for (const [kind, id] of Object.entries(ids)) {
+    await expect(turn.locator('.cp-output[data-kind="' + kind + '"] a.cp-output-open')).toHaveAttribute("href", "#/file/" + id);
+  }
+  await expect(turn.locator('.cp-output[data-kind="base"] .cp-output-record > span')).toHaveText(["0009", "3"]);
+  await turn.screenshot({ path: test.info().outputPath("paired-cards.png") });
+});
+
+test("a smart table started via MCP opens from the saved conversation (COP-09, T1)", async ({ page, request }) => {
+  const name = "Stock audit";
+  const plan = [{ name, kind: "base" }];
+  const base = { fields: [{ name: "Code" }, { name: "Qty", type: "number" }], records: [{ values: { Code: "0007", Qty: 0 } }] };
+  await script([
+    { toolCalls: [{ name: "office_document_create", arguments: { kind: "base", name, base } }] },
+    { text: "Saved." },
+  ]);
+  const transport = {
+    agent: (name: string, input: object) => tool(request, name, input, SERVER, "/agent"),
+    read: ok(request), pause,
+  };
+  const started = await startSecretary(transport, "Create a smart table called Stock audit with Code 0007 and Qty 0.", "stock-" + Date.now());
+  const result = await followSecretary(transport, started.id);
+  const found = await tool(request, "drive_file_lookup", { query: name });
+  const files = found.files.filter((file: { name: string; kind: string }) => file.name === name && file.kind === "base");
+  expect(files).toHaveLength(1);
+  const id = files[0].id;
+  expect(verifySecretaryOutputs(result, [id]).passed).toBe(true);
+  const check = await checkSecretaryDelivery(transport, result, plan, async ([saved]) => {
+    const table = await tool(request, "office_base_read", { id: saved });
+    expect(table.records).toMatchObject(base.records);
+    return saved === id;
+  });
+  expect(check.passed).toBe(true);
+  const incomplete = await tool(request, "copilot_run_read", { id: started.id, expectedFiles: [...plan, { name, kind: "doc" }] });
+  expect(incomplete.run).toMatchObject({ taskOutcome: "partial", verified: [id], missing: [1] });
+  await page.goto("/#/copilot");
+  await page.locator(".cp-history li").filter({ hasText: name }).first().locator("button").first().click();
+  const turn = page.locator('.cp-turn[data-run="' + started.id + '"]');
+  await expect(turn.locator(".cp-output")).toHaveCount(1);
+  await expect(turn.locator('.cp-output[data-kind="base"] a.cp-output-open')).toHaveAttribute("href", "#/file/" + id);
 });
 
 test("On a phone the navigation opens settings and the return control stays visible", async ({ page }) => {
@@ -1037,6 +1201,12 @@ test("in a sheet Copilot sees the file and the selection, and its reads and writ
   await expect(step(page, "office.sheet.write")).toContainText("Done");
   await expect(side.locator(".cp-text strong")).toHaveText("total");
   await expect(side.locator(".cp-turn")).toHaveAttribute("data-state", "done");
+  const calls = side.locator(".cp-call-group > summary");
+  await expect(calls).toContainText("3 tool calls completed");
+  await expect(step(page, "office.sheet.write")).toBeHidden();
+  await calls.press("Enter");
+  await expect(step(page, "office.sheet.write")).toBeVisible();
+  await expect(side.locator(".cp-turn-time")).toBeVisible();
   expect((await tool(request, "office_sheet_read", { id, range: "A4:B4" })).values).toEqual([["Total", 1300]]);
 });
 

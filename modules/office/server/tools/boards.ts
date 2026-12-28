@@ -352,6 +352,22 @@ function readPlannedBoard(board: Board, feedbackConnectorIds: string[], elementI
   const wide = plan.patches.some(({ transform }) => transform && (transform.left ?? 0) + (transform.width ?? 0) > 2400);
   const current = page && plan.pageId === page.id && plan.status === "ready" && !wide;
   const applied = current && (!plan.patches.length || board.applyLayoutPlan(plan));
+  // An automatic return across the top row has only its endpoints in the saved
+  // bounds. Give the bend real geometry so printing includes its label as well.
+  if (feedbackConnectorIds.length === 1) {
+    const { elements } = readBoard(board);
+    const edge = elements.find(item => item.id === feedbackConnectorIds[0]);
+    const from = elements.find(item => item.id === edge?.from);
+    const to = elements.find(item => item.id === edge?.to);
+    const top = Math.min(...elements.filter(item => item.type !== "connector").map(item => item.top));
+    if (edge && from && to && from.top === top && to.top === top && edge.top === top && edge.height <= 1) {
+      board.setConnectorConnection(edge.id, {
+        waypoints: [from, to].map((node, index) => ({
+          id: edge.id + "-" + index, kind: "manual", x: node.left + node.width / 2, y: top - GAP,
+        })),
+      });
+    }
+  }
   return {
     ...readBoard(board),
     layout: {

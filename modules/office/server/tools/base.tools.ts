@@ -3,7 +3,7 @@ import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { BaseRecordLocks } from "@open-workspace/server-core/office-tables";
 import { baseChanges, fieldTypes, MOST, openBase, PAGE, previewOf, readTable, reshapeBase, writeRecords, type Base, type BaseChange, type RecordInput } from "./bases.ts";
 import { findLockedTargetRecords, readLockedRecords } from "./forms-port.ts";
-import { capability, command, id, kinds, present, query } from "./define.ts";
+import { command, forFiles, id, kinds, present, query } from "./define.ts";
 import type { ToolKit } from "./kit.ts";
 import type { UnitKind } from "./session.ts";
 
@@ -46,13 +46,15 @@ const record = {
 };
 
 export function baseTools(kit: ToolKit, baseRecordLocks?: () => BaseRecordLocks | undefined): Capability[] {
+  const fileTool = forFiles(kit, "base");
   return [
-    capability<{ id: string; table?: string; offset?: number; limit?: number }>({
+    fileTool<{ id: string; table?: string; offset?: number; limit?: number }>({
       ...query, id: "office.base.read",
       acts: [{ act: "read", resource: "drive.file", target: "id" }],
       description: `Reads a smart table: its tables, the fields of one table and a page of its records in the order of its first view, each record with its id and its values by field name. Answers ${PAGE} records unless limit says otherwise, with the total and whether more follow; offset reads on.`,
       input: {
-        type: "object", required: ["id"],
+        type: "object", required: ["id"], additionalProperties: false,
+        description: "Read smart table records by table, offset and limit. A1 ranges and sheet IDs do not apply.",
         properties: {
           id, table,
           offset: { type: "integer", minimum: 0, description: "How many records to pass over. Left out, 0." },
@@ -66,21 +68,21 @@ export function baseTools(kit: ToolKit, baseRecordLocks?: () => BaseRecordLocks 
           total: { type: "integer" }, offset: { type: "integer" }, hasMore: { type: "boolean" },
         },
       },
-    }, async ({ id: given, table: which, offset, limit }, context) => {
-      const file = await kit.fileOf(context, given, "base");
+    }, async ({ table: which, offset, limit }, context, file) => {
       return kit.read(context, file, bases, (_api, base) => readTable(base, present(which), { offset, limit }));
     }),
-    capability<{ id: string; table?: string; records?: RecordInput[]; delete?: string[] }>({
+    fileTool<{ id: string; table?: string; records?: RecordInput[]; delete?: string[] }>({
       ...command, id: "office.base.write", idempotent: false,
       acts: [{ act: "edit", resource: "drive.file", target: "id" }],
       description: "Writes records of a smart table: a record without an id is added, one with an id has the fields given changed, and the ids in delete are removed. Values are by field name: text, a number, true or false, an option's name, a list of option names for a multiple select, a date as 2026-11-22 or 2026-11-22T14:30, or null to empty a field. Every value is checked before anything is written. Answers with the records written as they are now.",
       input: {
-        type: "object", required: ["id"],
+        type: "object", required: ["id"], additionalProperties: false,
+        description: "Send records with values by field name. Supply option names. Rows, cells and merged ranges do not apply.",
         properties: {
           id, table,
           records: {
-            type: "array", maxItems: MOST, description: "The records to add or change.",
-            items: { type: "object", required: ["values"], properties: { id: { type: "string", description: "The record to change. Left out, a record is added." }, values: { type: "object", description: "The values, by field name." } } },
+            type: "array", maxItems: MOST, description: "Send records with values keyed by field name and an optional existing record id. Cell coordinates do not apply.",
+            items: { type: "object", required: ["values"], additionalProperties: false, properties: { id: { type: "string", description: "The record to change. Left out, a record is added." }, values: { type: "object", description: "The values, by field name." } } },
           },
           delete: { type: "array", items: { type: "string" }, description: "The ids of records to delete." },
         },
@@ -89,8 +91,7 @@ export function baseTools(kit: ToolKit, baseRecordLocks?: () => BaseRecordLocks 
         type: "object", required: ["table", "records", "deleted"],
         properties: { table: { type: "string" }, records: { type: "array", items: record }, deleted: { type: "array", items: { type: "string" } } },
       },
-    }, async ({ id: given, table: which, records, delete: remove }, context) => {
-      const file = await kit.fileOf(context, given, "base");
+    }, async ({ table: which, records, delete: remove }, context, file) => {
       return kit.change(context, "office.base.write", file, bases, async (_api, base) => {
         const snapshot = snapshotOf.get(base) ?? base.save();
         const tables = base.getTables();
@@ -114,14 +115,15 @@ export function baseTools(kit: ToolKit, baseRecordLocks?: () => BaseRecordLocks 
         return writeRecords(base, tableName, records, remove);
       });
     }),
-    capability<{ id: string; change: BaseChange; table?: string; field?: string; name?: string; type?: string; options?: string[] }>({
+    fileTool<{ id: string; change: BaseChange; table?: string; field?: string; name?: string; type?: string; options?: string[] }>({
       ...command, id: "office.base.reshape", idempotent: false,
       acts: [{ act: "edit", resource: "drive.file", target: "id" }],
       description: `Changes the shape of a smart table: add_table, rename_table and delete_table change its tables; add_field adds a field of a type (${fieldTypes.join(", ")}) with its options for a select; rename_field and delete_field change a field; add_options adds options to a select field. Answers with every table and the fields of the table changed.`,
       input: {
-        type: "object", required: ["id", "change"],
+        type: "object", required: ["id", "change"], additionalProperties: false,
+        description: "Only tables, fields and select options can be reshaped. Smart tables have no cell merges.",
         properties: {
-          id, change: { type: "string", enum: [...baseChanges] }, table,
+          id, change: { type: "string", enum: [...baseChanges], description: "Use a listed table or field change. Smart tables do not support merging cells or freezing panes." }, table,
           field: { type: "string", description: "For a change to a field: its name or id." },
           name: { type: "string", description: "For add_table, rename_table, add_field and rename_field: the new name." },
           type: { type: "string", enum: [...fieldTypes], description: "For add_field. Left out, text." },
@@ -129,8 +131,7 @@ export function baseTools(kit: ToolKit, baseRecordLocks?: () => BaseRecordLocks 
         },
       },
       output: { type: "object", required: ["tables", "table", "fields"], properties: { tables, table: { type: "string" }, fields } },
-    }, async ({ id: given, change, table: which, field, name, type, options }, context) => {
-      const file = await kit.fileOf(context, given, "base");
+    }, async ({ change, table: which, field, name, type, options }, context, file) => {
       return kit.change(context, "office.base.reshape", file, bases, async (_api, base) => {
         const tableName = present(which);
         if (change === "delete_table" || change === "delete_field") {

@@ -1,5 +1,5 @@
 import type { Capability } from "@open-workspace/server-core/capabilities";
-import { capability, command, id, kinds, present, query } from "./define.ts";
+import { command, forFiles, id, kinds, present, query } from "./define.ts";
 import type { ToolKit } from "./kit.ts";
 import { appendRecord, listRanges, nameRange, readRange, removeName, tryRecord, type RangeTarget } from "./ranges.ts";
 import type { UnitKind } from "./session.ts";
@@ -34,8 +34,9 @@ type Target = { id: string } & RangeTarget;
 const targetOf = ({ sheet, name, table }: Target): RangeTarget => ({ sheet, ...(name !== undefined ? { name } : {}), ...(table !== undefined ? { table } : {}) });
 
 export function rangeTools(kit: ToolKit): Capability[] {
+  const fileTool = forFiles(kit, "sheet");
   return [
-    capability<{ id: string }>({
+    fileTool<{ id: string }>({
       ...query, id: "office.range.list",
       acts: [{ act: "read", resource: "drive.file", target: "id" }],
       description: "Lists what in a spreadsheet keeps its place when rows and columns are inserted or deleted: its worksheets, named ranges and tables, each with an id that stays through a rename and the cells it covers now. A cell address such as A5:C20 drifts when a row is inserted above it; bind to one of these instead.",
@@ -48,8 +49,8 @@ export function rangeTools(kit: ToolKit): Capability[] {
           tables: { type: "array", items: { type: "object", required: ["id", "name", "sheet", "range"], properties: { id: { type: "string" }, name: { type: "string" }, sheet: { type: "string" }, range: { type: "string" } } } },
         },
       },
-    }, async ({ id: given }, context) => kit.read(context, await kit.fileOf(context, given, "sheet"), workbooks, (_api, workbook) => listRanges(workbook))),
-    capability<Target>({
+    }, async (_input, context, file) => kit.read(context, file, workbooks, (_api, workbook) => listRanges(workbook))),
+    fileTool<Target>({
       ...query, id: "office.range.read",
       acts: [{ act: "read", resource: "drive.file", target: "id" }],
       description: "Reads a named range or a table of a spreadsheet by ids: its first row as headers and the rows below as records, formulas worked out, wherever it is now. Answers state missing, with what is gone, when the worksheet, the named range or the table was deleted.",
@@ -61,8 +62,8 @@ export function rangeTools(kit: ToolKit): Capability[] {
           headers: { type: "array", items: { type: "string" } }, rows: { type: "array", items: { type: "array", items: cell } },
         },
       },
-    }, async (input, context) => kit.read(context, await kit.fileOf(context, input.id, "sheet"), workbooks, (_api, workbook) => readRange(workbook, targetOf(input)))),
-    capability<Target & { record: Record<string, unknown>; stamp?: string[] }>({
+    }, async (input, context, file) => kit.read(context, file, workbooks, (_api, workbook) => readRange(workbook, targetOf(input)))),
+    fileTool<Target & { record: Record<string, unknown>; stamp?: string[] }>({
       ...command, id: "office.range.append", idempotent: false,
       acts: [{ act: "edit", resource: "drive.file", target: "id" }],
       description: "Adds one record after the last row of a named range or a table, which grows to hold it; what stands right under it moves down. Values are given by header. Text is kept as text, also when it starts with =. Headers named in stamp take the server's time. Needs edit access to the spreadsheet; the change is the caller's, and people with it open see it arrive. Answers with the record as written and its row.",
@@ -81,9 +82,9 @@ export function rangeTools(kit: ToolKit): Capability[] {
           row: { type: "integer", description: "The row the record is in, counted from 1." }, record: { type: "object", additionalProperties: cell },
         },
       },
-    }, async (input, context) => kit.change(context, "office.range.append", await kit.fileOf(context, input.id, "sheet"), workbooks,
+    }, async (input, context, file) => kit.change(context, "office.range.append", file, workbooks,
       (api, workbook) => appendRecord(api, workbook, targetOf(input), input.record, input.stamp ?? []))),
-    capability<Target & { record: Record<string, unknown>; stamp?: string[] }>({
+    fileTool<Target & { record: Record<string, unknown>; stamp?: string[] }>({
       ...query, id: "office.range.try",
       acts: [{ act: "preview", resource: "drive.file", target: "id" }],
       description: "Works out a record without saving it: as office.range.append would add it after the last row of a named range or a table, with the formulas the last record holds carried into the new row, then the formulas worked out and the range read as it would then be. Nothing is kept and nobody else sees it. Needs only read access to the spreadsheet. Answers the headers, the rows with the record among them, the row it would be in and the record as it would be written.",
@@ -103,9 +104,9 @@ export function rangeTools(kit: ToolKit): Capability[] {
           row: { type: "integer", description: "The row the record would be in, counted from 1." }, record: { type: "object", additionalProperties: cell },
         },
       },
-    }, async (input, context) => kit.read(context, await kit.fileOf(context, input.id, "sheet"), workbooks,
+    }, async (input, context, file) => kit.read(context, file, workbooks,
       (api, workbook) => tryRecord(api, workbook, targetOf(input), input.record, input.stamp ?? []))),
-    capability<{ id: string; sheet?: string; range: string; name?: string }>({
+    fileTool<{ id: string; sheet?: string; range: string; name?: string }>({
       ...command, id: "office.range.name", idempotent: false,
       acts: [{ act: "edit", resource: "drive.file", target: "id", undo: "office.range.remove" }],
       description: "Keeps a block of cells picked by its addresses, such as A5:C20, as a named range of the workbook, so that it follows rows and columns inserted or deleted. Answers with the worksheet's id and the named range's id, which are what to bind to. Needs edit access to the spreadsheet.",
@@ -118,15 +119,15 @@ export function rangeTools(kit: ToolKit): Capability[] {
         },
       },
       output: { type: "object", required: ["sheet", "name", "range"], properties: { sheet: sheetRef, name: sheetRef, range: { type: "string" } } },
-    }, async ({ id: given, sheet, range, name }, context) => kit.change(context, "office.range.name", await kit.fileOf(context, given, "sheet"), workbooks,
+    }, async ({ sheet, range, name }, context, file) => kit.change(context, "office.range.name", file, workbooks,
       (_api, workbook) => nameRange(workbook, { sheet: present(sheet), range, name: present(name) }))),
-    capability<{ id: string; name: string }>({
+    fileTool<{ id: string; name: string }>({
       ...command, id: "office.range.remove", idempotent: false,
       acts: [{ act: "edit", resource: "drive.file", target: "id" }],
       description: "Takes a named range out of a workbook, by its id. Its cells stay as they are. Whatever was bound to the name, such as a Site's list, then needs to be bound again. Needs edit access to the spreadsheet.",
       input: { type: "object", required: ["id", "name"], additionalProperties: false, properties: { id, name: { type: "string", minLength: 1, description: "The named range's id, as office.range.list gives it." } } },
       output: { type: "object", required: ["removed"], properties: { removed: sheetRef } },
-    }, async ({ id: given, name }, context) => kit.change(context, "office.range.remove", await kit.fileOf(context, given, "sheet"), workbooks,
+    }, async ({ name }, context, file) => kit.change(context, "office.range.remove", file, workbooks,
       (_api, workbook) => removeName(workbook, name))),
   ];
 }

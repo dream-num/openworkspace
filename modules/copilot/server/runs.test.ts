@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { WorkspaceError } from "@open-workspace/core/errors";
+import { busDown } from "@open-workspace/server-core/bus";
 import { test } from "node:test";
 import type { CatalogEntry } from "@open-workspace/core/capability";
 import type { TaskView } from "@open-workspace/core/task";
@@ -13,7 +14,7 @@ import { sealedSecrets } from "@open-workspace/server-core/config/secrets";
 import { createConfiguration } from "@open-workspace/server-core/config/service";
 import { createRegistry, type CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import { memoryIdempotency } from "@open-workspace/server-core/idempotency";
-import type { AgentProvider, AgentRun } from "./agent.ts";
+import type { AgentProvider, AgentRun, AgentTool } from "./agent.ts";
 import { createRequests } from "@open-workspace/server-core/requests";
 import { memoryRequests } from "@open-workspace/server-core/requests/memory";
 import { createBusNetwork } from "@open-workspace/server-core/bus";
@@ -923,6 +924,23 @@ async function offeredFor(entries: Partial<CatalogEntry>[], prompts: string[], b
   return offered;
 }
 
+test("personal authoring offers only the requested draft, never other Copilot actions or unattended access", async () => {
+  const entries = ["skill.create", "gem.create", "skill.turnon", "gem.update", "run.start"].map(name =>
+    catalogTool("copilot." + name, "copilot", "command"));
+  const prompts = ["创建不启用的个人秘书技能《门店巡查》", "新建私人专用助手《清单复核》", "不要创建个人技能", "新建组织级专用助手"];
+  const choices = await offeredFor(entries, prompts);
+  assert.deepEqual(choices.map(ids => ids.filter(id => id.startsWith("copilot."))), [["copilot.skill.create"], ["copilot.gem.create"], [], []]);
+  const indirect = await offeredFor(entries, [
+    "用个人技能创建一份文档", "新建电子表格，个人助手不需要调整", "请不要保存私人助手",
+    "Use my personal skill to create a summary", "Never create a private gem",
+  ]);
+  assert.ok(indirect.every(ids => ids.every(id => !id.startsWith("copilot."))));
+  const direct = await offeredFor(entries, ["建一个私人助手", "Save a personal skill", "Create a private gem"]);
+  assert.deepEqual(direct, [["copilot.gem.create"], ["copilot.skill.create"], ["copilot.gem.create"]]);
+  const unattended = await offeredFor(entries, prompts.slice(0, 2), true);
+  assert.ok(unattended.every(ids => ids.every(id => !id.startsWith("copilot."))));
+});
+
 test("an explicit immediate dispatch keeps one short named skill, with directory fallback for ambiguity", async () => {
   const skill = { id: "digest", scope: "personal" as const, name: "Send report", description: "For reports" };
   const flow = { id: "weekly", name: "Team digest", revision: 37 };
@@ -1202,6 +1220,44 @@ test("Office requests keep native creation and readback, with a separate path fo
   }
 });
 
+test("a new folder with a copy and a reading note keeps both destination operations discoverable", async () => {
+  const entries = [
+    ...Array.from({ length: 150 }, (_, i) => catalogTool("app" + i + ".item.list", "app" + i)),
+    catalogTool("drive.file.lookup", "drive"), catalogTool("drive.folder.create", "drive", "command"),
+    catalogTool("drive.file.copy", "drive", "command"), catalogTool("drive.file.update", "drive", "command"),
+    catalogTool("office.document.create", "office", "command"),
+  ];
+  const [tools] = await offeredFor(entries, ["在个人云盘建文件夹《上新资料》。将《采购差异表》复制进新目录，另写一份阅读说明。"]);
+  for (const id of ["drive.file.lookup", "drive.folder.create", "drive.file.copy", "drive.file.update", "office.document.create"]) {
+    assert.ok(tools.includes(id), id);
+  }
+});
+
+test("a named PDF destination does not make a spreadsheet export a multi-source creation", async t => {
+  const entries = [
+    ...Array.from({ length: 30 }, (_, i) => catalogTool("other." + i + ".list", "other")),
+    catalogTool("drive.file.lookup", "drive"), catalogTool("office.sheet.read", "office"),
+    catalogTool("office.document.create", "office", "command"), catalogTool("office.document.export", "office", "command"),
+    catalogTool("drive.pdf.read", "drive"), catalogTool("workspace.task.get", "workspace"),
+  ];
+  const provider = scripted(async () => ({ state: "done", answer: "Done." }));
+  const initial: string[] = [];
+  const runs = createRuns({
+    repository: memoryCopilot(), registry: registry(entries), contexts, profiles, settings,
+    provider: { ...provider, toolDiscovery: true, start(task, tools, hooks) {
+      initial.push(...task.initialTools ?? []);
+      return provider.start(task, tools, hooks);
+    } },
+  });
+  t.after(() => runs.close());
+  const run = await runs.start({ prompt: "另存云盘PDF，文件名《表格留存》。导出《采购差异表》为PDF，核对页数和列头，对比末行与原表。" }, ada);
+  for await (const _event of runs.follow(run.id, 0, ada, AbortSignal.timeout(10_000))) { /* to its end */ }
+  for (const name of ["drive_file_lookup", "office_document_export", "workspace_task_get", "drive_pdf_read", "office_sheet_read"]) {
+    assert.ok(initial.includes(name), name);
+  }
+  assert.ok(!initial.includes("office_document_create"));
+});
+
 test("cross-file authoring offers bounded evidence and native readers beside the destination in a crowded catalog", async t => {
   const entries = [
     ...Array.from({ length: 150 }, (_, i) => catalogTool("app" + i + ".item.list", "app" + i)),
@@ -1270,6 +1326,352 @@ test("an ambiguous current site cannot be edited from a fresh conversation witho
     assert.ok(!tools.includes("sites.part.replace"));
   }
   assert.ok(named.includes("sites.draft.update"));
+});
+
+test("private CLI and MCP runs carry a verified file card into history without administration (COP-09, AGF-020)", async t => {
+  const catalog = registry([catalogTool("office.document.create", "office", "command"), catalogTool("drive.file.copy", "drive", "command")]);
+  const stock = { id: "stock", kind: "base", name: "Stock", parentId: null };
+  catalog.execute = async (operation, input) => {
+    if (operation !== "drive.file.list") return stock;
+    assert.deepEqual(input, { ids: ["stock"] });
+    return [stock];
+  };
+  const runs = createRuns({
+    repository: memoryCopilot(), registry: catalog, contexts, profiles, settings,
+    provider: {
+      ...scripted(async () => ({ answer: "Saved.", state: "done" })),
+      start(task, tools, hooks) {
+        return scripted(async () => {
+          const copy = task.prompt.startsWith("Copy");
+          const tool = tools.find(t => t.capability === (copy ? "drive.file.copy" : "office.document.create"))!;
+          const input = copy ? { id: "original", name: "Stock" } : { kind: "base", name: "Stock" };
+          hooks.event({ type: "tool.started", call: "make", tool, input });
+          const result = await tool.execute("make", input, AbortSignal.timeout(5000));
+          hooks.event({ type: "tool.ended", call: "make", tool, isError: result.isError, text: result.text });
+          return { answer: "Saved.", state: "done" };
+        }).start(task, tools, hooks);
+      },
+    },
+  });
+  t.after(() => runs.close());
+  for (const channel of ["cli", "mcp"] as const) {
+    const caller = { ...ada, channel };
+    assert.equal(talksWithItsPerson(caller), false);
+    for (const prompt of ["Create a smart table called Stock.", "Copy the original smart table as Stock."]) {
+      const started = await runs.start({ prompt }, caller);
+      const outputs = [];
+      for await (const e of runs.follow(started.id, 0, caller, AbortSignal.timeout(5000))) {
+        if (e.type === "tool.ended") outputs.push(e.outputFile);
+      }
+      assert.deepEqual(outputs, ["stock"]);
+      const receipt = await runs.read(started.id, caller);
+      assert.deepEqual(receipt.steps.map(step => step.outputFile), ["stock"]);
+      assert.equal(receipt.taskOutcome, "unverified");
+      const expected = { kind: "base", name: "Stock", parentId: null };
+      const exact = await runs.read(started.id, caller, false, [expected]);
+      assert.equal(exact.taskOutcome, "success");
+      assert.deepEqual(exact.verified, ["stock"]);
+      const missing = await runs.read(started.id, caller, false, [expected, { ...expected, kind: "doc" }]);
+      assert.equal(missing.taskOutcome, "partial");
+      assert.deepEqual(missing.missing, [1]);
+      const wrong = await runs.read(started.id, caller, false, [{ ...expected, id: "not-a-receipt" }]);
+      assert.equal(wrong.taskOutcome, "failed");
+    }
+  }
+});
+
+test("each rejected save links to the previous attempt at the same destination", async t => {
+  const catalog = registry([catalogTool("office.document.create", "office", "command")]);
+  const file = { id: "report", name: "Report", kind: "doc", parentId: null };
+  catalog.execute = async (id, input) => {
+    if (id === "drive.file.list") return [file];
+    if ((input as { text: string }).text !== "Final") throw new WorkspaceError("invalid_input", "Correct the content.");
+    return file;
+  };
+  const runs = createRuns({
+    repository: memoryCopilot(), registry: catalog, contexts, profiles, settings,
+    provider: {
+      ...scripted(async () => assert.fail()),
+      start(task, tools, hooks) {
+        return scripted(async () => {
+          const tool = tools.find(t => t.capability === "office.document.create")!;
+          for (const call of ["first", "other", "again", "Final"]) {
+            const input = { kind: "doc", name: call === "other" ? "Other" : "Report", text: call };
+            hooks.event({ type: "tool.started", call, tool, input });
+            const result = await tool.execute(call, input, AbortSignal.timeout(5000));
+            hooks.event({ type: "tool.ended", call, tool, isError: result.isError, text: result.text });
+          }
+          return { state: "done", answer: "Saved Report." };
+        }).start(task, tools, hooks);
+      },
+    },
+  });
+  t.after(() => runs.close());
+  const run = await runs.start({ prompt: "Create a document called Report." }, ada);
+  const corrections = [];
+  for await (const event of runs.follow(run.id, 0, ada, AbortSignal.timeout(5000))) {
+    if (event.type === "tool.ended") corrections.push(event.corrects);
+  }
+  assert.deepEqual(corrections, [undefined, undefined, "first", "again"]);
+  assert.deepEqual((await runs.read(run.id, ada)).steps.map(s => s.corrects), corrections);
+});
+
+test("smart table tools cannot cross into cell operations, while a mixed request keeps both editors", async t => {
+  const catalog = registry([
+    { ...catalogTool("office.document.create", "office", "command"), inputByKind: { base: ["kind", "name", "base"], sheet: ["kind", "name", "rows"] }, input: { type: "object", properties: {
+      kind: { type: "string" }, base: { type: "object" }, rows: { type: "array" }, name: { type: "string" },
+    } } },
+    { ...catalogTool("office.base.read", "office"), targetKinds: ["base"] }, { ...catalogTool("office.base.write", "office", "command"), targetKinds: ["base"] },
+    { ...catalogTool("office.sheet.read", "office"), targetKinds: ["sheet"] }, { ...catalogTool("office.sheet.write", "office", "command"), targetKinds: ["sheet"] },
+    { ...catalogTool("office.range.list", "office"), targetKinds: ["sheet"] }, { ...catalogTool("office.range.append", "office", "command"), targetKinds: ["sheet"] },
+    catalogTool("office.tool.submit", "office", "command"),
+  ]);
+  const attempts: string[] = [];
+  catalog.execute = async id => { attempts.push(id); return {}; };
+  const calls: AgentTool[][] = [];
+  const instructions: { system: string; review: boolean }[] = [];
+  const runs = createRuns({
+    repository: memoryCopilot(), registry: catalog, contexts, profiles, settings,
+    provider: {
+      ...scripted(async () => assert.fail()), toolDiscovery: true,
+      start(task, tools, hooks) {
+        calls.push(tools);
+        instructions.push({ system: task.system, review: !!task.answerReview });
+        return scripted(async () => {
+          if (calls.length !== 1) return { answer: "Checked.", state: "done" };
+          const create = tools.find(tool => tool.capability === "office.document.create")!;
+          const result = await create.execute("mismatch", { name: "Stock", kind: "sheet" }, AbortSignal.timeout(5000));
+          return { answer: result.text, state: "done" };
+        }).start(task, tools, hooks);
+      },
+    },
+  });
+  t.after(() => runs.close());
+  for (const prompt of ["新建智能表格《库存》，不要做成电子表格", "在智能表格里合并 A1:B1 单元格", "创建一份智能表格和一份电子表格"]) {
+    const run = await runs.start({ prompt }, ada);
+    for await (const _event of runs.follow(run.id, 0, ada, AbortSignal.timeout(5000))) { /* to its end */ }
+    if (calls.length === 1) assert.match((await runs.read(run.id, ada)).answer, /kind base/);
+  }
+  const [base, layout, both] = calls;
+  assert.deepEqual(attempts, []);
+  assert.ok(base.some(tool => tool.capability === "office.base.write"));
+  for (const tools of [base, layout]) {
+    assert.ok(tools.every(tool => !/^office\.(sheet|range)\./.test(tool.capability) && tool.capability !== "office.tool.submit"));
+  }
+  const schema = base.find(tool => tool.capability === "office.document.create")!.input;
+  assert.deepEqual(Object.keys(schema.properties ?? {}).sort(), ["base", "kind", "name"]);
+  assert.deepEqual(layout, []);
+  assert.match(instructions[1].system, /do not support merged cells or frozen panes/);
+  assert.doesNotMatch(instructions[1].system, /Before reporting an unavailable tool/);
+  assert.equal(instructions[1].review, false);
+  assert.ok(both.some(tool => tool.capability === "office.range.list"));
+  assert.ok(both.some(tool => tool.capability === "office.sheet.write"));
+  assert.ok(both.some(tool => tool.capability === "office.base.write"));
+});
+
+test("smart table layout limits also apply during a lookup or with an open spreadsheet", async t => {
+  const ref = { workspace: ada.workspace, type: "drive.file", id: "quote" };
+  const surface = { schemaVersion: 1 as const, workspaceId: ada.workspace, contextId: "book", moduleId: "office", surfaceId: "sheet:quote",
+    providerId: "office.sheet", resources: [ref], contentRefs: [], capturedAt: Date.now() };
+  const calls: { tools: string[]; system: string }[] = [];
+  const provider = scripted(async () => ({ state: "done", answer: "Smart tables do not have frozen rows." }));
+  const runs = createRuns({
+    repository: memoryCopilot(), profiles, settings,
+    contexts: { resolve: async () => ({ ...surface, sight: "file", resources: [{ ref, kind: "sheet", revision: 1, may: { read: true, edit: true } }], refused: [], note: "" }), revisionOf: async () => 1 },
+    registry: registry([
+      catalogTool("drive.file.lookup", "drive"), catalogTool("knowledge.search", "knowledge"),
+      catalogTool("office.document.create", "office", "command"),
+      { ...catalogTool("office.sheet.write", "office", "command"), targetKinds: ["sheet"] },
+      { ...catalogTool("office.base.write", "office", "command"), targetKinds: ["base"] },
+    ]),
+    provider: { ...provider, toolDiscovery: true, start(task, tools, hooks) {
+      calls.push({ tools: tools.map(tool => tool.capability), system: task.system });
+      return provider.start(task, tools, hooks);
+    } },
+  });
+  t.after(() => runs.close());
+  for (const context of [undefined, surface]) {
+    for (const prompt of ["查找现有智能表格并合并 A1:B1", "Search my workspace for the smart table and freeze the first row.",
+      "新建智能表格，不要做成电子表格，并冻结首行", "从电子表格读取 B2，生成智能表格并冻结首行"]) {
+      const run = await runs.start({ prompt, context }, ada);
+      for await (const _event of runs.follow(run.id, 0, ada, AbortSignal.timeout(5000))) { /* to its end */ }
+      const call = calls.at(-1)!;
+      assert.match(call.system, /do not support merged cells or frozen panes/, prompt);
+      assert.ok(!call.tools.some(tool => tool.startsWith("office.")), prompt);
+    }
+  }
+  assert.equal(calls.length, 8);
+  for (const context of [undefined, surface]) {
+    for (const prompt of ["查找现有资料，创建一份电子表格并冻结首行，再创建一份智能表格。", "从电子表格读取 B2，生成智能表格，同时创建一份电子表格"]) {
+      const run = await runs.start({ prompt, context }, ada);
+      for await (const _event of runs.follow(run.id, 0, ada, AbortSignal.timeout(5000))) { /* to its end */ }
+      const { tools } = calls.at(-1)!;
+      assert.ok(tools.includes("office.sheet.write") && tools.includes("office.base.write"), prompt);
+    }
+  }
+  assert.equal(calls.length, 12);
+});
+
+test("research can load a newly registered editor's native reader without permitting edits or changing the destination", async t => {
+  const entries = [
+    catalogTool("drive.file.lookup", "drive"), catalogTool("knowledge.search", "knowledge"),
+    { ...catalogTool("office.base.write", "office", "command"), targetKinds: ["base"] },
+    { ...catalogTool("office.diagram.read", "office"), targetKinds: ["diagram"] },
+    { ...catalogTool("office.diagram.write", "office", "command"), targetKinds: ["diagram"] },
+    { ...catalogTool("office.sheet.read", "office"), targetKinds: ["sheet"] },
+    { ...catalogTool("office.range.list", "office"), targetKinds: ["sheet"] },
+  ];
+  const calls: string[][] = [];
+  const provider = scripted(async () => ({ state: "done", answer: "Checked." }));
+  const runs = createRuns({
+    repository: memoryCopilot(), registry: registry(entries), contexts, profiles, settings,
+    provider: {
+      ...provider, toolDiscovery: true,
+      start(task, tools, hooks) {
+        calls.push(tools.map(tool => tool.capability));
+        return provider.start(task, tools, hooks);
+      },
+    },
+  });
+  t.after(() => runs.close());
+  for (const prompt of ["参考《验收资料》生成智能表格", "只用下面的数字生成智能表格，数量为 8", "读取智能表格《日报》，合并A1:B1"]) {
+    const run = await runs.start({ prompt }, ada);
+    for await (const _event of runs.follow(run.id, 0, ada, AbortSignal.timeout(5000))) { /* to its end */ }
+  }
+  const [research, create, layout] = calls;
+  assert.ok(research.includes("office.diagram.read"));
+  assert.ok(research.includes("office.base.write"));
+  assert.ok(!research.includes("office.diagram.write") && !research.includes("office.range.list"));
+  for (const tools of [create, layout]) assert.ok(!tools.includes("office.diagram.read") && !tools.includes("office.sheet.read"));
+  assert.ok(!layout.includes("office.base.write"));
+});
+
+test("cell research keeps source readers on the first page without exposing unrelated writes", async t => {
+  const entries = [
+    ...Array.from({ length: 24 }, (_, i) => catalogTool("app" + i + ".item.list", "app" + i)),
+    catalogTool("drive.file.lookup", "drive"), catalogTool("knowledge.search", "knowledge"),
+    catalogTool("knowledge.graph.context", "knowledge"), catalogTool("office.document.create", "office", "command"),
+    ...["read", "cell.get", "cell.set", "write"].map(action => ({
+      ...catalogTool("office.sheet." + action, "office", action === "write" || action === "cell.set" ? "command" : "query"),
+      targetKinds: ["sheet"],
+    })),
+  ];
+  const provider = scripted(async () => ({ state: "done", answer: "Checked." }));
+  const calls: { initial: string[]; available: string[] }[] = [];
+  const runs = createRuns({
+    repository: memoryCopilot(), registry: registry(entries), contexts, profiles, settings,
+    provider: {
+      ...provider, toolDiscovery: true,
+      start(task, tools, hooks) {
+        calls.push({ initial: task.initialTools ?? [], available: tools.map(tool => tool.name) });
+        return provider.start(task, tools, hooks);
+      },
+    },
+  });
+  t.after(() => runs.close());
+  for (const prompt of [
+    "从《5月库存》读取 B2，生成一份文档", "把《成本表》的 B2 写进文档", "搜索单元格中的缺货原因，生成一份文档",
+    "查找工作区里的单元格，生成智能表格", "Read cell $B$2 from Inventory and create a document. Do not edit the sheet.",
+    "根据电子表格中的单元格生成一份文档", "从知识图谱搜索单元格，修改 B2 并生成文档",
+    "读取《库存》电子表格，修改 B2 并生成一份文档",
+  ]) {
+    const run = await runs.start({ prompt }, ada);
+    for await (const _event of runs.follow(run.id, 0, ada, AbortSignal.timeout(5000))) { /* to its end */ }
+    const { initial, available } = calls.at(-1)!;
+    for (const name of ["drive_file_lookup", "knowledge_search", "office_sheet_read", "office_sheet_cell_get", "office_document_create"]) {
+      assert.ok(initial.includes(name), prompt + " needs " + name);
+    }
+    assert.ok(!available.includes("office_sheet_write"), prompt);
+    assert.equal(available.includes("office_sheet_cell_set"), prompt.includes("修改"), prompt);
+  }
+});
+
+test("a cross-channel follow-up cannot silently edit a different smart table", async t => {
+  const catalog = registry([
+    catalogTool("office.document.create", "office", "command"),
+    catalogTool("office.base.reshape", "office", "command"),
+  ]);
+  const writes: string[] = [];
+  catalog.execute = async id => {
+    writes.push(id);
+    return { id: "stock", kind: "base", name: "Stock", parentId: null };
+  };
+  const runs = createRuns({
+    repository: memoryCopilot(), registry: catalog, contexts, profiles, settings,
+    documents: {
+      entry: async () => undefined,
+      find: async () => ({ id: "stock", kind: "base", name: "Stock", parentId: null, createdAt: 1, modifiedAt: 1 }),
+      capabilities: async () => ({
+        canRead: true, canComment: false, canEdit: true, canCreateChild: false, canMove: false,
+        canTrash: false, canDelete: false, canSeeAccess: false, canShare: false, canManageAccess: false,
+        canCopy: false, canDuplicate: false, canPrint: false, canDownload: false, canExport: false, canReadHistory: false,
+      }),
+    },
+    provider: {
+      ...scripted(async () => assert.fail()), toolDiscovery: true,
+      start(task, tools, hooks) {
+        return scripted(async () => {
+          const edit = task.prompt.startsWith("再加");
+          const tool = tools.find(t => t.capability === (edit ? "office.base.reshape" : "office.document.create"))!;
+          const input = edit ? { id: "other" } : { kind: "base", name: "Stock" };
+          hooks.event({ type: "tool.started", call: "write", tool, input });
+          const result = await tool.execute("write", input, AbortSignal.timeout(5000));
+          hooks.event({ type: "tool.ended", call: "write", tool, isError: result.isError, text: result.text });
+          return { answer: edit ? result.text : "Saved.", state: "done" };
+        }).start(task, tools, hooks);
+      },
+    },
+  });
+  t.after(() => runs.close());
+  const cli = { ...ada, channel: "cli" as const }, mcp = { ...ada, channel: "mcp" as const };
+  const first = await runs.start({ prompt: "创建智能表格 Stock" }, cli);
+  for await (const _event of runs.follow(first.id, 0, cli, AbortSignal.timeout(5000))) { /* to its end */ }
+  const next = await runs.start({ prompt: "再加一列负责人，不要新建。", session: first.session }, mcp);
+  for await (const _event of runs.follow(next.id, 0, mcp, AbortSignal.timeout(5000))) { /* to its end */ }
+  assert.deepEqual(writes, ["office.document.create"]);
+  assert.match((await runs.read(next.id, mcp)).answer, /forbidden/);
+});
+
+test("a transient read resumes once while an uncertain creation remains reserved", async t => {
+  const catalog = registry([
+    catalogTool("drive.file.lookup", "drive"), catalogTool("office.document.create", "office", "command"),
+  ]);
+  const calls: string[] = [];
+  catalog.execute = async id => {
+    calls.push(id);
+    if (id === "drive.file.lookup" && calls.length === 2) return [];
+    throw busDown(0);
+  };
+  const runs = createRuns({
+    repository: memoryCopilot(), registry: catalog, contexts, profiles, settings,
+    provider: {
+      ...scripted(async () => assert.fail()), toolDiscovery: true,
+      start(task, tools, hooks) {
+        return scripted(async () => {
+          const perform = async (call: string, id: string, input: object) => {
+            const tool = tools.find(item => item.capability === id)!;
+            hooks.event({ type: "tool.started", call, tool, input });
+            const result = await tool.execute(call, input, AbortSignal.timeout(5000));
+            hooks.event({ type: "tool.ended", call, tool, isError: result.isError, text: result.text });
+          };
+          await perform("lookup", "drive.file.lookup", { query: "Stock" });
+          for (const call of ["create", "repeat"]) {
+            await perform(call, "office.document.create", { kind: "sheet", name: "Stock" });
+          }
+          return { answer: "Check the original save.", state: "done" };
+        }).start(task, tools, hooks);
+      },
+    },
+  });
+  t.after(() => runs.close());
+  const run = await runs.start({ prompt: "Look up Stock in Drive and create a spreadsheet named Stock." }, ada);
+  for await (const _event of runs.follow(run.id, 0, ada, AbortSignal.timeout(5000))) { /* to its end */ }
+  const result = await runs.read(run.id, ada);
+  assert.deepEqual(calls, ["drive.file.lookup", "drive.file.lookup", "office.document.create"]);
+  assert.equal(result.steps[0].retried, true);
+  assert.equal(result.steps[0].outcome, "done");
+  assert.equal(result.recovery?.writeState, "unknown");
+  assert.equal(result.recovery?.safeToReplay, false);
 });
 
 test("a private answer can retry a bad total but cannot create a second file over the same destination", async () => {

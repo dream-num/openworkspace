@@ -1,6 +1,7 @@
 import type { ProjectSelection } from "@open-workspace/copilot-contracts";
+import type { ComposerApp } from "./composer-apps";
 
-export type Mention = { kind: "skill" } | { kind: "project"; projectId: string; linkedSince?: number };
+export type Mention = { kind: "skill" } | { kind: "app"; app: ComposerApp } | { kind: "project"; projectId: string; linkedSince?: number };
 export type PromptToken = Mention & { start: number; end: number };
 export interface ProjectReference { projectId: string; linkedSince?: number; start: number; end: number }
 
@@ -33,7 +34,11 @@ export function serializePrompt(text: string, tokens: PromptToken[]) {
       result += text.slice(from, at) + " ";
       from = at;
     }
-    if (token.kind === "project") {
+    if (token.kind === "app") {
+      // An editor name is plain prompt text. It must never invoke a skill with the same name.
+      result += text.slice(from, at) + text.slice(at + 1, end);
+      from = end;
+    } else if (token.kind === "project") {
       const shift = result.length - from;
       refs.push({ start: at + shift, end: end + shift - 1, projectId: token.projectId, linkedSince: token.linkedSince });
     }

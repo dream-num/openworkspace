@@ -250,6 +250,7 @@ export default {
   "copilot.output.exists": "Già salvato come file {id}. Leggi e correggi direttamente quel file. Usa un altro nome solo per un risultato separato.",
   "copilot.output.newSite": "È stato richiesto un nuovo sito. Usa sites_project_create e modifica solo l’ID restituito in questa esecuzione.",
   "copilot.output.reviewRequired": "Questo file richiede revisione, ma l’organizzazione ha disattivato gli alberi di lavoro. Nessuna modifica salvata. Interrompi la modifica. Non riprovare con altri strumenti, non cambiare impostazioni e non creare copie. Segnala la modifica bloccata separatamente da quelle riuscite.",
+  "copilot.output.incompleteCall": "L’ultima richiesta allo strumento era incompleta e non è stata eseguita. Controlla i passaggi precedenti prima di continuare.",
   "copilot.output.unverified": "Bozza salvata. Ho raggiunto il limite prima di poter verificare tutte le modifiche richieste.",
   "copilot.policy.asks": "{effect, select, external {L’azione esce dall’area di lavoro. } destructive {L’azione non può essere annullata. } other {}}L’agente chiede prima. {basis}",
   "copilot.policy.basis": "«{rule}» è impostato su «{value}». Origine: {level}{locked, select, yes { (bloccato)} other {}}.",

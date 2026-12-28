@@ -53,17 +53,16 @@ function apply(turn: Turn, event: RunEvent): Turn {
     case "run.started":
       if (event.attachments?.length) next.run.attachments = event.attachments;
       break;
-    case "text.delta": {
-      const at = next.parts.findIndex((part) => part.kind === "text" && part.message === event.message);
-      if (at < 0) next.parts.push({ kind: "text", message: event.message, text: event.delta });
-      else next.parts[at] = { kind: "text", message: event.message, text: (next.parts[at] as { text: string }).text + event.delta };
-      next.run.answer = next.parts.filter((part) => part.kind === "text").map((part) => (part as { text: string }).text).join("\n\n");
-      break;
-    }
+    case "text.delta":
     case "text.done": {
-      const at = next.parts.findIndex((part) => part.kind === "text" && part.message === event.message);
-      if (at < 0) next.parts.push({ kind: "text", message: event.message, text: event.text });
-      else next.parts[at] = { kind: "text", message: event.message, text: event.text };
+      // After tool calls the reviewed answer can arrive in a single done event without any deltas.
+      const at = next.parts.findIndex(part => part.kind === "text" && part.message === event.message);
+      const previous = next.parts[at];
+      const text = event.type === "text.done" ? event.text : (previous?.kind === "text" ? previous.text : "") + event.delta;
+      const part = { kind: "text" as const, message: event.message, text };
+      if (at < 0) next.parts.push(part);
+      else next.parts[at] = part;
+      next.run.answer = next.parts.filter(part => part.kind === "text").map(part => part.text).join("\n\n");
       break;
     }
     case "tool.started":
@@ -72,7 +71,8 @@ function apply(turn: Turn, event: RunEvent): Turn {
       break;
     case "tool.ended":
       next.parts = next.parts.map((part) => part.kind === "step" && part.step.call === event.call
-        ? { ...part, step: { ...part.step, outcome: event.outcome, endedAt: event.at, ...(event.reason ? { reason: event.reason } : {}),
+        ? { ...part, step: { ...part.step, outcome: event.outcome, endedAt: event.at,
+          ...(event.issue && { issue: event.issue }), ...(event.retried && { retried: true }), ...(event.corrects && { corrects: event.corrects }), ...(event.reason ? { reason: event.reason } : {}),
           ...(event.outputFile && { outputFile: event.outputFile, ...(event.outputWorktree && { outputWorktree: event.outputWorktree }) }) } } : part);
       break;
     case "ask":
@@ -87,6 +87,7 @@ function apply(turn: Turn, event: RunEvent): Turn {
       break;
     case "run.finished":
       next.run.state = event.state;
+      next.run.endedAt = event.at;
       if (event.searchSources) next.run.searchSources = true;
       if (event.error) next.run.error = event.error;
       if (event.flowDraft) next.run.flowDraft = event.flowDraft;
@@ -179,7 +180,7 @@ export function createConversationStore(mode: "regular" | "setup" | "identity" |
         if (!ended(run)) return void setTimeout(() => follow(runId), 1000);
         update(runId, (current) => {
           const { ask: _ask, ...rest } = current;
-          return { ...rest, run: { ...current.run, state: run.state, ...(run.adminReview ? { adminReview: run.adminReview } : {}), ...(run.context ? { context: run.context } : {}), ...(run.attachments ? { attachments: run.attachments } : {}), ...(run.error ? { error: run.error } : {}), answer: run.answer || current.run.answer }, parts: current.parts.length ? current.parts : keptTurn(run).parts };
+          return { ...rest, run: { ...current.run, state: run.state, endedAt: run.endedAt, ...(run.adminReview ? { adminReview: run.adminReview } : {}), ...(run.context ? { context: run.context } : {}), ...(run.attachments ? { attachments: run.attachments } : {}), ...(run.error ? { error: run.error } : {}), answer: run.answer || current.run.answer }, parts: current.parts.length ? current.parts : keptTurn(run).parts };
         });
       }, () => undefined);
     };

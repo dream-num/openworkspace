@@ -74,6 +74,10 @@ In the editor panel, the document, slide and Chat reply previews share the 16px 
 
 Charts offer a data table below the plot. Line charts display all series on the same axis. The selected line is solid and the others are dashed. The readout wraps on narrow screens and includes each series at the selected point. Tables with up to five columns use 7px horizontal cell padding below 450px. Completed answers with more than two time references group the readings under a disclosure. A malformed preview keeps the source in a disclosure. Graphs fit the reading column, with an original-size view for large diagrams. The graph viewport is at most 520px or 60vh, whichever is smaller. Custom pages have their own scrolling viewport up to 440px or 58vh in a message. Expansion uses a dialog up to 1220px or 96vw. Flexible grid tracks with a fixed minimum shrink to their padded container. At 360px or less the preview uses 10px body padding. The edit and save actions remain outside the page. [Browser coverage](../../tests/agent-secretary.spec.ts) checks these controls in a private Chat.
 
+The full-page composer offers an example as a placeholder. Press Right Arrow to insert the example for editing. Choose an installed editor with @ or Add to prompt → Apps to see an example for that file type. Editor mentions name the intended output. Selecting workspace sources limits a question to those sources. Neither choosing an editor nor accepting a suggestion sends a request.
+
+Once a response finishes, three or more consecutive successful calls share a collapsed summary showing the last action and total count. The threshold keeps a common read and write pair visible. Text separates groups, and pending or unsuccessful calls stay expanded. Completed answers with tools show elapsed time from the run timestamps, rounded up to whole seconds.
+
 Failed steps keep their status visible. The step disclosure places technical diagnostics below the capability name with 8px vertical and 12px horizontal padding. Long reports wrap and scroll within 14em or 35vh, whichever is smaller. Refusals, conflicts and recovery instructions for flows stay visible.
 
 ## Ask Gemini in Drive
@@ -482,6 +486,14 @@ Covered by [copilot.spec.ts](../../tests/copilot.spec.ts), [workspace-agent.spec
 ### Saving a proposed flow
 
 In Ask, **Needs approval** contains inline proposals. In Chrome at 1440 × 900 a flow proposal now measures 440 px across, down from the full 792 px content row. At 390 × 844 it measures 366 px with a 12 px margin on either side. The evidence disclosure reads its source only when opened. A 36 px summary target and 40 px actions keep the request link and **Decline** available alongside **Save as draft**. The link moves above the buttons at narrow widths. Other requests keep their existing layout and wording. See [the browser test](../../tests/agent-flows.spec.ts).
+
+## Recovering a failed save
+
+Keep every saved file card in the turn. When another operation fails, show the affected step and localized guidance above the cards. For a circular spreadsheet total, include its one-based row and column and tell the person to move the total outside its input range. If a write may have reached the server, direct the person to check the existing result first. Opening a card or inspecting the issue never resubmits a write.
+
+A smart table with a permitted tab-separated record excerpt shows up to four records with five values apiece. Each record keeps its original identifier, including leading zeroes. The card uses the ordinary file thumbnail for earlier previews that contain only table names. It never fetches extra records. Same-name files have independent links and product labels.
+
+The [browser test](../../tests/copilot.spec.ts) checks an English desktop turn and a Chinese turn at 390 × 844. It verifies that the remaining smart table card opens the saved file, that the failed sheet has no card and that the repair guidance is visible without expanding the tool trace.
 
 ## Agent action buttons
 

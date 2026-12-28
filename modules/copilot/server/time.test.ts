@@ -7,7 +7,7 @@ import type { BusinessCalendarRules } from "@open-workspace/intl/business";
 import { createTimeService, fixedClock } from "@open-workspace/intl/time";
 import { projectJudgment } from "./project-judgment.ts";
 import { copilotMessages } from "./run-messages.ts";
-import { clarify, frameOf, readTimes, timeBlock, waitingFor } from "./time.ts";
+import { carriesTime, clarify, frameOf, readTimes, timeBlock, waitingFor } from "./time.ts";
 
 /*
  * Time in natural language (G8, GAT-28): every expression is worked out under an explicit frame, a zone, a week rule
@@ -30,6 +30,40 @@ const only = (mentions: TimeMention[]) => {
 };
 const dateOf = (mention: TimeMention) => mention.value?.kind === "date" ? mention.value.date : JSON.stringify(mention.value);
 const candidates = (mention: TimeMention) => (mention.candidates ?? []).map((entry) => entry.value.kind === "date" ? entry.value.date : entry.value.kind === "dateTime" ? entry.value.instant : "");
+
+test("draft copy is literal while actual dates in writes still wait for clarification (GLB-051)", () => {
+  assert.equal(carriesTime({ text: "Doors open at 08:00." }, "office.document.create"), false);
+  assert.equal(carriesTime({ files: [{ content: "Sunday 14:00" }] }, "sites.project.create"), false);
+  assert.equal(carriesTime({ files: [], publishAt: "2027-03-15" }, "sites.project.create"), true);
+  assert.equal(carriesTime({ event: { start: "2027-03-15T09:00" } }, "calendar.event.create"), true);
+  assert.equal(carriesTime({ due: { time: "17:00" } }, "todos.item.create"), true);
+});
+
+test("a date and a city clock make one instant and preserve daylight saving ambiguity (GAT-28)", () => {
+  const time = at("2026-12-25T22:00:00Z");
+  const frame = frameOf({ context: caller("Asia/Shanghai", 1, "zh-CN"), time });
+  assert.deepEqual(readTimes("改到次日同一时间，保留位置和数量。", frame, time), []);
+  assert.equal(only(readTimes("凌晨一时", frame, time)).state, "ambiguous");
+  const due = only(readTimes("2027年6月3日上海17点前核对货架", frame, time));
+  assert.equal(due.value?.kind === "dateTime" && due.value.instant, "2027-06-03T09:00:00.000Z");
+  assert.equal(only(readTimes("2027年11月7日纽约1点30分", frame, time)).state, "ambiguous");
+  assert.equal(readTimes("2027年6月3日上海出差，17点前通知", frame, time).length, 2);
+  const atNine = only(readTimes("2027年3月15日纽约当地上午9点开始", frame, time));
+  assert.equal(atNine.value?.kind === "dateTime" && atNine.value.instant, "2027-03-15T13:00:00.000Z");
+  assert.equal(only(readTimes("2027年11月7日纽约时间1点30分", frame, time)).state, "ambiguous");
+});
+
+test("an explicit day and city apply to both clocks of an increasing range", () => {
+  const time = at("2026-12-25T22:00:00Z");
+  const frame = frameOf({ context: caller("Asia/Shanghai", 1, "zh-CN"), time });
+  const both = readTimes("2027年7月9日纽约时间上午9点到9点半记到我的日历", frame, time);
+  assert.deepEqual(both.map(m => m.value?.kind === "dateTime" && m.value.instant),
+    ["2027-07-09T13:00:00.000Z", "2027-07-09T13:30:00.000Z"]);
+  assert.equal(both[1].text, "9点半");
+  assert.equal(readTimes("2027年11月7日纽约时间0点至1点半", frame, time)[1].state, "ambiguous");
+  assert.equal(readTimes("2027年3月14日纽约时间1点到2点半", frame, time)[1].state, "ambiguous");
+  assert.equal(readTimes("2027年7月9日上海23点到1点", frame, time)[1].state, "ambiguous");
+});
 
 test("a Chinese date with spaces names one local calendar day", () => {
   const time = at("2026-12-25T22:00:00Z");

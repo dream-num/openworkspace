@@ -5,7 +5,7 @@ import type { FUniver } from "@univerjs/core/facade";
 import { readConfig } from "@open-workspace/server-core/config";
 import { withUniver } from "./headless.ts";
 import { appendRecord, listRanges, nameRange, parsedReference, readRange, removeName, tryRecord } from "./ranges.ts";
-import { openWorkbook, reshape, writeRows, type Workbook } from "./sheets.ts";
+import { openWorkbook, readSheet, reshape, writeRows, type Workbook } from "./sheets.ts";
 
 /*
  * Named ranges and tables as what stays when a sheet is edited (SITE-04's verification): they follow rows and columns
@@ -23,6 +23,24 @@ test("rows keep identifiers and dates as text alongside numbers, booleans and li
     const view = await writeRows(api, workbook, undefined, "A1", rows);
     assert.deepEqual(view.values, [["0012", "2026-01-02", 6, 350, 2100, true, null]]);
     assert.deepEqual(view.formulas, { E1: "=C1*D1" });
+  });
+});
+
+test("read-only row and column requests stop at used cells and preserve formulas and write boundaries", async () => {
+  await inWorkbook(async (api, workbook) => {
+    await writeRows(api, workbook, undefined, "A1", [["Code", "Count", "Total"], ["0007", 2, "=B2*3"]]);
+    const header = readSheet(workbook, undefined, "1:1");
+    assert.equal(header.range, "A1:C1");
+    assert.deepEqual(header.values, [["Code", "Count", "Total"]]);
+    assert.equal(readSheet(workbook, undefined, "$2:$1").range, "A1:C2");
+    const totals = readSheet(workbook, undefined, "$C:$C");
+    assert.equal(totals.range, "C1:C2");
+    assert.deepEqual(totals.formulas, { C2: "=B2*3" });
+    assert.deepEqual(totals.values, [["Total"], [6]]);
+    for (const invalid of ["0:1", "1:B2", "XFE:XFE", "1:1048577", "A:A:C", "A", "1"]) {
+      assert.throws(() => readSheet(workbook, undefined, invalid));
+    }
+    await assert.rejects(writeRows(api, workbook, undefined, "1:1", [[42]]), /not a cell/);
   });
 });
 

@@ -61,14 +61,14 @@ import { COLLABORATION } from "../collaboration.ts";
 import { EMBEDDED_FILES } from "../embedded-files.ts";
 import { baseTools } from "./base.tools.ts";
 import { createOfficeFormsPort } from "./forms-port.ts";
-import { openBase, previewOf as basePreview, syncReportingRecords, type Base } from "./bases.ts";
+import { fieldTypes, MOST, openBase, previewOf as basePreview, syncReportingRecords, type Base, type InitialBase } from "./bases.ts";
 import { BASE_REPORTING_PORT } from "@open-workspace/server-core/approvals";
 import { cliGuide } from "./cli-guides.ts";
 import { boardTools } from "./board.tools.ts";
 import { officeEvents } from "./events.ts";
 import { documentMentions, findable, namesFor, officeMentionEvents, withCurrentNames } from "../mentions.ts";
 import { exportTools } from "./export.tools.ts";
-import { capability, command, id, kinds, present, query, ToolInputError, type OfficeKind } from "./define.ts";
+import { capability, checkCreationInput, command, creationInputs, editorKinds, forFiles, id, kinds, present, query, ToolInputError, type OfficeKind } from "./define.ts";
 import { appendText, documentFromMarkdown, documentStructure, emptySmartDocument, isModern, newDocument, openDocument, placeDocBlocks, placeDocImage, previewOf as docPreview, replaceContent, requireRangeRevision, revisePassage, selectedText, textOf, type DocumentRange } from "./docs.ts";
 import { keepResources, withUniver } from "./headless.ts";
 import type { ToolKit } from "./kit.ts";
@@ -149,6 +149,7 @@ const sheetView = {
   type: "object",
   properties: {
     sheets: { type: "array", items: { type: "object", properties: { name: { type: "string" }, rows: { type: "number" }, columns: { type: "number" } }, required: ["name", "rows", "columns"] } },
+    sheetId: { type: "string", description: "Stable id of the worksheet containing these cells." },
     sheet: { type: "string" },
     range: { type: ["string", "null"], description: "The block the values are of, or null for a sheet with nothing in it." },
     values: { type: "array", items: { type: "array" }, description: "Row by row, formulas already worked out." },
@@ -397,11 +398,8 @@ export const office: ServerModule = {
       },
     };
 
-    /** Opens a spreadsheet without a page and lets `work` read it, or change it as the capability named. */
-    async function inWorkbook<T>(context: ExecutionContext, given: string, changing: string | undefined, work: (api: Parameters<typeof openWorkbook>[0], workbook: Workbook) => T | Promise<T>) {
-      const file = await fileOf(context, given, "sheet");
-      return changing ? kit.change(context, changing, file, workbooks, work) : kit.read(context, file, workbooks, work);
-    }
+    const sheetTool = forFiles(kit, "sheet");
+    const docTool = forFiles(kit, "doc", "smartdoc");
 
     /**
      * The names the directory has now for the people mentioned, as the caller may find them (MN2, PAT-05, BP51); someone
@@ -416,41 +414,57 @@ export const office: ServerModule = {
     }
 
     const capabilities: Capability[] = [
-      capability<{ kind: OfficeKind; name: string; folder?: string; brief?: boolean; rows?: unknown[][]; decimalPlaces?: number; text?: string; slides?: NewSlide[] }>({
-        ...command, id: "office.document.create", idempotent: false,
+      capability<{ kind: OfficeKind; name: string; folder?: string; brief?: boolean; rows?: unknown[][]; decimalPlaces?: number; text?: string; slides?: NewSlide[]; base?: InitialBase }>({
+        ...command, id: "office.document.create", idempotent: false, targetKinds: editorKinds, inputByKind: creationInputs,
         acts: [{ act: "create", resource: "drive.file", undo: "drive.file.trash" }],
-        description: "Makes a new file for one of the editors: a spreadsheet (sheet), a paged document (doc), a pageless smart doc (smartdoc), a presentation (slide), a smart table (base) or a whiteboard (board). A sheet can start with rows of cells. Both doc (Traditional, physical pages) and smartdoc (Modern, pageless) accept editable Markdown with headings, lists, tables, links, quotes and code. A presentation can start with titled slides, body text and speaker notes. Answers with the new file's entry.",
+        description: "Makes a new file for one of the editors: a spreadsheet (sheet), a paged document (doc), a pageless smart doc (smartdoc), a presentation (slide), a smart table (base) or a whiteboard (board). Use base.fields and base.records for a smart table, with option names and no cell ranges or merges. Only a sheet accepts rows of cells. Both doc (Traditional, physical pages) and smartdoc (Modern, pageless) accept editable Markdown with headings, lists, tables, links, quotes and code. A presentation can start with titled slides, body text and speaker notes. Answers with the new file's entry.",
         input: {
-          type: "object", required: ["kind", "name"],
+          type: "object", required: ["kind", "name"], additionalProperties: false,
+          description: "Select the editor by kind. For a smart table use kind base with base.fields and base.records. Only sheet accepts rows.",
           properties: {
-            kind: { type: "string", enum: Object.keys(kinds) },
+            kind: { type: "string", enum: editorKinds },
             name: { type: "string", description: "The file's name." },
             folder: { type: "string", description: "The id of the folder or shared drive to make it in. Left out, it is made at the top." },
             rows: { ...rowsOfCells, description: "For a sheet: its first rows, top to bottom, each a list of cells from column A. A cell is text, a number, true or false, or null for empty. Text that starts with = is a formula." },
             decimalPlaces: { type: "integer", minimum: 0, maximum: 10, description: "For sheet rows only. Show numeric cells and formula results with this many decimal places. Does not round stored values." },
-            text: { type: "string", description: "Complete Markdown for doc or smartdoc. Separate paragraphs with blank lines. Only smartdoc supports column groups." },
+            text: { type: "string", description: "Complete Markdown for doc or smartdoc. Separate paragraphs with blank lines. Smartdoc supports column groups and collapsible sections under Markdown headings. Use - [ ] for checklist items." },
             brief: { type: "boolean", description: "Style new content as a brief when organization branding is off." },
             slides: newSlides,
+            base: {
+              type: "object", required: ["fields"], additionalProperties: false,
+              description: "For kind base, create typed fields and records together. The first field is primary text. Values use exact field names.",
+              properties: {
+                fields: {
+                  type: "array", minItems: 1, maxItems: 100,
+                  items: { type: "object", required: ["name"], additionalProperties: false, properties: {
+                    name: { type: "string", minLength: 1 }, type: { type: "string", enum: [...fieldTypes], description: "Use a listed writable field type. The primary field is text. Formula fields cannot be created with this tool." },
+                    options: { type: "array", items: { type: "string" }, description: "Use an array of option names for singleSelect or multiSelect. Supply strings without native IDs." },
+                  } },
+                },
+                records: {
+                  type: "array", maxItems: MOST,
+                  items: { type: "object", required: ["values"], additionalProperties: false, properties: { values: { type: "object" } } },
+                },
+              },
+            },
           },
         },
         output: fileEntrySchema,
-      }, async ({ kind, name, folder, rows, decimalPlaces, text, slides, brief }, context) => {
+      }, async (input, context) => {
+        checkCreationInput(input);
+        const { kind, name, folder, rows, decimalPlaces, text, slides, base, brief } = input;
         const title = present(name)?.trim();
         if (!title) throw new WorkspaceError("invalid_input", "A name is needed.");
-        if (decimalPlaces !== undefined && !rows?.length) throw new WorkspaceError("invalid_input", "A decimal format needs sheet rows.");
-        if (rows !== undefined && kind !== "sheet") throw new WorkspaceError("invalid_input", "Only a sheet starts with rows.");
-        if (text !== undefined && kind !== "doc" && kind !== "smartdoc") throw new WorkspaceError("invalid_input", "Only a doc or a smart doc starts with text.");
-        if (slides !== undefined && kind !== "slide") throw new WorkspaceError("invalid_input", "Only a presentation starts with slides.");
         const file = { id: randomUUID(), kind, name: title, parentId: folder ?? null };
         const owner = callerOf(context);
         const branding = (await readBrandingDefaults(configuration, context.workspace)).effective;
         // A file made without content is an entry alone unless organization branding defaults are enabled.
-        if (rows === undefined && present(text) === undefined && slides === undefined) {
+        if (rows === undefined && present(text) === undefined && slides === undefined && base === undefined) {
           const branded = brandedBlankSnapshot(kind, file.id, file.name, branding);
           if (!branded) return documents.create(owner, file, undefined, (entry) => savedResult(entry.id, entry));
           return documents.create(owner, file, { snapshot: branded, preview: branding.headerText ?? "" }, (entry) => savedResult(entry.id, entry));
         }
-        const content = await initialContent(license, file, { rows, decimalPlaces, text, slides, brief: Boolean((brief || context.actor.agent) && !branding.enabled) });
+        const content = await initialContent(license, file, { rows, decimalPlaces, text, slides, base, brief: Boolean((brief || context.actor.agent) && !branding.enabled) });
         const snapshot = branding.enabled
           ? (kind === "doc" || kind === "smartdoc"
             ? applyBrandingToDocSnapshot(content.snapshot as IDocumentData, branding, kind === "smartdoc")
@@ -462,25 +476,24 @@ export const office: ServerModule = {
           : content.snapshot;
         return documents.create(owner, file, { snapshot, preview: content.preview }, (entry) => savedResult(entry.id, entry));
       }),
-      capability<{ id: string; sheet?: string; range?: string; sheetId?: string; includeSheets?: boolean }>({
+      sheetTool<{ id: string; sheet?: string; range?: string; sheetId?: string; includeSheets?: boolean }>({
         ...query, id: "office.sheet.read",
         acts: [{ act: "read", resource: "drive.file", target: "id" }],
-        description: "Reads cells of a spreadsheet: the range asked for, or everything the sheet holds. Answers with the workbook's sheets, the range read, its values row by row with formulas already worked out, and the formulas themselves by cell. Set includeSheets to false to omit the workbook inventory.",
-        input: { type: "object", required: ["id"], properties: { id, sheet, range: { type: "string", description: "The cells to read, such as A1:D20 or B2. Left out, it is all the sheet's content." }, sheetId: { type: "string", minLength: 1, description: "Stable native worksheet id. If a name is given, it must still belong to this id." }, includeSheets: { type: "boolean", description: "Include worksheet names and dimensions. Defaults to true." } } },
-        output: { ...sheetView, properties: { ...sheetView.properties, revision: { type: "integer", description: "Native workbook revision for a full read by worksheet id." } } },
-      }, async ({ id: given, sheet: name, range, sheetId, includeSheets }, context) => {
-        const file = await fileOf(context, given, "sheet");
+        description: "Reads a range or the whole worksheet. Returns the source fileName, stable sheetId for cell operations, the worksheet name, values, calculated results and formulas by cell. Set includeSheets to false to omit the workbook inventory.",
+        input: { type: "object", required: ["id"], properties: { id, sheet, range: { type: "string", description: "Read B2, A1:D20, or whole rows (1:1) or columns (A:C) within the used extent. Omit to read all sheet content." }, sheetId: { type: "string", minLength: 1, description: "Stable native worksheet id. If a name is given, it must still belong to this id." }, includeSheets: { type: "boolean", description: "Include worksheet names and dimensions. Defaults to true." } } },
+        output: { ...sheetView, properties: { ...sheetView.properties, fileName: { type: "string", description: "Title of the source workbook in Drive." }, revision: { type: "integer", description: "Native workbook revision for a full read by worksheet id." } } },
+      }, async ({ sheet: name, range, sheetId, includeSheets }, context, file) => {
         const { result } = await onUnit(context, file, workbooks, undefined, async (_api, workbook, revision) => {
           const read = (names?: ReadonlyMap<string, string>) => readSheet(workbook, present(name), present(range), { sheetId, includeSheets, ...names ? { names } : {} });
           const first = read();
           // A mention's field reads with its person's name now (MN2, PAT-05).
           const names = first.mentions ? await currentNames(context, Object.values(first.mentions).flat().map((mention) => mention.id)) : undefined;
           const view = names?.size ? read(names) : first;
-          return sheetId && !range ? { ...view, revision } : view;
+          return { ...view, fileName: file.name, ...(sheetId && !range ? { revision } : {}) };
         });
         return result;
       }),
-      capability<{ id: string; sheet?: string; cell?: string; rows: unknown; expectedRevision?: number }>({
+      sheetTool<{ id: string; sheet?: string; cell?: string; rows: unknown; expectedRevision?: number }>({
         ...command, id: "office.sheet.write", acts: [{ act: "edit", resource: "drive.file", target: "id" }], idempotent: true,
         description: "Writes rows of cells into a spreadsheet, starting at one cell and going right and down. A cell is text, a number, true or false, or null to empty it; text that starts with = is a formula. A sheet that is named and does not exist is added. Answers with the cells written, formulas worked out.",
         input: {
@@ -493,18 +506,17 @@ export const office: ServerModule = {
           },
         },
         output: sheetView,
-      }, async ({ id: given, sheet: name, cell, rows, expectedRevision }, context) => {
-        const file = await fileOf(context, given, "sheet");
+      }, async ({ sheet: name, cell, rows, expectedRevision }, context, file) => {
         return kit.change(context, "office.sheet.write", file, workbooks,
           (api, workbook) => writeRows(api, workbook, present(name), present(cell) ?? "A1", rows), expectedRevision);
       }),
-      capability<{ id: string; sheetId: string; cell: string }>({
+      sheetTool<{ id: string; sheetId: string; cell: string }>({
         ...query, id: "office.sheet.cell.get", acts: [{ act: "read", resource: "drive.file", target: "id" }],
         description: "Read one cell by stable worksheet id. Returns its computed scalar and whether it holds ordinary input rather than a formula or rich text.",
         input: { type: "object", required: ["id", "sheetId", "cell"], additionalProperties: false, properties: { id, sheetId: { type: "string", minLength: 1 }, cell: { type: "string", pattern: "^[A-Z]{1,3}[1-9][0-9]{0,6}$" } } },
         output: { type: "object", required: ["value", "input"], properties: { value: { type: ["number", "string", "boolean", "null"] }, input: { type: "boolean" } } },
-      }, ({ id, sheetId, cell }, context) => inWorkbook(context, id, undefined, (_api, workbook) => readInputCell(workbook, sheetId, cell))),
-      capability<{ id: string; sheetId: string; cell: string; expected: Cell; value: Cell }>({
+      }, ({ sheetId, cell }, context, file) => kit.read(context, file, workbooks, (_api, workbook) => readInputCell(workbook, sheetId, cell))),
+      sheetTool<{ id: string; sheetId: string; cell: string; expected: Cell; value: Cell }>({
         ...command, id: "office.sheet.cell.set", idempotent: false,
         acts: [{ act: "edit", resource: "drive.file", target: "id" }],
         description: "Save one literal input by stable worksheet id if the cell still holds the expected value. Formulas and rich text are protected. Returns the saved scalar after calculation.",
@@ -512,12 +524,11 @@ export const office: ServerModule = {
           properties: { id, sheetId: { type: "string", minLength: 1 }, cell: { type: "string", pattern: "^[A-Z]{1,3}[1-9][0-9]{0,6}$" },
             expected: { type: ["number", "string", "boolean", "null"] }, value: { type: ["number", "string", "boolean", "null"] } } },
         output: { type: "object", required: ["value"], properties: { value: { type: ["number", "string", "boolean", "null"] } } },
-      }, async ({ id, sheetId, cell, expected, value }, context) => {
-        const file = await fileOf(context, id, "sheet");
+      }, async ({ sheetId, cell, expected, value }, context, file) => {
         return kit.change(context, "office.sheet.cell.set", file, workbooks,
           (api, workbook) => setInputCell(api, workbook, sheetId, cell, expected, value), "readRevision");
       }),
-      capability<{ id: string; sheet?: string; change: Change; at?: string | number; count?: number; name?: string }>({
+      sheetTool<{ id: string; sheet?: string; change: Change; at?: string | number; count?: number; name?: string }>({
         ...command, id: "office.sheet.reshape", idempotent: false,
         acts: [{ act: "edit", resource: "drive.file", target: "id" }],
         description: "Changes the shape of a spreadsheet: inserts or deletes rows or columns, or adds, renames or deletes a sheet. Formulas that point at moved cells follow them. Answers with the workbook's sheets afterwards.",
@@ -532,20 +543,19 @@ export const office: ServerModule = {
           },
         },
         output: { type: "object", properties: { sheets: sheetView.properties.sheets }, required: ["sheets"] },
-      }, ({ id: given, sheet: name, change, at, count, name: title }, context) => inWorkbook(context, given, "office.sheet.reshape",
+      }, ({ sheet: name, change, at, count, name: title }, context, file) => kit.change(context, "office.sheet.reshape", file, workbooks,
         (api, workbook) => reshape(api, workbook, present(name), change, { at, count, name: present(title) }))),
-      capability<{ id: string; range?: DocumentRange; summaryRevision?: number; expectedDigest?: string; includeStructure?: boolean }>({
+      docTool<{ id: string; range?: DocumentRange; summaryRevision?: number; expectedDigest?: string; includeStructure?: boolean }>({
         ...query, id: "office.doc.read",
         acts: [{ act: "read", resource: "drive.file", target: "id" }],
         description: "Reads a doc or smart doc. With an editor selection, returns only its plain text at the given revision. Without one, returns the whole document, a paragraph per line, headings starting with #, and lists and tables as lines. With summaryRevision, returns the main body at that revision, excluding the previously accepted inline summary.",
         input: { type: "object", required: ["id"], properties: { id, range: documentRange, summaryRevision,
-          includeStructure: { type: "boolean", description: "Prefix a whole document read with revision, layout and native table, column group, list and checkbox counts." },
+          includeStructure: { type: "boolean", description: "For a whole document only. Pass id and includeStructure alone to get the revision, layout, heading counts by level and native table, column group, list and checkbox counts. Omit range, summaryRevision and expectedDigest." },
           expectedDigest: { type: "string", description: "Require the whole document's displayed UTF-8 text to match this reviewed SHA-256 digest." } } },
         output: { type: "string" },
-      }, async ({ id: given, range, summaryRevision, expectedDigest, includeStructure }, context) => {
-        const file = await fileOf(context, given, "doc", "smartdoc");
+      }, async ({ range, summaryRevision, expectedDigest, includeStructure }, context, file) => {
         if (includeStructure && (range || summaryRevision !== undefined || expectedDigest !== undefined))
-          throw new ToolInputError("Structure is available only on a whole document read without a digest.");
+          throw new ToolInputError("Read the whole document with only id and includeStructure. Omit range, summaryRevision and expectedDigest.");
         if (expectedDigest !== undefined && (range || summaryRevision !== undefined || !/^[a-f0-9]{64}$/.test(expectedDigest)))
           throw new ToolInputError("Use the reviewed version link for the whole report from Tasks or Share a report.");
         const { snapshot, revision } = await (collaboration ?? documents).read(callerOf(context), file.id);
@@ -567,19 +577,18 @@ export const office: ServerModule = {
         if (includeStructure) return JSON.stringify(documentStructure(snapshot as IDocumentData | undefined, revision, file.kind)) + "\n" + body;
         return body;
       }),
-      capability<{ id: string; text: string; mode?: "append" | "replace" | "selection" | "summary"; range?: DocumentRange; summaryRevision?: number; beforeParagraph?: string }>({
+      docTool<{ id: string; text: string; mode?: "append" | "replace" | "selection" | "summary"; range?: DocumentRange; summaryRevision?: number; beforeParagraph?: string }>({
         ...command, id: "office.doc.write", idempotent: false,
         acts: [{ act: "edit", resource: "drive.file", target: "id" }],
         description: "Writes text into a doc or a smart doc. mode \"append\" adds paragraphs at the end, one per line, where a line that starts with # is a heading. mode \"replace\" puts the text in place of everything in the document: use Markdown for both doc and smartdoc. Preserve the existing document flavor. With an editor range, rewrites only that passage at its saved revision and returns only the replacement. With summary mode and summaryRevision, insert or refresh one reviewed native summary paragraph. beforeParagraph selects the insertion point. Other modes answer with the whole document text.",
         input: {
           type: "object", required: ["id", "text"],
-          properties: { id, text: { type: "string", description: "The text to write." }, mode: { type: "string", enum: ["append", "replace", "selection", "summary"], description: "Defaults to selection with a range, otherwise append." }, range: documentRange, summaryRevision, beforeParagraph: { type: "string", minLength: 1 } },
+          properties: { id, text: { type: "string", minLength: 1, description: "Nonblank text to write. Selection mode replaces text and cannot delete by writing an empty string." }, mode: { type: "string", enum: ["append", "replace", "selection", "summary"], description: "Defaults to selection with a range, otherwise append." }, range: documentRange, summaryRevision, beforeParagraph: { type: "string", minLength: 1 } },
         },
         output: { type: "string" },
-      }, async ({ id: given, text: content, range, summaryRevision, beforeParagraph, mode = range ? "selection" : "append" }, context) => {
+      }, async ({ text: content, range, summaryRevision, beforeParagraph, mode = range ? "selection" : "append" }, context, file) => {
         if (mode === "summary") {
           if (range || summaryRevision === undefined) throw new ToolInputError("A summary needs the saved document revision.");
-          const file = await fileOf(context, given, "doc", "smartdoc");
           const result = await kit.change(context, "office.doc.write", file, nativeDocs, (api, doc) => writeSummary(api, doc, content, beforeParagraph), summaryRevision);
           const disclosure = services.find(AI_DISCLOSURE_PORT);
           if (disclosure) {
@@ -594,7 +603,6 @@ export const office: ServerModule = {
         const written = present(range ? content.replace(/\r\n?/g, "\n") : content);
         if (written === undefined) throw new WorkspaceError("invalid_input", "There is no text to write.");
         const owner = callerOf(context);
-        const file = await fileOf(context, given, "doc", "smartdoc");
         const lock = await documents.lockState?.(owner.workspace, file.id);
         if (lock?.locked) {
           throw new WorkspaceError("conflict", fileLockRefusalMessage(lock), {
@@ -666,7 +674,7 @@ export const office: ServerModule = {
           return output;
         }));
       }),
-      capability<{ id: string; blocks: DocBlock[]; mode: "insert" | "replace"; expectedRevision: number; beforeParagraph?: string }>({
+      docTool<{ id: string; blocks: DocBlock[]; mode: "insert" | "replace"; expectedRevision: number; beforeParagraph?: string }>({
         ...command, id: "office.doc.place", idempotent: false,
         acts: [{ act: "edit", resource: "drive.file", target: "id" }],
         description: "Puts a reviewed document draft of headings and paragraphs into a doc or smart doc as one change at expectedRevision. mode \"insert\" fills an empty document or inserts before beforeParagraph (or at the end when omitted); mode \"replace\" puts the draft in place of the whole body. Refuses when the document moved on from expectedRevision or is protected. office.doc.draft writes such a draft. Answers with the document text afterwards and how many blocks were placed.",
@@ -687,9 +695,8 @@ export const office: ServerModule = {
             blocks: { type: "integer", description: "How many headings and paragraphs were placed." },
           },
         },
-      }, async ({ id: given, blocks, mode, expectedRevision, beforeParagraph }, context) => {
+      }, async ({ blocks, mode, expectedRevision, beforeParagraph }, context, file) => {
         const checked = checkedDocBlocks(blocks);
-        const file = await fileOf(context, given, "doc", "smartdoc");
         const placed = await kit.change(context, "office.doc.place", file, nativeDocs, (api, doc) => placeDocBlocks(api, doc, checked, mode, beforeParagraph), expectedRevision);
         const disclosure = services.find(AI_DISCLOSURE_PORT);
         if (disclosure) {
@@ -700,7 +707,7 @@ export const office: ServerModule = {
         }
         return placed;
       }),
-      capability<{ id: string; expectedRevision: number; data: string; mediaType: AllowedImageType; alt?: string; width?: number; height?: number; beforeParagraph?: string }>({
+      docTool<{ id: string; expectedRevision: number; data: string; mediaType: AllowedImageType; alt?: string; width?: number; height?: number; beforeParagraph?: string }>({
         ...command, id: "office.doc.image.place", idempotent: false,
         acts: [{ act: "edit", resource: "drive.file", target: "id" }],
         description: "Inserts a reviewed PNG, JPEG or WebP image into a doc or smart doc as an inline drawing at expectedRevision, before beforeParagraph or at the end of the body. Validates image bytes, size and media type; external URLs are not accepted. Keeps the bytes as a part of the file when collaboration runs, named by their SHA-256 (drive.file.part.list lists it; fileId is its name). Refuses when the document moved on from expectedRevision or is protected. office.doc.illustrate draws such an image.",
@@ -728,10 +735,9 @@ export const office: ServerModule = {
             fileId: { type: "string", description: "The name of the part of the file that holds the image, when stored on the server: drive.file.part.get reads it." },
           },
         },
-      }, async ({ id: given, expectedRevision, data, mediaType, alt, width, height, beforeParagraph }, context) => {
+      }, async ({ expectedRevision, data, mediaType, alt, width, height, beforeParagraph }, context, file) => {
         const valid = decodeImageInput(data, mediaType);
         const cleanAlt = sanitizeAlt(alt, "Document image");
-        const file = await fileOf(context, given, "doc", "smartdoc");
         const storedFileIds: string[] = [];
         let committedFileId: string | undefined;
         try {

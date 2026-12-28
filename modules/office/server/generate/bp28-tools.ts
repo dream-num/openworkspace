@@ -11,7 +11,7 @@ import { imageShapes, preservesFigures, textParts, type ImageShape, type ModelSe
 import type { BlobStorage } from "@open-workspace/server-core/storage";
 import type { AiFeedbackPort } from "@open-workspace/server-core/ai-feedback";
 import type { OfficeRepository } from "../locale/repository.ts";
-import { capability, command, id, kinds, present, query } from "../tools/define.ts";
+import { capability, command, generationTargets, id, kinds, present, query } from "../tools/define.ts";
 import {
   emptySmartDocument, isModern, newDocument, newSmartDocument, openDocument, placeDocBlocks, previewOf as docPreview,
   replaceContent, requireRangeRevision, revisePassage, selectedText, textOf, type DocumentRange,
@@ -162,7 +162,7 @@ export function bp28Tools(options: Bp28Options): Capability[] {
     id: string; sheet?: string; cell?: string; range?: string; prompt?: string; contextRange?: string;
     expectedRevision?: number; apply?: boolean;
   }>({
-    ...command, id: "office.sheet.ai.cell", idempotent: false, openWorld: true,
+    ...command, id: "office.sheet.ai.cell", targetKinds: generationTargets.sheet, idempotent: false, openWorld: true,
     acts: [{ act: "edit", resource: "drive.file", target: "id" }],
     description: "Calls the organization's configured AI in Sheets model (`office.sheetAi`) for a cell, a batch range, or `=AI(\"prompt\", range)` formulas already present on a worksheet. Reads optional context cells strictly as untrusted data, writes non-formula-injected results into the sheet at expectedRevision (routed to the caller's worktree under AP5 review) and records provenance. Set apply to false to preview results without changing the workbook.",
     input: {
@@ -207,7 +207,7 @@ export function bp28Tools(options: Bp28Options): Capability[] {
   }, async (input, context) => {
     const apply = input.apply !== false;
     const owner = callerOf(context);
-    const file = await kit.fileOf(context, input.id, "sheet");
+    const file = await kit.fileOf(context, input.id, ...generationTargets.sheet);
     requireNonProtected(file);
     await requireEditable(context, file, "spreadsheet");
     const sheetName = present(input.sheet)?.trim();
@@ -376,7 +376,7 @@ export function bp28Tools(options: Bp28Options): Capability[] {
     instructions?: string; plan?: SheetPlan; id?: string; sheet?: string; cell?: string;
     expectedRevision?: number; name?: string; folder?: string; sources?: string[]; apply?: boolean;
   }>({
-    ...command, id: "office.sheet.generate", idempotent: false, openWorld: true,
+    ...command, id: "office.sheet.generate", targetKinds: generationTargets.sheet, idempotent: false, openWorld: true,
     acts: [
       { act: "create", resource: "drive.file", undo: "drive.file.trash", unless: "id" },
       { act: "edit", resource: "drive.file", target: "id", when: "id" },
@@ -429,7 +429,7 @@ export function bp28Tools(options: Bp28Options): Capability[] {
     const startCell = present(input.cell)?.trim() || "A1";
     parseCellCoord(startCell);
 
-    const target = adding ? await kit.fileOf(context, input.id!, "sheet") : undefined;
+    const target = adding ? await kit.fileOf(context, input.id!, ...generationTargets.sheet) : undefined;
     if (target) {
       requireNonProtected(target);
       await requireEditable(context, target, "spreadsheet");
@@ -544,7 +544,7 @@ export function bp28Tools(options: Bp28Options): Capability[] {
     id: string; instructions?: string; sheet?: string; range?: string;
     expectedRevision?: number; apply?: boolean; edits?: SheetEditBlock[]; summary?: string;
   }>({
-    ...command, id: "office.sheet.revise", idempotent: false, openWorld: true,
+    ...command, id: "office.sheet.revise", targetKinds: generationTargets.sheet, idempotent: false, openWorld: true,
     acts: [{ act: "edit", resource: "drive.file", target: "id" }],
     description: "Revises existing ranges, values or formulas in a spreadsheet from instructions through `office.sheetAi`. Set apply: false to preview the proposed cell blocks and summary before anything changes, then apply the reviewed edits at expectedRevision as one collaborative changeset (routed to the caller's worktree under AP5).",
     input: {
@@ -577,7 +577,7 @@ export function bp28Tools(options: Bp28Options): Capability[] {
   }, async (input, context) => {
     const apply = input.apply !== false;
     const owner = callerOf(context);
-    const file = await kit.fileOf(context, input.id, "sheet");
+    const file = await kit.fileOf(context, input.id, ...generationTargets.sheet);
     requireNonProtected(file);
     await requireEditable(context, file, "spreadsheet");
     const words = present(input.instructions)?.trim();
@@ -668,7 +668,7 @@ export function bp28Tools(options: Bp28Options): Capability[] {
     instructions?: string; canvas?: SheetCanvas; id?: string; expectedRevision?: number;
     name?: string; folder?: string; sources?: string[]; apply?: boolean;
   }>({
-    ...command, id: "office.sheet.canvas", idempotent: false, openWorld: true,
+    ...command, id: "office.sheet.canvas", targetKinds: generationTargets.sheet, idempotent: false, openWorld: true,
     acts: [
       { act: "create", resource: "drive.file", undo: "drive.file.trash", unless: "id" },
       { act: "edit", resource: "drive.file", target: "id", when: "id" },
@@ -720,7 +720,7 @@ export function bp28Tools(options: Bp28Options): Capability[] {
     }
     const existingCanvas = input.canvas ? checkedSheetCanvas(input.canvas) : undefined;
 
-    const target = adding ? await kit.fileOf(context, input.id!, "sheet") : undefined;
+    const target = adding ? await kit.fileOf(context, input.id!, ...generationTargets.sheet) : undefined;
     if (target) {
       requireNonProtected(target);
       await requireEditable(context, target, "spreadsheet");
@@ -860,7 +860,7 @@ export function bp28Tools(options: Bp28Options): Capability[] {
     id: string; expectedRevision?: number; range?: DocumentRange; focus?: string;
     apply?: boolean; accepted?: { original: string; replacement: string }[]; correctedText?: string;
   }>({
-    ...command, id: "office.doc.proofread", idempotent: false, openWorld: true,
+    ...command, id: "office.doc.proofread", targetKinds: generationTargets.doc, idempotent: false, openWorld: true,
     acts: [{ act: "edit", resource: "drive.file", target: "id" }],
     description: "Proofreads a whole doc/smart doc or a selected passage through `office.draft` and returns structured grammar, spelling, punctuation and clarity suggestions with explanations. Defaults to apply: false so the author can review, accept or dismiss individual suggestions; pass apply: true (optionally with accepted corrections or correctedText) to write the reviewed text in one collaborative changeset at expectedRevision (routed to the caller's worktree under AP5).",
     input: {
@@ -896,7 +896,7 @@ export function bp28Tools(options: Bp28Options): Capability[] {
   }, async (input, context) => {
     const apply = input.apply === true;
     const owner = callerOf(context);
-    const file = await kit.fileOf(context, input.id, "doc", "smartdoc");
+    const file = await kit.fileOf(context, input.id, ...generationTargets.doc);
     requireNonProtected(file);
     await requireEditable(context, file, "document");
     const focus = present(input.focus)?.trim();
@@ -1004,7 +1004,7 @@ export function bp28Tools(options: Bp28Options): Capability[] {
     maxWords?: number; instructions?: string; apply?: boolean; mode?: "insert" | "replace" | "selection";
     beforeParagraph?: string; blocks?: DocBlock[];
   }>({
-    ...command, id: "office.doc.condense", idempotent: false, openWorld: true,
+    ...command, id: "office.doc.condense", targetKinds: generationTargets.doc, idempotent: false, openWorld: true,
     acts: [{ act: "edit", resource: "drive.file", target: "id" }],
     description: "Condenses a doc/smart doc or selected passage into a concise, bulleted or executive summary through `office.draft`, reporting original and condensed word counts. Defaults to apply: false for preview; pass apply: true with mode \"insert\", \"replace\" or \"selection\" (and optional reviewed blocks) to apply at expectedRevision as one collaborative changeset (routed to the caller's worktree under AP5).",
     input: {
@@ -1048,7 +1048,7 @@ export function bp28Tools(options: Bp28Options): Capability[] {
       throw new WorkspaceError("invalid_input", "Selection mode requires a range.");
     }
     const owner = callerOf(context);
-    const file = await kit.fileOf(context, input.id, "doc", "smartdoc");
+    const file = await kit.fileOf(context, input.id, ...generationTargets.doc);
     requireNonProtected(file);
     await requireEditable(context, file, "document");
     const extra = present(input.instructions)?.trim();
@@ -1148,7 +1148,7 @@ export function bp28Tools(options: Bp28Options): Capability[] {
     data?: string; mediaType?: AllowedImageType; sourceFileId?: string; subject?: string;
     shape?: ImageShape; id?: string; expectedRevision?: number;
   }>({
-    ...query, id: "office.image.isolate", openWorld: true,
+    ...query, id: "office.image.isolate", targetKinds: generationTargets.image, openWorld: true,
     acts: [isolateReadTarget, isolateExportSource, isolateReadAny],
     description: "Isolates the main subject of a PNG, JPEG or WebP image and removes its background through the organization's `office.imageIsolate` image model, returning a validated transparent PNG preview ready for insertion with `office.doc.image.place` or `office.slide.image.place`. Accepts raw base64 image bytes or a readable non-protected Drive image file ID; refuses unreadable or protected files before calling any model.",
     input: {
@@ -1190,7 +1190,7 @@ export function bp28Tools(options: Bp28Options): Capability[] {
     const owner = callerOf(context);
     let target: Awaited<ReturnType<typeof kit.fileOf>> | undefined;
     if (input.id !== undefined) {
-      target = await kit.fileOf(context, input.id, "doc", "smartdoc", "slide");
+      target = await kit.fileOf(context, input.id, ...generationTargets.image);
       requireNonProtected(target);
       const { revision } = await options.snapshots.read(owner, target.id);
       if (input.expectedRevision !== undefined && revision !== input.expectedRevision) {
@@ -1284,7 +1284,7 @@ export function bp28Tools(options: Bp28Options): Capability[] {
     id: string; sheet?: string; range?: string; expectedRevision?: number; focus?: string;
     apply?: boolean; accepted?: { sheet?: string; cell: string; original: string; replacement: string }[];
   }>({
-    ...command, id: "office.sheet.proofread", idempotent: false, openWorld: true,
+    ...command, id: "office.sheet.proofread", targetKinds: generationTargets.sheet, idempotent: false, openWorld: true,
     acts: [{ act: "edit", resource: "drive.file", target: "id" }],
     description: "Checks text cells on a spreadsheet worksheet for spelling, grammar, punctuation and clarity issues through `office.draft`, skipping formulas and numbers. Defaults to apply: false for review; pass apply: true with accepted cell corrections to update those cells at expectedRevision.",
     input: {
@@ -1325,7 +1325,7 @@ export function bp28Tools(options: Bp28Options): Capability[] {
   }, async (input, context) => {
     const apply = input.apply === true;
     const owner = callerOf(context);
-    const file = await kit.fileOf(context, input.id, "sheet");
+    const file = await kit.fileOf(context, input.id, ...generationTargets.sheet);
     requireNonProtected(file);
     await requireEditable(context, file, "spreadsheet");
     const focus = present(input.focus)?.trim();
@@ -1435,7 +1435,7 @@ export function bp28Tools(options: Bp28Options): Capability[] {
     id: string; slideId?: string; expectedRevision?: number; focus?: string;
     apply?: boolean; accepted?: { slideId: string; elementId: string; original: string; replacement: string }[];
   }>({
-    ...command, id: "office.slide.proofread", idempotent: false, openWorld: true,
+    ...command, id: "office.slide.proofread", targetKinds: generationTargets.slide, idempotent: false, openWorld: true,
     acts: [{ act: "edit", resource: "drive.file", target: "id" }],
     description: "Checks slide text elements and speaker notes in a presentation for spelling, grammar, punctuation and clarity issues through `office.draft`. Defaults to apply: false for review; pass apply: true with accepted corrections to update slide text while preserving formatting and layout.",
     input: {
@@ -1474,7 +1474,7 @@ export function bp28Tools(options: Bp28Options): Capability[] {
   }, async (input, context) => {
     const apply = input.apply === true;
     const owner = callerOf(context);
-    const file = await kit.fileOf(context, input.id, "slide");
+    const file = await kit.fileOf(context, input.id, ...generationTargets.slide);
     requireNonProtected(file);
     await requireEditable(context, file, "presentation");
     const focus = present(input.focus)?.trim();

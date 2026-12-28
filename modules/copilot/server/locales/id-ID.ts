@@ -250,6 +250,7 @@ export default {
   "copilot.output.exists": "Sudah disimpan sebagai file {id}. Baca dan perbaiki langsung file tersebut. Gunakan nama lain hanya untuk hasil terpisah.",
   "copilot.output.newSite": "Situs baru diminta. Gunakan sites_project_create dan edit hanya ID yang dikembalikan pada eksekusi ini.",
   "copilot.output.reviewRequired": "File ini perlu ditinjau, tetapi organisasi menonaktifkan pohon kerja. Tidak ada perubahan yang disimpan. Hentikan pengeditan. Jangan coba lagi dengan alat lain, mengubah setelan, atau membuat salinan. Laporkan pengeditan yang diblokir terpisah dari perubahan yang berhasil.",
+  "copilot.output.incompleteCall": "Permintaan terakhir ke alat tidak lengkap dan tidak dijalankan. Periksa langkah sebelumnya sebelum melanjutkan.",
   "copilot.output.unverified": "Draf telah disimpan. Saya mencapai batas sebelum dapat memverifikasi semua perubahan yang diminta.",
   "copilot.policy.asks": "{effect, select, external {Tindakan ini menjangkau luar ruang kerja. } destructive {Tindakan ini tidak dapat diurungkan. } other {}}Agen bertanya terlebih dahulu. {basis}",
   "copilot.policy.basis": "“{rule}” disetel ke “{value}”. Sumber: {level}{locked, select, yes { (dikunci)} other {}}.",

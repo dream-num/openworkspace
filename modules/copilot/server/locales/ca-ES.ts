@@ -250,6 +250,7 @@ export default {
   "copilot.output.exists": "Ja s’ha desat com a fitxer {id}. Llegeix i corregeix el mateix fitxer. Fes servir un altre nom només per a un lliurament diferent.",
   "copilot.output.newSite": "S’ha demanat un lloc nou. Fes servir sites_project_create i edita només l’ID retornat en aquesta execució.",
   "copilot.output.reviewRequired": "Aquest fitxer requereix revisió, però l’organització ha desactivat els arbres de treball. No s’ha desat cap canvi. Deixa d’editar-lo. No ho tornis a provar amb una altra eina, no canviïs la configuració ni creïs una còpia. Informa de l’edició bloquejada per separat dels canvis reeixits.",
+  "copilot.output.incompleteCall": "La darrera sol·licitud a l’eina era incompleta i no s’ha executat. Revisa els passos anteriors abans de continuar.",
   "copilot.output.unverified": "S’ha desat un esborrany. He arribat al límit abans de poder comprovar tots els canvis sol·licitats.",
   "copilot.policy.asks": "{effect, select, external {Això surt de l’espai de treball. } destructive {Això no es pot desfer. } other {}}L’agent ho pregunta abans. {basis}",
   "copilot.policy.basis": "«{rule}» és «{value}». Origen: {level}{locked, select, yes { (bloquejat)} other {}}.",

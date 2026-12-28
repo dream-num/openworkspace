@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { filenameQuery, requiresAdminAudit } from "./tool-discovery.ts";
-import { pageResults } from "./context-pages.ts";
-import { contextRecords, pageBudget, readPage, skillRecords, type ContextSources } from "@open-workspace/server-core/agent-access";
+import { fitConversation, pageResults, savedSlideChange, slideOverview } from "./context-pages.ts";
+import { contextRecords, pageBudget, readPage, READ_CONTEXT, skillRecords, type ContextSources } from "@open-workspace/server-core/agent-access";
 import { textCost, type Message } from "@open-workspace/server-core/models";
 
 test("audit log requests are distinct from explicit Drive document tasks", () => {
@@ -36,6 +36,61 @@ test("read pages filter by query and half-open time range before applying offset
   assert.deepEqual(result, { items: ["A"], next: 1 });
   assert.deepEqual(await readPage(sources, { ...input, offset: result.next }), { items: ["a2"] });
   for (const source of ["constructor", "__proto__", "other"]) assert.ok((await readPage(sources, { source })).error);
+});
+
+test("overflow from parallel slide reads keeps the latest evidence and exposes a run-owned page for the rest", async () => {
+  const messages = (): Message[] => [
+    { role: "system", content: "s".repeat(24000) },
+    { role: "user", content: "Update these slides" },
+    { role: "assistant", content: ["one", "two"].map(id => ({ type: "tool-call" as const, name: "office_slide_read", id, input: { id } })) },
+    ...["one", "two"].map((id): Message => ({ role: "tool", content: [
+      { type: "tool-result", name: "office_slide_read", id, output: id.repeat(2200) },
+    ] })),
+  ];
+  const tools = [{ name: READ_CONTEXT, description: "Read a page", input: { type: "object" } }];
+  const copy = messages(), sources: ContextSources = {}, keep = new Set([READ_CONTEXT]);
+  fitConversation(copy, tools, keep, new Set(["two"]), sources);
+  assert.deepEqual(Object.keys(sources), ["result/one"]);
+  assert.deepEqual(await sources["result/one"](), [{ text: "one".repeat(2200) }]);
+  assert.ok(JSON.stringify(copy).includes("two".repeat(2200)));
+  assert.throws(() => fitConversation(messages(), tools, keep, new Set(["one", "two"]), {}), /context budget/);
+});
+
+test("parallel note receipts retain just the confirmed note for each native page", () => {
+  const deck = { slides: [{ id: "2", number: 1, notes: "First" }, { id: "p2", number: 2, notes: "Next" }] };
+  assert.deepEqual(savedSlideChange(deck, { slide: "2", change: "set_notes" }), { id: "2", number: 1, notes: "First", slideCount: 2 });
+  assert.deepEqual(savedSlideChange(deck, { slide: 2, change: "set_notes" }), { id: "p2", number: 2, notes: "Next", slideCount: 2 });
+  assert.equal(savedSlideChange(deck, { slide: "unknown", change: "set_notes" }), deck);
+  const box = { id: "box", text: "Monthly cost" };
+  const result = { slides: [{ id: "slide", number: 1, elements: [box, { id: "other" }] }] };
+  assert.deepEqual(savedSlideChange(result, { slide: 1, change: "set_text", element: box.id }),
+    { id: "slide", number: 1, slideCount: 1, element: box });
+  assert.equal(savedSlideChange(result, { slide: 1, change: "set_text", element: "missing" }), result);
+  assert.equal(savedSlideChange(result, { slide: 1, change: "move" }), result);
+});
+
+test("slide overviews preserve the last notes and text IDs without rewriting a native response", () => {
+  const slides = [1, 2, 3, 4].map(number => ({
+    number, id: "p" + number, notes: "Notes " + number,
+    elements: [{ id: "box" + number, text: "Part " + number, left: 20 }, { id: "line" }],
+  }));
+  const overview = slideOverview({ slides }) as { slides: unknown[] };
+  assert.deepEqual(overview.slides.at(-1), { id: "p4", number: 4, notes: "Notes 4", text: [["box4", "Part 4"]] });
+  assert.equal(slides[3].elements[0].left, 20);
+  const detail = { slides: [slides[1]] };
+  assert.equal(slideOverview(detail), detail);
+  assert.equal(slideOverview("title"), "title");
+});
+
+test("a short slide deck stays together while oversized reads and unrelated results still page", () => {
+  for (const [name, count, inline] of [["office_slide_read", 9000, true], ["office_slide_read", 19000, false], ["office_sheet_read", 9000, false]] as const) {
+    const output = "a".repeat(count);
+    const messages: Message[] = [{ role: "tool", content: [{ type: "tool-result", name, id: "deck", output }] }];
+    const sources: ContextSources = {};
+    pageResults(messages, sources);
+    assert.equal(JSON.stringify(messages).includes(output), inline);
+    assert.equal(Object.keys(sources).length, inline ? 0 : 1);
+  }
 });
 
 test("a required sheet page cannot be evicted in favor of a later one", () => {
@@ -74,6 +129,18 @@ test("a directory of 100,000 files serializes one page plus one lookahead and st
   const last = await readPage(sources, { source: "files", query: "DRAFT-99999" });
   assert.deepEqual(last, { items: ['{"name":"draft-99999"}'] });
   t.diagnostic("100,000 files, first page visited 3 files, last match in " + Math.round(performance.now() - start) + " ms");
+});
+
+test("notification pages preserve each request link with its body and the server cursor", async () => {
+  const notifications = Array.from({ length: 6 }, (_, i) => ({ link: "/#/requests/" + i, body: "Calendar event " + i }));
+  const records = contextRecords({ notifications, cursor: "remaining" });
+  assert.equal(records.length, 7);
+  const sources = { notices: async () => records };
+  const first = await readPage(sources, { source: "notices", limit: 3 });
+  assert.equal(first.next, 3);
+  assert.deepEqual(JSON.parse(first.items![0]), { notifications: { count: 6 }, cursor: "remaining" });
+  const rest = await readPage(sources, { source: "notices", offset: first.next });
+  assert.deepEqual([...first.items!.slice(1), ...rest.items!].map(item => JSON.parse(item)), notifications);
 });
 
 test("long HTML supports a literal search across chunk boundaries and at the tail", async () => {

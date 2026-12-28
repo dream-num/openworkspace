@@ -507,7 +507,7 @@ export const eventOperations = {
   freeBusy: {
     ...query, id: "calendar.freebusy.query",
     acts: [{ act: "read_freebusy", resource: "calendar.calendar" }],
-    description: "Says when people or calendars are busy between two instants, without any detail of what they are busy with: merged busy intervals, and for a person their working hours with the version of the calendar they come from. A calendar not shared with the caller, at least for free and busy, is answered as unavailable.",
+    description: "Supply at least one member ID in people or one calendar ID in calendars. For your own calendar use the primary ID from calendar.calendar.list. Says when people or calendars are busy between two instants, without any detail of what they are busy with: merged busy intervals, and for a person their working hours with the version of the calendar they come from. A calendar not shared with the caller, at least for free and busy, is answered as unavailable.",
     input: {
       type: "object", additionalProperties: false, required: ["from", "to"],
       properties: {

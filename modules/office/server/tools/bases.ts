@@ -352,6 +352,28 @@ export function reshapeBase(base: Base, change: BaseChange, given: { table?: str
   return { tables: tablesOf(base), table: table.getName(), fields: table.getFields().map((field) => fieldView(table, field)) };
 }
 
+export interface InitialBase {
+  fields: { name: string; type?: string; options?: string[] }[];
+  records?: Pick<RecordInput, "values">[];
+}
+
+/** Assemble the first table before Drive publishes the file. Use the same validators as later edits. */
+export function populateBase(base: Base, input: InitialBase) {
+  const [primary, ...others] = input.fields;
+  if (!primary || (primary.type && primary.type !== BaseFieldType.Text) || primary.options) {
+    throw new BaseError("The first field of a new smart table must be text without options.");
+  }
+  const original = base.getTables()[0].getFields()[0].getName();
+  if (primary.name !== original) reshapeBase(base, "rename_field", { field: original, name: primary.name });
+  for (const field of others) {
+    if (field.options && field.type !== BaseFieldType.SingleSelect && field.type !== BaseFieldType.MultiSelect) {
+      throw new BaseError("Only select fields accept options.");
+    }
+    reshapeBase(base, "add_field", { name: field.name, type: field.type, options: field.options });
+  }
+  if (input.records?.length) writeRecords(base, undefined, input.records);
+}
+
 /** The few lines a file list shows of a smart table: the first records of its first table. */
 export function previewOf(base: Base) {
   const table = base.getTables()[0];

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { WorkspaceError } from "@open-workspace/core/errors";
 import { contextFor, createRegistry, type ResourceUse } from "@open-workspace/server-core/capabilities";
 import { observeDocumentSave } from "@open-workspace/server-core/document-review";
 import { callerOf, type Documents } from "@open-workspace/server-core/documents";
@@ -96,6 +97,30 @@ test("a task retry targets only the exact draft or published file prepared befor
   assert.equal(writes.length, 4);
   held = false;
   assert.deepEqual(await run("direct"), { file: file.id, revision: 8 });
+});
+
+test("a failed Office task without a checkpoint never advertises a pending job or a safe replay", async () => {
+  const registry = createRegistry({ authorize: () => undefined });
+  const tasks = createTasks({ repository: memoryTasks() });
+  const unused = () => assert.fail("Checking a missing receipt must not touch a document.");
+  const documents = { find: unused, read: unused, create: unused, upload: unused, save: unused, allowed: unused,
+    capabilities: unused, entry: unused, mirror: unused };
+  const tools = rangeTools({ fileOf: unused, read: unused, change: unused });
+  registry.register(queuedTools(tools, registry, {
+    ...tasks, ownedTask: async id => id === "lost" ? { kind: "office.range.append", state: "failed", checkpoint: undefined } : undefined,
+  }, documents, undefined));
+  const context = contextFor({ user: { id: "ada", name: "Ada" }, kind: "person", scopes: ["read", "write"],
+    workspace: { id: "sales", name: "Sales", role: "member" } }, "mcp");
+  await assert.rejects(registry.execute("office.tool.result", { id: "lost" }, context), (error: unknown) => {
+    assert.ok(error instanceof WorkspaceError);
+    const body = error.toBody();
+    assert.equal(body.code, "unavailable");
+    assert.match(body.message, /failed without a confirmed result/);
+    assert.equal(body.retryable, false);
+    assert.deepEqual(body.detail, { task: "lost", writeState: "unknown" });
+    return true;
+  });
+  await assert.rejects(registry.execute("office.tool.result", { id: "not-owned" }, context), { code: "not_found" });
 });
 
 test("queued submission checks the selected tool's document and access before running it", async () => {

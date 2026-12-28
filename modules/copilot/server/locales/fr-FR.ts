@@ -250,6 +250,7 @@ export default {
   "copilot.output.exists": "Déjà enregistré dans le fichier {id}. Lisez ce fichier et corrigez-le sur place. N’utilisez un autre nom que pour un livrable distinct.",
   "copilot.output.newSite": "Un nouveau site a été demandé. Utilisez sites_project_create et modifiez uniquement le site dont l’ID est renvoyé lors de cette exécution.",
   "copilot.output.reviewRequired": "Ce fichier doit être révisé, mais l’organisation a désactivé les arbres de travail. Aucune modification enregistrée. Arrêtez de modifier ce fichier. Ne réessayez pas avec un autre outil, ne changez pas les paramètres et ne créez pas de copie. Signalez séparément la modification bloquée et les changements réussis.",
+  "copilot.output.incompleteCall": "La dernière requête adressée à l’outil était incomplète et n’a pas été exécutée. Vérifiez les étapes précédentes avant de continuer.",
   "copilot.output.unverified": "Un brouillon a été enregistré. J’ai atteint la limite avant de pouvoir vérifier toutes les modifications demandées.",
   "copilot.policy.asks": "{effect, select, external {Cette action sort de l’espace de travail. } destructive {Cette action est irréversible. } other {}}L’agent demande d’abord. {basis}",
   "copilot.policy.basis": "« {rule} » est défini sur « {value} ». Origine : {level}{locked, select, yes { (verrouillé)} other {}}.",

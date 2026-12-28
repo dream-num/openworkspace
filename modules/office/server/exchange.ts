@@ -232,7 +232,8 @@ export const exchange: ServerModule = {
     }
     if (refused) await configureExchange({});
     // The service names the protected parts each change touches, for the checks of protected parts (PP1, parts.ts).
-    const snapshots = services.find(PASSAGE_SOURCES)?.snapshotSaved;
+    const passages = services.find(PASSAGE_SOURCES);
+    const snapshots = passages?.snapshotSaved;
     const database = checklistCommitDatabase(storage.database, storage.commitChecklist);
     const service = new UniverCollabService({
       dbAdapter: snapshots ? notifySheetSnapshots(database, snapshots, error => app.log.error(error)) : database,
@@ -401,6 +402,7 @@ export const exchange: ServerModule = {
         const defaults = await readBrandingDefaults(configuration, workspace);
         return brandedBlankSnapshot(kind, id, name, defaults.effective);
       },
+      nativeOpened: passages?.nativeOpened,
       onContentEdited: async (context, file) => {
         const notifications = services.find(NOTIFICATIONS);
         if (!notifications?.resourceSubscribers) return;

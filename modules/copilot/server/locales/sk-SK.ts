@@ -250,6 +250,7 @@ export default {
   "copilot.output.exists": "Už uložené ako súbor {id}. Prečítajte a opravte priamo tento súbor. Iný názov použite iba pre samostatný výstup.",
   "copilot.output.newSite": "Požaduje sa nový web. Použite sites_project_create a upravujte len web s ID vráteným pri tomto spustení.",
   "copilot.output.reviewRequired": "Súbor vyžaduje kontrolu, ale organizácia vypla pracovné stromy. Zmeny sa neuložili. Prestaňte súbor upravovať. Neskúšajte iný nástroj, nemeňte nastavenia ani nevytvárajte kópiu. Blokovanú úpravu nahláste oddelene od úspešných zmien.",
+  "copilot.output.incompleteCall": "Posledná požiadavka na nástroj bola neúplná a nevykonala sa. Pred pokračovaním skontrolujte predchádzajúce kroky.",
   "copilot.output.unverified": "Koncept sa uložil. Limit sa dosiahol pred overením všetkých požadovaných zmien.",
   "copilot.policy.asks": "{effect, select, external {Táto akcia presahuje pracovný priestor. } destructive {Túto akciu nemožno vrátiť späť. } other {}}Agent sa najprv opýta. {basis}",
   "copilot.policy.basis": "„{rule}“: „{value}“. Zdroj nastavenia: {level}{locked, select, yes { (uzamknuté)} other {}}.",

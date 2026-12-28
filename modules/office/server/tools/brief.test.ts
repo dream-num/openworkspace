@@ -5,6 +5,7 @@ import { readConfig } from "@open-workspace/server-core/config";
 import { interfaceLanguages } from "@open-workspace/core/localization";
 import { loadStarterPackLanguage, STARTER_PACKS } from "@open-workspace/core/starter-packs";
 import { withUniver } from "./headless.ts";
+import { SetHeadingCollapsedCommand } from "@univerjs/docs";
 import { kinds } from "./define.ts";
 import { compileMarkdown, documentFromMarkdown, documentStructure, replaceContent, textOf } from "./docs.ts";
 import { initialContent } from "./initial-content.ts";
@@ -65,6 +66,26 @@ test("the structure readback distinguishes checked tasks from pending tasks and 
   const { snapshot } = await initialContent(license, file, { text: "# Tasks\n\n- [x] Approved\n- [ ] Draft\n- Note" });
   const { checked, unchecked, listItems } = documentStructure(snapshot as IDocumentData, 3, file.kind);
   assert.deepEqual({ checked, unchecked, listItems }, { checked: 1, unchecked: 1, listItems: 3 });
+});
+
+test("native smart document headings can fold independently without losing checklist items", async () => {
+  const id = "sections";
+  await withUniver(license, { id, type: kinds.doc }, async api => {
+    const text = "# Shifts\n\n## Open\n\n- [ ] Unlock\n\n## Close\n\n- [ ] Lock";
+    const doc = await documentFromMarkdown(api, id, "Shifts", text, true);
+    const before = doc.save();
+    const { headings, unchecked } = documentStructure(before, 1, "smartdoc");
+    assert.deepEqual(headings, { 1: 1, 2: 2 });
+    assert.equal(unchecked, 2);
+    const paragraphId = before.body!.paragraphs!.find(p => p.paragraphStyle?.namedStyleType === NamedStyleType.HEADING_2)?.paragraphId;
+    assert.ok(paragraphId);
+    for (const collapsed of [true, false]) {
+      assert.ok(await api.executeCommand(SetHeadingCollapsedCommand.id, { unitId: id, paragraphId, collapsed }));
+      const saved = doc.save();
+      assert.deepEqual(saved.body!.paragraphs!.filter(p => p.headingCollapsed).map(p => p.paragraphId), collapsed ? [paragraphId] : []);
+      assert.equal(textOf(saved), textOf(before));
+    }
+  });
 });
 
 test("a smart document keeps literal schedule times in headings and tasks", async () => {

@@ -52,7 +52,7 @@ export function contextRecords(value: unknown): Iterable<ContextRecord> & { leng
   };
   if (value && typeof value === "object") {
     const fields = value as Record<string, unknown>;
-    for (const name of ["messages", "results", "rows", "sampleRows", "items", "events", "segments", "files", "templates", "parts", "elements", "slides", ...(typeof fields.range === "string" ? ["values"] : [])]) {
+    for (const name of ["messages", "notifications", "results", "rows", "sampleRows", "items", "events", "segments", "files", "templates", "parts", "elements", "slides", ...(typeof fields.range === "string" ? ["values"] : [])]) {
       const rows = fields[name];
       if (!Array.isArray(rows)) continue;
       const start = name === "values" && typeof fields.range === "string" ? /^[A-Z]+([1-9]\d*)/i.exec(fields.range) : undefined;

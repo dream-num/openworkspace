@@ -250,6 +250,7 @@ export default {
   "copilot.output.exists": "已儲存為檔案 {id}。請讀取並直接修正此檔案。只有需要另一份獨立交付成果時才使用不同名稱。",
   "copilot.output.newSite": "用戶要求建立新網站。請使用 sites_project_create，且只編輯本次執行傳回的 ID。",
   "copilot.output.reviewRequired": "此檔案須經審閱，但機構未啟用工作樹。未儲存任何更改。請停止編輯此檔案。請勿改用其他工具重試、更改設定或建立副本。請分開報告受阻的編輯和成功的更改。",
+  "copilot.output.incompleteCall": "最後一次工具要求格式不完整，未有執行。請先核對之前已完成的步驟，再繼續。",
   "copilot.output.unverified": "已儲存草稿。我尚未核實所有要求的更改便已達上限。",
   "copilot.policy.asks": "{effect, select, external {此操作會影響工作區以外的地方。} destructive {此操作無法復原。} other {}}代理程式會先詢問。{basis}",
   "copilot.policy.basis": "「{rule}」為「{value}」（來源：{level}{locked, select, yes {，已鎖定} other {}}）。",

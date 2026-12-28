@@ -35,6 +35,58 @@ export function groupMailPreview(prompt: string) {
   return /\b(?:preview only|(?:plan|proposal) first|wait for (?:my )?(?:approval|confirmation)|do not (?:apply|make changes|modify) (?:yet|anything))\b|\u7b49\u6211\u786e\u8ba4|\u5148[^.!?\u3002\uff01\uff1f\n]{0,24}\u65b9\u6848|(?:\u5148|\u73b0\u5728|\u6682\u65f6)\u4e0d\u8981(?:\u4fee\u6539|\u6539\u52a8)/iu.test(prompt);
 }
 
+/** Prefer the native operation and its verifier together. These hints never add tools to the admitted catalog. */
+export function requestedActions(query: string) {
+  const ids = new Set<string>();
+  const add = (...names: string[]) => names.forEach(name => ids.add(name));
+  const writing = /创建|新建|建立|新增|添加|保存|建一|预约|安排|写入|修改|改成|设置|另存|做一|生成|导出|\b(?:create|add|book|schedule|save|export|make)\b/iu.test(query);
+  if (/通讯录|联系人|\baddress book\b/iu.test(query)) {
+    add("contacts.addressbook.search", "contacts.contact.get");
+    if (writing) add("contacts.contact.create");
+  }
+  if (/我的任务|任务里|待办|重复任务|任务应用|\bto-?dos?\b/iu.test(query)) {
+    add("todos.item.list", "todos.item.get");
+    if (writing) add("todos.item.create");
+  }
+  if (/项目应用|新建项目|创建项目|里程碑|\bmilestones?\b/iu.test(query)) {
+    add("projects.project.list", "projects.project.get");
+    if (writing) add("projects.project.create");
+  }
+  if (/私有群组|组织群组|组织内的?群组|\bprivate group\b/iu.test(query)) {
+    add("organization.group.creation", "organization.group.list", "organization.group.get");
+    if (writing) add("organization.group.create");
+  }
+  if (/会议室|会议应用|预约(?:受限)?会议|\bmeeting room\b/iu.test(query)) {
+    add("meet.meeting.list", "meet.meeting.get");
+    if (writing) add("meet.meeting.create");
+  }
+  if (/审批模板|\bapproval template\b/iu.test(query)) add("approvals.template.list", "approvals.template.starters");
+  if (/(?:新?建|创建|建立|新增).{0,12}(?:文件夹|目录)|\b(?:make|create|add)\b.{0,35}\bfolders?\b/iu.test(query)) {
+    add("drive.file.lookup", "drive.folder.create");
+    if (/复制|拷贝|\bcopy\b/iu.test(query)) add("drive.file.copy", "drive.file.update");
+    if (/文档|表格|智能表|电子表|阅读说明|练习|答案|\b(?:document|spreadsheet|worksheet)\b/iu.test(query)) add("office.document.create");
+  }
+  // Only a direct request for a personal draft can expose a Copilot write.
+  // "Use my personal skill to create a report" requests a report, not a skill.
+  if (!/(?:不要|不必|无需|别|禁止|暂不|不)(?:直接)?(?:保存|创建|新建|建)|仅(?:预览|说明)|组织级|\b(?:do not|don't|never|organization)\b/iu.test(query)) {
+    for (const clause of query.split(/[，。；！？,;!?\n]/u)) {
+      const request = clause.match(/(?:创建|新建|保存|建立|建一个|做一个|\b(?:create|save|make)\b)[^《》]{0,35}?(?:个人|私人|\b(?:private|personal)\s+)((?:秘书)?技能|(?:专用|专属)?助手|skill\b|gem\b|specialist assistant\b)/iu);
+      if (!request) continue;
+      if (/技能|skill/iu.test(request[1])) add("copilot.skill.create");
+      else add("copilot.gem.create");
+    }
+  }
+  if (/工作台|桌面布局/iu.test(query)) {
+    add("workbench.desk.get");
+    if (writing) add("workbench.desk.update");
+  }
+  if (/通知列表|待确认请求|未读通知/iu.test(query)) add("notifications.notification.list", "notifications.notification.count");
+  if (/图片|图像|封面原稿|\b(?:jpg|jpeg|png)\b/iu.test(query) && /导出|另存|\bexport\b/iu.test(query)) {
+    add("drive.file.lookup", "media.image.get", "media.image.export", "workspace.task.get");
+  }
+  return ids;
+}
+
 /** Use the same bilingual search intents for catalog priority and model lookups. */
 export function requestedSearches(query: string) {
   const searches = new Set<string>();

@@ -109,6 +109,16 @@ scenario("the compact MCP and CLI adapters discover one schema and read one skil
   const found = await both("find_workspace_tools", { query: "drive_file_list" });
   assert.equal(found.tools[0].name, "drive_file_list");
   assert.equal(found.tools[0].inputSchema, undefined);
+  const base = await both("find_workspace_tools", { query: "*", targetKind: "base" });
+  assert.ok(base.tools.some((tool: Tool) => tool.name === "office_base_read"));
+  for (const tool of base.tools) {
+    assert.ok(tool.targetKinds.includes("base"), tool.name);
+    assert.equal(tool.effect, "none");
+    assert.doesNotMatch(tool.name, /^office_(sheet|range)_/);
+  }
+  const schema = await both("describe_workspace_tool", { name: "office_base_read" });
+  assert.deepEqual(schema.targetKinds, ["base"]);
+  assert.deepEqual((await both("find_workspace_tools", { query: "*", targetKind: "unknown" })).tools, []);
   assert.equal((await both("describe_workspace_tool", { name: "drive_file_list" })).inputSchema.type, "object");
   await both("call_workspace_tool", { name: "drive_file_list", input: {} });
   const skills = await both("read_workspace_context", { source: "skills", limit: 1 });

@@ -418,6 +418,9 @@ export function siteCapabilities(options: CapabilityOptions): Capability[] {
       const limits = await options.limits(context);
       const first = { files: start.files, ...(start.navigation?.length ? { settings: { navigation: start.navigation } } : {}) };
       const prepared = await drafts.prepare(context, first);
+      // Resolve this request's agent standing before entering Drive's transaction. No file exists yet.
+      // beforeWrite still checks the actual new file and every source inside that transaction.
+      if (context.actor.agent) await authorization.reach(context, "drive.file", new Map());
       await documents.create(callerOf(context), { id, kind: SITE_KIND, name: title, parentId: folder ?? null }, undefined, async () => {
         await drafts.project(context, id);
         await announce(context, "sites.project.created", { site: id, template: files ? "files" : template ?? "blank" }, id);

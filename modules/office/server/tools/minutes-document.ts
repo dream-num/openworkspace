@@ -50,7 +50,7 @@ export function minutesDocumentTool(files: MinutesDocuments, source: () => Meeti
     },
   });
   return {
-    definition: { ...minutesDocumentCommand, module: "office", version: 1, kind: "command", effect: "write", execution: "inline", openWorld: false, idempotent: true,
+    definition: { ...minutesDocumentCommand, targetKinds: ["smartdoc"], module: "office", version: 1, kind: "command", effect: "write", execution: "inline", openWorld: false, idempotent: true,
       requires: { scopes: ["write"] }, channels: ["http", "mcp", "cli", "automation"],
       acts: [{ act: "create", resource: "drive.file", undo: "drive.file.trash" }, { act: "export", resource: "minutes.summary", target: "summary" }],
       description: "Create an editable private Smart Doc in your My Drive from a ready meeting minutes revision. A repeat returns the accessible original; it never overwrites edits or recreates a deleted document." },

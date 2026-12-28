@@ -122,6 +122,10 @@ export interface CapabilityDefinition {
   input: JsonSchema & { type: "object" };
   output: JsonSchema;
   channels: readonly Channel[];
+  /** Resource kinds accepted as the primary target. Discovery narrows by these; the handler still checks the resource. */
+  targetKinds?: readonly string[];
+  /** For a discriminated input, the permitted top-level properties for each value of kind. */
+  inputByKind?: Readonly<Record<string, readonly string[]>>;
   /** Additional groups used to discover this capability over MCP. Access is checked by the registry. */
   toolsets?: readonly string[];
   /** Optional workspace Feature Suite that gates this capability across HTTP, MCP, CLI, Flows, and Copilot (BP93). */

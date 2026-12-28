@@ -250,6 +250,7 @@ export default {
   "copilot.output.exists": "Já salvo como arquivo {id}. Leia e corrija esse mesmo arquivo. Use outro nome apenas para uma entrega separada.",
   "copilot.output.newSite": "Foi solicitado um novo site. Use sites_project_create e edite apenas o ID retornado nesta execução.",
   "copilot.output.reviewRequired": "Este arquivo exige revisão, mas a organização desativou as árvores de trabalho. Nenhuma alteração foi salva. Pare de editar o arquivo. Não tente outra ferramenta, não mude as configurações nem crie uma cópia. Relate a edição bloqueada separadamente das alterações bem-sucedidas.",
+  "copilot.output.incompleteCall": "A última solicitação à ferramenta estava incompleta e não foi executada. Confira as etapas anteriores antes de continuar.",
   "copilot.output.unverified": "Um rascunho foi salvo. Atingi o limite antes de verificar todas as alterações solicitadas.",
   "copilot.policy.asks": "{effect, select, external {Esta ação sai do espaço de trabalho. } destructive {Esta ação não pode ser desfeita. } other {}}O agente pergunta antes. {basis}",
   "copilot.policy.basis": "“{rule}” está definido como “{value}”. Origem: {level}{locked, select, yes { (bloqueado)} other {}}.",

@@ -138,6 +138,7 @@ export default {
   "copilot.minutes.mentionedOwnerTime": "{task}（会上提到{name}，时间为{time}）",
   "copilot.output.circular": "第 {row} 行第 {column} 列的合计公式包含了自身。文件尚未保存。请从第 1 行开始计数，计入表头，修正范围后重试。",
   "copilot.output.exists": "文件 {id} 已保存。请读取并直接修正该文件。仅在需要另建文件时使用不同名称。",
+  "copilot.output.incompleteCall": "最后一次工具请求格式不完整，未执行。请先核对之前已完成的步骤，再继续。",
   "copilot.output.unverified": "草稿已保存。本轮已达到调用上限，未能核实全部修改。",
   "copilot.output.editNotSaved": "未能核实修改是否已保存。请检查选中的原文后重试。",
   "copilot.output.reviewDraft": "修改已保存为草稿，原文未变。你可以在“待我确认”中对比改动，再决定是否采用。",
