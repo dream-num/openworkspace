@@ -203,6 +203,7 @@ forms.form.fields
 forms.form.get
 forms.form.list
 forms.policy.get
+forms.response.list
 forms.templates.list
 identity.account.get
 identity.activity.list
