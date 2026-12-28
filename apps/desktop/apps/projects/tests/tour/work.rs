@@ -394,3 +394,159 @@ fn works_with_tasks() {
         tour.shot("removed");
     }
 }
+
+/// The columns of a view: another order and width, what stays in place, a rule, an order of the tasks and groups.
+#[test]
+#[ignore = "needs a workspace that runs"]
+fn arranges_a_view() {
+    for (look, language) in LOOKS {
+        let name = format!("arranges-{}", language.tag());
+        let Some(mut tour) = at(&name, (look, language), (1880., 1000.)) else {
+            return;
+        };
+        let left = |tour: &mut Tour, key: &str| tour.wait(&format!("column {key}")).left();
+        // The days stand before the people by then.
+        let wide = |tour: &mut Tour| left(tour, "owner") - left(tour, "due");
+        assert!(left(&mut tour, "owner") < left(&mut tour, "due"));
+        tour.drag("column due", "column owner", |tour| tour.shot("moved"));
+        settle(&mut tour);
+        assert!(
+            left(&mut tour, "owner") > left(&mut tour, "due"),
+            "the days stand first"
+        );
+        let before = wide(&mut tour);
+        let edge = tour.wait("widen due").center();
+        let to = gpui::point(edge.x + gpui::px(60.), edge.y);
+        tour.drag_between(edge, to, |_| {});
+        settle(&mut tour);
+        let after = wide(&mut tour);
+        assert!(
+            (f32::from(after - before) - 60.).abs() < 3.,
+            "{before} became {after}"
+        );
+        // The first column stays while the others scroll.
+        tour.right_click("column due");
+        settle(&mut tour);
+        tour.click("freeze-here");
+        settle(&mut tour);
+        let stays = left(&mut tour, "due");
+        tour.scroll_across("row Offline trips", 180.);
+        settle(&mut tour);
+        assert_eq!(left(&mut tour, "due"), stays);
+        tour.shot("frozen");
+
+        // Tasks in order of their names, and then only those that are important.
+        tour.click("sort-work");
+        opens(&mut tour, "criteria");
+        tour.click("add-sort");
+        settle(&mut tour);
+        tour.shot("sort");
+        tour.click("apply-rules");
+        tour.wait_gone("criteria");
+        settle(&mut tour);
+        tour.shot("sorted");
+        tour.click("search-work");
+        tour.wait("work-search");
+        tour.write(match language {
+            Language::Chinese => "\u{9ad8}",
+            Language::English => "high",
+        });
+        tour.wait("offer priority high");
+        settle(&mut tour);
+        tour.click("offer priority high");
+        tour.wait("open Offline trips");
+        tour.wait_gone("open Brief the support team");
+        settle(&mut tour);
+        tour.shot("found");
+        tour.click("group-work");
+        settle(&mut tour);
+        tour.click("group owner");
+        settle(&mut tour);
+        tour.shot("grouped");
+        // Nothing of this was kept: the view is as it was once it is put back.
+        tour.click("open-view");
+        settle(&mut tour);
+        tour.click("restore-view");
+        tour.wait("open Brief the support team");
+        settle(&mut tour);
+        assert!(
+            left(&mut tour, "owner") < left(&mut tour, "due"),
+            "the first order is back"
+        );
+    }
+}
+
+/// A field of one's own, from its kind to its options, is used in a cell, changed and deleted.
+#[test]
+#[ignore = "needs a workspace that runs"]
+fn makes_a_field() {
+    for (look, language) in LOOKS {
+        let name = format!("field-{}", language.tag());
+        let Some(mut tour) = begin(&name, look, language) else {
+            return;
+        };
+        tour.resize(1880., 900.);
+        let own = Own::new("Quay field");
+        let route = Route::of(["projects", "p", &own.id]).with("section", "progress");
+        go(&mut tour, route);
+        tour.click("add-first");
+        tour.wait("making");
+        settle(&mut tour);
+        tour.write("Book the hall");
+        tour.keys("enter escape");
+        tour.wait("open Book the hall");
+        let fields = || {
+            let goal = call("projects.project.get", &json!({ "projectId": own.id }));
+            let fields = goal["plan"]["work"]["fields"].as_array().cloned();
+            fields.unwrap_or_default()
+        };
+        tour.click("fields");
+        tour.click("new-field");
+        opens(&mut tour, "field-form");
+        tour.click("field-name");
+        tour.write("Room");
+        tour.click("field-kind");
+        tour.wait("kinds");
+        settle(&mut tour);
+        tour.click("kind single");
+        settle(&mut tour);
+        tour.click("option 0");
+        tour.keys("secondary-a");
+        tour.write("Upstairs");
+        settle(&mut tour);
+        tour.shot("written");
+        tour.click("confirm");
+        until(&mut tour, "the field", || {
+            fields().iter().any(|one| one["name"] == "Room")
+        });
+        tour.keys("escape");
+        settle(&mut tour);
+        let id = fields().iter().find(|one| one["name"] == "Room").unwrap()["id"].clone();
+        let id = id.as_str().unwrap().to_owned();
+        let cell = format!("cell {id} Book the hall");
+        if !tour.sees(&cell) {
+            tour.scroll_across("row Book the hall", 900.);
+            settle(&mut tour);
+        }
+        tour.click(&cell);
+        tour.wait("choose Upstairs");
+        settle(&mut tour);
+        tour.click("choose Upstairs");
+        until(&mut tour, "the value", || {
+            !kept(&own.id, "Book the hall")["values"][0].is_null()
+        });
+        tour.shot("chosen");
+        tour.click("fields");
+        tour.click("edit-field Room");
+        opens(&mut tour, "field-form");
+        settle(&mut tour);
+        tour.shot("used");
+        tour.click("remove-field");
+        settle(&mut tour);
+        tour.shot("sure");
+        agree(&mut tour);
+        until(&mut tour, "the field that goes", || {
+            !fields().iter().any(|one| one["name"] == "Room")
+        });
+    }
+}

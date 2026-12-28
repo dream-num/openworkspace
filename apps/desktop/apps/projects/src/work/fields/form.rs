@@ -825,7 +825,7 @@ impl FieldForm {
 /// What takes a field away, which asks first, with how many tasks have something in it.
 fn removal(form: &Entity<FieldForm>, cx: &App) -> AnyElement {
     let this = form.read(cx);
-    let place = div().flex_1();
+    let place = row().flex_1();
     if !this.is_known || this.is_stages {
         return place.into_any_element();
     }
