@@ -54,6 +54,8 @@ test.describe("touch navigation in a project", () => {
     await expect(bar).toBeInViewport();
     const row = table.locator(".pt-row").filter({ hasText: title });
     await expect(row.locator(".pt-byline .pc-chip")).toBeVisible();
+    // What begins and ends on one day names it once.
+    await expect(row.locator(".pt-byline small")).toHaveText(/^\w{3} \d{1,2}$/);
     expect(
       await row.evaluate((el) => {
         const bounds = el.getBoundingClientRect();
