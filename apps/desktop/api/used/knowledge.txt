@@ -8,6 +8,7 @@ knowledge.ontology.change
 knowledge.ontology.owned
 knowledge.ontology.settings
 knowledge.ontology.submit
+knowledge.ontology.suggestions
 knowledge.passage.get
 knowledge.search
 knowledge.source.list
