@@ -8,6 +8,9 @@ export default {
   "chat.secretary.profile": "{owner} 的秘书",
   "chat.secretary.identity": "{name} · {owner} 的秘书",
   "chat.secretary.received": "{name} 已收到请求",
+  "chat.secretary.working": "{name} 正在处理",
+  "chat.secretary.finished": "查看 {name} 的处理过程",
+  "chat.secretary.unfinished": "{name} 未能完成",
   "chat.secretary.pending": "{count} 条待确认",
   "chat.secretary.onlyYou": "草稿仅你可见",
   "chat.secretary.access":

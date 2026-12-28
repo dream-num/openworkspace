@@ -142,6 +142,7 @@ test("AGP-031: a mention hands work to Codex, whose window asks its person alone
     await expectContrast(text);
   // Her colleague sees that she asked and nothing of what it does. The server gives it to nobody else.
   await expect(ada.getByText("let Codex file this as an issue")).toBeVisible();
+  await expect(ada.getByRole("img", { name: / is working on it$/ })).toBeVisible();
   await expect(windows(ada)).toHaveCount(0);
   await expect(ada.getByText(command)).toHaveCount(0);
   expect(await work(ada)).toEqual([]);
@@ -166,6 +167,12 @@ test("AGP-031: a mention hands work to Codex, whose window asks its person alone
   expect(await turn.told("answer")).toMatchObject({ id: "a3", allow: true });
   await expect(question).toHaveCount(0);
 
+  // Its window folds into the dots beside the assistant's picture, and opens by itself for the next question.
+  const dots = grace.getByRole("button", { name: / is working on it$/ });
+  await expect(dots).toHaveAttribute("aria-expanded", "true");
+  await dots.click();
+  await expect(window).toHaveCount(0);
+
   const early = "I am filing this as an issue.";
   await turn.say(
     { type: "step", id: "a1", kind: "command", title: command, ended: "done" },
@@ -187,6 +194,8 @@ test("AGP-031: a mention hands work to Codex, whose window asks its person alone
   const written = "Filed as **issue 128**, with the `steps` to reproduce.";
   await turn.say({ type: "said", message: "m", text: written }, { type: "done", state: "done" });
   await expect(state(grace)).toContainText("Done");
+  await expect(dots).toHaveCount(0);
+  await expect(ada.getByRole("img", { name: / is working on it$/ })).toHaveCount(0);
   // One quiet line, which keeps what was done.
   await expect(window.getByRole("listitem")).toHaveCount(0);
   await expect(window.getByRole("button", { name: "Stop" })).toHaveCount(0);

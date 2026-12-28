@@ -41,6 +41,9 @@
   background: var(--ow-color-surface-container);
   color: var(--ow-color-on-surface-variant);
 }
+.cp-work-sign:has(.cp-face) {
+  background: none;
+}
 .cp-work-who {
   flex: 1;
   min-width: 0;
@@ -136,14 +139,14 @@
   font-weight: var(--ow-font-weight-medium);
   overflow-wrap: anywhere;
 }
-/* What it would write in the workspace, in the letters it would have there. */
+/* What it writes, or would write in the workspace, in the letters it would have there. */
 .cp-ask-written {
   max-height: 180px;
   overflow: auto;
   box-sizing: border-box;
   padding: 10px 12px;
   border-radius: var(--ow-radius-8);
-  background: var(--ow-color-surface-container-low);
+  background: var(--ow-color-surface-container);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }

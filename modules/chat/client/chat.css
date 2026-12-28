@@ -3007,6 +3007,7 @@ h2.ch-section-title {
   gap: 4px;
   margin-top: 4px;
 }
+.ch-secretary-dots,
 .ch-reactions button {
   display: inline-flex;
   align-items: center;
@@ -3016,6 +3017,58 @@ h2.ch-section-title {
   border: 1px solid var(--ow-color-outline-variant);
   border-radius: var(--ow-radius-12);
   background: var(--ow-color-surface);
+}
+/* The assistant is at it. Pressed by the person who asked, the dots show what it does. */
+.ch-secretary-dots {
+  box-sizing: border-box;
+  color: var(--ow-color-on-surface-variant);
+}
+.ch-secretary-dots i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentcolor;
+  animation: ch-secretary-dot 1.2s ease-in-out infinite;
+}
+.ch-secretary-dots i:nth-child(2) {
+  animation-delay: 0.16s;
+}
+.ch-secretary-dots i:nth-child(3) {
+  animation-delay: 0.32s;
+}
+@keyframes ch-secretary-dot {
+  0%,
+  60%,
+  100% {
+    opacity: 0.35;
+    translate: 0 1.5px;
+  }
+  30% {
+    opacity: 1;
+    translate: 0 -1.5px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ch-secretary-dots i {
+    animation: none;
+  }
+}
+.ch-reactions .ch-secretary-progress {
+  color: var(--ow-color-on-surface-variant);
+}
+.ch-reactions .ch-secretary-progress .ch-secretary-dots {
+  height: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+}
+.ch-reactions .ch-secretary-progress:is(:hover, [aria-expanded="true"]) {
+  background: var(--ow-color-surface-container);
+  color: var(--ow-color-on-surface);
+}
+.ch-reactions .ch-secretary-progress[data-state="failed"] {
+  color: var(--ow-color-error);
 }
 .ch-reactions button.mine {
   border-color: var(--ow-color-primary);

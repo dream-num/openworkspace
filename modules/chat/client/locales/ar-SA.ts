@@ -20,6 +20,9 @@ export default {
   "chat.secretary.profile": "سكرتير {owner}",
   "chat.secretary.identity": "{name} · سكرتير {owner}",
   "chat.secretary.received": "تلقّى {name} الطلب",
+  "chat.secretary.working": "يعمل {name} على ذلك",
+  "chat.secretary.finished": "ما أنجزه {name}",
+  "chat.secretary.unfinished": "تعذّر على {name} إكمال العمل",
   "chat.secretary.pending":
     "{count, plural, one {مسودة واحدة للمراجعة} two {مسودتان للمراجعة} few {# مسودات للمراجعة} other {# مسودة للمراجعة}}",
   "chat.secretary.onlyYou": "أنت وحدك من يمكنه رؤية هذه المسودة",

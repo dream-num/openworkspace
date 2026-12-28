@@ -19,9 +19,13 @@ import type { ReactNode, RefObject } from "react";
 import { holdPlace } from "./timeline-place";
 
 /*
- * What an agent program on the person's own computer does because they mentioned their own assistant here (decision
- * 0152). Only they are given it, so it is kept apart from the timeline. Copilot draws it.
+ * What the person's own assistant does because they mentioned it here: itself (decision 0153), or an agent program on
+ * their own computer (decision 0152). Only they are given it, so it is kept apart from the timeline. Copilot draws it.
  */
+
+const isGoing = ({ state }: ProgramWork) => state === "running" || state === "waiting";
+/** A question and the end are matters of their own, whatever was opened or folded away before them. */
+const matter = (work: ProgramWork) => `${work.item} ${work.ask?.id ?? (isGoing(work) ? "" : work.state)}`;
 
 /** Reads the work of one conversation. The place of whoever reads in one of `scrollers` stays while it changes. */
 export function useSecretaryWork(view: ConversationView | undefined, scrollers: RefObject<HTMLElement | null>[]) {
@@ -31,11 +35,9 @@ export function useSecretaryWork(view: ConversationView | undefined, scrollers: 
   const asked = useRef(0),
     shown = useRef(0);
   const places = useRef(scrollers);
+  const [chosen, setChosen] = useState<Record<string, boolean>>({});
   const restore = useRef<(() => void)[]>([]);
-  const show = useCallback((next: ProgramWork[]) => {
-    const text = JSON.stringify(next);
-    if (text === kept.current) return;
-    kept.current = text;
+  const hold = useCallback(() => {
     restore.current = places.current.flatMap(({ current }) => {
       if (!current) return [];
       // At the end, also of a thread that fits so far, a question that comes next is in sight with its buttons.
@@ -46,11 +48,38 @@ export function useSecretaryWork(view: ConversationView | undefined, scrollers: 
           }
         : (holdPlace(current) ?? []);
     });
-    setWork(next);
   }, []);
+  const show = useCallback(
+    (next: ProgramWork[]) => {
+      const text = JSON.stringify(next);
+      if (text === kept.current) return;
+      kept.current = text;
+      hold();
+      setWork(next);
+    },
+    [hold],
+  );
   useLayoutEffect(() => {
     for (const back of restore.current.splice(0)) back();
-  }, [work]);
+  }, [work, chosen]);
+  const fold = useCallback(
+    (entry: ProgramWork, open: boolean) => {
+      hold();
+      setChosen((before) => ({ ...before, [matter(entry)]: open }));
+    },
+    [hold],
+  );
+  /*
+   * A program's window is there from the start, and stays as one line once it is over. The assistant's own is opened
+   * from the dots beside its picture and gives its place to the draft. A question or a failure is in sight by itself.
+   */
+  const opened = useCallback(
+    (entry: ProgramWork) => {
+      if (entry.deviceName && !isGoing(entry)) return true;
+      return chosen[matter(entry)] ?? (!!entry.deviceName || entry.state === "waiting" || entry.state === "failed");
+    },
+    [chosen],
+  );
 
   const look = useCallback(async () => {
     if (!place) return;
@@ -71,14 +100,14 @@ export function useSecretaryWork(view: ConversationView | undefined, scrollers: 
     };
   }, [look, show]);
   useLiveEvents(
-    place ? ["copilot.device.*", "workspace.request.*"] : [],
+    place ? ["copilot.device.*", "copilot.run.*", "workspace.request.*"] : [],
     () => void look(),
     (reason) => {
       if (reason !== "subscribed") void look();
     },
   );
 
-  const going = work.some(({ state }) => state === "running" || state === "waiting");
+  const going = work.some(isGoing);
   useEffect(() => {
     if (!going) return;
     let asking = false;
@@ -96,7 +125,7 @@ export function useSecretaryWork(view: ConversationView | undefined, scrollers: 
       document.removeEventListener("visibilitychange", seen);
     };
   }, [going, look]);
-  return useMemo(() => ({ work, look }), [work, look]);
+  return useMemo(() => ({ work, look, opened, fold }), [work, look, opened, fold]);
 }
 
 const Works = createContext<ReturnType<typeof useSecretaryWork> | undefined>(undefined);
@@ -108,11 +137,21 @@ export const SecretaryWorks = ({
   children: ReactNode;
 }) => <Works.Provider value={value}>{children}</Works.Provider>;
 
+/** What the person's assistant does for one of their messages, whether its window is open, and how to fold it. */
+export function useWorkFor(message: string) {
+  const works = useContext(Works);
+  const work = works?.work.find((entry) => entry.item === message);
+  if (!works || !work) return;
+  const open = works.opened(work);
+  return { work, going: isGoing(work), open, fold: () => works.fold(work, !open) };
+}
+
 /** The window under the message that asked, for the person who wrote it. */
 export function SecretaryWork({ message }: { message: string }) {
   const works = useContext(Works);
   const Window = appById("copilot")?.ProgramWork;
-  const work = works?.work.find((entry) => entry.item === message);
+  const found = useWorkFor(message);
+  const work = found?.open ? found.work : undefined;
   const root = useRef<HTMLDivElement>(null);
   const there = !!work && !!Window;
   // The first window of a visit is drawn once its code is here, after the place was given back. The end stays the end.

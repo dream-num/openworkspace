@@ -20,6 +20,9 @@ export default {
   "chat.secretary.profile": "Секретарь пользователя {owner}",
   "chat.secretary.identity": "{name} · Секретарь пользователя {owner}",
   "chat.secretary.received": "Запрос получен секретарём {name}",
+  "chat.secretary.working": "{name} работает над этим",
+  "chat.secretary.finished": "Что сделано: {name}",
+  "chat.secretary.unfinished": "{name}: не удалось завершить",
   "chat.secretary.pending":
     "{count, plural, one {# черновик на проверку} few {# черновика на проверку} other {# черновиков на проверку}}",
   "chat.secretary.onlyYou": "Этот черновик виден только вам",

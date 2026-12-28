@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { memberPicture } from "@open-workspace/core/member-portraits";
 import { badgeSizeFor, COMPOSITE_MIN_SIZE, ownerInitialOf, resolveAgentAvatarModel } from "./agent-avatar-logic.ts";
 
 test("personal agent >= 24px renders composite owner circle with bottom-right AgentFace badge", () => {
@@ -109,4 +110,18 @@ test("tiny avatar sizes (< 24px) or absent owner fall back to standalone AgentFa
     size: 32,
   });
   assert.equal(noOwner.composite, false);
+});
+
+test("a person without a picture has the portrait they have everywhere, or their initial where the organization chose it", () => {
+  const input = {
+    agentId: "agent-ada",
+    agentName: "Comet",
+    size: 32,
+    owner: { kind: "person" as const, id: "u-ada", name: "Ada" },
+  };
+  assert.equal(resolveAgentAvatarModel(input).ownerImage, memberPicture("u-ada", undefined));
+  const initials = resolveAgentAvatarModel({ ...input, avatarStyle: "initials" });
+  assert.deepEqual([initials.ownerImage, initials.ownerInitial], [undefined, "A"]);
+  const left = resolveAgentAvatarModel({ ...input, owner: { ...input.owner, state: "departed" } });
+  assert.deepEqual([left.ownerImage, left.ownerInitial], [undefined, "A"]);
 });

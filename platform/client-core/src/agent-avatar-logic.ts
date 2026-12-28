@@ -1,5 +1,7 @@
+import type { AvatarStyle } from "@open-workspace/core/accounts";
 import type { AgentFace, AgentOwnerBadge, AgentOwnerState } from "@open-workspace/core/agent-face";
 import { firstFace } from "@open-workspace/core/agent-face";
+import { memberPicture } from "@open-workspace/core/member-portraits";
 
 /*
  * Pure layout & fallback rules for the composite AgentAvatar (AGV0; AGV-001 to AGV-004).
@@ -20,6 +22,8 @@ export interface AgentAvatarModelInput {
   brandMarkUrl?: string | null;
   /** Organization display name fallback for initial-letter tile when no brand mark is set. */
   organizationName?: string | null;
+  /** What people without a picture of their own are shown with. The owner looks here as they look everywhere. */
+  avatarStyle?: AvatarStyle;
   /** Force standalone AgentFace (e.g. Meet 96px stage tile that renders owner badge separately). */
   composite?: boolean;
 }
@@ -67,7 +71,9 @@ export function resolveAgentAvatarModel(input: AgentAvatarModelInput): AgentAvat
     ownerImage = owner.picture || input.brandMarkUrl || undefined;
   } else if (owner?.kind === "person") {
     ownerName = erased ? undefined : owner.name?.trim() || undefined;
-    ownerImage = erased ? undefined : owner.picture || undefined;
+    // Of somebody who left there is only what their organization still shows.
+    if (departed) ownerImage = erased ? undefined : owner.picture || undefined;
+    else ownerImage = memberPicture(owner.id, owner.picture || undefined, input.avatarStyle);
   }
 
   const badgeSize = badgeSizeFor(input.size);

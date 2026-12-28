@@ -21,6 +21,9 @@ export default {
   "chat.secretary.profile": "Asystent użytkownika {owner}",
   "chat.secretary.identity": "{name} · Asystent użytkownika {owner}",
   "chat.secretary.received": "Prośba dotarła do {name}",
+  "chat.secretary.working": "{name} nad tym pracuje",
+  "chat.secretary.finished": "Przebieg pracy: {name}",
+  "chat.secretary.unfinished": "{name}: nie udało się ukończyć",
   "chat.secretary.pending":
     "{count, plural, one {# szkic do sprawdzenia} few {# szkice do sprawdzenia} other {# szkiców do sprawdzenia}}",
   "chat.secretary.onlyYou": "Tylko Ty widzisz ten szkic",

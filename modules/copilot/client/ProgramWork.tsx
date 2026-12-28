@@ -5,21 +5,31 @@ import { ensurePanelOpen } from "@open-workspace/client-core/panels";
 import { errorText } from "@open-workspace/client-core/shell";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { IconButton } from "@open-workspace/client-core/ui/IconButton";
-import { ChevronDown, ChevronUp, ExternalLink, Monitor, StopCircle } from "@open-workspace/client-core/ui/icons";
+import {
+  Assistant,
+  ChevronDown,
+  ChevronUp,
+  ExternalLink,
+  Monitor,
+  StopCircle,
+} from "@open-workspace/client-core/ui/icons";
 import { usePendingAction } from "@open-workspace/client-core/ui/usePendingAction";
 import { DEVICE_ACT } from "@open-workspace/copilot-contracts";
 import type { RunStep } from "@open-workspace/copilot-contracts";
 import type { ProgramWork } from "@open-workspace/core/program-work";
 import { requestOperations, requestPage } from "@open-workspace/core/request";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { useAgent } from "./agent-store";
 import { ComputerAsk, computerAct } from "./ComputerAsk";
+import { AgentFaceView } from "./face";
 import { askEffect, outcomeIcon, stepWords } from "./step-words";
 import "./program-work.css";
 
 /*
  * Work that a program on the person's own computer does for them, where they asked for it, as under their message in
- * Chat (decision 0152). It is their assistant's run seen from outside: what it does now, its question and its stop.
- * The rest is in the assistant. The other app says where it stands and reads it again.
+ * Chat (decision 0152), and what their assistant prepares there itself (decision 0153). It is their assistant's run seen
+ * from outside: what it does now, what it writes, its question and its stop. The rest is in the assistant. The other
+ * app says where it stands and reads it again.
  */
 
 /** While it goes on, so many of the last steps are in sight without opening the rest. */
@@ -48,12 +58,46 @@ function Worked({ from, until }: { from: number; until?: number }) {
   );
 }
 
+/** The assistant's own face where no program works for it. */
+function OwnFace({ name, size }: { name: string; size: number }) {
+  const { agent } = useAgent();
+  return agent ? (
+    <AgentFaceView face={agent.face} seed={agent.id} size={size} label={name} />
+  ) : (
+    <Assistant size={size} aria-hidden />
+  );
+}
+
+/** What it writes, as it comes. It follows the end until its reader scrolls back. */
+function Written({ text }: { text: string }) {
+  const node = useRef<HTMLDivElement>(null);
+  const atEnd = useRef(true);
+  useLayoutEffect(() => {
+    if (node.current && atEnd.current) node.current.scrollTop = node.current.scrollHeight;
+  }, [text]);
+  return (
+    <div
+      ref={node}
+      className="cp-ask-written"
+      // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- A long text scrolls, and the keyboard has to reach it.
+      tabIndex={0}
+      dir="auto"
+      onScroll={({ currentTarget: { scrollHeight, scrollTop, clientHeight } }) => {
+        atEnd.current = scrollHeight - scrollTop - clientHeight <= 1;
+      }}
+    >
+      {text}
+    </div>
+  );
+}
+
 export default function ProgramWorkWindow({ work, changed }: { work: ProgramWork; changed(): void }) {
   const t = useT();
-  const { name, deviceName, run, session, state, stepCount, error, startedAt, endedAt } = work;
+  const { name, deviceName, run, session, state, stepCount, written, error, startedAt, endedAt } = work;
   const id = useId();
   const action = usePendingAction();
-  const [all, setAll] = useState(false);
+  // The assistant's own is folded away once it is over. Whoever opens it again looks for what was done.
+  const [all, setAll] = useState(!deviceName && (state === "done" || state === "cancelled"));
   const [refused, setRefused] = useState("");
   // What was decided or stopped here is over at once. The next reading says what became of it.
   const [settled, setSettled] = useState<string>();
@@ -61,7 +105,7 @@ export default function ProgramWorkWindow({ work, changed }: { work: ProgramWork
   const ask = state === "waiting" && work.ask?.id !== settled ? work.ask : undefined;
   // A program also asks before it changes something in the workspace, as a message it would send.
   const inWorkspace = ask?.capability;
-  const act = ask && !inWorkspace ? computerAct({ ...ask, name, deviceName }) : undefined;
+  const act = ask && !inWorkspace && deviceName ? computerAct({ ...ask, name, deviceName }) : undefined;
   const asks = t(`copilot.device.act.${act?.kind ?? "other"}`, { name });
   // While the question is in sight here, no card of the notices comes up with the same one.
   const question = useRef<HTMLFieldSetElement>(null);
@@ -130,17 +174,15 @@ export default function ProgramWorkWindow({ work, changed }: { work: ProgramWork
       className="cp-work"
       data-state={ask ? "waiting" : going ? "running" : state}
       aria-live="off"
-      aria-label={t("copilot.device.on", { name, computer: deviceName })}
+      aria-label={deviceName ? t("copilot.device.on", { name, computer: deviceName }) : name}
     >
       <div className="cp-work-head">
         <span className="cp-work-sign" aria-hidden>
-          <Monitor size={18} />
+          {deviceName ? <Monitor size={18} /> : <OwnFace name={name} size={quiet ? 18 : 28} />}
         </span>
         {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The state can be followed by a paragraph about a failure. Output only permits phrasing content. */}
         <div className="cp-work-who" role="status">
-          <strong dir="auto">
-            {name} · {deviceName}
-          </strong>
+          <strong dir="auto">{deviceName ? `${name} · ${deviceName}` : name}</strong>
           <span className="cp-work-state">
             {words}
             {(run || going) && <Worked from={startedAt} until={going ? undefined : (endedAt ?? startedAt)} />}
@@ -175,6 +217,7 @@ export default function ProgramWorkWindow({ work, changed }: { work: ProgramWork
           ))}
         </ol>
       )}
+      {going && written && <Written text={written} />}
       {ask && (
         <fieldset ref={question} className="ow-group cp-work-ask" aria-label={asks}>
           <strong>{asks}</strong>

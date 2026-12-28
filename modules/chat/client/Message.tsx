@@ -1344,6 +1344,9 @@ function MessageRow({
   const pictureSize = flatMessages(style) ? 36 : 32;
   const personal =
     !app && !message.delivery && !message.edited && !message.removed && message.mentions.find((item) => item.secretary);
+  // Its face says that it took the request up, not that it was asked.
+  const taken = message.secretary !== "asked" && personal;
+  const ownSecretary = mine && !!personal && conversation.secretary?.id === personal.ref.id;
   const taskLink =
     conversation.kind === "space" &&
     !app &&
@@ -2297,9 +2300,9 @@ function MessageRow({
             {readersOpen && group && receipts && (
               <Readers conversation={conversation.id} message={message.id} close={() => setReadersOpen(false)} />
             )}
-            {(personal || message.reactions.length > 0) && (
+            {(taken || message.reactions.length > 0) && (
               <div className="ch-reactions">
-                {personal && <SecretaryResponses message={message} mention={personal} />}
+                {taken && <SecretaryResponses message={message} mention={taken} own={ownSecretary} />}
                 {message.reactions.map((reaction) => (
                   <button
                     key={reaction.emoji}
@@ -2315,7 +2318,7 @@ function MessageRow({
                 ))}
               </div>
             )}
-            {mine && personal && conversation.secretary?.id === personal.ref.id && (
+            {ownSecretary && (
               <>
                 <SecretaryWork message={message.id} />
                 <SecretaryReview message={message.id} />

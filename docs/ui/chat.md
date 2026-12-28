@@ -605,7 +605,7 @@ Follows Google Chat's collapsible **Agents** drawer section (between shortcuts a
 | Drawer **Agents** section (`section[data-section="agents"]`) | Same collapsible `.ch-section` rhythm as Direct messages and Spaces (`500 12px/20px` heading, `16px` fold chevron, `32px` row height, `16px` pill radius) | Placed between `Home / Mentions / Starred` and `Direct messages`; collapse state persists per account in `localStorage`; entire section is omitted when the reader has neither a personal agent identity nor any `chat.agent.home` organization agents |
 | Personal agent row (`a[data-agent="personal"]`, `#/chat/agent`) | `24 × 24 px` bare `.cp-face` inside `.ch-agent-face` (`border: 0px`, `background: transparent`, `box-shadow: none`; no `ProductIcon` grey tile) | Moved out of Direct messages into the first row of **Agents**; rendered only when the personal Workspace Agent identity exists (no blank `"Agent"` row when Copilot is unavailable) |
 | Organization agent row (`a[data-agent="organization"]`) | `24 × 24 px` composite `AgentAvatar` (`owner.kind = "organization"`) with `14 × 14 px` borderless circular badge (`border-radius: 50%`, `border: 0px`, `2px` `--ow-color-surface` ring, face fills badge); agent name + muted `12px` space name ellipsized on one line | Lists each `(agent, space)` entry returned by `chat.agent.home` and navigates to `#/chat/c/<conversation>?ask=<address>` with the agent's space-question dialog open |
-| Composite space-message avatars (`AgentAvatar`, `32px`) | `32 × 32 px` owner circle with `16 × 16 px` borderless circular corner badge (`Math.max(14, Math.round(size * 0.5))`, `border-radius: 50%`, `border: 0px`, `2px` `--ow-color-surface` ring) | Shared across Chat and platform modules via `platform/client-core`; preserves RTL logical insets and departed/erased owner grayscale rules |
+| Composite agent avatars (`AgentAvatar`, `32px` in a space, a call, a request and a member card) | `32 × 32 px` owner circle with `16 × 16 px` borderless circular corner badge (`Math.max(14, Math.round(size * 0.5))`, `border-radius: 50%`, `border: 0px`, `2px` `--ow-color-surface` ring) | Shared across Chat and platform modules via `platform/client-core`; preserves RTL logical insets and departed/erased owner grayscale rules |
 | Private agent conversation header (`.cp-agent-heading .cp-face`) | `32 × 32 px` bare live face | Keeps `data-state` accurate while gating celebration ribbons (`data-ribbons`): `"off"` by default for `idle` and `done` (so ribbons do not spill over adjacent text), `"on"` while `working`, and `"on"` on non-touch pointer hover or enclosing control `:focus-visible`; always `"off"` when `still` or under `prefers-reduced-motion: reduce` |
 
 ### Sharing links and saved files
@@ -618,7 +618,7 @@ Shared cards, secretary replies and saved outputs use the same round **Copy link
 
 **Manage conversation** shows the owner and managers the personal secretary switch in **Group settings** or **Space settings**. The mention picker describes who can see the question. Only the person who selects their own secretary can see the resulting draft.
 
-- Two compact responses under the question show the secretary's still avatar and an OK hand. Hovering the avatar animates it unless reduced motion is enabled. Selecting either response opens a small popover beside it with the secretary's image, name and owner. Escape or a click outside closes it. Neither response toggles a member reaction.
+- Once the secretary takes up the question, two compact responses under it show its still avatar and an OK hand. Beside them three dots move until it has finished ([what it does](#watching-the-secretary-prepare-a-reply)). A question it has not taken up shows none of them. Hovering the avatar animates it unless reduced motion is enabled. Selecting either response opens a small popover beside it with the secretary's image, name and owner. Escape or a click outside closes it. Neither response toggles a member reaction.
 - The private review names its destination. Confirming posts the reply, poll or survey in the original conversation or thread. Discarding keeps the public question intact.
 - An explicit request for an invitation or rich message card can produce a title, an introduction, labeled points and workspace links. Review and delivery share one layout, up to 520 px wide. The title uses the pack's primary container color pair. A single preview uses a 3:1 banner. A site paired with a form keeps the site banner and a tonal form button. Two or three previews have labeled tiles above 310 or 440 px of available card width respectively. Narrower cards and larger collections use compact rows. Previews and links open in a new tab. A reader without access sees a count of restricted resources in place of their names and covers.
 - Each accessible resource has a round copy button on hover or keyboard focus. Touch screens keep the button visible. The button copies the same address the resource opens and briefly shows a check on success. The link itself opens a new tab.
@@ -630,6 +630,19 @@ Shared cards, secretary replies and saved outputs use the same round **Copy link
 
 See [the browser checks](../../tests/chat-secretary.spec.ts) and [the delivery rules](../../modules/chat/DESIGN.md#personal-secretary-replies-wsa-030-agp-031).
 
+### Watching the secretary prepare a reply
+
+A reply takes from a few seconds to a minute. The dots say that it is on its way, and its asker can look at what is done ([decision 0153](../decisions/0153-an-assistants-work-in-sight.md)).
+
+| Part | Here |
+| --- | --- |
+| Dots | A chip of the same height as the two beside it, with three 5px dots 4px apart. Each rises 3px in turn, 1.2 seconds a round. With reduced motion they stand still. "Nova is working on it" is its name for a screen reader |
+| For the asker | A button that opens and folds the window below. For everybody else it is a picture |
+| Window | The one [a program has](#watching-a-program-work-for-the-secretary), with the secretary's face and name at its head, the steps, then the words as they are written, up to 180px high. It keeps the end in sight until its reader scrolls back |
+| Over | The window folds and the draft takes its place. A check stands where the dots were and brings the steps back. A failure opens the window by itself, with the reason and an error sign in place of the check |
+
+All of it is also a conversation in the assistant's history, one for each mention. A thread goes on in the same one. A poll, a survey or a card shows its steps alone until it is ready.
+
 ### Watching a program work for the secretary
 
 When the question names an agent program on the asker's own computer, as in "@Nova let Codex file this as an issue", that program does the work ([decision 0152](../decisions/0152-agents-on-own-computers.md)). A window under the question shows it to the asker alone. Everyone else sees the question and, once it is sent, the reply.
@@ -638,7 +651,7 @@ When the question names an agent program on the asker's own computer, as in "@No
 | --- | --- |
 | Window | Up to 420px wide and at the end of the message, the same width whatever its words, and the full column on a phone. A 1px outline, 12px corners, 10px 12px padding |
 | Head | A 32px sign of a computer, "Codex · Studio Mac", the state with the time worked, then 32px buttons for **Stop**, while it goes on, and **Open in assistant**, which opens the conversation in the side panel |
-| Steps | The newest two while it works, one line each. "5 steps" opens the last six in full and says how many earlier ones are in the assistant. Commands and file names stand in code letters |
+| Steps | The window stands open from the start, and the dots fold it. The newest two while it works, one line each. "5 steps" opens the last six in full and says how many earlier ones are in the assistant. Commands and file names stand in code letters |
 | Question | The command or the change in code letters on its own ground, up to 180px high and then scrolling, with a shade while there is more below. **Don't allow** and **Allow** stand under it. A command outside the sandbox has a line in the warning color: it runs with the network and the person's sign-ins on that computer. Between the two buttons it has **Allow in this conversation**, and a sentence that says what this covers |
 | Question about the workspace | What it would change here, as a message it would send, has the assistant's title, the action, the text on a ground of its own in ordinary letters and a link to the request. Nothing is said of the computer |
 | Over | Done or stopped is one quiet line that still opens the steps. The draft to review follows it. Failed, or could not start, keeps the window and says why |

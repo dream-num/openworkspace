@@ -1,5 +1,5 @@
 import type { AgentFace, AgentOwnerBadge, FaceState } from "@open-workspace/core/agent-face";
-import { useSession } from "./account";
+import { useDefaultAvatarStyle, useSession } from "./account";
 import { resolveAgentAvatarModel } from "./agent-avatar-logic";
 import { appById } from "./apps";
 import { useBrand } from "./brand";
@@ -9,7 +9,7 @@ import "./agent-avatar.css";
 
 /*
  * Shared composite agent avatar (AGV0; AGV-001 to AGV-005):
- * Draws the owner's avatar (person photo/initial or organization brand mark/initial) as the main circle with
+ * Draws the owner's avatar (the person's picture as it is everywhere, or organization brand mark/initial) as the main circle with
  * the agent's AgentFace filling a borderless white round badge at the bottom-end corner. Automatically falls
  * back to standalone AgentFace at tiny sizes (<= 23px) or when no owner badge is supplied, and renders departed
  * or erased owners in grayscale without broken image links.
@@ -42,6 +42,7 @@ export function AgentAvatar({
   const t = useT();
   const brand = useBrand();
   const session = useSession();
+  const avatarStyle = useDefaultAvatarStyle();
   const Face = appById("copilot")?.AgentFace;
 
   const sessionOrgName = session?.principal?.workspace?.name;
@@ -54,6 +55,7 @@ export function AgentAvatar({
     owner,
     brandMarkUrl: brand?.mark?.url,
     organizationName: brand?.name ?? sessionOrgName,
+    avatarStyle,
     composite,
   });
 
