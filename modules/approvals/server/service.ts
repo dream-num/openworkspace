@@ -1947,7 +1947,7 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
   ): Promise<void> {
     if (step.status !== "active" || !step.assignedUserIds.length) return;
     const pending = pendingAssignees(step);
-    const recipients = onlyUserIds ? pending.filter((uid) => onlyUserIds.includes(uid)) : pending;
+    let recipients = onlyUserIds ? pending.filter((uid) => onlyUserIds.includes(uid)) : pending;
     if (!recipients.length) return;
     const people = await peopleMap(request.workspaceId, [request.requesterId, ...recipients]);
     const requesterName = nameOf(people, request.requesterId);
@@ -2012,31 +2012,23 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
         };
         deliveries.set(kind, delivery);
       }
-      delivery.users.push(user);
       byUser.set(user, delivery);
       formats.set(user, display);
     }
 
     // 1. Issue per-approver AP3 confirmation requests so every approver (including `"all"`-mode & dynamically added approvers)
     //    has their own independent phone/link decision token without breaking co-approvers! (Finding #6)
-    const updatedMeta: StoredStepAssigneeMeta[] = step.assignedMeta.map((m) => ({ ...m }));
+    const assignments = new Map(step.assignedMeta.map((m) => [m.userId, { ...m }]));
     const issued = new Map<string, string>();
-    const ap3ByUser = new Map<string, string>();
-    for (const m of updatedMeta) {
-      if (m.ap3RequestId) ap3ByUser.set(m.userId, m.ap3RequestId);
-    }
 
     if (requests) {
       for (const uid of recipients) {
-        let meta = updatedMeta.find((m) => m.userId === uid);
+        let meta = assignments.get(uid);
         if (!meta) {
           meta = { userId: uid };
-          updatedMeta.push(meta);
+          assignments.set(uid, meta);
         }
-        if (meta.ap3RequestId) {
-          ap3ByUser.set(uid, meta.ap3RequestId);
-          continue;
-        }
+        if (meta.ap3RequestId) continue;
         try {
           const askContext: ExecutionContext = {
             workspace: request.workspaceId,
@@ -2076,7 +2068,6 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
             ...(step.dueAt ? { expiresAt: step.dueAt } : {}),
           });
           meta.ap3RequestId = ap3.id;
-          ap3ByUser.set(uid, ap3.id);
           issued.set(uid, ap3.id);
         } catch {
           // AP3 phone/link creation is best-effort and must not fail the committed approval step.
@@ -2087,29 +2078,38 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
         // seats without overwriting a concurrent vote, transfer or withdrawal.
         const accepted = await repository.atomically(async (store) => {
           const current = await store.getRequest(request.workspaceId, request.id, "update");
-          if (current?.status !== "pending") return [];
+          if (current?.status !== "pending") return;
           const row = await store.getStep(request.workspaceId, step.id, "update");
-          if (row?.status !== "active") return [];
-          const linked: string[] = [];
+          if (row?.status !== "active" || row.escalatedAt !== step.escalatedAt) return;
+          const remaining = new Set(pendingAssignees(row));
+          const eligible = new Set<string>();
+          let changed = false;
           const assignedMeta = row.assignedMeta.map((member) => {
+            if (!remaining.has(member.userId)) return member;
+            const previous = assignments.get(member.userId);
+            if (!previous || previous.reassignedAt !== member.reassignedAt) return member;
             const id = issued.get(member.userId);
-            if (!id || member.ap3RequestId || row.decisions.some((d) => d.userId === member.userId)) return member;
-            linked.push(id);
+            if (member.ap3RequestId && member.ap3RequestId !== previous.ap3RequestId) return member;
+            eligible.add(member.userId);
+            if (!id || member.ap3RequestId) return member;
+            changed = true;
             return { ...member, ap3RequestId: id };
           });
-          if (linked.length)
+          if (changed)
             await store.putStep({
               ...row,
               assignedMeta,
               ap3RequestId: assignedMeta.find((m) => m.ap3RequestId)?.ap3RequestId ?? null,
             });
-          return linked;
+          return eligible;
         });
-        for (const id of issued.values()) {
-          if (!accepted.includes(id))
+        for (const [uid, id] of issued) {
+          if (!accepted?.has(uid))
             await requests.withdraw(request.workspaceId, id, "Approval assignment changed").catch(() => undefined);
         }
-        if (accepted.length !== issued.size) return;
+        // One early vote must not suppress other reviewers' cards, notifications or tasks.
+        recipients = recipients.filter((uid) => accepted?.has(uid));
+        if (!recipients.length) return;
       }
     }
 
@@ -2120,7 +2120,7 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
         if (await chatCards.available(request.workspaceId)) {
           // One card a person: the summary is in their language and the AP3 request ID is their own.
           for (const uid of recipients) {
-            const ap3RequestId = ap3ByUser.get(uid);
+            const ap3RequestId = assignments.get(uid)?.ap3RequestId;
             const delivered = await chatCards.postApprovalCard({
               workspace: request.workspaceId,
               recipients: [uid],
@@ -2169,7 +2169,13 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
       const dueTodayOrOverdue = typeof step.dueAt === "number" && step.dueAt <= endOfTodayUtc;
       const approveInput = { id: request.id, stepId: step.id, decision: "approved" as const };
       const rejectInput = { id: request.id, stepId: step.id, decision: "declined" as const };
+      // A delegate can receive the same step again after the previous assignment was recalled.
+      const assignment = onlyUserIds
+        ? recipients.map((uid) => `${uid}:${assignments.get(uid)?.reassignedAt ?? 0}`).join(",")
+        : (step.escalatedAt ?? 0);
+      for (const uid of recipients) byUser.get(uid)!.users.push(uid);
       for (const { users, t, label, summary, figure } of deliveries.values()) {
+        if (!users.length) continue;
         const account = `${label} — ${summary}`;
         await notifications
           .notify(context, {
@@ -2177,7 +2183,7 @@ export function createApprovalsService(options: ApprovalsServiceOptions) {
             includeActor: true,
             app: "approvals",
             category: "approval",
-            key: `approvals.assigned:${request.id}:${step.id}:${onlyUserIds ? recipients.join(",") : (step.escalatedAt ?? 0)}`,
+            key: `approvals.assigned:${request.id}:${step.id}:${assignment}`,
             title: {
               id: "approvals.notify.assigned",
               params: { title: request.title, step: label, requester: requesterName },
