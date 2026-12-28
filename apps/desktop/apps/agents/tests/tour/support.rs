@@ -1,16 +1,18 @@
 //! What the tours share: the client on the test workspace, and an app the tour's person connected there.
 
 use ows_shell::testing::tour;
-use ows_ui::{Language, tour::Tour};
+use ows_ui::{Entry, Language, tour::Tour};
 use serde_json::{Value, json};
 
 pub fn start(name: &str, look: &str, language: Language) -> Option<Tour> {
-    let entries = vec![
+    tour(name, look, language, (1280., 800.), entries())
+}
+pub fn entries() -> Vec<Entry> {
+    vec![
         ows_agents::agents(),
         ows_agents::connect(),
         ows_agents::learning(),
-    ];
-    tour(name, look, language, (1280., 800.), entries)
+    ]
 }
 
 /// Opens an address, as a link does.

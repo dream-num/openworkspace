@@ -42,3 +42,38 @@ pub fn acts<'a>(all: impl Iterator<Item = &'a str>, resource: &str, cx: &App) ->
     }
     joined(said, cx)
 }
+
+/// A function of the workspace by its name, or by what its id says where it has none.
+pub fn capability(id: &str, cx: &App) -> SharedString {
+    let base = id.split(':').next().unwrap_or(id);
+    let named = |id: &str| cx.language().text_if(&format!("agents.capability.{id}"));
+    let named = named(id).or_else(|| named(base));
+    named.unwrap_or_else(|| plain(base).into())
+}
+fn plain(id: &str) -> String {
+    let mut words = String::new();
+    let mut before = ' ';
+    for next in id.chars() {
+        let apart = matches!(next, '.' | '_' | '-');
+        let begins = before.is_ascii_lowercase() && next.is_ascii_uppercase();
+        if (apart || begins) && !words.ends_with(' ') {
+            words.push(' ');
+        }
+        if !apart {
+            words.push(next);
+        }
+        before = next;
+    }
+    words
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn a_function_without_a_name_is_said_by_its_id() {
+        assert_eq!(
+            super::plain("crm.deal_stage.set-now"),
+            "crm deal stage set now"
+        );
+    }
+}
