@@ -15,7 +15,7 @@ use crate::{
 
 const PERMIT: &str = "The harbor office asks how heavy the crane is before it signs the permit.";
 
-fn day(by: i64) -> Date {
+pub fn day(by: i64) -> Date {
     let zone = jiff::tz::TimeZone::get("Asia/Shanghai").expect("a zone");
     let today = jiff::Timestamp::now().to_zoned_datetime(zone).date();
     today.saturating_add(by.days())
@@ -29,14 +29,14 @@ fn at(by: i64, from: u8, to: u8) -> (String, String) {
         format!("{}T{to:02}:00", day(by)),
     )
 }
-fn person(name: &str) -> Value {
+pub fn person(name: &str) -> Value {
     let all = call("organization.member.list", &json!({}));
     let mut all = all.as_array().expect("people").iter();
     let found = all.find(|one| one["name"] == name);
     found.unwrap_or_else(|| panic!("{name} is in the workspace"))["userId"].clone()
 }
 /// The id of a project that is there already.
-fn known(title: &str) -> Option<String> {
+pub fn known(title: &str) -> Option<String> {
     among("active", title)
 }
 fn among(state: &str, title: &str) -> Option<String> {
@@ -47,7 +47,7 @@ fn among(state: &str, title: &str) -> Option<String> {
     Some(same.next()?["id"].as_str()?.to_owned())
 }
 /// A project with Grace in it, unless there is one of that name.
-fn begin(title: &str) -> Option<Own> {
+pub fn begin(title: &str) -> Option<Own> {
     if known(title).is_some() {
         return None;
     }

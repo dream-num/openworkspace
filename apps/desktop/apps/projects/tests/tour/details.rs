@@ -1,7 +1,7 @@
 //! One task as its project shows it: its name and fields, what the next stage asks for, what is said of it, its times
 //! with what waits for them, and the way to the next one.
 
-use ows_ui::{Language, tour::Tour};
+use ows_ui::tour::Tour;
 use serde_json::json;
 
 use crate::{
@@ -263,35 +263,4 @@ fn talks_about_a_task() {
         tour.wait_gone("details");
         drop(own);
     }
-}
-
-/// The project the page is compared with, only looked at: `OWS_LOOK` is a look and `OWS_ROOM` a width.
-#[test]
-#[ignore = "needs a workspace that runs"]
-fn looks_at_a_task_beside_the_page() {
-    let look = std::env::var("OWS_LOOK").unwrap_or_else(|_| "clear:light".into());
-    let language = match std::env::var("OWS_TONGUE").as_deref() {
-        Ok("zh") => Language::Chinese,
-        _ => Language::English,
-    };
-    let Some(mut tour) = begin("projects-details-look", &look, language) else {
-        return;
-    };
-    let wide = std::env::var("OWS_ROOM").ok();
-    let wide = wide.and_then(|wide| wide.parse().ok()).unwrap_or(1440.);
-    if std::env::var("OWS_HARBOR").is_err() {
-        return;
-    }
-    project(&mut tour, "Harbor mobile app 3.0");
-    section(&mut tour, "progress");
-    tour.resize(wide, 1000.);
-    settle(&mut tour);
-    task(&mut tour, "Cache the next seven days of trips");
-    settle(&mut tour);
-    settle(&mut tour);
-    tour.shot("top");
-    down(&mut tour, "task-timing");
-    settle(&mut tour);
-    at_end(&mut tour);
-    tour.shot("end");
 }
