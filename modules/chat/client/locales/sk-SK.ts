@@ -1,4 +1,5 @@
 export default {
+  "chat.tasks.addProject": "Pridať do projektu",
   "chat.paste.options": "Možnosti prilepenia",
   "chat.paste.keep": "Zachovať formátovanie",
   "chat.paste.all": "Zachovať text a prílohy",

@@ -64,6 +64,7 @@ interface FollowInput { item: string; following: boolean; message?: string }
 
 interface ItemInput {
   projectAssignee?: string;
+  oncePerSource?: boolean;
   title?: string; notes?: string; list?: string; due?: string | null; dueTimeZone?: TimeZoneId; planned?: { start: string; end: string; timeZone?: TimeZoneId } | null;
   repeat?: string | null; busy?: boolean; starred?: boolean; parent?: string | null; related?: string[]; source?: TodoSource; proposed?: boolean; position?: number;
   membersCanEdit?: boolean; expectedVersion?: number;
@@ -750,10 +751,23 @@ export function todoService(options: {
     const itemOwner = project ? input.projectAssignee ?? parent?.owner ?? context.actor.id : spaceIdOfTodoList(list.id) ? context.actor.id : list.owner;
     const related = (await members(context, input.related ?? [])).filter((id) => id !== itemOwner);
     const source = input.source ? await checkedSource(context, input.source) : undefined;
+    if (input.oncePerSource && (!project || !source || parent)) invalid("Select a project task list and a readable source.");
     const pending = Boolean(input.proposed) && !parent;
+    let reused = false;
     const stamp = now();
     const made = await repository.atomically(async (store) => {
       await keptList(store, list);
+      if (input.oncePerSource && source) {
+        // Test and insert under the same list transaction. A renamed task still resolves its original request.
+        const existing = (await store.inLists(context.workspace, [list.id])).find(row => !row.parent && row.state !== "dismissed" &&
+          row.source?.type === source.type && row.source.id === source.id &&
+          row.source.anchor?.kind === source.anchor?.kind && row.source.anchor?.id === source.anchor?.id &&
+          row.source.anchor?.at === source.anchor?.at && row.source.anchor?.thread === source.anchor?.thread);
+        if (existing) {
+          reused = true;
+          return existing;
+        }
+      }
       const record: TodoRecord = {
         id: randomUUID(), workspace: context.workspace, list: list.id, owner: itemOwner, title, ...(input.notes?.trim() ? { notes: input.notes.trim() } : {}),
         state: pending ? "pending" : "open", ...(due ? { due } : {}), ...(planned ?? {}), busy: input.busy ?? !project, starred: Boolean(input.starred),
@@ -768,7 +782,7 @@ export function todoService(options: {
       await mentioned(context, record, related);
       return record;
     });
-    await remindLater(context, undefined, made);
+    if (!reused) await remindLater(context, undefined, made);
     return one(context, made, (await levelOf(context, made)) ?? "read");
   }
 
@@ -779,6 +793,16 @@ export function todoService(options: {
     const changes: Partial<TodoRecord> = {};
     const removed: (keyof TodoRecord)[] = [];
     const fields: string[] = [];
+    if (input.projectAssignee !== undefined) {
+      const project = scheduleProjectId(record.list) ? await options.projects?.()?.get(context, record.list) : undefined;
+      if (managing || record.state !== "open" || !project?.members.includes(input.projectAssignee)) {
+        invalid("Choose a member of the project for an open shared task.");
+      }
+      if (input.projectAssignee !== record.owner) {
+        changes.owner = input.projectAssignee;
+        fields.push("owner");
+      }
+    }
     if (input.title !== undefined) {
       const title = input.title.trim();
       if (!title) invalid("A to-do needs a title.");
@@ -1148,7 +1172,10 @@ export function todoService(options: {
         case "today": return record.state === "open" && dateIn(record) === today;
         case "upcoming": return record.state === "open" && (dateIn(record) ?? "") > today;
         case "undated": return record.state === "open" && !record.due && !record.parent;
-        case "assigned": return record.assignedTo === me || (record.owner === me && Boolean(record.assignedBy) && record.assignedBy !== me);
+        case "assigned":
+          if (record.assignedTo === me) return true;
+          if (record.owner !== me) return false;
+          return !!scheduleProjectId(record.list) || (Boolean(record.assignedBy) && record.assignedBy !== me);
         case "shared": return record.owner !== me && record.related.includes(me);
         case "starred": return record.state === "open" && Boolean(record.starred);
         case "done": return record.state === "done";

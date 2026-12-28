@@ -1,5 +1,6 @@
+import { useSyncExternalStore } from "react";
 import type { PinnedAnchor } from "@open-workspace/core/anchors";
-import { mayAddToProject, subscribeProjectIdentity } from "./project-identity.ts";
+import { mayAddToProject, subscribeProjectIdentity, useProjectIdentity } from "./project-identity.ts";
 
 export const projectCommunicationKinds = ["message", "comment", "mailPart"] as const;
 
@@ -10,7 +11,8 @@ export function isProjectCommunication(anchor: PinnedAnchor["anchor"]): anchor i
 }
 
 /** Chat, Mail and Office can link communication without loading Projects at startup. */
-export type ProjectCommunicationPickerHandler = (target: PinnedAnchor) => void | Promise<void>;
+export type ProjectPickerTarget = PinnedAnchor & { taskTitle?: string };
+export type ProjectCommunicationPickerHandler = (target: ProjectPickerTarget) => void | Promise<void>;
 
 export function createProjectCommunicationPicker(canCollect: () => boolean) {
   let pickerHandler: ProjectCommunicationPickerHandler | undefined;
@@ -51,8 +53,9 @@ export function createProjectCommunicationPicker(canCollect: () => boolean) {
   }
 
   /** Opens the project communication picker for `target`. Safely guards async rejections and returns `false` when unregistered or disabled. */
-  function openProjectCommunicationPicker(target: PinnedAnchor): boolean {
-    if (!isProjectCommunication(target.anchor)) return false;
+  function openProjectCommunicationPicker(target: ProjectPickerTarget): boolean {
+    if (!isProjectCommunication(target.anchor) && !(target.anchor.kind === "task" && target.resource.type === "todos.item"
+      && target.resource.id === target.anchor.taskId && target.taskTitle)) return false;
     if (!hasProjectCommunicationPicker() || !pickerHandler) return false;
     try {
       void Promise.resolve(pickerHandler(target)).catch(() => undefined);
@@ -68,3 +71,14 @@ export function createProjectCommunicationPicker(canCollect: () => boolean) {
 export const {
   registerProjectCommunicationPicker, hasProjectCommunicationPicker, subscribeProjectCommunicationPicker, openProjectCommunicationPicker,
 } = createProjectCommunicationPicker(mayAddToProject);
+
+/** Linking from a space or personal list leaves task access with its original list. */
+export function useTaskProjectPicker() {
+  const workspace = useProjectIdentity().snapshot?.workspaceId;
+  const enabled = useSyncExternalStore(subscribeProjectCommunicationPicker, hasProjectCommunicationPicker);
+  if (!workspace || !enabled) return;
+  return (task: { id: string; title: string }, listId: string) => openProjectCommunicationPicker({
+    resource: { workspace, type: "todos.item", id: task.id },
+    anchor: { kind: "task", listId, taskId: task.id }, taskTitle: task.title,
+  });
+}

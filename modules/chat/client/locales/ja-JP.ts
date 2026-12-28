@@ -1,4 +1,5 @@
 export default {
+  "chat.tasks.addProject": "プロジェクトに追加",
   "chat.paste.options": "貼り付けオプション",
   "chat.paste.keep": "書式を保持",
   "chat.paste.all": "テキストと添付ファイルを保持",

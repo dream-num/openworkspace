@@ -142,9 +142,9 @@ function ScheduleSources({ rows, unlink, busy, inspect }: SourceListProps) {
     </div>
     {!!content.length && <SourceList rows={content.slice(current * size, (current + 1) * size)} busy={busy} unlink={unlink} inspect={inspect}/>}
     {content.length > size && <div className="psect-tools">
-      <button type="button" disabled={!current} onClick={() => setPage(current - 1)}>{t("projects.panel.previous")}</button>
+      <button type="button" disabled={!current} onClick={() => setPage(current - 1)}>{t("projects.graph.previous")}</button>
       <span>{current + 1} / {Math.ceil(content.length / size)}</span>
-      <button type="button" disabled={(current + 1) * size >= content.length} onClick={() => setPage(current + 1)}>{t("projects.panel.next")}</button>
+      <button type="button" disabled={(current + 1) * size >= content.length} onClick={() => setPage(current + 1)}>{t("projects.graph.next")}</button>
     </div>}
   </div>;
 }
@@ -512,7 +512,7 @@ function Section(props: Props) {
       {!rows && <LoadingBar label={t("projects.panel.loading")}/>}
       {section === "communication" ? <>
         <ProjectBrief goal={goal}/>
-        <ProjectCommunication goal={goal} rows={rows} busy={busy} link={canEdit ? open : undefined} unlink={canEdit ? unlink : undefined}/>
+        <ProjectCommunication reload={reload} goal={goal} rows={rows} busy={busy} link={canEdit ? open : undefined} unlink={canEdit ? unlink : undefined}/>
       </> : section === "progress" && month ? <>
         <ProjectSchedule goal={goal} reload={reload} saved={saved} composer={composer}
           editGoal={goal.canManage && goal.state === "active" ? props.editProject : undefined}

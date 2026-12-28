@@ -1,3 +1,4 @@
+import { changeWork, queryWork } from "./work-operations.ts";
 import { roles as accessRoles, type Role, type Subject } from "@open-workspace/core/access";
 import { passageAnchorSchema } from "@open-workspace/core/knowledge";
 import { WorkspaceError } from "@open-workspace/core/errors";
@@ -8,6 +9,7 @@ import {
   PROJECT_CAPABILITIES,
   PROJECT_EVENTS,
   PROJECT_RESOURCE_TYPE,
+  PROGRESS_RESOURCE_TYPE,
   PROJECT_ROLES,
   PROJECT_STATES,
   GOAL_ADVISOR_FINDING_KINDS,
@@ -20,6 +22,18 @@ import {
   GOAL_WATCH_STATUSES,
   projectRecordSchema,
   projectPlanSchema,
+  projectWorkSchema,
+  handoffSchema,
+  workChangeSchema,
+  workQuerySchema,
+  workResultSchema,
+  type ProjectWorkQuery,
+  type ProjectWorkChange,
+  projectPreferencesSchema,
+  progressChangeSchema,
+  type ProgressChange,
+  type TaskThread,
+  type ProjectPreferences,
   projectIdentitySnapshotSchema,
   goalAdvisorFindingSchema,
   goalBindingSchema,
@@ -68,6 +82,11 @@ const eventObj = (properties: Record<string, JsonSchema>, required: string[]): J
 });
 
 export const projectEvents: EventDefinition[] = [
+  {
+    type: PROJECT_EVENTS.preferencesSaved, version: 1, resource: PROJECT_RESOURCE_TYPE,
+    description: "A member saved private Projects preferences. No selections are included.",
+    data: eventObj({ version: { type: "integer", minimum: 1 } }, ["version"]),
+  },
   {
     type: PROJECT_EVENTS.goalRemoved, version: 1, resource: PROJECT_RESOURCE_TYPE,
     description: "The owner permanently removed an archived project.",
@@ -226,6 +245,7 @@ const shareGrantViewSchema: JsonSchema = {
   required: ["subject", "role", "grantedBy", "grantedAt"],
   properties: {
     subject: shareSubjectSchema,
+    progressOnly: { type: "boolean" },
     role: { type: "string", enum: [...accessRoles] },
     label: { type: "string" },
     detail: { type: "string" },
@@ -279,6 +299,88 @@ export function createProjectCapabilities(options: {
   });
 
   return [
+    define<{ projectId: string; version: number }>({
+      ...base, id: PROJECT_CAPABILITIES.progressDraft, kind: "query", effect: "none", idempotent: true,
+      channels: [...allChannels], requires: { scopes: ["read"] }, acts: [{ act: "read", resource: PROJECT_RESOURCE_TYPE, target: "projectId" }],
+      description: "Prepare a private manager draft from current task counts and the submitted work count at this progress version. Does not publish.",
+      input: eventObj({ projectId: idProp, version: { type: "integer", minimum: 0 } }, ["projectId", "version"]),
+      output: eventObj({ text: { type: "string" } }, ["text"]),
+    }, ({ projectId, version }, context) => advisorService.progressDraft(context, projectId, version)),
+
+    define<{ projectId: string }>({
+      ...base, id: PROJECT_CAPABILITIES.progressGet, kind: "query", effect: "none", idempotent: true,
+      channels: [...allChannels], requires: { scopes: ["read"] }, acts: [{ act: "read", resource: PROGRESS_RESOURCE_TYPE, target: "projectId" }],
+      description: "Read published updates with a publication-only grant. Excludes tasks, people, sources and drafts.",
+      input: eventObj({ projectId: idProp }, ["projectId"]),
+      output: eventObj({ title: { type: "string" }, updates: { type: "array", items: eventObj({
+        id: idProp, at: isoProp, text: { type: "string" }, health: idProp, help: { type: "string" }, next: { type: "string" },
+      }, ["id", "at", "text", "health"]) } }, ["title", "updates"]),
+    }, ({ projectId }, context) => goalsService.publishedProgress(context, projectId)),
+
+    define<ProgressChange>({
+      ...base, id: PROJECT_CAPABILITIES.progressChange, kind: "command", effect: "write", idempotent: true, audited: true,
+      channels: [...allChannels], requires: { scopes: ["write"] }, acts: [{ act: "edit", resource: PROJECT_RESOURCE_TYPE, target: "projectId" }],
+      description: "Use the progress version from projects.project.get. Submit or withdraw your own task reference. Managers can select the designated team and space, or publish reviewed text with health, task IDs to accept and confirm=true. Only a person via HTTP or CLI may publish. Agents and flows can prepare drafts. Publication also reaches update-only readers.",
+      input: progressChangeSchema, output: projectRecordSchema,
+    }, (input, context) => goalsService.changeProgress(context, input)),
+
+    define<TaskThread & { projectId: string }>({
+      ...base, id: PROJECT_CAPABILITIES.attachThread, kind: "command", effect: "write", idempotent: true, audited: true,
+      channels: [...allChannels], requires: { scopes: ["write"] }, acts: [{ act: "edit", resource: PROJECT_RESOURCE_TYPE, target: "projectId" }],
+      description: "Attach one readable Chat root in a linked project space to a visible task. Reply with chat.message.send using that thread.",
+      input: eventObj({ projectId: idProp, taskId: idProp, conversation: idProp, root: idProp }, ["projectId", "taskId", "conversation", "root"]),
+      output: projectRecordSchema,
+    }, (input, context) => goalsService.attachThread(context, input)),
+
+    define<ProjectWorkQuery>({
+      ...base, id: PROJECT_CAPABILITIES.workQuery, kind: "query", effect: "none", idempotent: true,
+      channels: [...allChannels], requires: { scopes: ["read"] }, acts: [{ act: "read", resource: PROJECT_RESOURCE_TYPE }],
+      description: "Find open, waiting, blocked, late or unscheduled work across up to 50 projects. Use owner @me for your tasks. Totals and planned minutes count each readable task once across all pages. Overlaps count all tasks in conflicting intervals. For one project, use downstreamOf (task ID) and optional finishAt (UTC instant) to preview dependent tasks, their projected finish and milestone IDs without rescheduling.",
+      input: workQuerySchema, output: workResultSchema,
+    }, (input, context) => queryWork(goalsService, context, input)),
+
+    define<ProjectWorkChange>({
+      ...base, id: PROJECT_CAPABILITIES.workChange, kind: "command", effect: "write", idempotent: true, audited: true,
+      channels: [...allChannels], requires: { scopes: ["write"] }, acts: [{ act: "edit", resource: PROJECT_RESOURCE_TYPE, target: "projectId" }],
+      description: "Edit project task cells atomically. Use stage, priority or a custom field ID. Supply previous raw values on every edit to tolerate unrelated concurrent changes. Check handoffs first with projects.work.check.",
+      input: workChangeSchema, output: eventObj({ version: { type: "integer" }, changed: { type: "integer" } }, ["version", "changed"]),
+    }, (input, context) => changeWork(goalsService, context, input)),
+
+    define<{ projectId: string; taskId: string; stage: string }>({
+      ...base, id: PROJECT_CAPABILITIES.workCheck, kind: "query", effect: "none", idempotent: true,
+      channels: [...allChannels], requires: { scopes: ["read"] }, acts: [{ act: "read", resource: PROJECT_RESOURCE_TYPE, target: "projectId" }],
+      description: "Preview stage entry without moving a task. Returns outstanding requirements, the contact and visible blockers. Moving rechecks all requirements.",
+      input: eventObj({ projectId: idProp, taskId: idProp, stage: idProp }, ["projectId", "taskId", "stage"]), output: handoffSchema,
+    }, ({ projectId, taskId, stage }, context) => goalsService.checkStage(context, projectId, taskId, stage)),
+
+    define<{ scope: string }>({
+      ...base, id: PROJECT_CAPABILITIES.preferences, kind: "query", effect: "none", idempotent: true,
+      channels: [...allChannels], requires: { scopes: ["read"] }, acts: [{ act: "read", resource: PROJECT_RESOURCE_TYPE }],
+      description: "Read your own private views and pinned tabs by project ID or your collections and follows under home.",
+      input: eventObj({ scope: idProp }, ["scope"]),
+      output: eventObj({ value: projectPreferencesSchema, version: { type: "integer", minimum: 0 } }, ["version", "value"]),
+    }, ({ scope }, context) => goalsService.preferences(context, scope)),
+
+    define<{ scope: string; value: ProjectPreferences; version: number }>({
+      ...base, id: PROJECT_CAPABILITIES.savePreferences, kind: "command", effect: "write", idempotent: true, audited: true,
+      channels: [...allChannels], requires: { scopes: ["write"] }, acts: [{ act: "edit", resource: PROJECT_RESOURCE_TYPE }],
+      description: "Save private views and pinned tabs for one project or home collections and follows with the last read version. Does not grant access.",
+      input: eventObj({ scope: idProp, value: projectPreferencesSchema, version: { type: "integer", minimum: 0 } }, ["scope", "value", "version"]),
+      output: eventObj({ value: projectPreferencesSchema, version: { type: "integer", minimum: 1 } }, ["version", "value"]),
+    }, ({ scope, value, version }, context) => goalsService.preferences(context, scope, { version, value })),
+
+    define<{ projectId: string; summary?: string }>({
+      ...base, id: PROJECT_CAPABILITIES.actions, kind: "query", effect: "none", idempotent: true,
+      channels: [...allChannels], requires: { scopes: ["read"] },
+      acts: [{ act: "read", resource: PROJECT_RESOURCE_TYPE, target: "projectId" }],
+      description: "Suggest actions privately from linked discussion, pinned email and an optional meeting summary. Review before creating tasks.",
+      input: eventObj({ projectId: idProp, summary: idProp }, ["projectId"]),
+      output: eventObj({ actions: { type: "array", items: eventObj({
+        title: idProp, href: { type: "string" }, quote: { type: "string" },
+        source: eventObj({ type: idProp, id: idProp, anchor: eventObj({ kind: idProp, id: idProp, thread: idProp }, ["kind", "id"]) }, ["type", "id"]),
+      }, ["title", "href", "quote"]) } }, ["actions"]),
+    }, ({ projectId, summary }, context) => advisorService.actions(context, projectId, summary)),
+
     define<{ bindingTargets?: { type: string; id: string }[] }>({
       ...base,
       id: PROJECT_CAPABILITIES.identityMe,
@@ -423,11 +525,11 @@ export function createProjectCapabilities(options: {
           suggest: { type: "boolean", description: "Return lightweight suggestions instead of records." },
           suggestionCursor: { type: "object", additionalProperties: false, required: ["updatedAt", "id"],
             properties: { updatedAt: { type: "integer", minimum: 0, maximum: Number.MAX_SAFE_INTEGER }, id: idProp },
-            description: "Continue ordinary suggestions using the last page's nextCursor and the same filters." },
+            description: "Continue cards or ordinary suggestions using the last page's nextCursor and the same filters." },
           recentIds: { type: "array", items: idProp, maxItems: 6, description: "Prefer these recent projects in order, subject to the same access checks." },
           suggestionOffset: { type: "integer", minimum: 0, description: "Skip this many authorized matching suggestions." },
           relatedTo: { ...idProp, description: "Only suggest projects with a visible direct link, common resource or another participant in common." },
-          query: { type: "string", maxLength: 240, description: "Match a project title or, for ordinary suggestions, the owner's display name." },
+          query: { type: "string", maxLength: 240, description: "Match a project title, a card summary or, for ordinary suggestions, the owner's display name." },
           scope: { type: "string", enum: ["all", "mine", "shared", "team"] },
           memberId: idProp,
           limit: { type: "integer", minimum: 1, maximum: 200 },
@@ -481,7 +583,7 @@ export function createProjectCapabilities(options: {
       channels: [...allChannels],
       requires: { scopes: ["write"] },
       acts: [{ act: "edit", resource: PROJECT_RESOURCE_TYPE, target: "projectId" }],
-      description: "Project editors can update schedules, milestones and dependencies. Only managers change project details, objectives or state. Supply expectedVersion to detect concurrent edits.",
+      description: "Project editors can update schedules, milestones and dependencies. Pass work with expectedVersion to replace visible task fields, stages and shared views independently of dates. Only managers change project details, objectives or state. Supply expectedVersion to detect concurrent edits.",
       input: {
         type: "object",
         additionalProperties: false,
@@ -491,6 +593,7 @@ export function createProjectCapabilities(options: {
           title: { type: "string", minLength: 1, maxLength: 240 },
           summary: { type: ["string", "null"], maxLength: 4000 },
           plan: projectPlanSchema,
+          work: projectWorkSchema,
           deadlineAt: { type: ["string", "null"], maxLength: 64 },
           state: { type: "string", enum: ["active", "cancelled"] },
           expectedVersion: { type: "integer", minimum: 1 },
@@ -845,7 +948,7 @@ export function createProjectCapabilities(options: {
       },
     }, ({ projectId }, context) => goalsService.listGoalShares(context, projectId)),
 
-    define<{ projectId: string; subject: Subject; role: Role }>({
+    define<{ projectId: string; subject: Subject; role: Role; progressOnly?: boolean }>({
       ...base,
       id: PROJECT_CAPABILITIES.goalShareGrant,
       kind: "command",
@@ -863,6 +966,7 @@ export function createProjectCapabilities(options: {
         properties: {
           projectId: idProp,
           subject: shareSubjectSchema,
+          progressOnly: { type: "boolean", description: "Target only published updates. Only viewer grants are supported." },
           role: { type: "string", enum: [...accessRoles] },
         },
       },
@@ -875,9 +979,9 @@ export function createProjectCapabilities(options: {
           grants: { type: "array", items: shareGrantViewSchema },
         },
       },
-    }, ({ projectId, subject, role }, context) => goalsService.grantGoalShare(context, projectId, subject, role)),
+    }, ({ projectId, subject, role, progressOnly }, context) => goalsService.grantGoalShare(context, projectId, subject, role, progressOnly)),
 
-    define<{ projectId: string; subject: Subject }>({
+    define<{ projectId: string; subject: Subject; progressOnly?: boolean }>({
       ...base,
       id: PROJECT_CAPABILITIES.goalShareRevoke,
       kind: "command",
@@ -895,6 +999,7 @@ export function createProjectCapabilities(options: {
         properties: {
           projectId: idProp,
           subject: shareSubjectSchema,
+          progressOnly: { type: "boolean", description: "Target only published updates. Only viewer grants are supported." },
         },
       },
       output: {
@@ -906,7 +1011,7 @@ export function createProjectCapabilities(options: {
           grants: { type: "array", items: shareGrantViewSchema },
         },
       },
-    }, ({ projectId, subject }, context) => goalsService.revokeGoalShare(context, projectId, subject)),
+    }, ({ projectId, subject, progressOnly }, context) => goalsService.revokeGoalShare(context, projectId, subject, progressOnly)),
 
     define<StartGoalApprovalInput>({
       ...base,
@@ -976,11 +1081,11 @@ export function createProjectCapabilities(options: {
                 title: { type: "string", minLength: 1, maxLength: 200 },
                 audience: { type: "string", maxLength: 200 },
                 prompt: { type: "string", maxLength: 2000 },
+                weekly: { type: "boolean", description: "Use a rolling seven-day window for completed work and include open carryover and pending approvals." },
                 purpose: { type: "string", enum: ["progress", "retrospective"], description: "Progress summarizes current tasks and approvals. Retrospective requires doc." },
                 useModel: { type: "boolean", description: "Set false to use only project records. A template is available when no model is configured." },
                 reviewNotes: { type: "string", maxLength: 1500, description: "For doc, include these notes in a project retrospective. Use an empty string for a retrospective without notes." },
                 companionReportIds: { type: "array", items: idProp, maxItems: 12 },
-                generatedByKind: { type: "string", enum: [...GOAL_REPORT_GENERATOR_KINDS], description: "Legacy hint. The server records the actual generator." },
               },
             },
             output: {

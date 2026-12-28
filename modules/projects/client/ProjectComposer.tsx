@@ -1,3 +1,4 @@
+import { projectPeople } from "./project-groups";
 import { LocalDateField } from "@open-workspace/client-core/ui/TextField";
 import { DateRangeField } from "@open-workspace/client-core/ui/DateRangeField";
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
@@ -79,7 +80,7 @@ export function ProjectComposer({ draft, goal, busy, problem, close, create }: {
   const [due, setDue] = useState("");
   const times = useTaskTimes(draft.first ? draft.first + "T09:00" : "", draft.last ? draft.last + "T18:00" : "", 9);
   const { start, end, invalid, move } = times;
-  const others = goal.participants.filter(person => person.userId !== session?.principal?.user.id);
+  const others = projectPeople(goal).filter(person => person.userId !== session?.principal?.user.id);
   const [extras, setExtras] = useState(() => taskExtras());
   const [assignee, setAssignee] = useState("");
   const [choosing, setChoosing] = useState(false);

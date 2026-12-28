@@ -1,4 +1,5 @@
 export default {
+  "chat.tasks.addProject": "Добавить в проект",
   "chat.paste.options": "Параметры вставки",
   "chat.paste.keep": "Сохранить форматирование",
   "chat.paste.all": "Сохранить текст и вложения",

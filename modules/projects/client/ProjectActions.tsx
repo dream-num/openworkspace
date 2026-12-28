@@ -86,11 +86,12 @@ export function ShareGoalModal({ goal, shares, canManage, updated, onClose, link
 }) {
   const t = useT();
   const actions = usePendingAction();
-  const busy = !!actions.pending;
+  const [savingTeam, setSavingTeam] = useState(false);
+  const busy = !!actions.pending || savingTeam;
   const [feedback, setFeedback] = useState("");
   const [failure, setFailure] = useState("");
   const [copyFailed, setCopyFailed] = useState(false);
-  const [confirm, setConfirm] = useState<{ subject: Subject; role?: Role; label: string }>();
+  const [confirm, setConfirm] = useState<{ subject: Subject; role?: Role; progressOnly?: boolean; label: string }>();
   const sharedWithAll = shares.some(grant => grant.subject.kind === "members");
   const [tab, setTab] = useState<"user" | "group" | "department" | "members">("user");
   const [catalog, setCatalog] = useState<{
@@ -98,7 +99,7 @@ export function ShareGoalModal({ goal, shares, canManage, updated, onClose, link
     departments: DirectoryDepartment[];
   }>({ groups: [], departments: [] });
   const [selectedId, setSelectedId] = useState("");
-  const [selectedRole, setSelectedRole] = useState<Role>("viewer");
+  const [selectedRole, setSelectedRole] = useState<Role | "progress">("viewer");
 
   useEffect(() => {
     void fetchDirectoryCatalog().then(setCatalog);
@@ -123,11 +124,22 @@ export function ShareGoalModal({ goal, shares, canManage, updated, onClose, link
     }
   }
 
-  async function changeAccess(subject: Subject, role?: Role) {
+  async function chooseTeam(teamId?: string, roomId?: string) {
+    setSavingTeam(true);
     resetFeedback();
     try {
-      const result = role ? await projectApi.grantShare(goal.id, subject, role)
-        : await projectApi.revokeShare(goal.id, subject);
+      await projectApi.progress({ projectId: goal.id, version: goal.progress?.version ?? 0, action: "team",
+        teamId: teamId || undefined, roomId: roomId || undefined });
+      updated(shares);
+    } catch (reason) { setFailure(errorText(reason)); }
+    finally { setSavingTeam(false); }
+  }
+
+  async function changeAccess(subject: Subject, role?: Role, progressOnly = false) {
+    resetFeedback();
+    try {
+      const result = role ? await projectApi.grantShare(goal.id, subject, role, progressOnly)
+        : await projectApi.revokeShare(goal.id, subject, progressOnly);
       updated(result.grants);
       setConfirm(undefined);
       setSelectedId("");
@@ -158,7 +170,7 @@ export function ShareGoalModal({ goal, shares, canManage, updated, onClose, link
       setConfirm({ subject, role: selectedRole, label: groupNameById.get(id) ?? deptNameById.get(id) ?? "" });
       return;
     }
-    void actions.run("grant", () => changeAccess(subject, selectedRole));
+    void actions.run("grant", () => selectedRole === "progress" ? changeAccess(subject, "viewer", true) : changeAccess(subject, selectedRole));
   }
 
   const sharedAccess = shares;
@@ -186,7 +198,7 @@ export function ShareGoalModal({ goal, shares, canManage, updated, onClose, link
           {t(role ? "workspace.cancel" : "projects.head.maintain")}
         </button>
         <button className="dc-primary dg-btn" type="button" data-testid="goal-share-confirm-btn"
-          {...actions.click("confirm", () => changeAccess(subject, role))}>
+          {...actions.click("confirm", () => changeAccess(subject, role, confirm.progressOnly))}>
           {t(!role ? "projects.head.remove" : all ? "projects.head.shareAll" : "projects.head.grant")}
         </button>
       </div>
@@ -264,8 +276,9 @@ export function ShareGoalModal({ goal, shares, canManage, updated, onClose, link
               disabled={busy} value={selectedRole}
               aria-label={t("projects.workspace.roleSelectLabel")}
               data-testid="goal-share-role-select"
-              onChange={(e) => setSelectedRole(e.target.value as Role)}
+              onChange={(e) => setSelectedRole(e.target.value as Role | "progress")}
             >
+              <option value="progress">{t("projects.collab.only")}</option>
               <option value="viewer">{t("projects.workspace.shareRoleViewer")}</option>
               <option value="commenter">{t("projects.workspace.shareRoleCommenter")}</option>
               <option value="editor">{t("projects.workspace.shareRoleEditor")}</option>
@@ -297,6 +310,31 @@ export function ShareGoalModal({ goal, shares, canManage, updated, onClose, link
           </div>
         ))}
 
+        {goal.teamMembers?.map(person => <div key={person.userId} className="dg-person-row">
+          <div className="dg-person-meta">
+            <PersonChip id={person.userId} name={person.name ?? person.email} defer/>
+            <span className="dg-badge dg-badge-neutral">{t("projects.collab.team")}</span>
+          </div>
+        </div>)}
+        {canManage && !unavailable && <details className="pc-team">
+          <summary>{t("projects.team.groups")}</summary>
+          <div className="pw-stack">
+            <label>{t("projects.collab.team")}
+              <SelectControl value={goal.progress?.teamId ?? ""} disabled={busy} onChange={e => void chooseTeam(e.target.value, goal.progress?.roomId)}>
+                <option value="">{t("projects.collab.direct")}</option>
+                {shares.flatMap(g => g.subject.kind === "group" && (g.role === "editor" || g.role === "manager")
+                  ? [<option key={g.subject.id} value={g.subject.id}>{groupNameById.get(g.subject.id) ?? g.label ?? g.subject.id}</option>] : [])}
+              </SelectControl>
+            </label>
+            <label>{t("projects.collab.room")}
+              <SelectControl value={goal.progress?.roomId ?? ""} disabled={busy} onChange={e => void chooseTeam(goal.progress?.teamId, e.target.value)}>
+                <option value="">{t("projects.collab.choose")}</option>
+                {goal.bindings.filter(b => b.space).map(b => <option key={b.id} value={b.resource.id}>{b.space?.name}</option>)}
+              </SelectControl>
+            </label>
+            <small>{t("projects.collab.accessHint")}</small>
+          </div>
+        </details>}
         {sharedAccess.length > 0 && (
           <>
             <div className="dg-item-meta" style={{ fontWeight: 600, marginTop: "4px" }}>
@@ -316,14 +354,14 @@ export function ShareGoalModal({ goal, shares, canManage, updated, onClose, link
                       {g.subject.kind === DEPARTMENT_SUBJECT_KIND ? <Building size={16} aria-hidden /> : <Users size={16} aria-hidden />}
                       <strong style={{ fontSize: "13px" }}>{display}</strong>
                     </>}
-                    <span className="dg-badge dg-badge-primary">{coreRoleLabel(g.role)}</span>
+                    <span className="dg-badge dg-badge-primary">{g.progressOnly ? t("projects.collab.only") : coreRoleLabel(g.role)}</span>
                   </div>
                   {canManage && (
                     <button
                       type="button"
                       className="dg-btn dg-btn-sm dg-btn-ghost"
                       disabled={busy}
-                      onClick={() => { resetFeedback(); setConfirm({ subject: g.subject, label: display }); }}
+                      onClick={() => { resetFeedback(); setConfirm({ subject: g.subject, label: display, progressOnly: g.progressOnly }); }}
                     >
                       {t("projects.workspace.removeParticipant")}
                     </button>

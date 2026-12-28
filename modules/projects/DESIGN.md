@@ -1,5 +1,13 @@
 # Projects design
 
+## Work across applications
+
+[Decision 0149](../../docs/decisions/0149-project-work.md) keeps task writes in Todos. The optional `plan.work` contains stage definitions, typed fields, ordered task rows and shared view definitions. Rows reference task IDs and file fields reference readable Drive IDs. A task can have different values in different projects. A required field has a default so an existing task can be linked without opening a second form. Clearing an optional value overrides its default.
+
+`projects.project.update` accepts `work` and `expectedVersion` together. The server uses the current plan for everything else, validates references and retains rows the editor cannot read. Removing a field or option used by an unavailable row fails. A change to the objective alone preserves the current work. Removing a task binding clears its row. A change with only `work` in the existing update event requires no Calendar reload. The shared task list checks current project membership before reassigning an open task through `todos.item.update`. Other lists keep their own assignment protocol.
+
+The card directory uses the same bounded candidate pages as suggestions. It matches literal titles and summaries and orders by update time and ID. After permission checks, the last visible result supplies the next cursor.
+
 ## A project can have zero or many approvals
 
 The project is the durable context around a business objective. The dashboard offers stable views without imposing a sequence. A project can start before the participants, scope, deadlines and approval route are known. A previous project provides a checklist. Each old resource still requires access and the new team selects the references to use. Copying a workflow creates a disabled draft for review in Studio.
@@ -85,3 +93,31 @@ The shared advisor sends the model the project's own summary, roles, deadline an
 For the carry out and review stages, the page, MCP and CLI use `projects.project.report.generate`. Set `purpose` to `progress` for a status update or `retrospective` with `format: "doc"` for lessons learned. Older calls with `reviewNotes` still create a review. Omitting both fields keeps the executive briefing. With `useModel: false` the service skips model calls. Missing configuration, a generation error or an invalid selection falls back to the template. The site link opens the draft through its Drive file ID, including for older reports.
 
 The model selects progress highlights by verified evidence ID and groups retrospective notes by sentence ID. The renderer uses original records, keeps the other sources and omits writing instructions. The creation result distinguishes a failed AI attempt from explicit template use through `modelFallback`. History keeps the actual generator. The legacy input hint cannot override it.
+
+## Project updates and stage rules
+
+Migration 887 creates project_preferences on SQLite and PostgreSQL. The key is workspace, user and scope. Only the authenticated member can read or replace a snapshot, using its current version. Home stores references and project scopes store personal views. The change event carries a version only. Collections resolve current project projections in batches and never grant access.
+
+Overview, Progress and Communication are stable entry points. The dashboard reads one personal preference snapshot for navigation, views and intake. Optional tabs are stored as an ordered list of distinct section IDs in the project scope. Pinning a tab cannot change the shared project or grant access. The account snapshot is the sole source of personal views.
+
+Migration 888 moves updates into project_progress, preserves task notes as read-only history and removes the retired navigation preference. Project progress has its own version. A stale write fails without touching the task plan. Each member can submit or withdraw one reference per task. A manager accepts specific tasks and confirms public text. An independent projects.progress grant exposes only publications. The page derives its private suggestion with projectProgressFacts. Each unfinished task counts once as waiting when both ends of an unfinished dependency are readable. The first summary has no previous publication. The private discussion excerpt can prompt a status choice but never enters the draft. A review captures both the progress version and the counts since task edits can happen independently. The page refreshes those inputs before sharing and preserves manual edits on a conflict. The projects.progress.draft model call uses the same authorized counts, rechecks the version and facts, and writes nothing. An agent, MCP caller or automation cannot confirm publication.
+
+A new execution group receives an editor grant from Authorization. Direct participants are explicit exceptions. Assignment, stage contacts and people fields use the same group membership under directory and editor access checks. Prior field values and unchanged contacts can survive membership changes without conferring access. Linking a group does not enroll people. Chat space synchronization uses the existing group preview and apply operations. The workspace and task identify at most one Chat root in project_task_threads. A room and root can be attached to only one task. Only a readable task and linked space can supply the thread. The client loads replies from Chat when the discussion opens. Projects stores references, never copies of replies. Calendar and Tasks load the Projects contribution on demand.
+
+The plan holds stage conditions. Moving work checks dependencies under the caller's rights. A required approval must be approved, and any required file versions must match pinned Drive evidence, including Office collaboration revisions.
+
+The separate, explicit projects.project.actions query uses projects.brief and checks model and source permissions again before returning. Only bounded quotations and their indices reach the model. The server reconstructs links and quotes from readable sources. The client creates a task through Todos only after confirmation. A selected meeting summary is read through Minutes. The passive discussion digest retains its existing policy for pinned excerpts.
+
+When the last open tasks finish after a shared risk, the next share asks the manager to reassess the status. The earlier update remains unchanged. Only a specific next step or request for help can prefill a follow-up task from that update.
+
+The weekly option of projects.project.report.generate applies to progress reports only. Current totals include all visible tasks except dismissed items. The reporting window limits the evidence list. Earlier shared updates appear as dated history, including old requests for help, separate from current priorities. It uses the existing private artifact and evidence pipeline. The rolling seven-day window uses the task completion timestamp, so editing an old completion leaves it out of the current report.
+
+## Work queries, edits and handoffs
+
+The HTTP, MCP, CLI and flow adapters expose the same three capabilities. The Tasks list and Calendar remain authoritative for ownership, completion and timing.
+
+- `projects.work.query` reads the caller's task projections for up to 50 projects in groups of three. It drops inaccessible projects, marks the result partial and deduplicates by task ID before pagination. An owner filter accepts `@me`. Workload sums elapsed minutes, counts each overlapping assigned task once, and separates unscheduled rows. Supplying `downstreamOf` selects the reachable open tasks of one project. A topological pass propagates an optional UTC `finishAt` using finish-to-start dependencies and existing elapsed durations. A gap absorbs delay. An unscheduled interval breaks the estimate along that path. The preview has no write effect.
+- `projects.work.change` accepts up to 500 cell edits with a project version. Each supplied prior value must match. An older version is safe only if every cell carries its prior raw values. The normal project writer then validates the entire patch and compares versions again. Private cells and hidden task rules are preserved.
+- `projects.work.check` previews a transition. A task rule adds conditions to its stage and can identify a more specific contact. Every transition rechecks the readable dependencies, required fields, pinned file versions and approval state. The response redacts inaccessible references. Historical reviews remain readable under their original permissions.
+
+A task source can be claimed once per project list by opting into `oncePerSource` on `todos.item.create`. The list transaction checks the resource and anchor before inserting. A deliberate split omits the option. Project-specific filters and personal intake choices use versioned preferences. Group links carry only the hub ID. A recipient's own identity resolves the hub and visible dependencies on each visit.

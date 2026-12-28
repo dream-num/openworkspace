@@ -2,6 +2,7 @@ import { PROJECT_RESOURCE_TYPE } from "@open-workspace/core/projects";
 import type { PinnedAnchor } from "@open-workspace/core/anchors";
 import type {
   ProjectPlan,
+  TaskThread,
   ProjectRole,
   ProjectState,
   GoalAdvisorFinding,
@@ -123,8 +124,9 @@ export interface StoredGoalReport {
 }
 
 export type SuggestionCursor = Pick<StoredProject, "updatedAt" | "id">;
-export type SuggestionCandidate = Pick<StoredProject, "id" | "title" | "state" | "ownerId" | "updatedAt"> & { role?: ProjectRole };
+export type SuggestionCandidate = Pick<StoredProject, "summary" | "id" | "title" | "state" | "ownerId" | "updatedAt"> & { role?: ProjectRole };
 export interface SuggestionPage {
+  cards?: boolean;
   userId?: string;
   sharedIds: string[];
   teamIds: string[];
@@ -138,6 +140,12 @@ export interface SuggestionPage {
 
 export interface ProjectsRepository {
   atomically<T>(work: (repo: ProjectsRepository) => Promise<T>): Promise<T>;
+  progress(workspace: string, id: string): Promise<{ version: number; payload: string } | undefined>;
+  saveProgress(workspace: string, id: string, expected: number, payload: string): Promise<boolean>;
+  threads(workspace: string, tasks: string[]): Promise<TaskThread[]>;
+  attachThread(workspace: string, thread: TaskThread): Promise<boolean>;
+  personal(workspace: string, user: string, scope: string): Promise<{ version: number; payload: string } | undefined>;
+  savePersonal(workspace: string, user: string, scope: string, expected: number, payload: string): Promise<boolean>;
   insertGoal(goal: StoredProject, participants: StoredGoalParticipant[], bindings?: StoredGoalBinding[]): Promise<void>;
   getGoal(workspaceId: string, projectId: string): Promise<StoredProject | undefined>;
   updateGoal(goal: StoredProject, expectedVersion?: number): Promise<StoredProject>;
@@ -287,7 +295,32 @@ export function memoryProjectsRepository(): ProjectsRepository {
 
   const gk = (ws: string, id: string) => `${ws}\0${id}`;
 
+  const personal = new Map<string, { version: number; payload: string }>();
+  const progress = new Map<string, { version: number; payload: string }>();
+  const threads = new Map<string, TaskThread>();
   const repo: ProjectsRepository = {
+    async progress(ws, id) { return progress.get(gk(ws, id)); },
+    async saveProgress(ws, id, expected, payload) {
+      if ((progress.get(gk(ws, id))?.version ?? 0) !== expected) return false;
+      progress.set(gk(ws, id), { version: expected + 1, payload });
+      return true;
+    },
+    async threads(ws, tasks) { return tasks.flatMap(id => threads.get(gk(ws, id)) ?? []); },
+    async attachThread(ws, ref) {
+      if (threads.has(gk(ws, ref.taskId))) return false;
+      for (const [key, value] of threads) {
+        if (key.startsWith(ws + "\0") && value.conversation === ref.conversation && value.root === ref.root) return false;
+      }
+      threads.set(gk(ws, ref.taskId), ref);
+      return true;
+    },
+    async personal(ws, user, scope) { return personal.get(JSON.stringify([ws, user, scope])); },
+    async savePersonal(ws, user, scope, expected, payload) {
+      const key = JSON.stringify([ws, user, scope]);
+      if ((personal.get(key)?.version ?? 0) !== expected) return false;
+      personal.set(key, { version: expected + 1, payload });
+      return true;
+    },
     async atomically(work) {
       return work(repo);
     },
@@ -326,6 +359,7 @@ export function memoryProjectsRepository(): ProjectsRepository {
       for (const records of [findings, watches, reports]) {
         for (const [rowId, row] of records) if (row.workspaceId === ws && row.projectId === id) records.delete(rowId);
       }
+      progress.delete(key);
       participants.delete(key);
       bindings.delete(key);
       return goals.delete(key);
@@ -347,7 +381,7 @@ export function memoryProjectsRepository(): ProjectsRepository {
         if (page.userId && !role && page.userId !== ownerId && !page.sharedIds.includes(id) && !page.teamIds.includes(ownerId)) continue;
         if (page.memberId && page.memberId !== ownerId && !roster.some(p => p.userId === page.memberId)) continue;
         // The service matches names after the directory lookup in this adapter.
-        rows.push({ id, title, ownerId, state, updatedAt, role });
+        rows.push({ id, title, summary: goal.summary, ownerId, state, updatedAt, role });
       }
       return rows.sort(compare).slice(0, page.limit);
     },

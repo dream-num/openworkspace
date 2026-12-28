@@ -1,4 +1,5 @@
 export default {
+  "flows.event.projects.preferences.saved": "개인 프로젝트 기본 설정 저장됨",
   "flows.event.workbench.desk.changed": "업무 홈의 내 데스크가 변경됨",
   "flows.event.organization.starterpack.sharing": "데모 공유 설정 변경됨",
   "flows.event.rtc.phone.configured": "업무용 전화 설정이 변경됨",

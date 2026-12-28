@@ -4,7 +4,7 @@ import { type PinnedAnchor } from "@open-workspace/core/anchors";
 import type { Availability } from "@open-workspace/core/capability";
 import { translateSettings, type ConfigScope } from "@open-workspace/core/configuration";
 import type { ExecutionContext } from "@open-workspace/core/context";
-import { PROJECT_EVENTS, PROJECT_RESOURCE_TYPE } from "@open-workspace/core/projects";
+import { PROJECT_EVENTS, PROJECT_RESOURCE_TYPE, PROGRESS_RESOURCE_TYPE } from "@open-workspace/core/projects";
 import { ADMIN_PRIVILEGES } from "@open-workspace/server-core/admin-roles";
 import { AUTHORIZATION } from "@open-workspace/server-core/authorization";
 import { CAPABILITIES } from "@open-workspace/server-core/capabilities";
@@ -295,6 +295,14 @@ export const projects: ServerModule = {
           { role: "viewer", coreRole: "viewer", description: "Read applicable in-force organization and department policies." },
           { role: "owner", coreRole: "editor", description: "Draft and maintain policy versions." },
           { role: "manager", coreRole: "manager", description: "Approve, lock, and supersede immutable policy versions." },
+        ],
+      },
+      {
+        resourceKind: PROGRESS_RESOURCE_TYPE,
+        label: "Published project updates",
+        roles: [
+          { role: "reader", coreRole: "viewer", description: "Read only the title and published updates." },
+          { role: "owner", coreRole: "manager", description: "Manage readers of the published updates." },
         ],
       },
       {

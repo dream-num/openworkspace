@@ -1,13 +1,13 @@
 import { useEffect, useId, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { useT } from "@open-workspace/client-core/i18n";
-import { isProjectCommunication } from "@open-workspace/client-core/project-communication";
+import { isProjectCommunication, type ProjectPickerTarget } from "@open-workspace/client-core/project-communication";
 import { errorText, Modal } from "@open-workspace/client-core/shell";
 import { UserText } from "@open-workspace/client-core/text";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { X } from "@open-workspace/client-core/ui/icons";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
-import { anchorQuoteOf, type PinnedAnchor } from "@open-workspace/core/anchors";
+import { anchorQuoteOf } from "@open-workspace/core/anchors";
 import type { ActiveGoalSummary } from "@open-workspace/core/projects";
 import { projectApi } from "./project-api";
 import { communicationProjects } from "./project-context";
@@ -15,7 +15,7 @@ import "./project-sections.css";
 
 let dismiss: (() => void) | undefined;
 
-export function openAddCommunication(target: PinnedAnchor) {
+export function openAddCommunication(target: ProjectPickerTarget) {
   dismiss?.();
   const holder = document.createElement("div");
   document.body.append(holder);
@@ -30,7 +30,7 @@ export function openAddCommunication(target: PinnedAnchor) {
   root.render(<AddCommunication target={target} close={close}/>);
 }
 
-function AddCommunication({ target, close }: { target: PinnedAnchor; close(): void }) {
+function AddCommunication({ target, close }: { target: ProjectPickerTarget; close(): void }) {
   const t = useT();
   const heading = useId();
   const [projects, setProjects] = useState<ActiveGoalSummary[]>();
@@ -39,7 +39,9 @@ function AddCommunication({ target, close }: { target: PinnedAnchor; close(): vo
   const [error, setError] = useState("");
   const [saved, setSaved] = useState<ActiveGoalSummary>();
   const { resource, anchor, revision } = target;
-  const quote = anchorQuoteOf(anchor)?.exact;
+  const task = anchor.kind === "task";
+  const quote = task ? target.taskTitle : anchorQuoteOf(anchor)?.exact;
+  const title = t(task ? "projects.work.linkTask" : "projects.communication.add");
   const project = projects?.find(row => row.id === selected);
 
   useEffect(() => {
@@ -54,11 +56,12 @@ function AddCommunication({ target, close }: { target: PinnedAnchor; close(): vo
 
   async function add() {
     if (!project || !quote || busy) return;
-    if (!isProjectCommunication(anchor)) return;
+    if (!task && !isProjectCommunication(anchor)) return;
     setBusy(true);
     setError("");
     try {
-      await projectApi.bindResource({
+      if (task) await projectApi.bindResource({ projectId: project.id, resource, bindingRole: "supporting" });
+      else await projectApi.bindResource({
         projectId: project.id, resource, bindingRole: "supporting", communication: { ...anchor, quote: { exact: quote } },
         ...(anchor.kind === "message" && revision ? { pinnedRevision: revision } : {}),
       });
@@ -72,18 +75,18 @@ function AddCommunication({ target, close }: { target: PinnedAnchor; close(): vo
 
   return <Modal labelledBy={heading} className="psect-dialog" onClose={() => { if (!busy) close(); }}>
     <div className="psect-header">
-      <h2 id={heading}>{t("projects.communication.add")}</h2>
+      <h2 id={heading}>{title}</h2>
       <button type="button" disabled={busy} onClick={close} aria-label={t("projects.panel.close")}><X size={18} aria-hidden/></button>
     </div>
     {saved ? <div className="psect-stack">
-      <p role="status">{t("projects.communication.saved", { project: saved.title })}</p>
-      <a href={"#/projects/p/" + encodeURIComponent(saved.id) + "?section=communication"} onClick={close}>{t("projects.form.open")}</a>
+      <p role="status">{t(task ? "projects.work.linked" : "projects.communication.saved", { project: saved.title })}</p>
+      <a href={"#/projects/p/" + encodeURIComponent(saved.id) + (task ? "?section=progress" : "?section=communication")} onClick={close}>{t("projects.form.open")}</a>
     </div> : <div className="psect-stack">
       <section className="psect-communication-preview">
-        <span className="psect-communication-badge">{t(`projects.communication.kind.${anchor.kind}`)}</span>
+        <span className="psect-communication-badge">{task ? t("projects.panel.kind.task") : t(`projects.communication.kind.${anchor.kind}`)}</span>
         <blockquote className="psect-communication-quote" dir="auto">{quote}</blockquote>
       </section>
-      <p>{t("projects.communication.privacy")}</p>
+      <p>{t(task ? "projects.work.privacy" : "projects.communication.privacy")}</p>
       {error && <p role="alert">{error}</p>}
       {!quote ? <p role="alert">{t("projects.communication.noText")}</p>
         : !projects ? !error && <LoadingBar label={t("projects.panel.loading")}/>
@@ -102,7 +105,7 @@ function AddCommunication({ target, close }: { target: PinnedAnchor; close(): vo
           <div className="psect-tools">
             <button type="button" disabled={busy} onClick={close}>{t("workspace.cancel")}</button>
             <button type="button" disabled={busy || !project} className="psect-primary" onClick={() => void add()}>
-              {t("projects.communication.add")}
+              {title}
             </button>
           </div>
         </>}

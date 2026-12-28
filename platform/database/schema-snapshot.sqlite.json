@@ -1,7 +1,7 @@
 {
   "engine": "sqlite",
-  "lastMigrationId": 886,
-  "migrationCount": 384,
+  "lastMigrationId": 888,
+  "migrationCount": 386,
   "migrations": {
     "1": {
       "name": "files",
@@ -1538,9 +1538,17 @@
     "886": {
       "name": "revocable read-only Drive public links",
       "sha256": "3f318fc34e8c4dfc0c109c51049f0ec40b2f1540e19b27bf422100cb202b3013"
+    },
+    "887": {
+      "name": "projects: personal views, portfolios and follows",
+      "sha256": "94a24948976e9c4a241c4332d083e2e8fd9bc4456934c2055a863a598a5b34cb"
+    },
+    "888": {
+      "name": "projects: separate progress, task history and Chat thread references",
+      "sha256": "5bd8302af53860433c14255f520b9cfd64a72bbe080ae7e21af6f902446f9140"
     }
   },
-  "migrationsHash": "23661d9d5b8bc83328dfabb2fd12833fc047c6398a5497c5b321736d2de5dfac",
+  "migrationsHash": "37e8e5ba1a7e1afb6597201667a17b4af4be1790d4681bc31c338cd9edebd0ee",
   "schemaVersion": 1,
   "tables": {
     "account_links": {
@@ -44881,6 +44889,186 @@
         "binding_id"
       ],
       "uniqueConstraints": []
+    },
+    "project_preferences": {
+      "columns": {
+        "payload": {
+          "default": null,
+          "generated": false,
+          "notNull": true,
+          "primaryKey": 0,
+          "type": "TEXT"
+        },
+        "scope": {
+          "default": null,
+          "generated": false,
+          "notNull": true,
+          "primaryKey": 3,
+          "type": "TEXT"
+        },
+        "user_id": {
+          "default": null,
+          "generated": false,
+          "notNull": true,
+          "primaryKey": 2,
+          "type": "TEXT"
+        },
+        "version": {
+          "default": null,
+          "generated": false,
+          "notNull": true,
+          "primaryKey": 0,
+          "type": "INTEGER"
+        },
+        "workspace_id": {
+          "default": null,
+          "generated": false,
+          "notNull": true,
+          "primaryKey": 1,
+          "type": "TEXT"
+        }
+      },
+      "foreignKeys": [
+        {
+          "from": [
+            "workspace_id"
+          ],
+          "onDelete": "CASCADE",
+          "onUpdate": "NO ACTION",
+          "table": "workspaces",
+          "to": [
+            "id"
+          ]
+        }
+      ],
+      "indexes": {},
+      "primaryKey": [
+        "workspace_id",
+        "user_id",
+        "scope"
+      ],
+      "uniqueConstraints": []
+    },
+    "project_progress": {
+      "columns": {
+        "payload": {
+          "default": null,
+          "generated": false,
+          "notNull": true,
+          "primaryKey": 0,
+          "type": "TEXT"
+        },
+        "project_id": {
+          "default": null,
+          "generated": false,
+          "notNull": true,
+          "primaryKey": 2,
+          "type": "TEXT"
+        },
+        "version": {
+          "default": null,
+          "generated": false,
+          "notNull": true,
+          "primaryKey": 0,
+          "type": "INTEGER"
+        },
+        "workspace_id": {
+          "default": null,
+          "generated": false,
+          "notNull": true,
+          "primaryKey": 1,
+          "type": "TEXT"
+        }
+      },
+      "foreignKeys": [
+        {
+          "from": [
+            "workspace_id",
+            "project_id"
+          ],
+          "onDelete": "CASCADE",
+          "onUpdate": "NO ACTION",
+          "table": "decision_goals",
+          "to": [
+            "workspace_id",
+            "id"
+          ]
+        },
+        {
+          "from": [
+            "workspace_id"
+          ],
+          "onDelete": "CASCADE",
+          "onUpdate": "NO ACTION",
+          "table": "workspaces",
+          "to": [
+            "id"
+          ]
+        }
+      ],
+      "indexes": {},
+      "primaryKey": [
+        "workspace_id",
+        "project_id"
+      ],
+      "uniqueConstraints": []
+    },
+    "project_task_threads": {
+      "columns": {
+        "conversation": {
+          "default": null,
+          "generated": false,
+          "notNull": true,
+          "primaryKey": 0,
+          "type": "TEXT"
+        },
+        "root": {
+          "default": null,
+          "generated": false,
+          "notNull": true,
+          "primaryKey": 0,
+          "type": "TEXT"
+        },
+        "task_id": {
+          "default": null,
+          "generated": false,
+          "notNull": true,
+          "primaryKey": 2,
+          "type": "TEXT"
+        },
+        "workspace_id": {
+          "default": null,
+          "generated": false,
+          "notNull": true,
+          "primaryKey": 1,
+          "type": "TEXT"
+        }
+      },
+      "foreignKeys": [
+        {
+          "from": [
+            "workspace_id"
+          ],
+          "onDelete": "CASCADE",
+          "onUpdate": "NO ACTION",
+          "table": "workspaces",
+          "to": [
+            "id"
+          ]
+        }
+      ],
+      "indexes": {},
+      "primaryKey": [
+        "workspace_id",
+        "task_id"
+      ],
+      "uniqueConstraints": [
+        [
+          "workspace_id",
+          "conversation",
+          "root"
+        ]
+      ]
     },
     "prompt_injection_flags": {
       "columns": {

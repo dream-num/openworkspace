@@ -39,6 +39,10 @@ Availability and reservation also use the registry for authenticated programs as
 
 For COM-07, GLB-028 and BP2, an editor can add an external address in Guests or supply `externalAttendees` on `calendar.event.create` and `calendar.event.update`. The address receives its own calendar invitation. To include a private link and passcode, [enable visitor access](../../docs/guides/workspace-mail.md#inviting-a-visitor-to-a-meeting) and attach a meeting. The same policy applies to published booking pages.
 
+## Project work in Tasks and Calendar
+
+Tasks shows the user's assigned project work in My Tasks and Assigned. A task can also appear in its project list. Both rows open the same record. The project action links a personal or space task without changing ownership. The full project calendar resolves additional linked tasks, events and calendars under the current user's permissions. In the embedded calendar, a saved project's filters limit the schedule items. See [Projects](../projects/README.md).
+
 ## Owns
 
 - Calendars and events in the workspace's own database, behind the calendar contract; outside providers (CalDAV, Google, Microsoft) later

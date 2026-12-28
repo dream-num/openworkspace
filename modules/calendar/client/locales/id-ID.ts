@@ -1,4 +1,6 @@
 export default {
+  "calendar.tasks.addProject": "Tambahkan ke proyek",
+  "calendar.tasks.openProject": "Buka proyek",
   "calendar.desk.free": "Kosong",
   "calendar.desk.left": "{date}. {count, plural, =0 {Tidak ada acara lagi hari ini} other {# acara lagi hari ini}}",
   "calendar.desk.more": "{count} lagi",

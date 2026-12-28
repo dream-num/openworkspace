@@ -84,6 +84,8 @@ export interface ScheduleSurfaceProps {
   writable: boolean;
   people: { id: string; name: string }[];
   itemIds: ReadonlySet<string>;
+  matchingTasks?: ReadonlySet<string>;
+  matchingEvents?: ReadonlySet<string>;
   eventIds: ReadonlySet<string>;
   calendarIds: ReadonlySet<string>;
   featured: ReadonlySet<string>;

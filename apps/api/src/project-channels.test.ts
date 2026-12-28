@@ -110,7 +110,7 @@ test("Projects expose the same operations to MCP and the CLI, including reports 
   }
   assert.equal((await api.capability(caps.goalCreate, { title: "Old request", createPrimaryDecision: true }, owner)).status, 400);
   const ready = all.filter(entry => entry.channels.includes("mcp") && entry.availability.state === "ready");
-  context.diagnostic(`${all.length} Projects capabilities, ${ready.length} available MCP tools, ${ids.length} core operations exercised on both channels`);
+  context.diagnostic(`${all.length} Projects capabilities, ${ready.length} available MCP tools, ${supported.size} operations exercised on both channels`);
   for (const entry of all) {
     const schema = tools.get(toolName(entry.id));
     const command = catalog.find(item => item.id === entry.id);
@@ -146,6 +146,21 @@ test("Projects expose the same operations to MCP and the CLI, including reports 
       called.add(id);
       return result;
     }
+    const slug = run === cli ? "travel-cli" : "travel-mcp";
+    const asOf = "2026-04-20";
+    const policy = await invoke<{ id: string }>("projects.policy.createDraft", {
+      slug, title: "Travel policy", category: "finance", summary: "Hotel reimbursement rules",
+      rulesText: "Hotel limit is $200/night for business trips.", policyLimits: { hotel_per_night: "$200/night" },
+    });
+    const policyId = policy.id;
+    await invoke("projects.policy.updateDraft", { policyId, title: "Travel and hotels" });
+    await invoke("projects.policy.approveAndLock", { policyId, effectiveFrom: "2026-01-01" });
+    const active = await invoke<{ policies: { id: string }[] }>("projects.policy.inForce", { asOf, slug });
+    assert.equal(active.policies[0].id, policyId);
+    await invoke("projects.policy.get", { policyId });
+    await invoke("projects.policy.markOpened", { policyId });
+    await invoke("projects.policy.mine", { asOf });
+    await invoke("projects.policy.answerForDate", { question: "What is the hotel limit per night?", asOf });
     await invoke(caps.policyGet);
     await invoke(caps.policySet, { mode: "everyone" });
     await invoke(caps.identityMe);
@@ -153,12 +168,50 @@ test("Projects expose the same operations to MCP and the CLI, including reports 
     const projectId = project.id;
     const read = () => invoke<ProjectRecord>(caps.goalGet, { projectId });
     await invoke(caps.goalList);
+    const personal = await invoke<{ version: number }>(caps.preferences, { scope: projectId });
+    assert.equal(personal.version, 0);
+    await invoke(caps.savePreferences, { scope: projectId, version: personal.version, value: { views: [] } });
+    assert.deepEqual(await invoke(caps.actions, { projectId }), { actions: [] });
     if (run === cli) {
       const opened = await terminal<ProjectRecord>("projects", "project", "get", "--project-id", projectId);
       assert.equal(opened.id, projectId);
     }
     const update = await invoke<ProjectRecord>(caps.goalUpdate, { projectId, expectedVersion: project.version, title: "Launch" });
     assert.equal(update.title, "Launch");
+    const task = await api.capability("todos.item.create", { title: "Check labels", list: project.scheduleId }, owner);
+    assert.equal(task.status, 200);
+    const taskId = task.body.id;
+    const queued = await invoke<ProjectRecord>(caps.progressChange, { action: "submit", projectId, taskId, version: 0 });
+    assert.equal(queued.progress?.pending[0].taskId, taskId);
+    assert.deepEqual(await invoke(caps.progressGet, { projectId }), { title: "Launch", updates: [] });
+    const room = await api.capability("chat.conversation.create", { kind: "space", name: slug, people: [] }, owner);
+    assert.equal(room.status, 200);
+    const conversation = room.body.id;
+    const root = await api.capability("chat.message.send", { conversation, text: "Label check" }, owner);
+    assert.equal(root.status, 200);
+    const spaceBinding = { projectId, resource: { workspace: project.workspaceId, id: conversation, type: "chat.conversation" } };
+    assert.equal((await api.capability(caps.goalBind, { ...spaceBinding, bindingRole: "chat_space" }, owner)).status, 200);
+    const attached = await invoke<ProjectRecord>(caps.attachThread, { projectId, taskId, conversation, root: root.body.id });
+    assert.equal(attached.threads?.[0].root, root.body.id);
+    assert.equal((await api.capability(caps.goalUnbind, spaceBinding, owner)).status, 200);
+    // The test organization has no configured model. Both adapters must refuse the private draft.
+    await assert.rejects(() => run(caps.progressDraft, { projectId, version: 1 }), /forbidden|Check access|unavailable/i);
+    called.add(caps.progressDraft);
+    const initial = await invoke<{ reasons: string[] }>(caps.workCheck, { projectId, taskId, stage: "active" });
+    assert.deepEqual(initial.reasons, []);
+    await invoke(caps.workChange, { projectId, expectedVersion: (await read()).version,
+      changes: [{ taskId, field: "priority", values: ["high"] }] });
+    const stage = "qa";
+    const board = await invoke<ProjectRecord>(caps.goalUpdate, { projectId, expectedVersion: (await read()).version,
+      work: { rows: [], views: [], fields: [], stages: [{ id: stage, name: "QA", color: "blue" }] } });
+    const check = await invoke<{ reasons: string[] }>(caps.workCheck, { projectId, taskId, stage });
+    assert.deepEqual(check.reasons, []);
+    const cell = { taskId, field: "stage", values: [stage], previous: [] };
+    await invoke(caps.workChange, { projectId, expectedVersion: board.version, changes: [cell] });
+    const found = await invoke<{ total: number; items: { taskId: string }[] }>(caps.workQuery, { projectIds: [projectId, projectId], stage });
+    assert.equal(found.total, 1);
+    assert.equal(found.items[0].taskId, taskId);
+    assert.equal((await api.capability(caps.workChange, { projectId, expectedVersion: board.version, changes: [cell] }, owner)).status, 412);
     const subject = { kind: "user", id: "bob" };
     await invoke(caps.goalShareGrant, { projectId, subject, role: "viewer" });
     assert.equal((await api.capability(caps.goalGet, { projectId }, reviewer)).status, 200);
@@ -197,6 +250,6 @@ test("Projects expose the same operations to MCP and the CLI, including reports 
     const spare = await invoke<ProjectRecord>(caps.goalCreate, { title: "Unused plan" });
     const archived = await invoke<ProjectRecord>(caps.goalArchive, { projectId: spare.id });
     await invoke(caps.goalRemove, { projectId: spare.id, expectedVersion: archived.version });
-    assert.deepEqual([...called].sort(), [...ids].sort());
+    assert.deepEqual([...called].sort(), [...supported].sort());
   }
 });

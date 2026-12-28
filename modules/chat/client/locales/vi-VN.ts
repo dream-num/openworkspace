@@ -1,4 +1,5 @@
 export default {
+  "chat.tasks.addProject": "Thêm vào dự án",
   "chat.paste.options": "Tuỳ chọn dán",
   "chat.paste.keep": "Giữ định dạng",
   "chat.paste.all": "Giữ văn bản và tệp đính kèm",

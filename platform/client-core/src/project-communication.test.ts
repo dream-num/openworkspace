@@ -50,3 +50,17 @@ test("project-communication registers, avoids spurious notifications, guards sta
   assert.equal(notifications, 3);
   unsubscribe();
 });
+
+test("a task picker requires a named task and an anchor for that same task", () => {
+  const picker = createProjectCommunicationPicker(() => true);
+  const opened: string[] = [];
+  picker.registerProjectCommunicationPicker(target => { opened.push(target.resource.id); });
+  const task = {
+    resource: { workspace: "acme", type: "todos.item", id: "a" },
+    anchor: { kind: "task", listId: "inbox", taskId: "a" },
+  } satisfies PinnedAnchor;
+  assert.equal(picker.openProjectCommunicationPicker(task), false);
+  assert.equal(picker.openProjectCommunicationPicker({ ...task, taskTitle: "Draft", anchor: { ...task.anchor, taskId: "b" } }), false);
+  assert.equal(picker.openProjectCommunicationPicker({ ...task, taskTitle: "Draft" }), true);
+  assert.deepEqual(opened, ["a"]);
+});

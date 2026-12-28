@@ -1,4 +1,6 @@
 export default {
+  "calendar.tasks.addProject": "Afegeix al projecte",
+  "calendar.tasks.openProject": "Obre el projecte",
   "calendar.desk.free": "Lliure",
   "calendar.desk.left": "{date}. {count, plural, =0 {No queda res per avui} one {Queda # esdeveniment avui} other {Queden # esdeveniments avui}}",
   "calendar.desk.more": "{count} més",

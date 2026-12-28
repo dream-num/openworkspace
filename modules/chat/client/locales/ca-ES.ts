@@ -1,4 +1,5 @@
 export default {
+  "chat.tasks.addProject": "Afegeix al projecte",
   "chat.paste.options": "Opcions d’enganxament",
   "chat.paste.keep": "Conserva el format",
   "chat.paste.all": "Conserva el text i els fitxers adjunts",

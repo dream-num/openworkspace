@@ -83,6 +83,10 @@ Modules contribute them when they start ([platform/server-core/src/capabilities.
 | `drive.file.list` | `drive_file_list` | Lists the files and folders the caller has, their own and those shared with them, without Trash; each says whether it is the caller's and their role on it. `ids` reads up to 1,000 named files alone, leaving out those the caller cannot see or that are in Trash |
 | `drive.file.search` | `drive_file_search` | Finds the caller's files by name, each name searched in its own language and returned as written, and lists them page by page in a stated order: the collation of a language, by default the caller's, with its release. Filters by Drive's search query, the line the Drive page keeps in its address, in `q` (`type:spreadsheet owner:me after:2026-01-01 is:starred in:shared-drives title:plan`) or as fields (DS1). `nextCursor` continues; a cursor from another order or other filters is refused as `cursor_expired` |
 | `drive.file.read` | `drive_file_read` | Reads one file: an editor's file as its Univer snapshot, an uploaded text file as text |
+| `projects.thread.attach` | `projects_thread_attach` | Links one visible task to a readable Chat thread in a linked space |
+| `projects.progress.get` | `projects_progress_get` | Reads published updates without requesting the task list |
+| `projects.progress.change` | `projects_progress_change` | Submits or withdraws a task reference at the current progress version. Managers can select a team and space. Only a person using HTTP or CLI can confirm publication |
+| `projects.progress.draft` | `projects_progress_draft` | Prepares text from task counts for manager review |
 | `drive.folder.create` | `drive_folder_create` | Makes a folder or a project |
 | `drive.file.update` | `drive_file_update` | Renames, moves or stars; changes only what is given. A move into a folder others see is sharing and asks for `share` |
 | `drive.file.trash`, `drive.file.restore` | `drive_file_trash`, `drive_file_restore` | Moves to Trash with everything inside; brings back |

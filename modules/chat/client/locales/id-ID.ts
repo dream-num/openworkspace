@@ -1,4 +1,5 @@
 export default {
+  "chat.tasks.addProject": "Tambahkan ke proyek",
   "chat.paste.options": "Opsi tempel",
   "chat.paste.keep": "Pertahankan format",
   "chat.paste.all": "Pertahankan teks dan lampiran",

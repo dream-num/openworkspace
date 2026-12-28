@@ -1,4 +1,5 @@
 export default {
+  "flows.event.projects.preferences.saved": "تم حفظ تفضيلات المشروع الشخصية",
   "flows.event.workbench.desk.changed": "تغيّر مكتبي في لوحة العمل",
   "flows.event.organization.starterpack.sharing": "تغيّرت إعدادات مشاركة العرض",
   "flows.event.rtc.phone.configured": "تم تغيير إعدادات هاتف العمل",

@@ -1,4 +1,5 @@
 export default {
+  "chat.tasks.addProject": "Aggiungi al progetto",
   "chat.paste.options": "Opzioni Incolla",
   "chat.paste.keep": "Mantieni formattazione",
   "chat.paste.all": "Mantieni testo e allegati",

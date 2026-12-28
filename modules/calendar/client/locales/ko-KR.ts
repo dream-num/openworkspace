@@ -1,4 +1,6 @@
 export default {
+  "calendar.tasks.addProject": "프로젝트에 추가",
+  "calendar.tasks.openProject": "프로젝트 열기",
   "calendar.desk.free": "한가함",
   "calendar.desk.left": "{date}. {count, plural, =0 {오늘 남은 일정이 없습니다} other {오늘 남은 일정 #개}}",
   "calendar.desk.more": "{count}개 더 있음",

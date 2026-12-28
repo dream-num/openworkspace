@@ -99,7 +99,7 @@ test("BP91: add selected communications without creating decision evidence", asy
       await addToProject.getByRole("button", { name: "Close", exact: true }).click();
       await expect(addToProject).toHaveCount(0);
     };
-    const chatQuote = `ChatEvidence-${stamp}: Finance supports 12% only with full annual prepayment.`;
+    const chatQuote = `ChatEvidence-${stamp}: Finance supports 12% only if the customer prepays for the full year.`;
     const room = await call<{ id: string }>(ada, "chat.conversation.create", {
       kind: "space",
       name: `BP91 Deal Desk ${stamp}`,
@@ -255,7 +255,7 @@ test("BP91: add selected communications without creating decision evidence", asy
     await expect(ada).toHaveURL(projectRoute);
     const viewport = ada.viewportSize()!;
     await ada.setViewportSize({ width: 390, height: 844 });
-    const brief = communication.locator(".pb-toggle");
+    const brief = communication.getByRole("button", { name: "Discussion briefing", exact: true });
     await expect(brief).toHaveAttribute("aria-expanded", "false");
     await expect(communication.locator(".pb-grid")).toBeHidden();
     await expect(original(commentText)).toBeInViewport();
@@ -265,9 +265,14 @@ test("BP91: add selected communications without creating decision evidence", asy
     await channels.click();
     await brief.click();
     await expect(communication.locator(".pb-grid")).toBeVisible();
+    await expect(communication.locator(".pb-grid")).toContainText(chatQuote);
     await brief.click();
     await ada.setViewportSize(viewport);
+    await expect(brief).toHaveAttribute("aria-expanded", "false");
+    await expect(communication.locator(".pb-grid")).toBeHidden();
+    await brief.press("Enter");
     await expect(communication.locator(".pb-grid")).toBeVisible();
+    await expect(communication.locator(".pb-grid")).toContainText(chatQuote);
     await original(chatQuote).click();
     await expect(msgLocator).toBeInViewport();
     await backToProject();

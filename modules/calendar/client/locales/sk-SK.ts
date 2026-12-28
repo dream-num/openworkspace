@@ -1,4 +1,6 @@
 export default {
+  "calendar.tasks.addProject": "Pridať do projektu",
+  "calendar.tasks.openProject": "Otvoriť projekt",
   "calendar.desk.free": "Voľno",
   "calendar.desk.left": "{date}. {count, plural, =0 {Na dnes už nič nezostáva} one {Dnes ešte # udalosť} few {Dnes ešte # udalosti} many {Dnes ešte # udalosti} other {Dnes ešte # udalostí}}",
   "calendar.desk.more": "Ďalšie: {count}",

@@ -282,3 +282,23 @@ export function EditorGoalSlot(props: EditorGoalSlotProps) {
   if (!Renderer) return null;
   return createElement(Renderer, props);
 }
+
+// The task panel is shared by Tasks and Calendar. Only the installed Projects client provides its discussion.
+export type TaskDiscussionProps = { projectId: string; taskId: string };
+let taskDiscussion: ComponentType<TaskDiscussionProps> | undefined;
+
+export function registerTaskDiscussion(renderer: ComponentType<TaskDiscussionProps>) {
+  taskDiscussion = renderer;
+  for (const listener of slotListeners) listener();
+  return () => {
+    if (taskDiscussion !== renderer) return;
+    taskDiscussion = undefined;
+    for (const listener of slotListeners) listener();
+  };
+}
+
+export function TaskDiscussionSlot(props: TaskDiscussionProps) {
+  const Renderer = useSyncExternalStore(subscribeEditorSlot, () => taskDiscussion, () => undefined);
+  if (!Renderer || !isCurrentSuiteEnabled(FEATURE_SUITES.projectsCore)) return null;
+  return createElement(Renderer, props);
+}

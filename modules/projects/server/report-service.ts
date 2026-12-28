@@ -4,6 +4,7 @@ import type { ExecutionContext } from "@open-workspace/core/context";
 import {
   PROJECT_EVENTS,
   GOAL_REPORT_FORMATS,
+  projectProgressFacts,
   type ProjectRecord,
   type GoalAdvisorFinding,
   type GoalReportArtifact,
@@ -56,11 +57,11 @@ export interface GenerateGoalReportInput {
   title?: string;
   audience?: string;
   prompt?: string;
+  weekly?: boolean;
   purpose?: "progress" | "retrospective";
   useModel?: boolean;
   reviewNotes?: string;
   companionReportIds?: string[];
-  generatedByKind?: GoalReportGeneratorKind;
 }
 
 export interface GoalReportServiceOptions {
@@ -491,7 +492,7 @@ export function createGoalReportService(options: GoalReportServiceOptions) {
     t: Awaited<ReturnType<typeof reviewMessages>>;
     locale: NonNullable<ExecutionContext["localization"]>;
     goal: ProjectRecord; title: string; narrative: SynthesizedNarrative;
-    date: string; owner?: string; audience?: string; evidenceRefs: GoalReportEvidenceRef[];
+    since?: number; date: string; owner?: string; audience?: string; evidenceRefs: GoalReportEvidenceRef[];
     companions: GoalReportArtifact[];
   }) {
     const { t, locale, goal, title, narrative, date, owner, audience, evidenceRefs, companions } = args;
@@ -502,6 +503,9 @@ export function createGoalReportService(options: GoalReportServiceOptions) {
     }
     const meta = [
       owner ? t("projects.review.owner", { owner, date }) : t("projects.review.date", { date }),
+      ...(args.since === undefined ? [] : [t("projects.progress.period", {
+        from: formatters(locale).dateTime(args.since, { dateStyle: "medium" }), to: date,
+      })]),
       ...(audience ? [t("projects.progress.audience", { name: audience })] : []),
     ];
     const states = new Map(goal.bindings.filter(item => item.resource.type === "todos.item")
@@ -511,18 +515,35 @@ export function createGoalReportService(options: GoalReportServiceOptions) {
     const next = tasks.filter(ref => ["pending", "open"].includes(states.get(ref.resource.id) ?? ""));
     const cite = (ref: GoalReportEvidenceRef) => `${ref.label} [${ref.tag}]`;
     add(t("projects.review.goal"), goal.plan?.objective || reportFacts(goal.summary));
+    // The reporting window limits evidence, not the current project totals.
+    const { completed, open } = projectProgressFacts(goal);
+    const total = completed + open;
     add(t("projects.progress.focus"),
       goal.deadlineAt && t("projects.progress.deadline", { date: formatters(locale).dateTime(goal.deadlineAt, { dateStyle: "medium", timeStyle: "short" }) }),
-      tasks.length ? t("projects.progress.status", { done: done.length, total: tasks.length - tasks.filter(ref => states.get(ref.resource.id) === "dismissed").length }) : undefined,
-      !evidenceRefs.length && !narrative.executiveSummary ? t("projects.progress.gap") : undefined);
+      total ? t("projects.progress.status", { done: completed, total }) : undefined,
+      !total && !evidenceRefs.length && !narrative.executiveSummary ? t("projects.progress.gap") : undefined);
     add(t("projects.progress.summary"), narrative.executiveSummary, ...narrative.keyHighlights);
+    const priorities = [...narrative.nextSteps];
+    const { since } = args;
+    if (since !== undefined) {
+      const delayed = new Set(goal.bindings.filter(b => b.taskSchedule?.overdue).map(b => b.resource.id));
+      priorities.push(...tasks.filter(task => delayed.has(task.resource.id)).map(cite));
+    }
     add(t("projects.progress.awaiting"), ...narrative.risksAndConditions);
-    add(t("projects.progress.action"), ...narrative.nextSteps);
+    add(t("projects.progress.action"), ...new Set(priorities));
     add(t("projects.progress.done"), ...done.map(cite));
     add(t("projects.progress.next"), ...next.map(cite));
     add(t("projects.progress.other"), ...tasks.filter(ref => !states.get(ref.resource.id) || states.get(ref.resource.id) === "dismissed").map(cite));
     add(t("projects.progress.approvals"), ...evidenceRefs.filter(ref => ref.resource.type === "approvals.request").map(cite));
     add(t("projects.review.files"), ...evidenceRefs.filter(ref => ref.resource.type === "drive.file").map(cite));
+    if (since !== undefined) {
+      // A previous request for help may already be resolved. Keep it with its dated update.
+      const updates = goal.progress?.updates.filter(p => Date.parse(p.at) >= since) ?? [];
+      add(t("projects.progress.shared"), ...updates.reverse().map(p => [
+        formatters(locale).dateTime(p.at, { dateStyle: "medium", timeStyle: "short" }),
+        p.text, p.next, p.help,
+      ].filter(Boolean).join(" · ")));
+    }
     if (companions.length) add(t("projects.progress.related"), ...companions.map(report => report.title));
 
     function document(smart: boolean) {
@@ -924,6 +945,8 @@ footer { max-width: 980px; margin: 0 auto 36px; padding: 0 32px; color: var(--ow
     const display: ReportDisplay = {
       t, language: locale.uiLocale, dateOf: iso => formatters(locale).dateTime(iso, { dateStyle: "medium" }),
     };
+    if (input.weekly && input.purpose !== "progress") throw new WorkspaceError("invalid_input", "Weekly reports require a progress report.");
+    const since = input.weekly ? now() - 7 * 86400000 : undefined;
     const goal = await goalsService.getGoal(context, input.projectId, review ? locale.timeZone : undefined);
 
 
@@ -957,6 +980,12 @@ footer { max-width: 980px; margin: 0 auto 36px; padding: 0 32px; color: var(--ow
     for (const binding of goal.bindings) {
       // A private communication needs an explicit handoff before it can enter a shared report.
       if (binding.communication) continue;
+      if (since !== undefined) {
+        const task = binding.taskSchedule;
+        if (task?.state === "dismissed") continue;
+        if (task?.state === "done" && !(Date.parse(task.completedAt ?? "") >= since)) continue;
+        if (binding.resource.type === "drive.file" && Date.parse(binding.addedAt) < since) continue;
+      }
       let label = binding.title ?? `${binding.resource.type}:${binding.resource.id}`;
       // The review cites records with a direct destination. Never send readers into a live call.
       if (review) {
@@ -981,6 +1010,7 @@ footer { max-width: 980px; margin: 0 auto 36px; padding: 0 32px; color: var(--ow
           const req = await registry.execute("approvals.request.get", { id: binding.resource.id }, context) as ApprovalRequestDetail;
           if (!req?.title || req.id !== binding.resource.id || !approvalRequestStatuses.includes(req.status)) continue;
           if (req.status === "pending" || req.status === "returned") pending.add(req.id);
+          if (since !== undefined && !pending.has(req.id) && req.updatedAt < since) continue;
           label = review ? `${review(`projects.review.${req.status}`)} · ${req.title}` : t("projects.report.approval", { title: req.title, state: t(`projects.review.${req.status}`) });
         } catch {
           continue;
@@ -1010,8 +1040,9 @@ footer { max-width: 980px; margin: 0 auto 36px; padding: 0 32px; color: var(--ow
         : [];
     const companionIds = companions.map((c) => c.id);
 
+    const progressTitle = input.weekly ? "projects.progress.weekly" : "projects.progress.title";
     const defaultTitle = (title: string) => review
-      ? review(isReview ? "projects.review.title" : "projects.progress.title", { title })
+      ? review(isReview ? "projects.review.title" : progressTitle, { title })
       : t("projects.report.title", { title, format: t(`projects.report.format.${input.format}`) });
     // Projects allow 240 characters. Keep the localized report type within the destination's 200-character limit.
     const room = 200 - defaultTitle("").length;
@@ -1051,7 +1082,7 @@ footer { max-width: 980px; margin: 0 auto 36px; padding: 0 32px; color: var(--ow
 
     const date = formatters(locale).dateTime(createdAtMs, { dateStyle: "medium" });
     const progress = review && !isReview ? progressReport({
-      t: review, locale, title: reportTitle, goal, owner: names.get(goal.ownerId), date, audience, evidenceRefs, companions, narrative,
+      t: review, locale, title: reportTitle, since, goal, owner: names.get(goal.ownerId), date, audience, evidenceRefs, companions, narrative,
     }) : undefined;
 
     // Materialize target artifact strictly via CapabilityRegistry with a derived child idempotencyKey

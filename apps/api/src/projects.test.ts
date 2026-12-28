@@ -131,8 +131,18 @@ for (const engine of ["sqlite", "postgres"] as const) {
       assert.deepEqual((await http<ProjectRecord>(caps.goalGet, { projectId }, participant)).bindings, []);
       await assertDenied(caps.materialRead, read, participant);
       assert.equal((await api.capability(caps.goalUnbind, { projectId, resource }, owner)).status, 400);
+      const assetTask = await http<{ id: string }>("todos.item.create", { title: "Check the offer" });
+      const source = { workspace: project.workspaceId, type: "todos.item", id: assetTask.id };
+      await run(caps.goalBind, { projectId, resource: source, bindingRole: "supporting" });
+      const asset = { fieldId: "asset", values: [fileId] };
+      await run(caps.goalUpdate, { ...change(await get()), work: {
+        fields: [{ id: "asset", kind: "file", name: "Offer", options: [] }], stages: [], views: [],
+        rows: [{ taskId: assetTask.id, values: [asset] }],
+      } });
       assert.deepEqual(await run(caps.goalUnbind, { projectId, resource, bindingId: latest.id }), { removed: true });
       await assertDenied(caps.materialRead, { projectId, bindingId: latest.id }, owner);
+      assert.deepEqual((await get()).plan?.work?.rows[0]?.values, [asset]);
+      await run(caps.goalUnbind, { projectId, resource: source });
       const unlinked = await get();
       assert.deepEqual(unlinked.bindings.map(b => b.id), [original.id]);
 
@@ -175,6 +185,14 @@ for (const engine of ["sqlite", "postgres"] as const) {
     const first = await http<ProjectRecord>(caps.goalCreate, { title: "Migration 50%", summary: "Not a suggestion" });
     const second = await http<ProjectRecord>(caps.goalCreate, { title: "Migration 75%" });
     const hidden = await http<ProjectRecord>(caps.goalCreate, { title: "Migration private" }, colleague);
+    type Cards = { cards: { id: string; summary?: string }[]; nextCursor?: object };
+    const cardQuery = { cards: true, state: "active", limit: 1, query: "MIGRATION" };
+    const front = await http<Cards>(caps.goalList, cardQuery);
+    assert.ok(front.nextCursor);
+    const back = await tool<Cards>(caps.goalList, { ...cardQuery, suggestionCursor: front.nextCursor });
+    assert.deepEqual([...front.cards, ...back.cards].map(c => c.id).sort(), [first.id, second.id].sort());
+    assert.equal(back.nextCursor, undefined);
+    assert.deepEqual((await http<Cards>(caps.goalList, { ...cardQuery, query: "not A Suggestion" })).cards.map(c => c.id), [first.id]);
     const query = { suggest: true, recentIds: [hidden.id, first.id], limit: 1, query: "MIGRATION" };
     type Page = { suggestions: { id: string; owner?: string }[]; nextCursor?: object };
     const start = await http<Page>(caps.goalList, query);
@@ -215,6 +233,57 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.equal(identity.activeGoals.find(item => item.id === review.id)?.canCollectEvidence, true);
     const safe = await http<ProjectRecord>(caps.goalGet, { projectId: review.id }, participant);
     assert.deepEqual(safe.bindings, []);
+    const value = { portfolios: [{ id: "launch", name: "Launches", projects: [review.id] }] };
+    const preferences = { scope: "home", version: 0, value };
+    assert.deepEqual(await tool(caps.savePreferences, preferences), { value, version: 1 });
+    assert.deepEqual(await http(caps.preferences, { scope: "home" }), { value, version: 1 });
+    assert.deepEqual(await http(caps.preferences, { scope: "home" }, participant), { version: 0, value: {} });
+    assert.equal((await api.capability(caps.savePreferences, preferences, owner)).status, 412);
+    const only = { projectId: review.id, subject: { kind: "user", id: "bob" }, progressOnly: true };
+    await http(caps.goalShareGrant, { ...only, role: "viewer" });
+    await http(caps.goalShareRevoke, { projectId: review.id, subject: only.subject });
+    assert.notEqual((await api.capability(caps.goalGet, { projectId: review.id }, participant)).status, 200);
+    assert.deepEqual(await http(caps.progressGet, { projectId: review.id }, participant), { title: review.title, updates: [] });
+    await http(caps.goalShareRevoke, only);
+    assert.notEqual((await api.capability(caps.progressGet, { projectId: review.id }, participant)).status, 200);
+    await http(caps.goalShareGrant, { projectId: review.id, subject: only.subject, role: "commenter" });
+
+    const personal = { views: [], pinnedTabs: ["graph", "people"] };
+    await http(caps.savePreferences, { scope: review.id, version: 0, value: personal });
+    assert.deepEqual(await tool(caps.preferences, { scope: review.id }), { value: personal, version: 1 });
+    assert.deepEqual(await http(caps.preferences, { scope: review.id }, participant), { value: {}, version: 0 });
+    for (const pinnedTabs of [["overview"], ["people", "people"], ["unknown"]]) {
+      assert.equal((await api.capability(caps.savePreferences, { scope: review.id, version: 1, value: { pinnedTabs } }, owner)).status, 400);
+    }
+    assert.equal((await api.capability(caps.savePreferences, { scope: "home", version: 1, value: personal }, owner)).status, 400);
+
+    const reviewTask = await http<{ id: string }>("todos.item.create", { list: review.scheduleId, title: "Ready to sign" });
+    const currentReview = () => http<ProjectRecord>(caps.goalGet, { projectId: review.id });
+    const delivery = { rows: [], fields: [], views: [], stages: [{ id: "sign", name: "Sign", color: "blue" }],
+      gates: [{ stage: "sign", approval: submitted[0], owner: review.ownerId }] };
+    const gated = await http<ProjectRecord>(caps.goalUpdate, { ...change(await currentReview()), work: delivery });
+    const masked = await http<ProjectRecord>(caps.goalGet, { projectId: review.id }, participant);
+    assert.equal(masked.plan?.work?.gates?.[0].approval, "unavailable");
+    const transition = { ...delivery, rows: [{ taskId: reviewTask.id, stage: "sign", values: [] }] };
+    assert.equal((await api.capability(caps.goalUpdate, { ...change(gated), work: transition }, owner)).status, 412);
+    const signal = { projectId: review.id, action: "submit", taskId: reviewTask.id, version: 0 };
+    const queued = await http<ProjectRecord>(caps.progressChange, signal);
+    assert.equal(queued.progress?.pending[0].taskId, reviewTask.id);
+    const publish = { projectId: review.id, action: "publish", version: 1, confirm: true, tasks: [reviewTask.id],
+      text: "Review in progress", health: "atRisk", help: "Waiting for signature" };
+    await assert.rejects(tool(caps.progressChange, publish));
+    const published = await http<ProjectRecord>(caps.progressChange, publish);
+    assert.equal(published.progress?.updates[0].author, review.ownerId);
+    assert.equal(published.progress?.updates[0].health, "atRisk");
+    assert.equal(published.progress?.pending.length, 0);
+    assert.equal(published.version, gated.version);
+    assert.equal((await api.capability(caps.progressChange, publish, owner)).status, 412);
+    const origin = { type: "projects.project", id: review.id, anchor: { kind: "update", id: published.progress!.updates[0].id } };
+    const follow = { title: "Review signature", list: review.scheduleId, source: origin, oncePerSource: true };
+    const [left, right] = await Promise.all([http<{ id: string }>("todos.item.create", follow), tool<{ id: string }>("todos.item.create", follow)]);
+    assert.equal(left.id, right.id);
+    const another = await http<{ id: string }>("todos.item.create", { ...follow, oncePerSource: false });
+    assert.notEqual(another.id, left.id);
 
     const work = await http<ProjectRecord>(caps.goalCreate, { title: "Launch plan",
       plan: { objective: "Launch", criteria: "Pass review", milestones: [], dependencies: [] } });
@@ -226,6 +295,14 @@ for (const engine of ["sqlite", "postgres"] as const) {
       tasks.push(item.id);
     }
     const [a, b, c] = tasks;
+    const board = { fields: [{ id: "score", kind: "percent", name: "Score", options: [] }],
+      stages: [{ id: "qa", name: "QA", color: "blue" }],
+      rows: [{ taskId: a, stage: "qa", values: [{ fieldId: "score", values: ["82"] }] }], views: [] };
+    const beforeBoard = await http<ProjectRecord>(caps.goalGet, { projectId: work.id });
+    await tool(caps.goalUpdate, { ...change(beforeBoard), work: board });
+    assert.deepEqual((await http<ProjectRecord>(caps.goalGet, { projectId: work.id })).plan?.work, board);
+    assert.equal((await api.capability(caps.goalUpdate, { ...change(beforeBoard), work: board }, owner)).status, 412);
+    assert.equal((await api.capability("todos.item.update", { item: a, projectAssignee: "bob" }, owner)).status, 400);
     const step = await http<{ id: string }>("todos.item.create", { parent: a, title: "First pass" });
     const selection = { ids: [a, a, b, "absent"], timeZone: "UTC" };
     const batch = await http<{ items: { id: string; steps: { total: number } }[] }>("todos.item.list", selection);
@@ -261,6 +338,37 @@ for (const engine of ["sqlite", "postgres"] as const) {
     const cleaned = await readWork();
     assert.deepEqual(cleaned.plan?.dependencies, []);
     assert.deepEqual(cleaned.plan?.milestones[0].taskIds, [a]);
+
+    const gatedBoard = { ...board, gates: [{ stage: "qa", dependencies: true }] };
+    const withRule = await http<ProjectRecord>(caps.goalUpdate, { ...change(cleaned),
+      plan: { ...cleaned.plan, dependencies: [{ before: a, after: c }], work: gatedBoard } });
+    const next = { ...gatedBoard, rows: [...gatedBoard.rows, { taskId: c, stage: "qa", values: [] }] };
+    assert.equal((await api.capability(caps.goalUpdate, { ...change(withRule), work: next }, owner)).status, 412);
+    await http("todos.item.complete", { item: a, steps: "complete" });
+    const accepted = await tool<ProjectRecord>(caps.goalUpdate, { ...change(await readWork()), work: next });
+    assert.equal(accepted.plan?.work?.rows.find(row => row.taskId === c)?.stage, "qa");
+
+    const reviewProject = await http<ProjectRecord>(caps.goalCreate, { title: "Design review",
+      participants: [{ userId: "bob", role: "contributor" }] });
+    const { id: taskId } = await http<{ id: string }>("todos.item.create", { title: "Proof", list: reviewProject.scheduleId });
+    const target = { projectId: reviewProject.id, taskId, stage: "qa" };
+    const check = () => http<{ reasons: string[] }>(caps.workCheck, target, participant);
+    const reviewBoard = {
+      fields: [{ id: "area", kind: "text", name: "Area", options: [], defaults: ["Design"] }],
+      stages: board.stages, views: [], rows: [{ taskId, values: [] }],
+      gates: [{ taskId, stage: "qa", required: ["area"] }],
+    };
+    const current = await http<ProjectRecord>(caps.goalGet, { projectId: reviewProject.id });
+    const initial = await http<ProjectRecord>(caps.goalUpdate, { ...change(current), work: reviewBoard });
+    const unlink = { projectId: reviewProject.id, resource: { workspace: reviewProject.workspaceId, type: "todos.item", id: taskId } };
+    await assertDenied(caps.goalUnbind, unlink, participant);
+    assert.deepEqual((await check()).reasons, []);
+    const cleared = await http<ProjectRecord>(caps.goalUpdate, { ...change(initial), work: {
+      ...reviewBoard, rows: [{ taskId, values: [{ fieldId: "area", values: [] }] }],
+    } });
+    assert.deepEqual((await check()).reasons, ["fields"]);
+    await tool(caps.goalUpdate, { ...change(cleared), work: { ...reviewBoard, rows: [{ taskId, stage: "qa", values: [] }] } });
+    assert.deepEqual(await http(caps.goalUnbind, unlink), { removed: true });
   });
 }
 
@@ -283,6 +391,18 @@ for (const engine of ["sqlite", "postgres"] as const) {
     const participants = [{ userId: "bob", role: "contributor" }, { userId: "grace", role: "observer" }];
     const project = await read<ProjectRecord>(caps.goalCreate, { title: "April launch", participants });
     const calendar = project.scheduleId!;
+    const reassigned = await read<{ id: string; version: number }>("todos.item.create", { title: "Delegate", list: calendar });
+    const handover = { item: reassigned.id, expectedVersion: reassigned.version, projectAssignee: "bob" };
+    await denied("todos.item.update", handover, reader);
+    assert.equal((await api.capability("todos.item.update", { ...handover, projectAssignee: "eve" }, editor)).status, 400);
+    await read("todos.item.update", handover, editor);
+    assert.equal((await read<{ owner: { id: string } }>("todos.item.get", { item: reassigned.id })).owner.id, "bob");
+    const direct = await read<{ id: string }>("todos.item.create", { title: "Review", list: calendar, projectAssignee: "bob" });
+    const assigned = (actor: Headers) => read<{ items: { id: string }[] }>("todos.item.list", { view: "assigned" }, actor);
+    assert.deepEqual((await assigned(editor)).items.map(item => item.id).sort(), [direct.id, reassigned.id].sort());
+    assert.deepEqual((await assigned(owner)).items, []);
+    await read("todos.item.delete", { item: direct.id });
+    await read("todos.item.delete", { item: reassigned.id });
     const projectId = project.id;
     assert.ok(calendar);
     const calendars = (actor: Headers) => read<{ id: string; access: string }[]>("calendar.calendar.list", {}, actor);

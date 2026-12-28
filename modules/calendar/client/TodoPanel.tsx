@@ -2,6 +2,7 @@ import { DateRangeField } from "@open-workspace/client-core/ui/DateRangeField";
 import { DriveLinkCards } from "@open-workspace/client-core/files/DriveLinkCards";
 import { Checkbox } from "@open-workspace/client-core/ui/Checkbox";
 import { spaceIdOfTodoList } from "@open-workspace/core/space-todos";
+import { TaskDiscussionSlot } from "@open-workspace/client-core/project-identity";
 import { scheduleProjectId } from "@open-workspace/core/projects";
 import { addDays, createTimeService, daysBetween } from "@open-workspace/intl/time";
 import { ScheduleHistory } from "./ScheduleHistory";
@@ -303,6 +304,7 @@ export function TodoPanel({ todo: given, draft, highlighted, lists, zone, me, on
         </div>}
       </section>}
 
+      {project && todo && !todo.parent && <TaskDiscussionSlot key={todo.id} taskId={todo.id} projectId={project}/>}
       {!project && <div className="cal-row"><Users size={20} aria-hidden/>
         <div className="cal-guests cal-fields">
           <span className="cal-field-label">{t("calendar.tasks.related")}</span>
