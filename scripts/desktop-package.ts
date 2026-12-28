@@ -18,6 +18,7 @@ import { execFileSync } from "node:child_process";
 import { chmodSync, copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
+import { setTimeout as pause } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { DESKTOP_MANIFEST, DESKTOP_SCHEME, DESKTOP_SIGNATURE, desktopManifest, type DesktopArch, type DesktopManifest, type DesktopPackage, type DesktopPackageKind, type DesktopSystem } from "../platform/core/src/desktop.ts";
@@ -106,7 +107,7 @@ async function build() {
     if (names.length < 1000) throw new Error("The client has no names for its functions.");
     keep(names, join(out, `open-workspace-${version}-${system}-${arch}.names.gz`));
     if (system !== "windows") for (const file of [program, ows]) run("strip", [file]);
-    if (system === "macos") macos(work, program, ows, calls, named("dmg"));
+    if (system === "macos") await macos(work, program, ows, calls, named("dmg"));
     else if (system === "windows") windows(work, program, ows, calls, named("exe"));
     else linux(work, program, ows, calls, arch, named);
   } finally {
@@ -150,7 +151,7 @@ function thirdParty() {
   return [...texts].map(([text, names]) => `${names.join("\n")}\n\n${text}\n`).join(`\n${"-".repeat(80)}\n\n`);
 }
 
-function macos(work: string, program: string, ows: string, calls: string, to: string) {
+async function macos(work: string, program: string, ows: string, calls: string, to: string) {
   const app = join(work, "image", `${NAME}.app`), contents = join(app, "Contents"), resources = join(contents, "Resources");
   for (const [from, folder, name] of [[program, "MacOS", "open-workspace"], [ows, "Helpers", "ows"]]) {
     mkdirSync(join(contents, folder), { recursive: true });
@@ -240,8 +241,20 @@ ${entries}	<key>CFBundleLocalizations</key>
     run("xcrun", ["stapler", "staple", app]);
   }
   symlinkSync("/Applications", join(work, "image/Applications"));
+  // An image is mounted while it is made, and cannot be let go as long as something of the system looks through it. That
+  // passes. What hdiutil says stands in the log, since it alone knows why it failed.
   rmSync(to, { force: true });
-  run("hdiutil", ["create", "-quiet", "-volname", NAME, "-srcfolder", join(work, "image"), "-format", "ULMO", "-fs", "HFS+", to]);
+  for (let tries = 1; ; tries++) {
+    try {
+      run("hdiutil", ["create", "-volname", NAME, "-srcfolder", join(work, "image"), "-format", "ULMO", "-fs", "HFS+", to]);
+      break;
+    } catch (error) {
+      rmSync(to, { force: true });
+      if (tries === 3) throw error;
+      console.log("The disk image could not be made. Trying again in ten seconds.");
+      await pause(10_000);
+    }
+  }
   if (identity) run("codesign", ["--timestamp", "--sign", identity, to]);
   if (process.env.OWS_NOTARY_KEY) { notarize(to); run("xcrun", ["stapler", "staple", to]); }
 }
