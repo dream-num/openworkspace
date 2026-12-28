@@ -60,6 +60,11 @@ const UPLOADS: [(&str, &str, &[&str]); 16] = [
 /// What was uploaded, and is of no format the page knows.
 const UNKNOWN: &str = "file-unknown";
 
+/// A folder or a shared drive. Where a file is chosen, neither is offered.
+pub fn is_container(kind: &str) -> bool {
+    matches!(kind, "folder" | "project")
+}
+
 /// The kind of a file: the workspace's own, and for one that was uploaded the mark of its format.
 pub fn of<'a>(kind: &'a str, name: &str) -> &'a str {
     if !matches!(kind, "" | "upload" | "file") {
