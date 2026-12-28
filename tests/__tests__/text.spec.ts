@@ -407,7 +407,7 @@ test("GLB-043: a page whose deployment declares no fonts asks for none and keeps
 });
 
 test.describe("release font recovery", () => {
-  // The optional manifest serves an existing Hebrew subset. The language remains independent from the four scripts in Drive.
+  // The optional manifest serves an existing Hebrew subset. The language remains independent from the five scripts in Drive.
   test.use({ locale: "he-IL" });
 
   test("GAT-32: Drive draws real system glyphs when offline fonts are unavailable and recovers the local manifest on reconnect", async ({
@@ -440,6 +440,9 @@ test.describe("release font recovery", () => {
       if (url.origin !== origin) {
         outside.push(url.origin);
         await route.abort();
+      } else if (!restored && route.request().resourceType() === "font") {
+        // The interface pack also ships Arabic glyphs. Simulate a cold offline font cache.
+        await route.abort("internetdisconnected");
       } else if (url.pathname === "/") {
         const response = await route.fetch();
         const html = (await response.text()).replace(
