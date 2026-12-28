@@ -7,6 +7,7 @@ use crate::{
     about::{About, Moved},
     decide,
     filter::{Filter, Narrowed},
+    hold::{Held, Holds},
     model::{HubItem, HubList, Progress},
 };
 use gpui::{
@@ -21,7 +22,7 @@ use ows_ui::{
     palette::Paint,
     parts::{Ask, chip, column, measured, quiet, row, toast, toast_note, toast_problem},
 };
-use std::collections::BTreeSet;
+use std::collections::BTreeMap;
 
 /// How many requests a page has.
 const PAGE: i64 = 100;
@@ -46,18 +47,21 @@ pub struct Inbox {
     items: Loaded<Vec<HubItem>>,
     more: bool,
     page: i64,
-    /// The lines that are chosen to be decided together, while the person chooses.
-    chosen: Option<BTreeSet<String>>,
+    /// What is chosen to be decided together, as it was read, while the person chooses.
+    chosen: Option<Vec<HubItem>>,
     open: Option<String>,
     /// The approval of a file that was opened last: a file may have several, at one place.
     read: Option<String>,
+    /// The approvals of files whose review the person opened, as they were then.
+    reviewed: BTreeMap<String, HubItem>,
+    held: Held,
     busy: bool,
     /// Whether there is room for the filters.
     roomy: bool,
     turn: usize,
     focus: FocusHandle,
     scroll: ScrollHandle,
-    _heard: [Subscription; 3],
+    _heard: [Subscription; 4],
 }
 impl EventEmitter<Opened> for Inbox {}
 /// Said when a new request is to be written.
@@ -147,8 +151,9 @@ impl Inbox {
                     "automation.decision",
                     "workspace.request",
                 ],
-                Self::read,
+                Self::heard,
             ),
+            cx.observe_self(Self::catch_up),
             cx.subscribe(&filter, |this, _, _: &Narrowed, cx| {
                 this.page = 0;
                 this.renew(cx);
@@ -169,6 +174,8 @@ impl Inbox {
             chosen: None,
             open: None,
             read: None,
+            reviewed: BTreeMap::new(),
+            held: Held::default(),
             busy: false,
             roomy: true,
             turn: 0,
@@ -259,40 +266,6 @@ impl Inbox {
         self.read(cx);
         cx.notify();
     }
-    pub fn read(&mut self, cx: &mut Context<Self>) {
-        self.turn += 1;
-        let turn = self.turn;
-        let mut input = self.filter.update(cx, |filter, cx| filter.input(cx));
-        input.view = Some(self.view.into());
-        input.records = Some(self.records);
-        input.offset = Some(self.page * PAGE);
-        input.limit = Some(PAGE);
-        let plain = self.page == 0 && self.filter.update(cx, |filter, cx| filter.count(cx)) == 0;
-        let take = move |this: &mut Self,
-                         answer: ows_ui::Answer<crate::model::HubPage>,
-                         cx: &mut Context<Self>| {
-            if this.turn != turn {
-                return;
-            }
-            this.more = answer.as_ref().is_ok_and(|answer| answer.has_more);
-            this.items.take(answer.map(|answer| answer.items));
-            if let (Some(chosen), Some(items)) = (&mut this.chosen, this.items.ready()) {
-                chosen.retain(|id| {
-                    items
-                        .iter()
-                        .any(|item| item.id == *id && decide::joins(item))
-                });
-            }
-            cx.notify();
-        };
-        if plain {
-            let name = format!("{} {}", self.view, self.records);
-            cx.read::<HubList>(&name, input, take);
-        } else {
-            cx.call::<HubList>(input, take);
-        }
-    }
-
     pub fn items(&self) -> &[HubItem] {
         self.items.ready().map_or(&[], Vec::as_slice)
     }
@@ -310,6 +283,9 @@ impl Inbox {
             cx.emit(Opened(item.id.clone()));
         } else if let Some(reading) = item.reading() {
             self.read = Some(item.id.clone());
+            if item.can_decide {
+                self.reviewed.insert(item.id.clone(), item.clone());
+            }
             open(reading.route(), window, cx);
         } else {
             open_link(&item.link, window, cx);
@@ -356,10 +332,16 @@ impl Inbox {
         if !matches!(item.kind.as_str(), "template" | "file") {
             return self.decide(&item, approve, window, cx);
         }
-        let asked = item.clone();
-        decide::ask_line(&asked, approve, window, cx, move |this, window, cx| {
-            this.decide(&item, approve, window, cx)
-        });
+        let item = as_reviewed(&self.reviewed, item);
+        let asked = self.asks(cx);
+        decide::ask_line(
+            &item.clone(),
+            approve,
+            asked,
+            window,
+            cx,
+            move |this, window, cx| this.decide(&item, approve, window, cx),
+        );
     }
     fn decide(
         &mut self,
@@ -406,23 +388,19 @@ impl Inbox {
 
     /// Approves the chosen lines one after another. What fails is named, and the others stand.
     fn ask_batch(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let chosen = self.chosen.clone().unwrap_or_default();
-        let items: Vec<_> = self
-            .items()
-            .iter()
-            .filter(|item| chosen.contains(&item.id))
-            .cloned()
-            .collect();
+        let items = self.chosen.clone().unwrap_or_default();
         if items.is_empty() {
             return;
         }
         let count = [("count", items.len().into())];
         let title = cx.text_with("approvals.batch.title", &count);
         let (view, listed) = (cx.entity(), items.clone());
+        let asked = self.asks(cx);
         Ask::new(title, cx.text("approvals.decision.confirmApprove"))
             .careful()
             .open(
                 move |_, cx| {
+                    let _held = &asked;
                     let lines = listed.iter().map(|item| draw_asked(item, cx));
                     column()
                         .id("batch")
@@ -475,12 +453,56 @@ impl Inbox {
         });
     }
 
-    fn toggle(&mut self, id: &str, cx: &mut Context<Self>) {
-        if let Some(chosen) = &mut self.chosen {
-            if !chosen.remove(id) {
-                chosen.insert(id.to_owned());
+    fn toggle(&mut self, item: &HubItem, cx: &mut Context<Self>) {
+        let Some(chosen) = &mut self.chosen else {
+            return;
+        };
+        match chosen.iter().position(|one| one.id == item.id) {
+            Some(at) => drop(chosen.remove(at)),
+            None => chosen.push(as_reviewed(&self.reviewed, item.clone())),
+        }
+        cx.notify();
+    }
+}
+
+impl Holds for Inbox {
+    fn held(&mut self) -> &mut Held {
+        &mut self.held
+    }
+    fn decides(&self) -> bool {
+        self.chosen.is_some() || self.busy
+    }
+    fn read(&mut self, cx: &mut Context<Self>) {
+        self.turn += 1;
+        let turn = self.turn;
+        let mut input = self.filter.update(cx, |filter, cx| filter.input(cx));
+        input.view = Some(self.view.into());
+        input.records = Some(self.records);
+        input.offset = Some(self.page * PAGE);
+        input.limit = Some(PAGE);
+        let plain = self.page == 0 && self.filter.update(cx, |filter, cx| filter.count(cx)) == 0;
+        let take = move |this: &mut Self,
+                         answer: ows_ui::Answer<crate::model::HubPage>,
+                         cx: &mut Context<Self>| {
+            if this.turn != turn {
+                return;
+            }
+            this.more = answer.as_ref().is_ok_and(|answer| answer.has_more);
+            this.items.take(answer.map(|answer| answer.items));
+            if let (Some(chosen), Some(items)) = (&mut this.chosen, this.items.ready()) {
+                chosen.retain(|one| {
+                    items
+                        .iter()
+                        .any(|item| item.id == one.id && decide::joins(item))
+                });
             }
             cx.notify();
+        };
+        if plain {
+            let name = format!("{} {}", self.view, self.records);
+            cx.read::<HubList>(&name, input, take);
+        } else {
+            cx.call::<HubList>(input, take);
         }
     }
 }
@@ -503,6 +525,12 @@ impl Render for Inbox {
             .child(self.draw_head(cx))
             .child(self.draw_list(cx))
     }
+}
+
+/// What is decided of a line. Of a file it is the version the person looked at: the list may show a newer one since.
+fn as_reviewed(reviewed: &BTreeMap<String, HubItem>, item: HubItem) -> HubItem {
+    let seen = reviewed.get(&item.id).filter(|_| item.kind == "file");
+    seen.cloned().unwrap_or(item)
 }
 
 /// One of the requests that are approved together, as the question says it.
@@ -543,6 +571,22 @@ pub fn place(part: &str) -> Route {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_file_is_decided_as_it_was_looked_at() {
+        let item = |kind: &str, version| HubItem {
+            id: "one".into(),
+            kind: kind.into(),
+            file_version_number: Some(version),
+            ..Default::default()
+        };
+        let seen = |kind| BTreeMap::from([("one".to_owned(), item(kind, 1))]);
+        let decided =
+            |seen: &_, item: HubItem| as_reviewed(seen, item).file_version_number.unwrap();
+        assert_eq!(decided(&seen("file"), item("file", 2)), 1);
+        assert_eq!(decided(&BTreeMap::new(), item("file", 2)), 2);
+        assert_eq!(decided(&seen("template"), item("template", 2)), 2);
+    }
 
     #[test]
     fn the_bar_grows_with_each_vote() {
