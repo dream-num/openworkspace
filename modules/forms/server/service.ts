@@ -1264,6 +1264,9 @@ export function createFormsService(options: FormsServiceOptions) {
       const out = [];
       for (const f of all) {
         if (options?.status && f.status !== options.status) continue;
+        // What was moved to the trash in Drive is listed again once it is restored.
+        const files = await Promise.all([f.fileId, f.baseFileId].map((id) => documents.entry(context.workspace, id)));
+        if (files.some((file) => file?.inTrash)) continue;
         const canEdit = await documents.allowed(caller, f.baseFileId, "edit");
         const canRead = canEdit || (await documents.allowed(caller, f.baseFileId, "read"));
         if (canEdit || canRead) {
