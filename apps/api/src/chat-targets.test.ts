@@ -60,7 +60,7 @@ interface ForwardReceipt {
  * the rate was limited; an app's channel added from a pasted link and found by name; who may send to each, and a
  * guest to none; a queued send checked again when it runs; a rule's sends as the rule, checked against its creator;
  * and nobody, the administrator included, ever reading an address or a secret again, in any answer, event, audit
- * record or log line. What a person sees is in tests/chat-targets.spec.ts.
+ * record or log line. What a person sees is in tests/__tests__/chat-targets.spec.ts.
  */
 
 const SIGNING = "test-only-feishu-signing";

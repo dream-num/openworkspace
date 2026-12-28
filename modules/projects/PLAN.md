@@ -11,10 +11,10 @@
 | Quiet discussion, optional project capture and approval review | [Chat and comments](../../tests/project-context.spec.ts), [approval preview and retired links](../../tests/project-dashboard.spec.ts) |
 | Inline projects, filtered suggestions, scope, comparisons, versions and access loss | [Browser scenario](../../tests/project-context.spec.ts), [reference edits](../copilot/client/project-references.test.ts) and [booking overlap](client/booking-overlap.test.ts) |
 | Current project material thumbnails match the same version in Drive and Workbench | [File covers](../../tests/covers.spec.ts) |
-| Linked space messages, posting, removal and keeping personal conversations out of previews | [Project chat](../../tests/projects.spec.ts) |
-| Task state counts, overflow navigation, schedule scope selection and task follow-up | [Dashboard scenarios](../../tests/projects.spec.ts) |
+| Linked space messages, posting, removal and keeping personal conversations out of previews | [Project chat](../../tests/__tests__/projects.spec.ts) |
+| Task state counts, overflow navigation, schedule scope selection and task follow-up | [Dashboard scenarios](../../tests/__tests__/projects.spec.ts) |
 | Pinned project controls, keyboard scrolling and inspecting people without changing a task, request or graph selection (PEO-002, PEO-007, A11Y-001) | [Dashboard and person cards](../../tests/project-dashboard.spec.ts) |
-| Creation, filtering, reopening, deletion, optional approval and prior project reference | [Browser scenarios](../../tests/projects.spec.ts) |
+| Creation, filtering, reopening, deletion, optional approval and prior project reference | [Browser scenarios](../../tests/__tests__/projects.spec.ts) |
 | Owner and participant selection, person cards (PEO-002, PEO-003), group options, button contrast (A11Y-001) and read-only calendar access | [Creation dialog and observer access](../../tests/project-creation.spec.ts) |
 | Shared ownership, delegated scopes, revision binding, transfer and deletion | [HTTP and MCP tests](../../apps/api/src/projects.test.ts) and [service tests](server/project-service.test.ts) |
 | Communication and restricted content | [Communication tests](server/communication.test.ts) and [opening the original message, email paragraph and Office comment](../../tests/use-as-evidence-bp91.spec.ts) |

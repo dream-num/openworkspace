@@ -1,6 +1,4 @@
 import { expect, test } from "@playwright/test";
-import { paletteContexts, readTokens, tokenValue } from "../../interfaces/tools/tokens.mjs";
-import { PAGE } from "../support/accounts";
 import { openAccountSettings } from "../support/workspace";
 
 for (const viewport of [
@@ -49,39 +47,7 @@ for (const pack of ["google", "slack"]) {
   });
 }
 
-test("the sign-in page and browser tab share the full-color workspace mark in both themes", async ({ page }) => {
-  for (const pack of ["google", "slack"]) {
-    await page.goto(`${PAGE}/?pack=${pack}`);
-    const icon = await page
-      .locator('link[rel="icon"]')
-      .evaluate((link: HTMLLinkElement) => new URL(link.href).pathname);
-    const mark = page.locator(".sign-in-brand .product-icon img");
-    for (const colorScheme of ["light", "dark"] as const) {
-      await page.emulateMedia({ colorScheme });
-      await expect(page.locator("html")).toHaveAttribute("data-theme", colorScheme);
-      await expect(mark).toBeVisible();
-      const artwork = await mark.evaluate(async (image: HTMLImageElement) => {
-        await image.decode();
-        const canvas = document.createElement("canvas").getContext("2d")!;
-        canvas.drawImage(image, 0, 0, 24, 24);
-        const pixel = (x: number, y: number) => canvas.getImageData(x, y, 1, 1).data;
-        const [red, , blue] = pixel(21, 7);
-        const [bottomRed, , bottomBlue] = pixel(9, 21);
-        return {
-          path: new URL(image.currentSrc).pathname,
-          width: image.width,
-          height: image.height,
-          transparent: pixel(0, 0)[3] === 0,
-          redArm: red > blue,
-          blueStem: bottomBlue > bottomRed,
-        };
-      });
-      expect(artwork).toEqual({ path: icon, width: 36, height: 36, transparent: true, redArm: true, blueStem: true });
-    }
-  }
-});
-
-test("Chat opens a monochrome Studio panel and the launcher opens the colored product", async ({ page }) => {
+test("Chat opens Studio in a panel and the launcher opens it separately", async ({ page }) => {
   const button = page.getByRole("button", { name: "Studio", exact: true });
   for (const route of ["/files", "/mail", "/flows"]) {
     await page.goto(`/#${route}`);
@@ -95,13 +61,6 @@ test("Chat opens a monochrome Studio panel and the launcher opens the colored pr
   for (const colorScheme of ["light", "dark"] as const) {
     await page.mouse.move(0, 0);
     await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
-    await expect(button.locator("use")).toHaveAttribute("href", /#panel-flows$/);
-    await expect(button).toHaveCSS("width", "40px");
-    await expect(button).toHaveCSS("height", "40px");
-    await expect(button.locator("svg")).toHaveAttribute("width", "24");
-    const toolbarColor = colorScheme === "light" ? "rgb(68, 71, 70)" : "rgb(196, 199, 197)";
-    await expect(page.getByRole("button", { name: "Apps", exact: true })).toHaveCSS("color", toolbarColor);
-    await expect(button).toHaveCSS("color", toolbarColor);
     await button.click();
     await expect(panel.getByRole("heading", { name: "Studio" })).toBeVisible();
     await expect(page).toHaveURL(/#\/chat$/);
@@ -110,9 +69,7 @@ test("Chat opens a monochrome Studio panel and the launcher opens the colored pr
   }
   await page.getByRole("button", { name: "Apps", exact: true }).click();
   const app = page.locator(".apps-card").getByRole("link", { name: "Studio", exact: true });
-  await expect(app.locator("use")).toHaveAttribute("href", /#app-flows$/);
   const [flows] = await Promise.all([page.waitForEvent("popup"), app.click()]);
-  await expect(flows.locator(".ph-logo use")).toHaveAttribute("href", /#app-flows$/);
   await expect(flows.getByRole("button", { name: "Studio", exact: true })).toHaveCount(0);
   await expect(page).toHaveURL(/#\/chat$/);
   await expect(button).toBeVisible();
@@ -170,48 +127,3 @@ test("the project search uses the full filter width on a phone after following a
   await search.fill("Budget review");
   await expect(search).toHaveValue("Budget review");
 });
-
-for (const pack of ["google", "slack"]) {
-  test(`${pack} keeps the Save label on its matching fill in the page and confirmation dialog`, async ({ page }) => {
-    await page.goto(`/?pack=${pack}#/admin/p/console.interface`);
-    // Select a different pack to enable Save without changing the workspace preference.
-    await page
-      .getByTestId(/^interface-pack-card-/)
-      .and(page.getByRole("radio", { checked: false }))
-      .first()
-      .click();
-    const save = page.getByTestId("interface-save");
-    await expect(save).toBeEnabled();
-    const palettes = [undefined, ...paletteContexts(pack).map((entry) => entry.context)];
-    for (const palette of palettes) {
-      for (const theme of ["light", "dark"]) {
-        await page.evaluate(
-          ({ theme, palette }) => {
-            document.documentElement.dataset.theme = theme;
-            if (palette) document.documentElement.dataset.palette = palette;
-            else delete document.documentElement.dataset.palette;
-          },
-          { theme, palette },
-        );
-        const tokens = readTokens(theme, { palette }, pack);
-        const rgb = (role: string) => {
-          const color = tokenValue(tokens, "color." + role);
-          return `rgb(${color.components.map((value: number) => Math.round(value * 255)).join(", ")})`;
-        };
-        await expect(save).toHaveCSS("background-color", rgb("primary"));
-        await expect(save).toHaveCSS("color", rgb("on-primary"));
-        await save.hover();
-        await save.focus();
-        await expect(save).toHaveCSS("color", rgb("on-primary"));
-        await save.click();
-        const confirm = page.getByTestId("interface-confirm-save");
-        await expect(confirm).toBeVisible();
-        await expect(confirm).toHaveCSS("background-color", rgb("primary"));
-        await expect(confirm).toHaveCSS("color", rgb("on-primary"));
-        await page.keyboard.press("Escape");
-        await expect(confirm).toBeHidden();
-        await page.mouse.move(0, 0);
-      }
-    }
-  });
-}

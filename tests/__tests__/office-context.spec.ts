@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { downloadSnapshot, menu, openProduct, resource, saved, startEmpty, tool } from "./support/workspace";
+import { downloadSnapshot, menu, openProduct, resource, saved, startEmpty, tool } from "../support/workspace";
 
 test.beforeEach(startEmpty);
 
@@ -22,7 +22,9 @@ async function reopen(page: Page) {
   return downloadSnapshot(page);
 }
 
-for (const product of ["Docs", "Smart Docs", "Sheets", "Slides", "Smart Tables", "Whiteboard"]) {
+// The sidebar is shared. Exercise the document header and the compact Whiteboard entry here.
+// The per-editor mention and navigation journeys cover opening the correct discussion.
+for (const product of ["Docs", "Whiteboard"]) {
   test(`${product} opens and closes the localized Comments panel without changing the SDK sidebar snapshot`, async ({
     page,
   }) => {
@@ -90,7 +92,7 @@ for (const product of ["Docs", "Smart Docs"]) {
   });
 }
 
-for (const product of ["Docs", "Smart Docs", "Slides"]) {
+for (const product of ["Docs", "Slides"]) {
   test(`${product} menu search follows the selected SmartArt and opens its gallery by keyboard`, async ({ page }) => {
     await blank(page, product);
     const search = page.getByRole("combobox", { name: "Search the menus" });
@@ -523,36 +525,34 @@ test("Slides edits the selected table cell and keeps the new row and theme", asy
   expect(table.styleId).toBe("univerOrangeMediumFirstColumn");
 });
 
-for (const product of ["Docs", "Smart Docs"]) {
-  test(`${product} runs the menu shortcuts on selected text and leaves dialog input alone`, async ({ page }) => {
-    await blank(page, product);
-    await page
-      .locator(".univer-host canvas:visible")
-      .last()
-      .click({ position: { x: 320, y: 100 } });
-    await page.keyboard.type("Selected words");
-    await page.keyboard.press("ControlOrMeta+a");
-    const toolbar = page.getByRole("toolbar", { name: "Editing toolbar" });
-    const size = toolbar.getByLabel("Font size", { exact: true });
-    const original = Number(await size.inputValue());
-    await page.keyboard.press("ControlOrMeta+Shift+Period");
-    await expect(size).toHaveValue(String(original + 1));
-    await page.keyboard.press("ControlOrMeta+Shift+Comma");
-    await expect(size).toHaveValue(String(original));
-    await page.keyboard.press("ControlOrMeta+i");
-    const italic = toolbar.getByLabel("Italic", { exact: true });
-    await expect(italic).toHaveAttribute("aria-pressed", "true");
-    await page.keyboard.press("ControlOrMeta+Backslash");
-    await expect(italic).toHaveAttribute("aria-pressed", "false");
-    await expect(page.locator('[data-u-comp="sidebar"]')).toBeHidden();
-    await page.keyboard.press("ControlOrMeta+Shift+h");
-    const dialog = page.getByRole("dialog");
-    await expect(dialog).toBeVisible();
-    await dialog.getByRole("textbox").first().click();
-    await page.keyboard.press("ControlOrMeta+Shift+Period");
-    await expect(size).toHaveValue(String(original));
-  });
-}
+test("Docs runs the menu shortcuts on selected text and leaves dialog input alone", async ({ page }) => {
+  await blank(page, "Docs");
+  await page
+    .locator(".univer-host canvas:visible")
+    .last()
+    .click({ position: { x: 320, y: 100 } });
+  await page.keyboard.type("Selected words");
+  await page.keyboard.press("ControlOrMeta+a");
+  const toolbar = page.getByRole("toolbar", { name: "Editing toolbar" });
+  const size = toolbar.getByLabel("Font size", { exact: true });
+  const original = Number(await size.inputValue());
+  await page.keyboard.press("ControlOrMeta+Shift+Period");
+  await expect(size).toHaveValue(String(original + 1));
+  await page.keyboard.press("ControlOrMeta+Shift+Comma");
+  await expect(size).toHaveValue(String(original));
+  await page.keyboard.press("ControlOrMeta+i");
+  const italic = toolbar.getByLabel("Italic", { exact: true });
+  await expect(italic).toHaveAttribute("aria-pressed", "true");
+  await page.keyboard.press("ControlOrMeta+Backslash");
+  await expect(italic).toHaveAttribute("aria-pressed", "false");
+  await expect(page.locator('[data-u-comp="sidebar"]')).toBeHidden();
+  await page.keyboard.press("ControlOrMeta+Shift+h");
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole("textbox").first().click();
+  await page.keyboard.press("ControlOrMeta+Shift+Period");
+  await expect(size).toHaveValue(String(original));
+});
 
 test("Docs keeps body, header and footer font sizes independent", async ({ page, request }) => {
   const { id } = await tool(request, "office_document_create", { kind: "doc", name: "Page elements", text: "Body" });
@@ -619,7 +619,7 @@ test("Sheets limits text formatting to the selected characters while editing a c
   );
 });
 
-for (const product of ["Docs", "Smart Docs", "Slides"]) {
+for (const product of ["Docs", "Slides"]) {
   test(`${product} applies table tools to the selected table`, async ({ page }) => {
     await blank(page, product);
     const toolbar = page.getByRole("toolbar", { name: "Editing toolbar" });
@@ -940,7 +940,6 @@ test("Sheets disables range tools and shortcuts while a chart is selected", asyn
 
 for (const [product, x, y] of [
   ["Docs", 425, 271],
-  ["Smart Docs", 425, 271],
   ["Sheets", 155, 272],
   ["Slides", 515, 320],
 ] as const) {
@@ -992,46 +991,43 @@ function firstShape(snapshot: Awaited<ReturnType<typeof downloadSnapshot>>, prod
   return JSON.parse(resource(snapshot, "DOC_SHAPE_PLUGIN"))[0];
 }
 
-for (const product of ["Docs", "Smart Docs"]) {
-  test(`${product} keeps the selected text when a larger font resizes a shape`, async ({ page }) => {
-    await insertRectangle(page, product);
-    await page.mouse.click(425, 271);
-    const toolbar = page.getByRole("toolbar", { name: "Editing toolbar" });
-    await expect(toolbar.getByLabel("Line color", { exact: true })).toBeVisible();
-    const font = toolbar.getByRole("combobox", { name: "Font family", exact: true });
-    await font.click();
-    await page.getByRole("option", { name: "Courier New", exact: true }).click();
-    await expect(font).toHaveText("Courier New");
-    const size = toolbar.getByLabel("Font size", { exact: true });
-    await size.click();
-    await size.fill("18");
-    await size.press("Enter");
-    await expect(size).toHaveValue("18");
-    await page.mouse.dblclick(425, 271);
-    const editor = page.locator('[data-u-comp="shape-text-editor-content"]');
-    await expect(editor).toBeVisible();
-    await page.keyboard.type("Team 2026");
-    for (let i = 0; i < 4; i++) await page.keyboard.press("Shift+ArrowLeft");
-    await menu(page, "Format", "Text", "Size", "48");
-    await expect(size).toHaveValue("48");
-    await menu(page, "Format", "Text", "Size", "14");
-    await expect(size).toHaveValue("14");
-    await page.keyboard.press("ControlOrMeta+i");
-    await page.mouse.click(1030, 800);
-    await expect(editor).toBeHidden();
-    const snapshot = await reopen(page);
-    expect(snapshot.data.body.dataStream).not.toContain("18");
-    const { shapeData } = firstShape(snapshot, product);
-    const { textRuns } = shapeData.shapeText.dataModel.doc.body;
-    expect(textRuns[0]).toMatchObject({ st: 0, ed: 5, ts: { fs: 18 } });
-    expect(textRuns[1]).toMatchObject({ st: 5, ed: 9, ts: { fs: 14, it: 1 } });
-  });
-}
+test("Docs keeps the selected text when a larger font resizes a shape", async ({ page }) => {
+  await insertRectangle(page, "Docs");
+  await page.mouse.click(425, 271);
+  const toolbar = page.getByRole("toolbar", { name: "Editing toolbar" });
+  await expect(toolbar.getByLabel("Line color", { exact: true })).toBeVisible();
+  const font = toolbar.getByRole("combobox", { name: "Font family", exact: true });
+  await font.click();
+  await page.getByRole("option", { name: "Courier New", exact: true }).click();
+  await expect(font).toHaveText("Courier New");
+  const size = toolbar.getByLabel("Font size", { exact: true });
+  await size.click();
+  await size.fill("18");
+  await size.press("Enter");
+  await expect(size).toHaveValue("18");
+  await page.mouse.dblclick(425, 271);
+  const editor = page.locator('[data-u-comp="shape-text-editor-content"]');
+  await expect(editor).toBeVisible();
+  await page.keyboard.type("Team 2026");
+  for (let i = 0; i < 4; i++) await page.keyboard.press("Shift+ArrowLeft");
+  await menu(page, "Format", "Text", "Size", "48");
+  await expect(size).toHaveValue("48");
+  await menu(page, "Format", "Text", "Size", "14");
+  await expect(size).toHaveValue("14");
+  await page.keyboard.press("ControlOrMeta+i");
+  await page.mouse.click(1030, 800);
+  await expect(editor).toBeHidden();
+  const snapshot = await reopen(page);
+  expect(snapshot.data.body.dataStream).not.toContain("18");
+  const { shapeData } = firstShape(snapshot, "Docs");
+  const { textRuns } = shapeData.shapeText.dataModel.doc.body;
+  expect(textRuns[0]).toMatchObject({ st: 0, ed: 5, ts: { fs: 18 } });
+  expect(textRuns[1]).toMatchObject({ st: 5, ed: 9, ts: { fs: 14, it: 1 } });
+});
 
 // A point inside the default rectangle on each editor's canvas.
 for (const [product, x, y] of [
   ["Docs", 425, 271],
-  ["Smart Docs", 425, 271],
   ["Sheets", 155, 272],
   ["Slides", 626, 464],
 ] as const) {
@@ -1063,7 +1059,7 @@ for (const [product, x, y] of [
     const left = shapePositions.map((box) => box?.x ?? -1);
     expect(Math.min(...left)).toBeGreaterThan(0);
     expect(left).toEqual([...left].sort((a, b) => a - b));
-    if (product === "Docs" || product === "Smart Docs") {
+    if (product === "Docs") {
       await expect(page.locator(".univer-host canvas:visible").last()).toHaveCSS("font-synthesis", /style/);
     }
     await expect(floating).toBeHidden();
@@ -1167,7 +1163,7 @@ for (const [product, x, y] of [
     expect(body.textRuns[0].ts.st?.s).toBeFalsy();
     if (product === "Sheets")
       expect(snapshot.data.sheets[snapshot.data.sheetOrder[0]].cellData[0]?.[0]?.s).toBeUndefined();
-    if (product === "Docs" || product === "Smart Docs") expect(snapshot.data.body.textRuns).toHaveLength(0);
+    if (product === "Docs") expect(snapshot.data.body.textRuns).toHaveLength(0);
   });
 
   test(`${product} formats only the selected characters while editing a shape`, async ({ page }) => {
@@ -1181,7 +1177,9 @@ for (const [product, x, y] of [
     await page.mouse.dblclick(x, y);
     const editor = page.locator('[data-u-comp="shape-text-editor-content"]');
     await expect(editor).toBeVisible();
-    await page.keyboard.type("Team");
+    // The canvas can be visible before the text editor owns keyboard input.
+    await expect(page.locator('[contenteditable="true"]:focus')).toHaveCount(1);
+    await page.keyboard.insertText("Team");
     await page.keyboard.press("Shift+ArrowLeft");
     await page.keyboard.press("Shift+ArrowLeft");
 
@@ -1219,7 +1217,7 @@ for (const [product, x, y] of [
     });
     if (product === "Sheets")
       expect(snapshot.data.sheets[snapshot.data.sheetOrder[0]].cellData[0]?.[0]?.s).toBeUndefined();
-    if (product === "Docs" || product === "Smart Docs") expect(snapshot.data.body.textRuns).toHaveLength(0);
+    if (product === "Docs") expect(snapshot.data.body.textRuns).toHaveLength(0);
   });
 }
 

@@ -1,12 +1,11 @@
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { knowledgePdf } from "../apps/api/src/knowledge-pdf.testing";
-import { officeKinds } from "../modules/office/client/kinds";
-import { documentRoute, withReturn } from "../platform/core/src/navigation";
-import { instant } from "../platform/intl/src/time";
-import { expectReadableHover } from "./support/contrast";
-import { clickOnceWhilePending } from "./support/pending-action";
-import { expectSingleFocusRing, madeSheet, openProduct, saved, SERVER, startEmpty, tool } from "./support/workspace";
+import { knowledgePdf } from "../../apps/api/src/knowledge-pdf.testing";
+import { documentRoute, withReturn } from "../../platform/core/src/navigation";
+import { instant } from "../../platform/intl/src/time";
+import { expectReadableHover } from "../support/contrast";
+import { clickOnceWhilePending } from "../support/pending-action";
+import { expectSingleFocusRing, madeSheet, openProduct, saved, SERVER, startEmpty, tool } from "../support/workspace";
 
 test.beforeEach(startEmpty);
 
@@ -132,7 +131,8 @@ test("the open file and current schedule determine the project only when the mat
   }
 });
 
-for (const kind of officeKinds) {
+// One standard editor header plus Slides, the compact editors and an imported PDF.
+for (const kind of ["doc", "slide", "base", "board", "pdf"]) {
   test(`Projects stays beside the editor actions in both packs for ${kind}`, async ({ page, request }) => {
     test.setTimeout(90_000);
     const name = "Canary release decision";
