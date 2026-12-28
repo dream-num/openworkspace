@@ -13,8 +13,8 @@ use futures_channel::{mpsc, oneshot};
 use futures_util::StreamExt;
 use gpui::{
     AnyElement, AnyWindowHandle, App, AppContext, Context, Entity, EventEmitter, FocusHandle,
-    Focusable, InteractiveElement, IntoElement, KeyBinding, ParentElement, Render, SharedString,
-    StatefulInteractiveElement, Styled, Subscription, Task, Window, actions, div,
+    Focusable, InteractiveElement, IntoElement, KeyBinding, Keystroke, ParentElement, Render,
+    SharedString, StatefulInteractiveElement, Styled, Subscription, Task, Window, actions, div,
     prelude::FluentBuilder, px,
 };
 use gpui_component::WindowExt;
@@ -463,6 +463,7 @@ impl WebPage {
             "language": self.language.tag(),
             "accent": self.accent,
             "webkit": !cfg!(windows),
+            "quits": !cfg!(target_os = "macos"),
             "still": self.part.still,
             "frame": (self.part.framed && frame::DRAWN).then_some(frame::VERSION),
             "hides": self.part.hides,
@@ -738,6 +739,10 @@ impl WebPage {
                 }
             }
             Said::Touched => self.touched = true,
+            // Quitting asks the pages, and this one is busy hearing it.
+            Said::Quit => window.defer(cx, |window, cx| {
+                window.dispatch_keystroke(Keystroke::parse("ctrl-q").expect("a key"), cx);
+            }),
             Said::Coming => {
                 if self.draws.is_some() {
                     self.waits_to_draw(cx);

@@ -72,6 +72,8 @@ pub(crate) enum Said {
     Color { value: String },
     /// Something was typed or clicked in the page, so that it may have changes that are not saved.
     Touched,
+    /// The key that quits the client was pressed in the page.
+    Quit,
     /// More of what the page is made of has arrived, while it has not drawn yet.
     Coming,
     /// What the page was opened for is drawn (`Part::until`), and whether a head of the page's own is over it.
@@ -126,6 +128,10 @@ mod tests {
         assert_eq!(
             Said::parse(r#"word{"kind":"touched"}"#, "word"),
             Some(Said::Touched)
+        );
+        assert_eq!(
+            Said::parse(r#"word{"kind":"quit"}"#, "word"),
+            Some(Said::Quit)
         );
         for message in [
             "",
