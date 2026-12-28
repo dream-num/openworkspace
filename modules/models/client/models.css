@@ -492,6 +492,159 @@ a.md-notice-link {
   gap: 14px;
 }
 /* Learning settings keep the account column. Filters and row actions use the active pack. */
+.md-outcomes {
+  container-type: inline-size;
+  font-variant-numeric: tabular-nums;
+}
+.md-outcomes-head,
+.md-outcomes-edits,
+.md-outcomes-kind {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.md-outcomes-head {
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.md-outcomes-kind {
+  color: var(--ow-color-on-surface);
+  font-weight: var(--ow-font-weight-medium);
+}
+.md-outcomes .md-mark {
+  inline-size: 32px;
+  block-size: 32px;
+}
+.md-outcomes-scope,
+.md-outcomes-idle,
+.md-outcomes-table thead,
+.md-outcomes-rate span {
+  color: var(--ow-color-on-surface-variant);
+  font-size: var(--ow-font-size-13);
+}
+.md-outcomes-table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  line-height: var(--ow-font-line-20);
+}
+.md-outcomes-table th,
+.md-outcomes-table td {
+  padding: 16px 10px;
+  text-align: start;
+  vertical-align: middle;
+  border-block-end: 1px solid var(--ow-color-outline-variant);
+  overflow-wrap: anywhere;
+}
+.md-outcomes-table :is(th, td):first-child {
+  padding-inline-start: 0;
+}
+.md-outcomes-table :is(th, td):last-child {
+  padding-inline-end: 0;
+  max-inline-size: 180px;
+}
+.md-outcomes-table thead th {
+  padding-block: 8px;
+  font-weight: var(--ow-font-weight-medium);
+}
+.md-outcomes-rate {
+  display: grid;
+  gap: 6px;
+}
+.md-outcomes-rate progress {
+  appearance: none;
+  inline-size: 88px;
+  block-size: 4px;
+  background: var(--ow-color-surface-container-high);
+  border-radius: var(--ow-radius-full);
+  border: 0;
+  overflow: hidden;
+}
+.md-outcomes-rate progress::-webkit-progress-bar {
+  background: var(--ow-color-surface-container-high);
+}
+.md-outcomes-rate progress::-webkit-progress-value {
+  background: var(--ow-color-primary);
+  border-radius: inherit;
+}
+.md-outcomes-rate progress::-moz-progress-bar {
+  background: var(--ow-color-primary);
+  border-radius: inherit;
+}
+.md-outcomes-edits {
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  color: var(--ow-color-on-surface-variant);
+  line-height: var(--ow-font-line-20);
+}
+@container (max-width: 780px) {
+  .md-outcomes-table,
+  .md-outcomes-table tbody {
+    display: block;
+  }
+  .md-outcomes-table thead {
+    position: absolute;
+    clip-path: inset(50%);
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+  }
+  .md-outcomes-table tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    padding-block: 12px 20px;
+    border-block-end: 1px solid var(--ow-color-outline-variant);
+  }
+  .md-outcomes-table tr th {
+    grid-column: 1 / -1;
+  }
+  .md-outcomes-table tr :is(td, th) {
+    border: 0;
+    padding: 0;
+  }
+  .md-outcomes-table td::before {
+    content: attr(data-label);
+    display: block;
+    margin-block-end: 4px;
+    color: var(--ow-color-on-surface-variant);
+    font-size: var(--ow-font-size-13);
+  }
+}
+.md-collection {
+  container-type: inline-size;
+}
+.md-collection .md-lines:not(:empty) {
+  background: var(--ow-color-surface-container-low);
+  border-radius: var(--ow-radius-16);
+  padding-inline: 16px;
+}
+.md-collection .md-line-head {
+  padding-block: 14px;
+}
+.md-collection .md-line .md-line-title {
+  color: var(--ow-color-on-surface);
+  font-size: var(--ow-font-size-16);
+  line-height: var(--ow-font-line-24);
+}
+.md-collection .md-line-panel {
+  padding-block: 0 16px;
+  overflow-wrap: anywhere;
+}
+.md-collection .md-line-body:has(.md-first-run) > .md-caption {
+  color: var(--ow-color-on-surface);
+  font-size: var(--ow-font-size-14);
+  margin-block-start: 4px;
+}
+.md-collection .md-first-run {
+  margin-block-start: 0;
+  color: var(--ow-color-on-surface-variant);
+  font-weight: var(--ow-font-weight-regular);
+  font-size: var(--ow-font-size-13);
+}
+.md-collection .md-line-panel > .md-caption:first-child {
+  padding-block-start: 12px;
+  border-block-start: 1px solid var(--ow-color-outline-variant);
+}
 .md-mine-page .ad-card.md-collection {
   padding-block: 14px 8px;
   gap: 10px;

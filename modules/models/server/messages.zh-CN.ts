@@ -4,7 +4,7 @@ export default {
   "models.learning.proposal.decline": "拒绝",
   "models.learning.proposal.weekly":
     "建议每逢{weekday} 09:00（{zone}）执行。可先在工作提议中修改时间。「同意且启用」按选定时间运行，「同意」仅保存草稿，可稍后在流程中设置。「拒绝」不会创建流程。",
-  "models.learning.proposal.weeklyTime": "每逢{weekday} {time}（{zone}）",
+  "models.learning.proposal.weeklyTime": "每{weekday} {time}（{zone}）",
   "models.learning.proposal.saveDraft": "存为草稿",
   "models.learning.proposal.enableWeekly": "按周启用",
   "models.learning.proposal.varying": "工作时间不固定。可以先存为草稿，选好时间再启用。",
@@ -38,7 +38,7 @@ export default {
   "models.release.guardrail.breach.title": "P0：AI 发布版本 {release} 已自动回滚",
   "models.release.guardrail.breach.body":
     "触发流程或注意力护栏阈值，部门灰度发布已一步回滚。请在 AI 发布记录中查看详情。",
-  "models.learning.proposal.flow.title": "你每逢{weekday}都会整理 {label}，是否生成自动化流程？",
+  "models.learning.proposal.flow.title": "每{weekday}自动整理「{label}」吗？",
   "models.learning.proposal.flow.body":
     "已连续 {count} 个{weekday}检测到 {label} 的重复操作，可在“我的学习数据”中接受并生成流程草稿。",
   "models.provider.degraded.title": "AI 模型暂不可用 — 已降级为仅规则模式",

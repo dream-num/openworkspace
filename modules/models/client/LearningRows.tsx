@@ -19,7 +19,7 @@ const icons = {
 };
 type Kind = keyof typeof icons;
 
-function LearningMark({ kind }: { kind: Kind }) {
+export function LearningMark({ kind }: { kind: Kind }) {
   const Icon = icons[kind];
   return (
     <span className="md-mark" data-kind={kind}>

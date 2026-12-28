@@ -443,22 +443,22 @@ function LearningContent({
     );
     const hour = payload.timeUndetermined ? "" : proposalLocalTime(payload);
     const zone = String(payload.timeZone ?? "UTC");
-    const preview = payload.schedulePreview as { actionsPerRun: number; observedWeeks: number } | undefined;
     const next = hour && nextWeeklyRun(day, hour, zone);
+    const zoneName =
+      next && zone !== "UTC"
+        ? Intl.DateTimeFormat(locale, { timeZone: zone, timeZoneName: "long" })
+            .formatToParts(Date.parse(next))
+            .find((part) => part.type === "timeZoneName")?.value
+        : undefined;
     return (
       <>
-        {hour ? t("models.mine.weekly", { schedule, time: hour, zone }) : t("models.mine.varying")}
+        {hour ? t("models.mine.weekly", { schedule, time: hour, zone: zoneName ?? zone }) : t("models.mine.varying")}
         {next && (
           <strong className="md-first-run">
             {t("models.mine.firstRun", {
               date: Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: zone }).format(Date.parse(next)),
             })}
           </strong>
-        )}
-        {preview && (
-          <span className="md-caption">
-            {t("models.assets.weeklyChecks", { count: preview.actionsPerRun, weeks: preview.observedWeeks })}
-          </span>
         )}
       </>
     );
@@ -588,6 +588,10 @@ function LearningContent({
                     revision: string;
                   }[];
 
+                  const schedule = kind === "weekly" ? trigger(prop) : undefined;
+                  const preview = payload.schedulePreview as
+                    | { actionsPerRun: number; observedWeeks: number }
+                    | undefined;
                   const unavailable = payload.needsReview === true || (kind === "approval" && !payload.preview);
                   return (
                     <LearningRow
@@ -601,6 +605,7 @@ function LearningContent({
                         </bdi>
                       }
                       subtitle={
+                        schedule ??
                         t(groupLabels[kind]) + " · " + t("models.assets.evidence", { count: prop.evidenceCount })
                       }
                       status={unavailable && <Badge tone="warning">{t("models.assets.review")}</Badge>}
@@ -612,7 +617,16 @@ function LearningContent({
                       ) : (
                         <>
                           {prop.kind === "flow" ? (
-                            <p>{opened === prop.id && (trigger(prop) ?? prop.description)}</p>
+                            <p className="md-caption">
+                              {preview
+                                ? t("models.assets.weeklyChecks", {
+                                    count: preview.actionsPerRun,
+                                    weeks: preview.observedWeeks,
+                                  })
+                                : schedule
+                                  ? t("models.assets.evidence", { count: prop.evidenceCount })
+                                  : prop.description}
+                            </p>
                           ) : (
                             (skillPreview(prop) ?? prop.description)
                           )}

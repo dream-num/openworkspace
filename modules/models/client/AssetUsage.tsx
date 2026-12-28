@@ -1,9 +1,10 @@
 import { callCapability } from "@open-workspace/client-core/capabilities";
-import { useT } from "@open-workspace/client-core/i18n";
+import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { errorText } from "@open-workspace/client-core/shell";
 import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { useEffect, useState } from "react";
+import { LearningMark } from "./LearningRows";
 
 interface Usage {
   reportScope: "organization" | "department";
@@ -50,73 +51,125 @@ export function AssetUsage() {
       }),
     [],
   );
+  const number = Intl.NumberFormat(useLocale());
+  const rows = result?.assetUsage;
+  const hasFlows = !!(rows?.weekly || rows?.approval);
+  const columns = [
+    t("models.assets.flowType"),
+    t("models.state.draft"),
+    t("models.assets.enabled"),
+    t("models.assets.first"),
+    t("models.assets.days"),
+    t("models.assets.weeks"),
+    t("models.assets.outcome"),
+  ];
+  function progress(label: string, count?: number, total?: number) {
+    if (count === undefined || !total) return "—";
+    return (
+      <div className="md-outcomes-rate">
+        <bdi dir="ltr">
+          {number.format(count)}
+          <span> / {number.format(total)}</span>
+        </bdi>
+        <progress aria-label={t(label, { count, total })} value={count} max={total} />
+      </div>
+    );
+  }
   return (
-    <section className="ad-card md-learning-card" aria-label={t("models.assets.activityTitle")}>
-      <h2>{t("models.assets.activityTitle")}</h2>
+    <section className="ad-card md-learning-card md-outcomes" aria-label={t("models.assets.activityTitle")}>
+      <div className="md-outcomes-head">
+        <h2>{t("models.assets.activityTitle")}</h2>
+        {result && (
+          <span className="md-outcomes-scope">
+            {t(result.reportScope === "department" ? "models.assets.departmentScope" : "models.learning.scopeOrg")}
+            {!result.suppressed && (
+              <>
+                {" "}
+                · {t("models.learning.headcount")} {number.format(result.headcount)}
+              </>
+            )}
+          </span>
+        )}
+      </div>
       {failure && (
         <p className="ad-error" role="alert">
           {failure}
         </p>
       )}
       {!failure && !result && <LoadingBar label={t("models.loading")} />}
-      {result && (
-        <>
-          <p className="md-sub">
-            {t(result.reportScope === "department" ? "models.assets.departmentScope" : "models.learning.scopeOrg")}
-            {!result.suppressed && (
-              <>
-                {" "}
-                {"\u00b7"} {t("models.learning.headcount")} {result.headcount}
-              </>
-            )}
-          </p>
-          {result.suppressed ? (
-            <p className="md-hint">{t("models.learning.fewerThanPeople", { count: result.minimumGroupSize })}</p>
-          ) : (
-            <table className="ad-table md-table">
-              <tbody>
-                {(["weekly", "approval"] as const).map((kind) => {
-                  const row = result.assetUsage[kind];
-                  if (!row) return null;
-                  return (
-                    <tr key={kind}>
-                      <th scope="row">{t(kind === "weekly" ? "models.assets.recurring" : "models.assets.approval")}</th>
-                      <td>
-                        {t("models.assets.flowInventory", { drafts: row.drafts, enabled: row.enabled })}
-                        {!!row.idleDrafts && (
-                          <div className="md-hint">{t("models.assets.idle", { count: row.idleDrafts })}</div>
-                        )}
-                      </td>
-                      <td>
-                        {!!row.measurable && row.started !== undefined && (
-                          <div>{t("models.assets.started", { count: row.started, total: row.measurable })}</div>
-                        )}
-                        {row.reused !== undefined && <div>{t("models.assets.reused", { count: row.reused })}</div>}
-                        {!!row.mature && row.sustained !== undefined && (
-                          <div>{t("models.assets.sustainedReuse", { count: row.sustained, total: row.mature })}</div>
-                        )}
-                        {!!row.observed && (
-                          <div>
-                            {t(kind === "weekly" ? "models.assets.opened" : "models.assets.applied", {
-                              count: row.used ?? 0,
-                              total: row.observed,
-                            })}
-                          </div>
-                        )}
-                      </td>
-                    </tr>
-                  );
-                })}
-                {result.assetUsage.edits && (
+      {result?.suppressed ? (
+        <p className="md-hint">{t("models.learning.fewerThanPeople", { count: result.minimumGroupSize })}</p>
+      ) : (
+        rows && (
+          <>
+            {hasFlows && (
+              <table className="md-outcomes-table">
+                <thead>
                   <tr>
-                    <th scope="row">{t("models.assets.skill")}</th>
-                    <td colSpan={2}>{t("models.assets.editTrend", result.assetUsage.edits)}</td>
+                    {columns.map((text) => (
+                      <th scope="col" key={text}>
+                        {text}
+                      </th>
+                    ))}
                   </tr>
-                )}
-              </tbody>
-            </table>
-          )}
-        </>
+                </thead>
+                <tbody>
+                  {(["weekly", "approval"] as const).map((kind) => {
+                    const row = rows[kind];
+                    if (!row) return null;
+                    return (
+                      <tr key={kind}>
+                        <th scope="row">
+                          <span className="md-outcomes-kind">
+                            <LearningMark kind={kind} />
+                            {t(kind === "weekly" ? "models.assets.recurring" : "models.assets.approval")}
+                          </span>
+                        </th>
+                        <td data-label={columns[1]}>
+                          <div>
+                            {number.format(row.drafts)}
+                            {!!row.idleDrafts && (
+                              <div className="md-outcomes-idle">
+                                {t("models.assets.idle", { count: row.idleDrafts })}
+                              </div>
+                            )}
+                          </div>
+                        </td>
+                        <td data-label={columns[2]}>{number.format(row.enabled)}</td>
+                        <td data-label={columns[3]}>
+                          {progress("models.assets.started", row.started, row.measurable)}
+                        </td>
+                        <td data-label={columns[4]}>{row.reused === undefined ? "—" : number.format(row.reused)}</td>
+                        <td data-label={columns[5]}>
+                          {progress("models.assets.sustainedReuse", row.sustained, row.mature)}
+                        </td>
+                        <td data-label={columns[6]}>
+                          {row.observed && row.used !== undefined
+                            ? t(kind === "weekly" ? "models.assets.opened" : "models.assets.applied", {
+                                count: row.used,
+                                total: row.observed,
+                              })
+                            : "—"}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            )}
+            {rows.edits ? (
+              <div className="md-outcomes-edits">
+                <span className="md-outcomes-kind">
+                  <LearningMark kind="skill" />
+                  {t("models.assets.skill")}
+                </span>
+                <span>{t("models.assets.editTrend", rows.edits)}</span>
+              </div>
+            ) : (
+              !hasFlows && <p className="md-hint">{t("models.assets.noActivity")}</p>
+            )}
+          </>
+        )
       )}
     </section>
   );

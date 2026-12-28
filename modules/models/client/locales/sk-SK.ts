@@ -8,6 +8,13 @@ export default {
   "models.assets.resultConflict":
     "Posledný výsledok je v rozpore s týmto zdrojom. Pred ďalším použitím ho skontrolujte.",
   "models.assets.combined": "Jedna požiadavka môže spojiť viacero akcií ({count}).",
+  "models.assets.flowType": "Typ postupu",
+  "models.assets.enabled": "Zapnuté",
+  "models.assets.first": "Prvé spustenie",
+  "models.assets.days": "Viac dní",
+  "models.assets.weeks": "Použitie 4 týždne",
+  "models.assets.outcome": "Výsledok",
+  "models.assets.noActivity": "Zatiaľ nie je k dispozícii žiadna aktivita.",
   "models.assets.activityTitle": "Používanie postupov a zručností",
   "models.assets.departmentScope": "Oddelenia zahrnuté vo vašich prehľadoch",
   "models.assets.idle": "Neaktívne koncepty {count}",

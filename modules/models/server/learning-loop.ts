@@ -1600,12 +1600,10 @@ export function createLearningLoopService(options: LearningLoopOptions): Learnin
                     id: "models.learning.proposal.flow.title",
                     params: { label: group.label, weekday: weekdayName },
                   },
-                  body: suggestedLocalTime
-                    ? {
-                        id: "models.learning.proposal.weeklyTime",
-                        params: { weekday: weekdayName, zone: userTimeZone, time: suggestedLocalTime },
-                      }
-                    : { id: "models.learning.proposal.weekly", params: { weekday: weekdayName, zone: userTimeZone } },
+                  body: {
+                    id: "models.learning.proposal.weeklyTime",
+                    params: { weekday: weekdayName, zone: userTimeZone, time: suggestedLocalTime ?? "09:00" },
+                  },
                   link: "/#/notifications?source=models",
                   expiresAt: proposal.createdAt + offerLifetime,
                   resource: { type: "models.learning", id: proposal.id },

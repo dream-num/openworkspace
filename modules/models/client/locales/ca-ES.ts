@@ -8,6 +8,13 @@ export default {
   "models.assets.resultConflict":
     "El darrer resultat contradiu aquesta font. Revisa-la abans de tornar-la a fer servir.",
   "models.assets.combined": "Una petició pot combinar {count} accions.",
+  "models.assets.flowType": "Tipus de flux",
+  "models.assets.enabled": "Actius",
+  "models.assets.first": "Primera execució",
+  "models.assets.days": "Diversos dies",
+  "models.assets.weeks": "Reús en 4 setm.",
+  "models.assets.outcome": "Resultat",
+  "models.assets.noActivity": "Encara no hi ha activitat per mostrar.",
   "models.assets.activityTitle": "Ús de fluxos i habilitats",
   "models.assets.departmentScope": "Departaments inclosos als teus informes",
   "models.assets.idle": "Esborranys inactius {count}",

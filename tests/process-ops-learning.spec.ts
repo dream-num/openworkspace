@@ -105,8 +105,9 @@ test("Admin manages Learning Loop dashboard, AI Releases sandbox replay, trained
     await expect(learningRoot).toBeVisible();
 
     const usage = learningRoot.getByRole("region", { name: "Flow and skill usage" });
-    await expect(usage).toContainText("Run at least once 27/30");
-    await expect(usage).toContainText("Reused over 4 weeks 16/19");
+    await expect(usage.getByRole("columnheader", { name: "First run" })).toBeVisible();
+    await expect(usage.getByRole("progressbar", { name: "Run at least once 27/30" })).toHaveAttribute("value", "27");
+    await expect(usage.getByRole("progressbar", { name: "Reused over 4 weeks 16/19" })).toHaveAttribute("max", "19");
     await expect(usage).toContainText("Idle drafts 4");
     await expect(usage).toContainText("Of 36 skills, 24 needed fewer edits and 3 needed more.");
     await info.attach("admin-usage", { body: await usage.screenshot(), contentType: "image/png" });
@@ -459,8 +460,12 @@ test("Admin manages Learning Loop dashboard, AI Releases sandbox replay, trained
     await expect(proposals).not.toContainText("Business corrections");
     await openNotice(0);
     const handover = proposals.getByRole("listitem").filter({ hasText: "Shift handover" });
+    await expect(proposals).toHaveAttribute("data-suggestion", "true");
     await expect(handover).toContainText("First run if enabled");
     await expect(handover).toContainText("Every Monday at 14:30 (UTC)");
+    await handover.locator("summary").press("Enter");
+    await expect(handover.getByText(/First run if enabled/)).toBeVisible();
+    await expect(proposals.getByText(/Every Monday at 14:30/)).toHaveCount(1);
     await expect(proposals.getByRole("button", { name: "Enable weekly" })).toBeEnabled();
     await expect(proposals.getByRole("button", { name: "Save draft", exact: true })).toBeEnabled();
     await expect(proposals).not.toContainText("Reused over 4 weeks");

@@ -9,6 +9,13 @@ export default {
   "models.assets.resultConflict":
     "Последний результат противоречит источнику. Проверьте его перед повторным использованием.",
   "models.assets.combined": "Один запрос может объединить несколько действий ({count}).",
+  "models.assets.flowType": "Тип процесса",
+  "models.assets.enabled": "Включено",
+  "models.assets.first": "Первый запуск",
+  "models.assets.days": "Несколько дней",
+  "models.assets.weeks": "Повторно 4 недели",
+  "models.assets.outcome": "Результат",
+  "models.assets.noActivity": "Пока нет данных об использовании.",
   "models.assets.activityTitle": "Использование процессов и навыков",
   "models.assets.departmentScope": "Отделы в ваших отчётах",
   "models.assets.idle": "Неактивные черновики {count}",
