@@ -14,4 +14,6 @@ use macos as system;
 #[cfg(windows)]
 use windows as system;
 
+#[cfg(target_os = "macos")]
+pub use macos::points;
 pub use system::{LEAVES_US_OUT, all, place, settings};

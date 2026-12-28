@@ -341,7 +341,9 @@ impl Reader {
         // SAFETY: the path ends with a zero and outlives the call. The others are plain questions and settings.
         unsafe {
             let reader = MFCreateSourceReaderFromURL(PCWSTR(path.as_ptr()), None)?;
-            let native = reader.GetNativeMediaType(PICTURES, 0)?;
+            let Ok(native) = reader.GetNativeMediaType(PICTURES, 0) else {
+                return Self::heard(reader);
+            };
             let film = apart(native.GetUINT64(&MF_MT_FRAME_SIZE)?);
             let film = lies(&native, film)?.size;
             let turns = native.GetUINT32(&MF_MT_VIDEO_ROTATION).unwrap_or(0) / 90 % 4;
@@ -349,12 +351,10 @@ impl Reader {
             reader.SetCurrentMediaType(PICTURES, None, &wish)?;
             let lies = lies(&reader.GetCurrentMediaType(PICTURES)?, film)?;
             let size = seen(film);
-            let length = reader
-                .GetPresentationAttribute(MF_SOURCE_READER_MEDIASOURCE.0 as u32, &MF_PD_DURATION)?;
             let sound = Self::voice(&reader).ok();
             Ok(Self {
                 about: About {
-                    length: time(u64::try_from(&length)? as i64),
+                    length: Self::length(&reader)?,
                     size: if turns % 2 == 0 {
                         size
                     } else {
@@ -371,6 +371,42 @@ impl Reader {
                 reader,
             })
         }
+    }
+
+    /// A sound without pictures.
+    unsafe fn heard(reader: IMFSourceReader) -> Result<Self> {
+        // SAFETY: as in `open`.
+        let (length, voice) = unsafe { (Self::length(&reader)?, Self::voice(&reader)?) };
+        let none = Lies {
+            stride: 0,
+            left: 0,
+            top: 0,
+            size: (0, 0),
+            colours: Colours::SMALL,
+        };
+        Ok(Self {
+            about: About {
+                length,
+                size: (0, 0),
+                sound: true,
+            },
+            film: (0, 0),
+            size: (0, 0),
+            turns: 0,
+            lies: none,
+            next: VecDeque::new(),
+            sound: Some(voice),
+            reader,
+        })
+    }
+
+    unsafe fn length(reader: &IMFSourceReader) -> Result<Duration> {
+        // SAFETY: a plain question.
+        let length = unsafe {
+            reader
+                .GetPresentationAttribute(MF_SOURCE_READER_MEDIASOURCE.0 as u32, &MF_PD_DURATION)?
+        };
+        Ok(time(u64::try_from(&length)? as i64))
     }
 
     unsafe fn voice(reader: &IMFSourceReader) -> Result<Voice> {
@@ -421,6 +457,9 @@ impl Reader {
     }
 
     fn show(&mut self) -> Result<Option<(Duration, Picture)>> {
+        if self.size.0 == 0 {
+            return Ok(None);
+        }
         let Some((at, sample)) = self.read(PICTURES)? else {
             return Ok(None);
         };

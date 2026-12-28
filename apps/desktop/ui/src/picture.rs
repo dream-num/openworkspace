@@ -1,7 +1,11 @@
 //! Pictures of the workspace: avatars, covers and images in messages. They are fetched as the person, once, and a
 //! picture that cannot be had leaves its place to what stands in for it.
 
-use crate::{Workspace, work};
+use crate::{
+    Workspace,
+    capture::{Capture, capture},
+    work,
+};
 use base64::Engine;
 use gpui::{App, Asset, Image, ImageFormat, ImageSource, Img, SharedString, Window, img};
 use image::{DynamicImage, ImageDecoder, ImageReader};
@@ -29,13 +33,14 @@ impl Asset for Pictures {
 
     fn load(place: Place, cx: &mut App) -> impl Future<Output = Self::Output> + Send + 'static {
         let api = Workspace::try_of(cx).map(|workspace| workspace.api.clone());
+        let system = capture(cx);
         let answer = work::aside(move || {
             let (kind, bytes) = match place.path.strip_prefix("data:") {
                 _ if place.outside => api?.outside(&place.path, MOST).ok()?,
                 Some(carried) => carried_bytes(carried)?,
                 None => api?.small_file(&place.path, MOST).ok()?,
             };
-            Some(Arc::new(Image::from_bytes(format(&kind, &bytes)?, bytes)))
+            drawn(&kind, bytes, system.as_deref()).map(Arc::new)
         });
         async move { answer.await.ok().flatten() }
     }
@@ -79,6 +84,16 @@ pub fn format(kind: &str, bytes: &[u8]) -> Option<ImageFormat> {
     })
 }
 
+/// The bytes as GPUI draws them. What it does not read itself, such as AVIF and HEIC, the system may read. It takes its
+/// time.
+pub fn drawn(kind: &str, bytes: Vec<u8>, system: Option<&dyn Capture>) -> Option<Image> {
+    if let Some(format) = format(kind, &bytes) {
+        return Some(Image::from_bytes(format, bytes));
+    }
+    let file = system?.decode(&bytes)?.bmp()?;
+    Some(Image::from_bytes(ImageFormat::Bmp, file))
+}
+
 /// A picture that is there, or none while it is fetched and where it cannot be had. `path` is a path of the workspace,
 /// or a `data:` address that carries the picture.
 pub fn picture(path: &str, window: &mut Window, cx: &mut App) -> Option<Img> {
@@ -96,6 +111,20 @@ pub fn outside(address: &str, window: &mut Window, cx: &mut App) -> Option<Arc<I
 }
 
 fn at(path: &str, outside: bool, window: &mut Window, cx: &mut App) -> Option<Arc<Image>> {
+    asked(path, outside, window, cx).flatten()
+}
+
+/// A picture of the workspace once it is known whether it can be had. None as long as it is on its way.
+pub fn known(path: &str, window: &mut Window, cx: &mut App) -> Option<Option<Arc<Image>>> {
+    asked(path, false, window, cx)
+}
+
+fn asked(
+    path: &str,
+    outside: bool,
+    window: &mut Window,
+    cx: &mut App,
+) -> Option<Option<Arc<Image>>> {
     let workspace = Workspace::try_of(cx)?;
     let path = SharedString::from(path.to_owned());
     let place = Place {
@@ -111,9 +140,9 @@ fn at(path: &str, outside: bool, window: &mut Window, cx: &mut App) -> Option<Ar
             missing.insert(place.path, returns);
             window.request_animation_frame();
         }
-        return None;
+        return Some(None);
     };
-    Some(image)
+    Some(Some(image))
 }
 
 /// A picture from a file, cut to a square of `side` points around its middle, as a PNG in base64: how the workspace

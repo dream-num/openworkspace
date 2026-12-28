@@ -6,13 +6,13 @@ use super::{
 };
 use crate::{
     Named, Paints, Words,
-    parts::{icon_button, large, row},
+    parts::{icon_button, large, measured, row},
     voice, when,
 };
 use gpui::{
     App, AppContext, Bounds, Context, Entity, Global, IntoElement, KeyDownEvent, MouseButton,
-    MouseDownEvent, MouseMoveEvent, MouseUpEvent, ParentElement, Pixels, Render, Styled, Task,
-    WeakEntity, Window, canvas, div, prelude::*, px, relative, rgb, rgba,
+    MouseDownEvent, MouseMoveEvent, MouseUpEvent, ParentElement, Pixels, Render, Size, Styled,
+    Task, WeakEntity, Window, canvas, div, prelude::*, px, relative, rgb, rgba,
 };
 use std::{cell::Cell, path::PathBuf, rc::Rc, sync::Arc, time::Duration};
 
@@ -33,6 +33,9 @@ pub struct Player {
     _file: Option<Arc<Scrap>>,
     /// Played as soon as it is open.
     eager: bool,
+    /// It takes all the room there is, which was this when it was drawn last.
+    fills: bool,
+    room: Size<Pixels>,
     /// Where the line is that says how far it is, and whether the pointer holds it.
     line: Rc<Cell<Bounds<Pixels>>>,
     held: bool,
@@ -71,6 +74,8 @@ impl Player {
             trouble: None,
             _file: file,
             eager,
+            fills: false,
+            room: Size::default(),
             line: Rc::default(),
             held: false,
             focus: cx.focus_handle(),
@@ -105,6 +110,20 @@ impl Player {
         this
     }
 
+    /// It takes all the room it is given, with its picture as large as it is or as fits.
+    pub fn filling(mut self) -> Self {
+        self.fills = true;
+        self
+    }
+
+    /// Whether it can be played by now.
+    pub fn is_open(&self) -> bool {
+        self.film.is_some()
+    }
+    /// Whether it is open and has no picture.
+    pub fn is_sound(&self) -> bool {
+        self.film.as_ref().is_some_and(|film| film.size().0 == 0)
+    }
     /// Why it cannot be played here.
     pub fn trouble(&self) -> Option<&Trouble> {
         self.trouble.as_ref()
@@ -212,7 +231,7 @@ impl Player {
         let accent = cx.paint().primary;
         row()
             .w_full()
-            .h(px(40.))
+            .h(px(FOOT))
             .px(px(6.))
             .gap(px(8.))
             .child(
@@ -273,7 +292,7 @@ impl Player {
 impl Render for Player {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let film = self.film.clone();
-        let (wide, high) = film.as_ref().map_or((16, 9), |film| film.size());
+        let (wide, high) = film.as_ref().map_or((1280, 720), |film| film.size());
         let stands = film.as_ref().is_some_and(|film| !film.plays());
         let big = div()
             .absolute()
@@ -306,35 +325,92 @@ impl Render for Player {
                 .text_color(rgb(0xffffff))
                 .child(cx.text("ui.film.cannotPlay"))
         });
-        div()
+        let picture = div()
+            .id("film-picture")
+            .relative()
+            .rounded(px(super::live::ROUND))
+            .overflow_hidden()
+            .bg(rgb(0x000000))
+            .children(self.live.clone())
+            .children(stands.then_some(big))
+            .children(problem)
+            .cursor_pointer()
+            .on_click(cx.listener(|this, _, window, cx| {
+                window.focus(&this.focus, cx);
+                this.turn(cx);
+            }));
+        let foot = film.map(|film| self.foot(film.as_ref(), cx).into_any_element());
+        // A sound has no picture.
+        let picture = (wide > 0).then_some(picture);
+        let whole = div()
             .id("film")
             .relative()
-            .w_full()
             .flex()
             .flex_col()
             .track_focus(&self.focus)
-            .on_key_down(cx.listener(Self::key))
-            .child(
-                div()
-                    .id("film-picture")
-                    .relative()
-                    .w_full()
-                    .aspect_ratio(wide as f32 / high.max(1) as f32)
-                    .max_h(px(420.))
-                    .rounded(px(super::live::ROUND))
-                    .overflow_hidden()
-                    .bg(rgb(0x000000))
-                    .children(self.live.clone())
-                    .children(stands.then_some(big))
-                    .children(problem)
-                    .cursor_pointer()
-                    .on_click(cx.listener(|this, _, window, cx| {
-                        window.focus(&this.focus, cx);
-                        this.turn(cx);
-                    }))
-                    .named("film-picture"),
-            )
-            .children(film.map(|film| self.foot(film.as_ref(), cx)))
+            .on_key_down(cx.listener(Self::key));
+        if self.fills {
+            let (wide, high) = fits((wide, high), self.room);
+            let measured = measured(
+                |this: &mut Self, room, cx| {
+                    if std::mem::replace(&mut this.room, room) != room {
+                        cx.notify();
+                    }
+                },
+                cx,
+            );
+            return whole
+                .size_full()
+                .items_center()
+                .justify_center()
+                .child(measured)
+                .children(picture.map(|it| it.w(px(wide)).h(px(high)).named("film-picture")))
+                .child(
+                    div()
+                        .map(|line| match wide > 0. {
+                            true => line.w(px(wide.max(LEAST))).max_w_full(),
+                            // The line of a sound is all there is.
+                            false => line.w_full(),
+                        })
+                        .children(foot),
+                )
+                .named("film");
+        }
+        let share = wide as f32 / high.max(1) as f32;
+        whole
+            .w_full()
+            .children(picture.map(|it| {
+                let picture = it.w_full().aspect_ratio(share).max_h(px(420.));
+                picture.named("film-picture")
+            }))
+            .children(foot)
             .named("film")
+    }
+}
+
+/// How high the line under a picture is, and how wide it has to be.
+const FOOT: f32 = 40.;
+const LEAST: f32 = 280.;
+
+/// How large a film of this size is drawn in this room, with its line under it: never larger than it is.
+fn fits((wide, high): (u32, u32), room: Size<Pixels>) -> (f32, f32) {
+    let (wide, high) = (wide as f32, high as f32);
+    let across = f32::from(room.width).max(1.) / wide.max(1.);
+    let down = (f32::from(room.height) - FOOT).max(1.) / high.max(1.);
+    let share = across.min(down).min(1.);
+    (wide * share, high * share)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use gpui::size;
+
+    #[test]
+    fn a_film_fits_its_room_and_is_not_made_larger() {
+        let room = size(px(800.), px(490.));
+        assert_eq!(fits((1600, 900), room), (800., 450.));
+        assert_eq!(fits((900, 1800), room), (225., 450.));
+        assert_eq!(fits((320, 180), room), (320., 180.));
     }
 }

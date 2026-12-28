@@ -193,3 +193,31 @@ fn what_is_no_film_is_told() {
     assert!(read(file.path()).is_err());
     assert!(read(Path::new("/nowhere/at-all.mp4")).is_err());
 }
+
+/// Two seconds of a tone, read by the system and by what stands in for it.
+#[test]
+fn a_sound_alone_is_read_and_gone_through() {
+    let file = ows_ui::capture::Scrap::new("wav").unwrap();
+    let tone = |at: usize| ((at as f32 * 440. / 16_000. * TAU).sin() * 8000.) as i16;
+    let clip = ows_ui::voice::Clip::of((0..32_000).map(tone).collect());
+    std::fs::write(file.path(), clip.wav.as_slice()).unwrap();
+    let own = heard::read(file.path()).unwrap();
+    for mut sound in [read(file.path()).unwrap(), Box::new(own)] {
+        let about = sound.about();
+        assert_eq!((about.size, about.sound), ((0, 0), true));
+        let long = about.length.abs_diff(Duration::from_secs(2));
+        assert!(long < Duration::from_millis(60), "{about:?}");
+        assert!(sound.picture().unwrap().is_none());
+        let mut all = vec![];
+        while let Some((_, values)) = sound.sound().unwrap() {
+            all.extend(values.iter().map(|both| both[0]));
+        }
+        assert!(all.len().abs_diff(2 * RATE as usize) < 200, "{}", all.len());
+        let height = crosses(&all[4800..52_800]);
+        assert!(height.abs_diff(440) <= 2, "a tone of {height}");
+        sound.seek(Duration::from_secs(1)).unwrap();
+        let (at, _) = sound.sound().unwrap().unwrap();
+        let far = at.abs_diff(Duration::from_secs(1));
+        assert!(far < Duration::from_millis(50), "{at:?}");
+    }
+}

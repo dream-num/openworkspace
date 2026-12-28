@@ -57,6 +57,7 @@ pub mod route;
 pub mod said;
 pub mod setup;
 pub mod share;
+pub mod small;
 pub mod start;
 pub mod stopped;
 pub mod switch;

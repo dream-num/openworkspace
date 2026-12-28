@@ -81,10 +81,17 @@ impl Picture {
 
     /// The same as a PNG file.
     pub fn png(&self) -> Option<Vec<u8>> {
+        self.file(image::ImageFormat::Png)
+    }
+    /// The same as a BMP file, which is large and made at once.
+    pub fn bmp(&self) -> Option<Vec<u8>> {
+        self.file(image::ImageFormat::Bmp)
+    }
+    fn file(&self, format: image::ImageFormat) -> Option<Vec<u8>> {
         let points = swapped(self.points.to_vec());
         let picture = RgbaImage::from_raw(self.width, self.height, points)?;
         let mut file = std::io::Cursor::new(vec![]);
-        picture.write_to(&mut file, image::ImageFormat::Png).ok()?;
+        picture.write_to(&mut file, format).ok()?;
         Some(file.into_inner())
     }
 
@@ -322,6 +329,14 @@ pub trait Capture: Send + Sync {
     fn open(&self, wish: Wish) -> Later<Arc<dyn Stage>>;
     /// Opens a recording. It stands still at its beginning, and `sink` is told its pictures.
     fn film(&self, path: PathBuf, sink: Tell<Picture>) -> Later<Arc<dyn Film>>;
+    /// What a film shows near its beginning, or none where it cannot be read. It takes its time.
+    fn poster(&self, _: &Path) -> Option<Picture> {
+        None
+    }
+    /// A picture in a format that only the system reads, such as HEIC and AVIF. It takes its time.
+    fn decode(&self, _: &[u8]) -> Option<Picture> {
+        None
+    }
     /// Puts a window where it belongs, once it is there.
     fn place(&self, _: Over, _: &Window) {}
     /// The address of the system's settings for this, where they have one.

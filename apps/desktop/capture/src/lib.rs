@@ -8,6 +8,7 @@
 //!   its own, in a folder nobody else can look into, which goes away with the recording.
 //! - `still` has the screen as it is now.
 
+mod decode;
 mod film;
 #[cfg_attr(not(target_os = "linux"), allow(dead_code))]
 pub mod mp4;
@@ -30,7 +31,11 @@ use ows_ui::capture::{
     Tell, Trouble, Wish,
 };
 use sound::{Ear, Speaker};
-use std::{path::PathBuf, sync::Arc};
+use std::{
+    path::{Path, PathBuf},
+    sync::Arc,
+    time::Duration,
+};
 
 /// The devices of this computer.
 pub fn devices() -> Arc<dyn Capture> {
@@ -179,6 +184,17 @@ impl<O: Origin> Capture for All<O> {
             let player = player::Player::new(film::read(&path)?, speak, sink)?;
             Ok(Arc::new(player) as _)
         })
+    }
+
+    fn poster(&self, path: &Path) -> Option<Picture> {
+        let mut film = film::read(path).ok()?;
+        // The very first picture is often black.
+        film.seek((film.about().length / 4).min(Duration::from_secs(1)))
+            .ok()?;
+        Some(film.picture().ok()??.1)
+    }
+    fn decode(&self, bytes: &[u8]) -> Option<Picture> {
+        decode::picture(bytes)
     }
 
     fn place(&self, over: Over, window: &Window) {

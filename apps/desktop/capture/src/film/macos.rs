@@ -389,7 +389,8 @@ pub struct Reader {
 }
 struct Reading {
     reader: Retained<AVAssetReader>,
-    pictures: Retained<AVAssetReaderTrackOutput>,
+    /// None in a sound alone.
+    pictures: Option<Retained<AVAssetReaderTrackOutput>>,
     sound: Option<Retained<AVAssetReaderTrackOutput>>,
 }
 // SAFETY: as for `Writer`.
@@ -409,11 +410,12 @@ impl Reader {
         // SAFETY: plain questions about a file, on a thread of our own.
         unsafe {
             let asset = AVURLAsset::URLAssetWithURL_options(&address, None);
-            let shown = AVMediaTypeVideo.map(|kind| asset.tracksWithMediaType(kind));
-            let track = shown
-                .and_then(|all| all.firstObject())
-                .ok_or(Trouble::Unsupported)?;
-            let heard = AVMediaTypeAudio.map(|kind| asset.tracksWithMediaType(kind));
+            let first = |kind: Option<&'static AVMediaType>| {
+                kind.and_then(|kind| asset.tracksWithMediaType(kind).firstObject())
+            };
+            let (shown, heard) = (first(AVMediaTypeVideo), first(AVMediaTypeAudio));
+            let track = shown.as_ref().or(heard.as_ref());
+            let track = track.ok_or(Trouble::Unsupported)?;
             let size = track.naturalSize();
             let turn = track.preferredTransform();
             let turns = match (turn.a.round() as i32, turn.b.round() as i32) {
@@ -425,7 +427,8 @@ impl Reader {
             let length = asset.duration();
             let seconds = length.seconds();
             let (width, height) = (size.width as u32, size.height as u32);
-            if width == 0 || height == 0 || !seconds.is_finite() || !track.isPlayable() {
+            let flat = shown.is_some() && (width == 0 || height == 0);
+            if flat || !seconds.is_finite() || !track.isPlayable() {
                 return Err(Trouble::Unsupported);
             }
             let about = About {
@@ -435,7 +438,7 @@ impl Reader {
                 } else {
                     (height, width)
                 },
-                sound: heard.is_some_and(|all| all.count() > 0),
+                sound: heard.is_some(),
             };
             let reading = Self::from(&asset, Duration::ZERO, (width, height));
             Ok(Self {
@@ -491,8 +494,11 @@ impl Reader {
                 (AVLinearPCMIsBigEndianKey, &no),
                 (AVLinearPCMIsNonInterleaved, &no),
             ])?;
-            let pictures = output(AVMediaTypeVideo, &shown).ok_or("the pictures cannot be read")?;
+            let pictures = output(AVMediaTypeVideo, &shown);
             let sound = output(AVMediaTypeAudio, &heard);
+            if pictures.is_none() && (size.0 > 0 || sound.is_none()) {
+                return Err("it cannot be read".to_owned());
+            }
             if !reader.startReading() {
                 return Err(problem(reader.error()));
             }
@@ -535,9 +541,12 @@ impl super::Read for Reader {
     }
 
     fn picture(&mut self) -> Result<Option<(Duration, Picture)>, String> {
+        let Some(pictures) = &self.reading.pictures else {
+            return Ok(None);
+        };
         autoreleasepool(|_| {
             // The system marks a place in the film with a piece that has nothing in it.
-            while let Some((at, sample)) = self.next(&self.reading.pictures)? {
+            while let Some((at, sample)) = self.next(pictures)? {
                 // SAFETY: the sample is ours, and what it holds goes with it.
                 let shown = unsafe { sample.image_buffer() }.and_then(|image| points(&image));
                 if let Some(shown) = shown {

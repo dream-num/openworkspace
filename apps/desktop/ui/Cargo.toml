@@ -20,7 +20,7 @@ gpui-base.workspace = true
 gpui-component.workspace = true
 gpui-kit-assets.workspace = true
 gpui_platform = { workspace = true, optional = false }
-image = { workspace = true, features = ["jpeg", "webp"] }
+image = { workspace = true, features = ["bmp", "jpeg", "webp"] }
 jiff.workspace = true
 ows-api = { path = "../api" }
 ows-client = { path = "../client" }

@@ -4,6 +4,7 @@
 
 #[cfg(all(feature = "webrtc", any(target_os = "linux", test)))]
 mod free;
+mod heard;
 #[cfg(target_os = "macos")]
 mod macos;
 #[cfg(any(windows, test))]
@@ -66,7 +67,7 @@ pub fn write(path: &Path, plan: Plan) -> Result<Box<dyn Write>, Trouble> {
 #[derive(Clone, Copy, Debug)]
 pub struct About {
     pub length: Duration,
-    /// As it is seen: a telephone that was held upright gives a high picture.
+    /// As it is seen: a telephone that was held upright gives a high picture. Nothing by nothing for a sound alone.
     pub size: (u32, u32),
     pub sound: bool,
 }
@@ -83,12 +84,16 @@ pub trait Read: Send {
     /// Goes on from there. The first picture is the one that is seen then.
     fn seek(&mut self, to: Duration) -> Result<(), String>;
 }
-/// `Unsupported` for a film this system cannot read.
+/// `Unsupported` for a film this system cannot read. A sound without pictures is read as well.
 pub fn read(path: &Path) -> Result<Box<dyn Read>, Trouble> {
     #[cfg(any(not(target_os = "linux"), feature = "webrtc"))]
-    return Ok(Box::new(system::Reader::new(path)?));
+    let film = system::Reader::new(path).map(|film| Box::new(film) as Box<dyn Read>);
     #[cfg(all(target_os = "linux", not(feature = "webrtc")))]
-    Err(unable(path, (0, 0)))
+    let film = Err(unable(path, (0, 0)));
+    film.or_else(|trouble| {
+        let heard = heard::read(path).ok_or(trouble)?;
+        Ok(Box::new(heard))
+    })
 }
 /// A client for Linux that was built without WebRTC's library has nothing that makes or reads films.
 #[cfg(all(target_os = "linux", not(feature = "webrtc")))]

@@ -180,7 +180,7 @@ unsafe fn answer_image(
 }
 
 /// The points of a picture in the colours every program knows, whatever the display's own are.
-fn points(image: &CGImage) -> Option<Picture> {
+pub fn points(image: &CGImage) -> Option<Picture> {
     let (width, height) = (CGImage::width(Some(image)), CGImage::height(Some(image)));
     let mut points = vec![0; width * height * 4];
     // SAFETY: a constant of the system.
