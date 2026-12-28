@@ -1,7 +1,7 @@
 //! The tasks of a project as a team works with them: the table, the board and what stands above them.
 
 use crate::common::*;
-use ows_shell::testing::tour;
+use ows_shell::testing::{tour, tour_at};
 use ows_ui::{Language, Route, tour::Tour};
 use serde_json::{Value, json};
 
@@ -548,5 +548,64 @@ fn makes_a_field() {
         until(&mut tour, "the field that goes", || {
             !fields().iter().any(|one| one["name"] == "Room")
         });
+    }
+}
+
+/// Whoever may only read a project finds its tasks, opens them and copies their links, and is offered no change.
+/// `OWS_TOUR_OTHER` holds the session of somebody else.
+#[test]
+#[ignore = "needs a workspace that runs"]
+fn a_reader_only_looks() {
+    let (Some((address, _)), Ok(other)) = (Tour::at(), std::env::var("OWS_TOUR_OTHER")) else {
+        return;
+    };
+    let other = std::fs::read_to_string(other).expect("OWS_TOUR_OTHER names a file");
+    let own = Own::new("Quay reader");
+    let goal = call("projects.project.get", &json!({ "projectId": own.id }));
+    let task = json!({ "title": "Paint the gate", "list": goal["scheduleId"], "projectAssignee": "", "busy": false });
+    call("todos.item.create", &task);
+    let people = call("organization.member.list", &json!({}));
+    let people = people.as_array().expect("people");
+    let grace = people.iter().find(|one| one["name"] == "Grace Hopper");
+    let grace = &grace.expect("somebody who reads")["userId"];
+    let reader = json!([{ "userId": grace, "role": "observer" }]);
+    let input = json!({ "projectId": own.id, "participants": reader });
+    call("projects.project.participants.set", &input);
+    for (look, language) in LOOKS {
+        let name = format!("reader-{}", language.tag());
+        let entries = vec![ows_projects::entry()];
+        let size = (1440., 900.);
+        let mut tour = tour_at(&address, other.trim(), &name, look, language, size, entries);
+        tour.wait("card projects");
+        let route = Route::of(["projects", "p", &own.id]).with("section", "progress");
+        go(&mut tour, route);
+        tour.wait("open Paint the gate");
+        settle(&mut tour);
+        tour.shot("table");
+        // The cells say what is in them, and none of them opens.
+        let changes = [
+            "add-to ",
+            "add-first",
+            "add-field",
+            "cell ",
+            "select ",
+            "rename ",
+        ];
+        for change in changes {
+            let offered = tour.first(change);
+            assert!(offered.is_none(), "{offered:?} is offered to a reader");
+        }
+        tour.right_click("open Paint the gate");
+        tour.wait("copy-link");
+        settle(&mut tour);
+        tour.shot("menu");
+        assert!(!tour.sees("add-child"));
+        tour.keys("escape");
+        tour.click("open-view");
+        tour.click("layout board");
+        tour.wait("card Paint the gate");
+        settle(&mut tour);
+        tour.shot("board");
+        assert!(!tour.sees("new-stage"));
     }
 }

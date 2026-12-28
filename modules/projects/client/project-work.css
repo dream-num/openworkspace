@@ -1901,7 +1901,7 @@ body:has(.pw-table):has(.pw-value-surface, .pw-option-surface, .pw-menu, .pw-dia
   gap: 8px;
   max-height: min(412px, var(--available-height, 65dvh));
 }
-.pw-value-surface .pw-values button > svg:last-child {
+.pw-value-surface .pw-values button > svg:last-child:not(:first-child) {
   margin-inline-start: auto;
 }
 .pw-value-surface .pw-popup > strong {
