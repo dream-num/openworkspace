@@ -81,8 +81,9 @@ impl Native {
             WebViewBuilder::new_with_web_context(&mut kept),
             wry::ScrollBarStyle::FluentOverlay,
         );
+        // Unseen until it has its place: it would be black in the window's corner for a moment.
         #[cfg(not(windows))]
-        let builder = WebViewBuilder::new();
+        let builder = WebViewBuilder::new().with_visible(false);
         let builder = builder
             .with_incognito(true)
             .with_devtools(cfg!(debug_assertions))
@@ -134,6 +135,7 @@ impl Native {
             #[cfg(target_os = "linux")]
             _leaves_in_time: Rc::new(crate::linux::leaves_in_time(&view, window, cx)),
         };
+        #[cfg(windows)]
         let _ = handle.raw().set_visible(false);
         let view = cx.new(|_| view);
         let native = Self {
@@ -253,7 +255,10 @@ impl Native {
     }
     /// The color where the page has not drawn yet.
     pub fn set_background(&self, color: Hsla, _cx: &mut App) {
-        let Rgba { r, g, b, .. } = color.into();
+        let color: Rgba = color.into();
+        #[cfg(target_os = "linux")]
+        crate::linux::set_ground(self.handle.raw(), color);
+        let Rgba { r, g, b, .. } = color;
         let [r, g, b] = [r, g, b].map(|part| (part * 255.).round() as u8);
         let _ = self.handle.raw().set_background_color((r, g, b, 255));
     }
@@ -351,8 +356,12 @@ impl Drop for Hides {
         }
         // X11 gives the keyboard back to the client's window by itself, once the view's is not seen any more.
         #[cfg(windows)]
-        let _ = self.0.raw().focus_parent();
-        let _ = self.0.raw().set_visible(false);
+        {
+            let _ = self.0.raw().focus_parent();
+            let _ = self.0.raw().set_visible(false);
+        }
+        #[cfg(target_os = "linux")]
+        crate::linux::hide(self.0.raw(), &self.0.shown);
     }
 }
 

@@ -3,18 +3,21 @@
 //! destroyed, and GDK ends the program for that. And one hears of what the other does with the keyboard as if another
 //! program had done it.
 
-use gpui::{App, Entity, Focusable, Subscription, Window};
+use gpui::{App, Entity, Focusable, Rgba, Subscription, Window};
 use gpui_webview::WebView;
 use gtk::{
     gdk,
-    glib::{Propagation, WeakRef},
+    glib::{Propagation, WeakRef, timeout_add_local_once},
     prelude::*,
 };
 use std::{
+    cell::Cell,
     collections::BTreeSet,
     ffi::{c_int, c_ulong, c_void},
     ptr::NonNull,
+    rc::Rc,
     sync::{Mutex, OnceLock},
+    time::Duration,
 };
 use wry::{
     WebViewExtUnix,
@@ -188,6 +191,50 @@ pub(crate) fn keyboard_follows(
 pub(crate) fn hand_over(view: &WebView, window: &Window) {
     if let Some(host) = Host::of(window) {
         host.hands_over(&view.raw().webview());
+    }
+}
+
+/// How long a page goes on unseen. What stands over it is mostly a menu, and it is back at once when that closes.
+const RESTS: Duration = Duration::from_secs(3);
+
+/// Hides a view until it is shown for another time, which `shown` counts.
+///
+/// `wry` would ask GTK for it, which forgets how large a window was that goes and gives it 200 by 200 when it comes back.
+/// A page that small changes to its arrangement for phones and back again, and a document began anew each time, after
+/// every menu that stood over it.
+pub(crate) fn hide(view: &wry::WebView, shown: &Rc<Cell<usize>>) {
+    let view = view.webview();
+    let (Some(made), Some((display, wire))) = (made_for(&view), display()) else {
+        return;
+    };
+    display.error_trap_push();
+    // SAFETY: GDK's own connection, on its thread.
+    unsafe { xlib::XUnmapWindow(wire, made) };
+    display.error_trap_pop_ignored();
+    let (view, shown, now) = (view.downgrade(), shown.clone(), shown.get());
+    timeout_add_local_once(RESTS, move || {
+        // The page hears that nobody sees it, and draws no more. The window around it keeps its size.
+        if let Some(view) = view.upgrade().filter(|_| shown.get() == now) {
+            view.hide();
+        }
+    });
+}
+
+/// What the screen shows where a view is until it draws for the first time. GDK has black there.
+pub(crate) fn set_ground(view: &wry::WebView, color: Rgba) {
+    use gtk::glib::translate::ToGlibPtr;
+    let view = view.webview();
+    let part = f64::from;
+    let color = gdk::RGBA::new(part(color.r), part(color.g), part(color.b), 1.);
+    let around = view.toplevel().and_then(|around| around.window());
+    for window in [around, view.window()].into_iter().flatten() {
+        // SAFETY: On GTK's thread. Both are there for as long as this runs, and GDK takes a copy of the color.
+        unsafe {
+            gdk::ffi::gdk_window_set_background_rgba(
+                window.to_glib_none().0,
+                color.to_glib_none().0,
+            );
+        }
     }
 }
 
