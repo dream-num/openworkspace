@@ -7,7 +7,7 @@ import type * as FontsModule from "./fonts.ts";
  * language and for the scripts their content shows, and that a deployment's manifest is read from the page's own
  * origin and nowhere else. A browser is stood in for by the few things the module touches; the fonts are a
  * stand-in too: made-up families and files that are never fetched. That a real browser then draws with them is the
- * end-to-end test's (tests/text.spec.ts).
+ * end-to-end test's (tests/__tests__/text.spec.ts).
  */
 
 const pack: Record<string, string> = {

@@ -4,7 +4,7 @@
 | --- | --- |
 | MOD-01, AGF-011, AGF-018 · project fields, saved views, board moves, task handoff and scoped calendar | [Browser workflows](../../tests/project-work.spec.ts), [filtered plan writes](server/project-plan.test.ts), [directory pagination](server/project-service.test.ts), [both databases](../../apps/api/src/projects.test.ts) |
 | Private automatic progress, differences, risks and permission changes | [Reader scenario](../../tests/project-context.spec.ts), [discussion extracts](server/project-digest.test.ts) and [HTTP and MCP](../../apps/api/src/projects.test.ts) |
-| Goals, shared calendar access, baseline comparison, milestone membership, dependencies, drag and resize, cross-type evidence | [Browser workflow](../../tests/project-planning.spec.ts), [civil time tests](client/task-schedule.test.ts), [both engines](../../apps/api/src/projects.test.ts) |
+| Goals, shared calendar access, baseline comparison, milestone membership, dependencies, drag and resize, cross-type evidence | [Browser workflow](../../tests/__tests__/project-planning.spec.ts), [civil time tests](client/task-schedule.test.ts), [both engines](../../apps/api/src/projects.test.ts) |
 | Creating a calendar event while scrolling (COM-07), busy Calendar and Gantt views, mobile layouts, month boundaries and overflow | [Browser schedule](../../tests/project-schedule.spec.ts) and [day spans](client/project-month.test.ts) |
 | Balanced branches by type | [Layout](client/radial-layout.test.ts) and [six-type browser fixture](../../tests/project-graph-load.spec.ts) |
 | Large graphs, bounded lists, worker failure, authorized task titles and browser timing | [Graph load tests](../../tests/project-graph-load.spec.ts) |

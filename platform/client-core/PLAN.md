@@ -71,7 +71,7 @@ Needs: G1 and G3.
 2. Logical sides in every stylesheet of this part but `voice/`, the icons that point along the reading direction mirrored, and `direction.ts` with the test that keeps it so. Done
 3. `fonts.ts`: the fonts per script behind the interface pack's own, from sets the application registers or a manifest the deployment's page names. Done with a controlled manifest and a real same-origin font in desktop Chrome. Selection of additional bundled packages remains open ([DESIGN.md](DESIGN.md#open)).
 
-`text.test.ts`, `names.test.ts`, `direction.test.ts` and `fonts.test.ts` run in Node, the last against a stand-in for the few things of a browser it touches. `tests/text.spec.ts` holds GAT-23 to GAT-26 and the fonts on the built page, in Drive: the GAT-32 case records the [system glyphs actually rendered offline](../../docs/parity/release-languages.md#offline-fonts-and-reconnection) and loads the recovered font without reopening the page. Composition is driven through Chrome's `Input.imeSetComposition`; a real input method on a real keyboard, Safari's order of events, and a screen in Arabic or Persian were not tried.
+`text.test.ts`, `names.test.ts`, `direction.test.ts` and `fonts.test.ts` run in Node, the last against a stand-in for the few things of a browser it touches. `tests/__tests__/text.spec.ts` holds GAT-23 to GAT-26 and the fonts on the built page, in Drive: the GAT-32 case records the [system glyphs actually rendered offline](../../docs/parity/release-languages.md#offline-fonts-and-reconnection) and loads the recovered font without reopening the page. Composition is driven through Chrome's `Input.imeSetComposition`; a real input method on a real keyboard, Safari's order of events, and a screen in Arabic or Persian were not tried.
 
 ## OD1: A file's parts for the page
 
@@ -93,7 +93,7 @@ Needs: the contracts of `platform/core` (`file-sending.ts`); Drive's `drive.file
 3. `files/FileAccessDialog.tsx`: who cannot open which file; share with a role within what the sender may give, go on, or cancel; `driveAccessCheck`, `shareThroughDrive` and `needsAccessDialog`. Done
 4. A side-by-side comparison with Google's file picker in the Business Plus test organization, recorded in `docs/ui/drive.md`. Planned: the comparison requires a signed-in test session.
 
-Proves: `src/files/picker-logic.test.ts`, `src/files/access-logic.test.ts`; on the page, `tests/file-picker.spec.ts` (Chat, with the keyboard, the options and a phone's width), `tests/mail.spec.ts` and `tests/mail-core.spec.ts` (Mail), `tests/copilot.spec.ts` (Copilot).
+Proves: `src/files/picker-logic.test.ts`, `src/files/access-logic.test.ts`; on the page, `tests/file-picker.spec.ts` (Chat, with the keyboard, the options and a phone's width), `tests/mail.spec.ts` and `tests/mail-core.spec.ts` (Mail), `tests/__tests__/copilot.spec.ts` (Copilot).
 
 Leaves for OD4: the other apps, Office's Insert › Image from Drive, and mentions in documents through the dialog.
 

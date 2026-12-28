@@ -340,7 +340,7 @@ The theme and palette controls in `AccountMenu` depend on the page regions in U6
 ```text
 Package: U5, the Google pack's visual and geometric baseline
 Parts: tests/interface-baseline.spec.ts (new + committed snapshots), package.json (test:baseline script), .github/workflows (snapshot generation workflow_dispatch), docs/ui/references.md (self-baseline note)
-Read first: AGENTS.md, interfaces/AGENTS.md, section 5 of this document, tests/design-tokens.spec.ts, tests/support/workspace.ts
+Read first: AGENTS.md, interfaces/AGENTS.md, section 5 of this document, tests/__tests__/design-tokens.spec.ts, tests/support/workspace.ts
 Requirements: MOD-01, MOD-02
 Contracts: none
 Must pass: passes twice in a row in Linux CI unchanged; a negative unit/verification check proves mutating one radius/color token fails the snapshot

@@ -98,12 +98,12 @@ Drive, Chat and Mail check for a PDF header before opening a PDF in the browser.
 
 ## Office files: kept as they are, or converted
 
-Both ways exist, as in Google Drive, and keeping the original is the default ([drive-office-preview.spec.ts](../../tests/drive-office-preview.spec.ts)).
+Both ways exist, as in Google Drive, and keeping the original is the default ([drive-office-preview.spec.ts](../../tests/__tests__/drive-office-preview.spec.ts)).
 
 | Way | Entry | Result |
 | --- | --- | --- |
 | Keep & preview | Upload (default), then double-click | The original gets a [first-page cover](covers.md) in the background when the service is configured. Uploading a single convertible file shows a non-blocking toast (`Uploaded "<name>" (original kept)`) with **Preview** and **Edit copy** quick actions. Double-clicking opens the read-only Office preview without creating any copy |
-| Create editable copy | Top-right **Edit** (or split menu) in the viewer, **Edit copy** in the upload toast, or **Open with ▸ Edit in … (create copy)** in Drive's file menu | Opens the **Create editable copy?** confirmation dialog prefilled with the filename minus its extension (and an app selector when multiple editors apply). Cancelling leaves Drive untouched. Confirmation opens the editable copy in a new tab and keeps the list or preview open. If the browser blocks the tab, the dialog links to the copy it just created |
+| Create editable copy | Top-right **Edit** (or split menu) in the viewer, **Edit copy** in the upload toast, or **Open with ▸ Edit in … (create copy)** in Drive's file menu | Opens the **Create editable copy?** confirmation dialog prefilled with the filename minus its extension (and an app selector when multiple editors apply). Cancelling leaves Drive untouched. In the Office preview, cancelling returns focus to **Edit**, including after the viewer has resized. Confirmation opens the editable copy in a new tab and keeps the list or preview open. If the browser blocks the tab, the dialog links to the copy it just created |
 | Convert on upload | "Convert uploads" in Settings | Word, Excel and PowerPoint files become native collaborative editor files at upload and the original is not kept. PDF and CSV are still kept as they are |
 | Native Univer file | Double-click a native Docs, Sheets, Slides or other editor file | Opens directly in the full collaborative editor with no confirmation dialog |
 
@@ -216,6 +216,8 @@ The materials area places attachments and linked approvals side by side when it 
 
 The picker keeps 8px between options and retains selections across searches and filters. The reader can inspect linked requests before adding them and open the original from a read-only summary. Permission is checked again for each reader. A completed decision can offer the next pending approval. Following that link is optional.
 
+A linked request can be taller than the picker. Its preview stays centered and the Close button remains reachable. In Chrome at 375×812 the button measured 44×44px in both Google and Slack. At 1440×900 it measured 40×40px in Google and 36×36px in Slack. These targets accepted pointer input in light and dark themes. Escape returns to the same results.
+
 At 820px wide or less, **Version history & approvals** opens the review pane and **File information** opens the information pane. Selecting an attachment opens a full-screen reader. Returning to the approval preserves the draft comment and scroll position. **Review request** opens the same file review in the Approval Center, focused on that request.
 
 Business requests use up to 960px with the route preview alongside the fields. At 860px wide or less the preview follows the fields. Matrix questions scroll within the field. The approval list remains beside an open business request when the content area has at least 840px.
@@ -230,7 +232,7 @@ The template picker keeps favorites and recent choices for this user and workspa
 
 The fallback selector appears on manager routes. Template limits and the previous route use native disclosure controls. Sample buttons reuse the simulator's 8px gap and 36px minimum height (44px on phones). The 104px sample area scrolls when many thresholds apply.
 
-[Drive scenarios](../../tests/drive-approvals.spec.ts) and [Approval Center scenarios](../../tests/approvals-hub.spec.ts) capture desktop, 390 × 844 and 375 × 812 layouts as Playwright attachments.
+[Drive scenarios](../../tests/drive-approvals.spec.ts) and [Approval Center scenarios](../../tests/__tests__/approvals-hub.spec.ts) capture desktop, 390 × 844 and 375 × 812 layouts as Playwright attachments.
 
 ## Shared drive approvers
 

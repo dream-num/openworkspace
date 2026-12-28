@@ -47,7 +47,7 @@ Organization owns the optional general limit. Directory edits omit it. The [edit
 - `limitChanges` is a separate input to draft operations. Generated edits cannot change it. A template key in the versioned approval settings stores the pending proposals. Omitting the input retains them and an empty list discards them. The authorization port verifies the role and rule revisions and the independent organization role management privilege. Publication applies the proposed decision rights, clears pending changes and records the immutable template version and events in one transaction.
 - Store effective limits, source, revision and the IDs of steps that must cover the amount with each submitted route. At handoff and approval, check current holders against the submitted policy. Reconcile pending delegation separately so a delegate for new requests cannot take an existing seat. Additional reviewers can follow a protected step. A timeout can remind or expire it, but cannot transfer its authority. Resubmission computes a new route using the original template version and current authority. Completed steps keep their original notes.
 
-The [browser scenario](../../tests/approvals-hub.spec.ts) covers published versions, removal and delegated management. The [two-store scenario](../../apps/api/src/approvals-bp55b.test.ts) covers HTTP, MCP, revisions, event delivery, audit and in-flight changes.
+The [browser scenario](../../tests/__tests__/approvals-hub.spec.ts) covers published versions, removal and delegated management. The [two-store scenario](../../apps/api/src/approvals-bp55b.test.ts) covers HTTP, MCP, revisions, event delivery, audit and in-flight changes.
 
 ## Shape
 

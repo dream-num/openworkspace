@@ -28,7 +28,7 @@ Steps for [decision 0141](../../docs/decisions/0141-workbench-desk.md) and the [
 - [ ] **HP7 Parts and watches.** The part contract in core and its renderer in client-core, taken over by Copilot's answers. `workbench.watch.*`, the recipes for a project, a file and a person, and the condition that ends a watch. Works without a model.
 - [ ] **HP8 The secretary's share.** A watch from a sentence, the written conclusion with its sources, and the first tile that follows the day.
 
-HP2 and HP3 run in [workbench-desk.spec.ts](../../tests/workbench-desk.spec.ts) (mouse, keyboard, touch, HTTP and MCP, both packs, themes and languages) and [desk.test.ts](server/desk.test.ts) (versions, another person's desk, an app turned off). The desk is a setting, and the contract tests of the settings store hold it together on both databases.
+HP2 and HP3 run in [workbench-desk.spec.ts](../../tests/__tests__/workbench-desk.spec.ts) (mouse, keyboard, touch, HTTP and MCP, both packs, themes and languages) and [desk.test.ts](server/desk.test.ts) (versions, another person's desk, an app turned off). The desk is a setting, and the contract tests of the settings store hold it together on both databases.
 
 | Step | Scenario |
 | --- | --- |

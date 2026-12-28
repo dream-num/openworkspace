@@ -291,7 +291,7 @@ test("RTL logical layout and narrow viewport avoid horizontal overflow across de
   const ltrPanel = (await panel.boundingBox())!;
   expect(ltrNav.x).toBeLessThan(ltrPanel.x);
 
-  // In RTL (as tests/text.spec.ts sets documentElement.dir until RTL catalogs ship), logical inline-start flips it right.
+  // In RTL (as tests/__tests__/text.spec.ts sets documentElement.dir until RTL catalogs ship), logical inline-start flips it right.
   await page.evaluate(() => {
     document.documentElement.dir = "rtl";
   });

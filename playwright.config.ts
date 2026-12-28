@@ -138,7 +138,7 @@ export default defineConfig({
       url: "http://127.0.0.1:3011/.well-known/openid-configuration",
       reuseExistingServer: !process.env.CI,
     },
-    // tests/chat.spec.ts: Chat's homeserver, run apart as Tuwunel is in a deployment: the pinned release where it can be
+    // tests/__tests__/chat.spec.ts: Chat's homeserver, run apart as Tuwunel is in a deployment: the pinned release where it can be
     // fetched and run here, the Matrix stand-in otherwise (tests/support/matrix.mjs). The server with accounts uses it.
     {
       command: "node tests/support/matrix.mjs",

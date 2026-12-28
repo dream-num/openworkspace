@@ -1,10 +1,10 @@
 import { expect, test } from "@playwright/test";
 import type { Locator } from "@playwright/test";
-import { call, closeAccounts, prepareAccounts, setAccountLanguage, visit, workIn } from "./support/accounts";
-import { openSettingChoices } from "./support/admin";
-import { colors, expectContrast, expectReadableHover } from "./support/contrast";
-import { resetPreferences, setLanguage } from "./support/localization";
-import { startEmpty } from "./support/workspace";
+import { call, closeAccounts, prepareAccounts, setAccountLanguage, visit, workIn } from "../support/accounts";
+import { openSettingChoices } from "../support/admin";
+import { colors, expectContrast, expectReadableHover } from "../support/contrast";
+import { resetPreferences, setLanguage } from "../support/localization";
+import { startEmpty } from "../support/workspace";
 
 // The shell can fit the window even when the page or a dialog scrolls sideways inside it.
 async function expectToFit(panel: Locator) {

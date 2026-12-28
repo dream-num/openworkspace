@@ -1,16 +1,16 @@
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
-import { accountRoutes } from "../platform/core/src/accounts.ts";
-import { routes } from "../platform/core/src/api.ts";
-import type { ApprovalStarterTemplate } from "../platform/core/src/approvals.ts";
-import { readZipArchive } from "../platform/server-core/src/data-export.ts";
-import { captureApproval, expectBeside, expectReview } from "./support/approval-layout";
-import { expectContrast } from "./support/contrast";
-import { turnOnWithDefaults } from "./support/features";
-import { CORE, freshServer, makeAdministrator, skipStarterPack } from "./support/first-run";
-import { startModelStub, STUB_KEY } from "./support/model-stub.mjs";
-import { makeMinimalPdf } from "./support/pdf";
+import { accountRoutes } from "../../platform/core/src/accounts.ts";
+import { routes } from "../../platform/core/src/api.ts";
+import type { ApprovalStarterTemplate } from "../../platform/core/src/approvals.ts";
+import { readZipArchive } from "../../platform/server-core/src/data-export.ts";
+import { captureApproval, expectBeside, expectReview } from "../support/approval-layout";
+import { expectContrast } from "../support/contrast";
+import { turnOnWithDefaults } from "../support/features";
+import { CORE, freshServer, makeAdministrator, skipStarterPack } from "../support/first-run";
+import { startModelStub, STUB_KEY } from "../support/model-stub.mjs";
+import { makeMinimalPdf } from "../support/pdf";
 
 async function postCap<T = unknown>(page: Page, origin: string, id: string, input: object = {}): Promise<T> {
   const res = await page.request.post(`${origin}/workspace-api/capabilities/${id}`, {
@@ -216,7 +216,10 @@ test("Approvals Hub E2E: publish Discover starter template, live pre-submit rout
     await links.getByRole("button", { name: "Preview Hotel reservation" }).click();
     const beforeAdding = grace.page.locator(".am-linked");
     await expect(beforeAdding).toContainText("300");
-    await beforeAdding.getByRole("button", { name: "Close" }).click();
+    const closePreview = beforeAdding.getByRole("button", { name: "Close" });
+    await expect(closePreview).toBeInViewport();
+    await closePreview.click();
+    await expect(beforeAdding).toBeHidden();
     await expect(options).toHaveCount(2);
     await grace.page.setViewportSize({ width: 1440, height: 900 });
     await captureApproval(grace.page, "approval-picker-desktop", links);

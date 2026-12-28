@@ -18,11 +18,11 @@ Stacked fields in Admin (`.ad-edit > .ad-field`) fill the available width and ta
 
 In Chrome at 768 × 768 with navigation open, the Admin pane measured 480 px wide with 440 px available for content. Classification labels, call relays, product feedback and region details use the width of this content area to choose their columns. Below 761 px of content width, the console's record layout keeps field names, values and actions together for classification labels, call checks, deployment regions and project governance. The SCIM guide wraps long endpoint names.
 
-On small phones the Feature suites notice wraps above its action, and custom role privileges wrap inside the checklist. [Admin layout tests](../../tests/admin-layout.spec.ts) cover these pages with the sidebar open and on phones.
+On small phones the Feature suites notice wraps above its action, and custom role privileges wrap inside the checklist. [Admin layout tests](../../tests/__tests__/admin-layout.spec.ts) cover these pages with the sidebar open and on phones.
 
 Organization and department heads share a search dialog. In Chrome at 1320 × 865 with the Google interface it measured 520 px wide, with 24 px side padding, a 40 px search field and 32 px portraits. Selected people stay visible when the search changes. Save requires a change. The department Chat panel separates the owner from additional managers and labels the one-time option to appoint current heads. Its candidate search is independent of the directory filter. [Department browser tests](../../tests/departments-policy.spec.ts) check these appointments, scoped grants, mailing list activation and removal, and revocation.
 
-The administrator role picker (ROL-BP-001 to ROL-BP-003) displays translated module headings, privilege names and descriptions. Search accepts the displayed terms, the English registry text and the stable privilege ID. Prebuilt roles use the reader's language. Custom roles keep their author's text. The [role page tests](../../tests/admin-role-pages.spec.ts) compare the picker with the registered privileges and exercise the pages each prebuilt role offers.
+The administrator role picker (ROL-BP-001 to ROL-BP-003) displays translated module headings, privilege names and descriptions. Search accepts the displayed terms, the English registry text and the stable privilege ID. Prebuilt roles use the reader's language. Custom roles keep their author's text. The [role page tests](../../tests/__tests__/admin-role-pages.spec.ts) compare the picker with the registered privileges and exercise the pages each prebuilt role offers.
 
 ## Navigation and search, 2026-12-12
 
@@ -58,7 +58,7 @@ Use a switch for an independent on/off setting. Keep checkboxes for selecting it
 
 In Open Workspace, Chrome measured the outgoing mail gateway switch at 44 × 26 px in the Google pack and 40 × 22 px in the Slack pack. The dimensions held at 1440 × 900 and 390 × 844 in light and dark themes.
 
-Home lets an administrator collapse the setup checklist to reach the section cards. Search results identify each page’s section and each setting’s module. Apps › Overview shows each service ID under its localized name and searches both fields. On pages with multiple settings, a separate filter matches the label, description or key. It reports the number of matches. Clearing an empty result returns focus to the filter. Filtering or searching the console preserves an unfinished edit. Escape cancels the edit and returns focus to Change.
+Home lets an administrator collapse the setup checklist to reach the section cards. Search results identify each page’s section and each setting’s module. Apps › Overview shows each service ID under its localized name and searches both fields. On pages with multiple settings, a separate filter matches the label, description or key. It reports the number of matches. Clearing an empty result returns focus to the filter. The [keyboard regression](../../tests/__tests__/admin-layout.spec.ts) checks that revealing a hidden draft leaves the cursor in the filter. Filtering or searching the console preserves an unfinished edit. Escape cancels the edit and returns focus to Change.
 
 Group exceptions and department policies open on values and locks set at that level. The empty view offers the full catalog. Clearing the value and lock removes the row from this view. Selecting **Policies** in a department header opens a focused view with its directory path and a link back to the same department. The service filter combines the two Drive modules. Search covers every policy, including inherited values. Clearing the search restores the previous view. The [department scenarios](../../tests/departments-policy.spec.ts) exercise both levels, failed lookups, saved IDs and drafts.
 
@@ -68,7 +68,7 @@ The [shared dropdown](../../modules/admin/client/ChoicePicker.tsx) shows up to t
 
 Flow restrictions and service exclusions follow the app launcher's Communication, Files & creation, Workflows and More apps groups. A mixed checkbox marks a partial selection. The group checkbox changes only visible matches. Unavailable entries stay separate and selected until explicitly removed. Flow restrictions include essential modules and distinguish Drive file events from Drive actions and other events.
 
-[Setting choices](../../modules/admin/client/setting-choices.tsx) also include department paths and group names for personal data connections, registered regions for storage and processing, and file types and uploads for creation. The sending policy still accepts host names and wildcards. The preview, saved value and history show names while the API keeps the original IDs. [Admin layout tests](../../tests/admin-layout.spec.ts) cover keyboard selection, both interface packs and switching languages.
+[Setting choices](../../modules/admin/client/setting-choices.tsx) also include department paths and group names for personal data connections, registered regions for storage and processing, and file types and uploads for creation. The sending policy still accepts host names and wildcards. The preview, saved value and history show names while the API keeps the original IDs. [Admin layout tests](../../tests/__tests__/admin-layout.spec.ts) cover keyboard selection, both interface packs and switching languages.
 
 In Chrome at 1440 × 900, the Google panel was 529 px wide and Slack's was 495 px. At 390 × 900 both were 324 px wide with 44 px search fields and no horizontal scrolling. The panel fits the available space up to 520 px tall. Only the choices scroll, keeping search and **Done** in reach.
 
@@ -76,7 +76,7 @@ Group headings use dividers. Checked options use the pack's primary container an
 
 In Chrome at 1440 × 900 with the rail open, Drive settings use 1088 px of content width and a 360 × 40 px filter. At 390 × 844 the panel has 16 px insets. The value and its source share a line where space permits, followed by the actions with 44 px minimum height. The selected AI models, workspace agents and developer tools tabs scroll into view on direct visits.
 
-At 760 px of available content width or less, `.ad-records` tables keep their column headers for assistive technology and show the fields of each record together with 16 px padding. Visible field labels use the same translations as the headers. This applies to services, audit events, storage, file access, connectors, model configuration and other lists with row actions. See `tests/admin-layout.spec.ts` for checks with an open rail, a small phone, populated connector records and keyboard editing.
+At 760 px of available content width or less, `.ad-records` tables keep their column headers for assistive technology and show the fields of each record together with 16 px padding. Visible field labels use the same translations as the headers. This applies to services, audit events, storage, file access, connectors, model configuration and other lists with row actions. See `tests/__tests__/admin-layout.spec.ts` for checks with an open rail, a small phone, populated connector records and keyboard editing.
 
 ### Directory and member grants
 
@@ -151,13 +151,13 @@ The limit editor defaults to General. A published workflow that escalates by amo
 
 Open **Simulate** to compare the published route with a proposed change. A general limit lists only workflows where the role has no template exception. The editor waits 300ms after input and aborts a pending preview when dismissed. Switching requesters requires organization-wide template management.
 
-Apps → Approvals uses the existing [category controls](../../modules/approvals/client/management.css) and [compact dialog](../../modules/approvals/client/approvals.css). The heading is 24 px with a 12 px gap to the action. At a panel width of 500 px or less the heading is 22 px. The dialog is at most 640 px wide and fills the phone screen with a fixed action row. These are workspace values. The [Admin reference](#measured-on-2026-11-23) covers navigation. There is no measured Google equivalent for the limits editor. The [browser test](../../tests/approvals-hub.spec.ts) checks desktop and phone layouts and hover contrast in light and dark themes.
+Apps → Approvals uses the existing [category controls](../../modules/approvals/client/management.css) and [compact dialog](../../modules/approvals/client/approvals.css). The heading is 24 px with a 12 px gap to the action. At a panel width of 500 px or less the heading is 22 px. The dialog is at most 640 px wide and fills the phone screen with a fixed action row. These are workspace values. The [Admin reference](#measured-on-2026-11-23) covers navigation. There is no measured Google equivalent for the limits editor. The [browser test](../../tests/__tests__/approvals-hub.spec.ts) checks desktop and phone layouts and hover contrast in light and dark themes.
 
 ## AI models
 
 The provider dialog groups proxy choices as radio buttons following [Firefox Connection Settings](https://support.mozilla.org/en-US/kb/connection-settings-firefox). It uses the Admin 12 px legend and 14 px labels, 36 px minimum rows and a 12 px column gap. The choices wrap into one column on a phone. The 40 px select appears only when choosing a saved proxy. Model-list timings use the table's 12 px secondary text with a 2 px top margin. Google Admin has no equivalent per-provider proxy setting.
 
-The [Business Plus comparison](#account-and-generative-ai) covers Google's organization settings for Gemini. The workspace's provider dialog and usage controls have no direct equivalent there. The [Admin setup scenario](../../tests/setup.spec.ts) starts after skipping AI. In Chrome at 1440×900 and 390×844, the Google light theme's role dialog measured 560 px and 358 px wide respectively, with 40 px selects. Both interface packs fit these viewports in light and dark themes.
+The [Business Plus comparison](#account-and-generative-ai) covers Google's organization settings for Gemini. The workspace's provider dialog and usage controls have no direct equivalent there. The [Admin setup scenario](../../tests/__tests__/setup.spec.ts) starts after skipping AI. In Chrome at 1440×900 and 390×844, the Google light theme's role dialog measured 560 px and 358 px wide respectively, with 40 px selects. Both interface packs fit these viewports in light and dark themes.
 
 | Part | Google Admin console | Here |
 | --- | --- | --- |
@@ -654,6 +654,6 @@ The Admin console uses the existing page headings, dialog actions, list controls
 | Sign-in settings | Filter a group, keep a non-secret draft while checking a related page and review a concurrent change. | [Policy reviews](../../tests/admin-policy-review.spec.ts) |
 | Trusted domains | Compare file sharing, invitations and messaging for an exact external domain against the current list. No message leaves during the check. | [Trusted domains](../../tests/trusted-domains.spec.ts) |
 | Encrypted connections | Discard confirmation on blur and recheck the administrator's path on return. | [Encrypted connections](../../tests/encrypted-connections.spec.ts) |
-| Attention | At 390 × 844 the three limits and the type filter fit in the first viewport. Groups use a 140 px minimum column where space permits. The expanded editor spans all columns. | [Compact layout](../../tests/admin-layout.spec.ts), [policy reviews](../../tests/admin-policy-review.spec.ts) |
+| Attention | At 390 × 844 the three limits and the type filter fit in the first viewport. Groups use a 140 px minimum column where space permits. The expanded editor spans all columns. | [Compact layout](../../tests/__tests__/admin-layout.spec.ts), [policy reviews](../../tests/admin-policy-review.spec.ts) |
 
 Check both the 390 × 844 and 1440 × 900 viewports. A 320 × 640 viewport also exercises the nested attention editor. The comparison here uses the existing Admin reference above. There is no direct Google equivalent for the assistant handoff or attention editor.

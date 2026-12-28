@@ -492,7 +492,12 @@ export async function runMeetingEval(options: MeetingEvalOptions = {}): Promise<
       (phase) => phase === "active",
       "opening turn opens 3-item agenda",
     );
-    await eventually(() => voice.spoken().every((u) => u.done), Boolean, "opening speech settled");
+    // The agenda tool can activate the meeting before the first utterance reaches the voice transport.
+    await eventually(
+      () => voice.spoken(),
+      (utterances) => utterances.length > 0 && utterances.every((u) => u.done),
+      "opening speech settled",
+    );
 
     const transcriptionsBeforeSilent = (await speechRequests()).filter((r) => r.path !== "/v1/audio/speech").length;
     voice.speak(bob.participant, 400);

@@ -14,9 +14,9 @@ import { promisify } from "node:util";
  */
 
 const execFileAsync = promisify(execFile);
-const scriptPath = resolve(fileURLToPath(new URL("../../../tests/capacity/wake-capacity.ts", import.meta.url)));
+const scriptPath = resolve(fileURLToPath(new URL("../../../../tests/capacity/wake-capacity.ts", import.meta.url)));
 
-interface SmokeResult {
+interface ISmokeResult {
   engine: "sqlite" | "postgres";
   noModel?: boolean;
   people: number;
@@ -54,9 +54,9 @@ interface SmokeResult {
   };
 }
 
-interface SmokeReport {
+interface ISmokeReport {
   environment: { nodeVersion: string; postgresVersion?: string };
-  results: SmokeResult[];
+  results: ISmokeResult[];
 }
 
 const engines: ("sqlite" | "postgres")[] = ["sqlite", "postgres"];
@@ -76,8 +76,9 @@ for (const engine of engines) {
         "5",
         "--model-ms",
         "10",
+        // Nearest-rank p95 equals the maximum below 20 samples. Conversations run serially within each tick.
         "--interactive",
-        "10",
+        "20",
         "--interactive-bound-ms",
         "600",
         "--json",
@@ -87,7 +88,7 @@ for (const engine of engines) {
       { maxBuffer: 4 * 1024 * 1024, env: process.env },
     );
 
-    const report = JSON.parse(stdout) as SmokeReport;
+    const report = JSON.parse(stdout) as ISmokeReport;
     assert.equal(report.results.length, 1);
     const [result] = report.results;
     assert.equal(result.engine, engine);
@@ -133,7 +134,7 @@ for (const engine of engines) {
       { maxBuffer: 4 * 1024 * 1024, env: process.env },
     );
 
-    const report = JSON.parse(stdout) as SmokeReport;
+    const report = JSON.parse(stdout) as ISmokeReport;
     assert.equal(report.results.length, 1);
     const [result] = report.results;
     assert.equal(result.engine, engine);
