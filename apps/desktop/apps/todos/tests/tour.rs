@@ -453,6 +453,98 @@ fn clear(tour: &mut Tour, list: &Value) {
     tour.wait_gone("done");
 }
 
+/// From a task to the project whose list it is in, and a task of the person's own that is linked with a project.
+fn projects(look: &str, language: Language, mark: &str) {
+    let entries = vec![ows_todos::entry()];
+    let Some(mut tour) = tour("todos-projects", look, language, (1280., 800.), entries) else {
+        return;
+    };
+    let now = std::time::SystemTime::UNIX_EPOCH.elapsed().unwrap();
+    let name = |what: &str| format!("{what} {mark} {}", now.as_secs());
+    let title = name("Harbor office");
+    let made = call(
+        &mut tour,
+        "projects.project.create",
+        json!({"title": title}),
+    );
+    let project = made["id"].as_str().expect("an id").to_owned();
+    let (own, there) = (name("Compare the offers"), name("Sign the lease"));
+    let list = json!(format!("project:{project}"));
+    let mut make = |title: &str, list: Option<&Value>| {
+        let mut input = json!({"title": title});
+        if let Some(list) = list {
+            input["list"] = list.clone();
+        }
+        call(&mut tour, "todos.item.create", input)["id"].clone()
+    };
+    let (offers, lease) = (make(&own, None), make(&there, Some(&list)));
+
+    tour.wait("card tasks");
+    tour.click("card tasks");
+    tour.wait("view all");
+    let show = |tour: &mut Tour, list: &str| {
+        let route = Route::of(["tasks", "list", list]);
+        tour.update(|window, cx| open(route, window, cx));
+        tour.pass(std::time::Duration::from_millis(400));
+    };
+    let menu = |tour: &mut Tour, title: &str| {
+        tour.bring(&format!("item {title}"));
+        tour.hover(&format!("item {title}"));
+        tour.click(&format!("options {title}"));
+        tour.wait("add-to-project");
+        tour.pass(std::time::Duration::from_millis(300));
+    };
+    let me = tour.update(|_, cx| Workspace::of(cx).me.user.id.clone());
+    show(&mut tour, &format!("primary:{me}"));
+    menu(&mut tour, &own);
+    assert!(!tour.sees("open-project"), "it is in no project's list");
+    tour.shot("own");
+    tour.click("add-to-project");
+    tour.wait("collect-into");
+    tour.click("collect-into");
+    let choice = format!("choose {title}");
+    tour.wait(&choice);
+    tour.click(&choice);
+    tour.pass(std::time::Duration::from_millis(400));
+    tour.shot("link");
+    tour.click("confirm");
+    tour.wait_gone("collect-into");
+    tour.pass(std::time::Duration::from_millis(400));
+    tour.shot("linked");
+    let read = json!({"projectId": project});
+    let now = call(&mut tour, "projects.project.get", read.clone());
+    let mut bindings = now["bindings"].as_array().expect("bindings").iter();
+    let linked = bindings.find(|one| one["resource"]["id"] == offers);
+    assert_eq!(linked.expect("the task")["resource"]["type"], "todos.item");
+    let leads = |tour: &mut Tour, press: &str, to: &str| {
+        tour.opened();
+        tour.click(press);
+        let opened = tour.opened();
+        assert!(opened.iter().any(|link| link.contains(to)), "{opened:?}");
+    };
+    let progress = format!("#/projects/p/{project}?section=progress");
+    leads(&mut tour, "toast-action", &progress);
+
+    show(&mut tour, list.as_str().unwrap());
+    menu(&mut tour, &there);
+    tour.shot("project");
+    let task = lease.as_str().unwrap();
+    leads(
+        &mut tour,
+        "open-project",
+        &format!("{progress}&task={task}"),
+    );
+
+    for item in [&offers, &lease] {
+        call(&mut tour, "todos.item.delete", json!({"item": item}));
+    }
+    let archive = json!({"projectId": project, "note": "The walk is over"});
+    call(&mut tour, "projects.project.archive", archive);
+    let version = call(&mut tour, "projects.project.get", read)["version"].clone();
+    let remove = json!({"projectId": project, "expectedVersion": version});
+    call(&mut tour, "projects.project.remove", remove);
+}
+
 fn go(tour: &mut Tour, link: &str) {
     let route = Route::of([link]);
     tour.update(|window, cx| open(route, window, cx));
@@ -603,6 +695,18 @@ fn rules_light_in_chinese() {
 #[ignore = "needs a workspace that runs"]
 fn rules_dark_in_english() {
     rules("slack.emerald:dark", Language::English);
+}
+
+#[test]
+#[ignore = "needs a workspace that runs"]
+fn projects_light_in_chinese() {
+    projects("clear:light", Language::Chinese, "one");
+}
+
+#[test]
+#[ignore = "needs a workspace that runs"]
+fn projects_dark_in_english() {
+    projects("slack.emerald:dark", Language::English, "two");
 }
 
 #[test]

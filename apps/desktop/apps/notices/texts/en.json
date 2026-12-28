@@ -336,6 +336,7 @@
   "notices.detail.kindName.exchange.comment.created": "Followed file comments",
   "notices.detail.kindName.exchange.comment.reply": "Comment replies",
   "notices.detail.kindName.exchange.document.edited": "Followed file edits",
+  "notices.detail.kindName.files.approval.decided": "File approval results",
   "notices.detail.kindName.forms.grade.released": "Quiz grades",
   "notices.detail.kindName.forms.response.receipt": "Form submission receipts",
   "notices.detail.kindName.forms.response.received": "New form responses",

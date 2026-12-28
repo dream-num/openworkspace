@@ -1,6 +1,7 @@
 //! What somebody said, added to a project: a message of a chat, a comment in a file, a paragraph of a mail. The apps
 //! that show these offer it, and the project shows what was added under its communication. What disappears by itself,
-//! as a message that expires, is not to be offered: a project keeps what it was given.
+//! as a message that expires, is not to be offered: a project keeps what it was given. A task is added in the same way,
+//! and stands among the project's work: the project links to it, and it stays where it is.
 
 use crate::{
     look::Paints,
@@ -8,10 +9,10 @@ use crate::{
         Ask, Named, Worded, chip, column, failed, quiet, row, small_button, toast_problem,
         toast_with, waiting,
     },
-    passage::{FILE, Passage},
+    passage::{FILE, Passage, Resource},
     pick::choice_button,
     route::Route,
-    workspace::{Calls, Loaded, Words, open},
+    workspace::{Calls, Loaded, Words, Workspace, open},
 };
 use gpui::{
     App, AppContext, Context, IntoElement, ParentElement, Render, SharedString, Styled, Window,
@@ -29,6 +30,8 @@ use serde_json::{Map, json};
 
 /// As much of a text as a project keeps.
 const LONGEST: usize = 4000;
+/// What a task is to a project that links to it.
+const TASK: &str = "todos.item";
 
 /// The capability with a value as what it takes: where something was said goes back as it came.
 struct Bind;
@@ -52,9 +55,13 @@ pub fn ask_collects<V: 'static>(
 /// Asks for the project this is added to. The anchor of the passage says where it was said, and its `quote` what. The
 /// revision of a message is the time it was changed last, or else sent: the workspace refuses one that changed since.
 pub fn collect(passage: Passage, window: &mut Window, cx: &mut App) {
+    let title = cx.text(if is_task(&passage) {
+        "ui.collect.addTask"
+    } else {
+        "ui.collect.add"
+    });
     let collect = cx.new(|cx| Collect::new(passage, cx));
     let (shown, asked) = (collect.clone(), collect.clone());
-    let title = cx.text("ui.collect.add");
     Ask::new(title.clone(), title)
         .width(520.)
         .ready(move |cx| asked.read(cx).is_ready())
@@ -67,6 +74,31 @@ pub fn collect(passage: Passage, window: &mut Window, cx: &mut App) {
             window,
             cx,
         );
+}
+
+/// Asks for the project a task is linked with. Its list, and who may see it, stay as they are.
+pub fn collect_task(id: &str, title: &str, window: &mut Window, cx: &mut App) {
+    let workspace = Workspace::of(cx).me.workspace.as_ref();
+    let workspace = workspace.map(|one| one.id.clone()).unwrap_or_default();
+    collect(task(id, title, workspace), window, cx);
+}
+fn task(id: &str, title: &str, workspace: String) -> Passage {
+    let anchor = json!({ "kind": "task", "taskId": id, "quote": { "exact": title } });
+    Passage {
+        resource: Resource {
+            kind: TASK.into(),
+            id: id.to_owned(),
+            workspace,
+        },
+        anchor: anchor.as_object().cloned().unwrap_or_default(),
+        ..Default::default()
+    }
+}
+fn is_task(passage: &Passage) -> bool {
+    kind(passage) == Some("task")
+}
+fn kind(passage: &Passage) -> Option<&str> {
+    passage.anchor.get("kind")?.as_str()
 }
 
 struct Collect {
@@ -119,9 +151,14 @@ impl Collect {
             let title = all.clone().find(|one| one.id == this.chosen);
             let title = title.map(|one| one.title.clone()).unwrap_or_default();
             window.close_dialog(cx);
-            let words = cx.text_with("ui.collect.added", &[("project", title.into())]);
+            let (words, section) = if is_task(&this.passage) {
+                ("ui.collect.addedTask", "progress")
+            } else {
+                ("ui.collect.added", "communication")
+            };
+            let words = cx.text_with(words, &[("project", title.into())]);
             let there = Route::of(["projects", "p", this.chosen.as_str()]);
-            let there = there.with("section", "communication");
+            let there = there.with("section", section);
             let look = cx.text("ui.collect.open");
             let there = move |window: &mut Window, cx: &mut App| open(there.clone(), window, cx);
             toast_with(words, look, there, window, cx);
@@ -131,7 +168,8 @@ impl Collect {
 impl Render for Collect {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let paint = cx.paint();
-        let kind = match self.passage.anchor.get("kind").and_then(Value::as_str) {
+        let kind = match kind(&self.passage) {
+            Some("task") => "ui.collect.task",
             Some("comment") => "ui.collect.comment",
             Some("mailPart") => "ui.collect.mail",
             _ => "ui.collect.message",
@@ -203,7 +241,14 @@ impl Render for Collect {
                             .child(said.clone()),
                     ),
             )
-            .child(quiet(cx.text("ui.collect.privacy"), cx))
+            .child(quiet(
+                cx.text(if is_task(&self.passage) {
+                    "ui.collect.privacyTask"
+                } else {
+                    "ui.collect.privacy"
+                }),
+                cx,
+            ))
             .child(where_to)
     }
 }
@@ -218,13 +263,14 @@ fn quote(anchor: &Map<String, Value>) -> String {
     }
     quote.chars().take(LONGEST).collect()
 }
-/// What a project may be linked with already, which says where this belongs: the conversation of a message, or the
-/// file of a comment.
+/// What a project may be linked with already, which says where this belongs: the conversation of a message, the file of
+/// a comment, or the task itself.
 fn belongs_to(passage: &Passage) -> Option<BindingTarget> {
     let of = |key: &str| Some(passage.anchor.get(key)?.as_str()?.to_owned());
     let (kind, id) = match of("kind")?.as_str() {
         "message" => (concat!("chat", ".conversation"), of("conversation")?),
         "comment" => (FILE, passage.resource.id.clone()),
+        "task" => (TASK, of("taskId")?),
         _ => return None,
     };
     Some(BindingTarget {
@@ -248,16 +294,21 @@ fn takers(me: IdentityMeOutput, workspace: &str) -> (Vec<ActiveGoal>, Option<Str
     let only = only.filter(|id| takers.iter().any(|one| one.id == *id));
     (takers, only)
 }
-/// What the project keeps: where it was said, the words, and of a message the version that was shown.
+/// What the project keeps: where it was said, the words, and of a message the version that was shown. Of a task it keeps
+/// nothing but the link.
 fn binding(passage: &Passage, project: &str) -> Value {
+    if is_task(passage) {
+        return json!({
+            "projectId": project, "resource": passage.resource, "bindingRole": "supporting",
+        });
+    }
     let mut said = passage.anchor.clone();
     said.insert("quote".into(), json!({ "exact": quote(&passage.anchor) }));
     let mut input = json!({
         "projectId": project, "resource": passage.resource, "bindingRole": "supporting",
         "communication": said,
     });
-    let is_message = passage.anchor.get("kind").and_then(Value::as_str) == Some("message");
-    if is_message && !passage.revision.is_empty() {
+    if kind(passage) == Some("message") && !passage.revision.is_empty() {
         input["pinnedRevision"] = passage.revision.clone().into();
     }
     input
@@ -295,6 +346,22 @@ mod tests {
         let mut comment = message();
         comment.anchor.insert("kind".into(), "comment".into());
         assert_eq!(binding(&comment, "p").get("pinnedRevision"), None);
+    }
+
+    #[test]
+    fn a_task_is_linked_and_nothing_of_it_is_kept() {
+        let task = task("t", "Order the crane", "w".into());
+        assert!(is_task(&task) && !is_task(&message()));
+        assert_eq!(quote(&task.anchor), "Order the crane");
+        let target = belongs_to(&task).expect("the task");
+        assert_eq!((target.r#type.as_str(), target.id.as_str()), (TASK, "t"));
+        let input = binding(&task, "p");
+        assert_eq!(
+            input["resource"],
+            json!({ "type": "todos.item", "id": "t", "workspace": "w" })
+        );
+        assert_eq!(input["bindingRole"], "supporting");
+        assert_eq!(input.get("communication"), None);
     }
 
     #[test]

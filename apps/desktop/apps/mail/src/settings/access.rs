@@ -36,7 +36,7 @@ pub struct Access {
     secret: Option<String>,
     copied: bool,
     problem: Option<SharedString>,
-    _typed: gpui::Subscription,
+    _heard: [gpui::Subscription; 2],
 }
 impl Access {
     pub fn new(mailbox: String, window: &mut Window, cx: &mut Context<Self>) -> Self {
@@ -46,7 +46,7 @@ impl Access {
             InputEvent::PressEnter { .. } => this.create(window, cx),
             _ => cx.notify(),
         });
-        let this = Self {
+        let mut this = Self {
             mailbox,
             policy: Loaded::Waiting,
             passwords: vec![],
@@ -55,12 +55,13 @@ impl Access {
             secret: None,
             copied: false,
             problem: None,
-            _typed: typed,
+            // The server says how to connect in the language of who reads it.
+            _heard: [typed, cx.follow(&[], Self::read)],
         };
         this.read(cx);
         this
     }
-    fn read(&self, cx: &mut Context<Self>) {
+    fn read(&mut self, cx: &mut Context<Self>) {
         let input = AccessPolicyGetInput {
             mailbox: Some(self.mailbox.clone()),
             ..Default::default()
@@ -180,9 +181,9 @@ impl Access {
     fn draw_way(&self, title: &str, way: &Way, shut: &str, cx: &Context<Self>) -> Div {
         let part = self.part(title, Some(way.enabled), cx);
         let user = way.username.as_deref().unwrap_or(&self.mailbox);
-        // The server's reason is a code and its guidance English only: both say what stands here in the person's words.
         if way.enabled {
             part.child(self.lines(&way.host, way.port, &way.security, user, cx))
+                .child(quiet(way.guidance.clone(), cx))
         } else {
             part.child(quiet(cx.text(shut), cx))
         }

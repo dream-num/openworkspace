@@ -424,7 +424,7 @@ impl Calendar {
         self.close(window, cx);
         let start = Start {
             guests: self.met.read(cx).chosen().to_vec(),
-            calendar: self.only.clone(),
+            calendar: self.scope().map(|one| one.id.clone()),
             ..Start::at(slot, Self::zone_name(cx))
         };
         let form = self.new_form(start, window, cx);
@@ -467,7 +467,7 @@ impl Calendar {
             guests: plan.guests,
             members: plan.members,
             finding: plan.finding,
-            calendar: self.only.clone(),
+            calendar: self.scope().map(|one| one.id.clone()),
             meet: plan.meet,
             stand: Stand::Middle,
             ..Start::at(slot, Self::zone_name(cx))

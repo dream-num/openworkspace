@@ -20,8 +20,8 @@ use ows_ui::{
     checkbox::Checkbox,
     pane::Room,
     parts::{
-        Worded, banner, bare, button, column, empty, failed, glyph, heading, icon_button,
-        icon_mark, main_head, row, small_button, waiting_rows,
+        Worded, banner, bare, button, column, empty, failed, glyph, heading, hinted_button,
+        icon_button, icon_mark, main_head, row, small_button, waiting_rows,
     },
     pieces,
 };
@@ -192,6 +192,19 @@ impl Mail {
             cx.text_with("mail.web.range", &given)
         });
         let choose = self.draw_choose_all(cx);
+        let blocked = self.outside().and_then(|one| self.unsynced(one, cx));
+        let syncs = self.syncing.is_some()
+            && self.syncing.as_ref() == self.outside().map(|one| &one.address);
+        let off = blocked.is_some() || self.outside().is_some() && self.syncing.is_some();
+        let hint = match syncs {
+            true => cx.text("mail.web.syncing"),
+            false => blocked.unwrap_or_else(|| cx.text("mail.web.refresh")),
+        };
+        let renew = hinted_button("refresh", "refresh", cx.text("mail.web.refresh"), hint)
+            .disabled(off)
+            .loading(syncs)
+            .on_click(cx.listener(|this, _, window, cx| this.renew(window, cx)))
+            .named("refresh");
         let acts = (!self.chosen.is_empty()).then(|| self.draw_acts(cx));
         let turn = |id, icon, text, off, to| {
             icon_button(id, icon, cx.text(text))
@@ -206,6 +219,7 @@ impl Mail {
             .pr(px(16.))
             .child(choose)
             .children(acts)
+            .child(renew)
             .child(
                 div()
                     .flex_1()

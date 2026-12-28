@@ -346,6 +346,7 @@
   "calendar.project.history": "修改记录",
   "calendar.project.moved": "由 {name} 调整排期",
   "calendar.project.noEnd": "不设结束日期",
+  "calendar.project.open": "打开项目",
   "calendar.project.preview": "近期安排 · {dates}",
   "calendar.reminder.custom": "自定义时间",
   "calendar.reminder.lead": "{minutes, select, 0 {开始时} 60 {提前 1 小时} 1440 {提前 1 天} 10080 {提前 1 周} other {提前 {minutes} 分钟}}",

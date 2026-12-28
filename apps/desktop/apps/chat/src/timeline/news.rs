@@ -38,6 +38,7 @@ impl Timeline {
             News::Event(event) => event,
             News::Reread => {
                 self.read_room(cx);
+                self.request_changed(None, cx);
                 return self.read_newer(cx);
             }
             News::Online(true) => return self.deliver_all(cx),
@@ -46,6 +47,12 @@ impl Timeline {
         let given = |name: &str| event.data.get(name).and_then(|value| value.as_str());
         if let Some(item) = given("item").filter(|_| event.kind.starts_with("todos.item.")) {
             return self.task_changed(item, cx);
+        }
+        if event.kind.starts_with("approvals.request.") {
+            if let Some(request) = &event.subject {
+                self.request_changed(Some(request), cx);
+            }
+            return;
         }
         let Some(kind) = event.kind.strip_prefix("chat.") else {
             return;
@@ -94,6 +101,19 @@ impl Timeline {
         }
         if starts(&TOLD) {
             self.read_newest(cx);
+        }
+    }
+
+    /// A request was decided or changed where requests are: its cards say so, which are messages nobody edited.
+    fn request_changed(&mut self, request: Option<&str>, cx: &mut Context<Self>) {
+        let follows = |post: &&Post| {
+            let card = post.approval_card.as_ref();
+            card.is_some_and(|card| card.follows(request))
+        };
+        let posts = self.root.iter().chain(self.posts());
+        let ids: Vec<_> = posts.filter(follows).map(|post| post.id.clone()).collect();
+        for id in ids {
+            self.read_one(&id, cx);
         }
     }
 

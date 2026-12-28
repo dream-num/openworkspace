@@ -346,6 +346,7 @@
   "calendar.project.history": "Change history",
   "calendar.project.moved": "Rescheduled by {name}",
   "calendar.project.noEnd": "Does not end",
+  "calendar.project.open": "Open project",
   "calendar.project.preview": "Upcoming dates · {dates}",
   "calendar.reminder.custom": "Custom time",
   "calendar.reminder.lead": "{minutes, select, 0 {At the start} 60 {1 hour before} 1440 {1 day before} 10080 {1 week before} other {{minutes} minutes before}}",

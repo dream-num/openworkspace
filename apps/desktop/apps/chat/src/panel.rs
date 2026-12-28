@@ -99,7 +99,7 @@ impl Panel {
             Tool::Members => What::Members(Loaded::Waiting),
             Tool::Files => What::Files(Loaded::Waiting),
             Tool::Board => What::Board(Loaded::Waiting),
-            Tool::Tasks => What::Tasks(cx.new(|cx| Tasks::new(room.clone(), cx))),
+            Tool::Tasks => What::Tasks(cx.new(|cx| Tasks::new(book.clone(), room.clone(), cx))),
             Tool::Threads => {
                 let of = Of::Threads(room.id.clone());
                 What::Threads(cx.new(|cx| Found::new(book.clone(), of, window, cx)))

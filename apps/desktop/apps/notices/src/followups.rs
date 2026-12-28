@@ -83,8 +83,8 @@ pub fn entry(
         .named(name)
         .dropdown_menu_with_anchor(Anchor::TopRight, move |menu, _, cx| {
             let (icon, words) = match unread {
-                true => ("check", "notices.markRead"),
-                false => ("mark_chat_unread", "notices.markUnread"),
+                true => ("drafts", "notices.markRead"),
+                false => ("mail", "notices.markUnread"),
             };
             let (marked, gone) = ((id.clone(), told.clone()), (id.clone(), told.clone()));
             let mark = menu_item("mark", icon, cx.text(words));
@@ -97,7 +97,7 @@ pub fn entry(
             if !open {
                 return menu;
             }
-            let dismiss = menu_item("dismiss", "close", cx.text("notices.dismissGroup"));
+            let dismiss = menu_item("dismiss", "archive", cx.text("notices.dismissGroup"));
             menu.item(dismiss.on_click(move |_, window, cx| {
                 gone.1
                     .update(cx, |told, cx| told.dismiss(gone.0.clone(), window, cx));

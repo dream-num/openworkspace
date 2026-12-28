@@ -1,6 +1,7 @@
 # What waits for a person, and what the page of notices shows.
 bedtime-fill
 check_circle-fill
+drafts
 fact_check
 fact_check-fill
 insert_chart
