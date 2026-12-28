@@ -238,7 +238,7 @@ impl Progressing {
         let goal = self.goal.clone();
         let planned = days::there(&self.goal, cx);
         // In the calendar an event is made for the day that is looked at.
-        let looked_at = (work_layout == "calendar").then(|| self.days.as_ref());
+        let looked_at = (work_layout == "calendar").then_some(self.days.as_ref());
         let looked_at = looked_at.flatten().map(|days| days.read(cx).day(cx));
         let meets = rooms::may(cx);
         let work = self.work.clone();
