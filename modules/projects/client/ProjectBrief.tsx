@@ -156,7 +156,8 @@ export function BriefSignals({
   const partial = digest?.partial;
   if (!signals.length && !partial) {
     if (pending) return null;
-    if (linked && !digest) return <LoadingBar label={t("projects.summary.loading")} />;
+    if (linked && !digest)
+      return <LoadingBar placement={facts ? "overlay" : undefined} label={t("projects.summary.loading")} />;
     return facts ? <ProjectQuestions goal={goal} /> : null;
   }
   const groups = sections

@@ -64,13 +64,23 @@ test("one Chat thread feeds a reviewable project update without publishing the c
   await expect(discussion.getByRole("button", { name: "Submit update" }).first()).toBeVisible();
   await discussion.locator(".pc-message").last().getByRole("button", { name: "Submit update" }).click();
   await expect.poll(async () => (await get()).progress.pending.length).toBe(1);
+  const digest = Promise.withResolvers<void>();
+  await page.route("**/capabilities/projects.project.digest", async (route) => {
+    await digest.promise;
+    await route.continue();
+  });
   await page.goto(path + "overview");
   const summary = page.locator(".pd-updates");
   await expect(summary.locator(".pc-reference a").first()).toHaveText(task.title);
   await expect(summary.getByRole("link", { name: "View original" })).toHaveAttribute("href", /\/t\/[^/]+\/m\//);
   const chat = page.locator(".po-side .po-chat");
   await expect(chat).toBeVisible();
+  const loading = page.locator(".po-summary > [role=progressbar]");
+  await expect(loading).toBeVisible();
   const chatTop = (await chat.boundingBox())!.y;
+  digest.resolve();
+  await expect(loading).toHaveCount(0);
+  expect((await chat.boundingBox())!.y).toBeCloseTo(chatTop, 0);
   await shot("06-overview");
   await summary.getByRole("button", { name: "Share progress" }).click();
   await expect(summary.locator("textarea")).toHaveValue("Completed 0 of 1 · Open 1 · Overdue 0");

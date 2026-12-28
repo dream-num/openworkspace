@@ -595,6 +595,7 @@ a.prj-row:hover {
 }
 
 .po-summary {
+  position: relative;
   --po-line: var(--ow-color-outline-variant);
   --po-muted: var(--ow-color-on-surface-variant);
   --po-tint: var(--ow-color-surface-tonal);

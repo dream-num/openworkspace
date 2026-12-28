@@ -497,7 +497,7 @@ export function ProjectOverview({ goal, watches, files, select, materials, check
     <div className="po-summary">
       <BriefSignals goal={goal} status={status} facts={facts} pending={!ready} />
       {!ready ? (
-        <LoadingBar label={t("projects.summary.loading")} />
+        <LoadingBar placement="overlay" label={t("projects.summary.loading")} />
       ) : (
         (approvals.some((row) => !row.request) || rows.some((row) => !row.item)) && (
           <p className="prj-muted">
