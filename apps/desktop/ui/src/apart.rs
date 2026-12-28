@@ -8,13 +8,14 @@ use crate::{
     frame::{inner, on_close, window_bar, window_options},
     parts::{HEAD, bar_button, bar_mark, column, icon_button, icon_mark, row},
     pieces,
+    voice::summon::{self, Summon},
     workspace::{Entry, Opened, Workspace},
 };
 use gpui::{
-    AnyElement, AnyWindowHandle, App, AppContext, Bounds, Context, Entity, FocusHandle, Global,
-    InteractiveElement, IntoElement, KeyBinding, MouseButton, MouseDownEvent, ParentElement,
-    Render, SharedString, Styled, Subscription, TitlebarOptions, WeakEntity, Window, WindowBounds,
-    WindowOptions, actions, div, point, prelude::FluentBuilder, px, size,
+    AnyElement, AnyView, AnyWindowHandle, App, AppContext, Bounds, Context, Entity, FocusHandle,
+    Global, InteractiveElement, IntoElement, KeyBinding, MouseButton, MouseDownEvent,
+    ParentElement, Render, SharedString, Styled, Subscription, TitlebarOptions, WeakEntity, Window,
+    WindowBounds, WindowOptions, actions, div, point, prelude::FluentBuilder, px, size,
 };
 use gpui_component::{ActiveTheme, Root, TitleBar};
 use std::{
@@ -28,7 +29,7 @@ use std::{
 };
 
 actions!(apart, [Close]);
-const CONTEXT: &str = "Apart";
+pub(crate) const CONTEXT: &str = "Apart";
 
 /// How many places that stand alone keep their page in the client's window: the one that is seen and those before it, so
 /// that going from one to the other is at once. The page of a document is a program of its own with some hundred
@@ -417,6 +418,10 @@ fn open_what(
         if let Some(one) = all.find(|one| one.place == place) {
             one.window = Some(own);
         }
+        if kind.beside && beside::all(cx).iter().any(|one| one.id == summon::PANEL) {
+            let capsule = summon::capsule(window, cx);
+            view.update(cx, |view, _| view.capsule = capsule);
+        }
         page.go(&at, window, cx);
         page.shown(true, window, cx);
         let this = view.downgrade();
@@ -513,6 +518,8 @@ struct Apart {
     /// The panels that were opened beside the page, by their ids.
     panels: HashMap<&'static str, Box<dyn Opened>>,
     beside: Option<&'static str>,
+    /// Where one talks to one's agent, in a window with room for it.
+    capsule: Option<AnyView>,
     _heard: [Subscription; 2],
 }
 
@@ -546,6 +553,7 @@ impl Apart {
             now,
             panels: HashMap::new(),
             beside: None,
+            capsule: None,
             _heard: [turned, asked],
         }
     }
@@ -695,18 +703,28 @@ pub fn marks(chrome: bool, window: &Window, cx: &App) -> Vec<AnyElement> {
     let (Some(one), Some(now)) = (one_of(window, cx), now(window, cx)) else {
         return vec![];
     };
-    let (first, paint) = (one.place.part(0), cx.paint());
+    let (place, paint) = (&one.place, cx.paint());
     let open = now.read(cx).beside;
     let all = beside::all(cx).into_iter();
-    all.filter(|one| first != Some(one.id))
+    all.filter(|one| place.part(0) != Some(one.id) && !(one.whole)(place))
         .map(|one| {
             let now = now.clone();
-            let (mark, name) = (pieces::app_mark(one.id, 20., cx), (one.name)(cx));
-            let button = if chrome {
-                bar_mark(one.id, mark, name, cx)
+            let name = (one.name)(cx);
+            // The star can be held too, as in the client's bar.
+            let is_star = one.id == summon::PANEL;
+            let hint = summon::shown(cx).hint.filter(|_| is_star);
+            let says = hint.map_or(name.clone(), |hint| format!("{name} · {hint}").into());
+            let mark = if is_star {
+                summon::star(20., cx)
             } else {
-                icon_mark(one.id, mark, name)
+                pieces::app_mark(one.id, 20., cx)
             };
+            let button = if chrome {
+                bar_mark(one.id, mark, says, cx)
+            } else {
+                icon_mark(one.id, mark, says)
+            };
+            let button = button.accessibility_label(name);
             let ground = if chrome {
                 paint.on_chrome.opacity(0.2)
             } else {
@@ -717,11 +735,16 @@ pub fn marks(chrome: bool, window: &Window, cx: &App) -> Vec<AnyElement> {
                 .rounded(px(6.))
                 .when(open == Some(one.id), |place| place.bg(ground))
                 .child(button.on_click(move |_, _, cx| {
+                    if is_star && Summon::was_held(cx) {
+                        return;
+                    }
                     now.update(cx, |now, cx| {
                         now.beside = (now.beside != Some(one.id)).then_some(one.id);
                         cx.notify();
                     });
                 }))
+                .children(is_star.then(|| summon::frame(6., cx)).flatten())
+                .children(is_star.then(|| summon::holds(cx)))
                 .named(format!("beside {}", one.id))
                 .into_any_element()
         })
@@ -739,7 +762,7 @@ impl Render for Apart {
         }
         let bar = self.page.bar(window, cx);
         let bar = bar.unwrap_or_else(|| self.bar(title, window, cx));
-        column()
+        summon::hears(column(), cx)
             .key_context(CONTEXT)
             .track_focus(&self.focus)
             .on_action(cx.listener(|this, _: &Close, window, cx| {
@@ -754,6 +777,7 @@ impl Render for Apart {
             .text_size(px(14.))
             .line_height(px(20.))
             .child(bar)
+            .children(crate::stopped::banner(cx))
             .child(
                 div()
                     .flex()
@@ -762,6 +786,7 @@ impl Render for Apart {
                     .child(div().flex_1().min_w_0().h_full().child(self.page.view()))
                     .children(self.panel(window, cx)),
             )
+            .children(self.capsule.clone())
             .child(crate::who::layer(window, cx))
     }
 }

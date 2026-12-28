@@ -16,7 +16,7 @@ use futures_channel::mpsc;
 use futures_util::StreamExt;
 use gpui::{
     AnyView, App, AppContext, Context, Entity, Global, IntoElement, Render, SharedString,
-    Subscription, Task, WeakEntity, Window,
+    Subscription, Task, WeakEntity, Window, WindowId,
 };
 use ows_api::models::{VoiceGet, VoiceGetInput, VoiceGetOutput, VoiceTidy, VoiceTidyInput};
 use ows_client::{
@@ -30,7 +30,7 @@ use ows_ui::{
         Act, Heard, Held, Mute, RATE,
         cues::{Cue, Cues, play},
         level,
-        shortcut::{DEFAULT, OFF, Shortcut},
+        shortcut::{DEFAULT, Shortcut},
         silence, sound,
         summon::{Shown, Star, Summon},
     },
@@ -169,6 +169,7 @@ enum Came {
 
 struct Capsule {
     summon: Summon,
+    window: WindowId,
     now: Entity<Now>,
     who: Entity<Who>,
     /// Whether the assistant is there for this person.
@@ -190,18 +191,29 @@ struct Capsule {
     _followed: Vec<Subscription>,
 }
 
-/// The capsule, for the shell, which has it over every app.
+/// The capsule, which stands over every app of the client's window and over the page of a window of its own.
 pub fn capsule(window: &mut Window, cx: &mut App) -> AnyView {
     let capsule = cx.new(|cx| Capsule::new(window, cx));
-    cx.set_global(Here(capsule.downgrade()));
+    let here = cx.default_global::<Here>();
+    here.0.retain(|one| one.upgrade().is_some());
+    here.0.push(capsule.downgrade());
     capsule.into()
 }
-struct Here(WeakEntity<Capsule>);
+/// The capsules of the windows that are open.
+#[derive(Default)]
+struct Here(Vec<WeakEntity<Capsule>>);
 impl Global for Here {}
-/// The person chose another key: the capsule asks which.
+impl Here {
+    fn all(cx: &App) -> Vec<Entity<Capsule>> {
+        let here = cx.try_global::<Self>();
+        here.map_or(vec![], |here| {
+            here.0.iter().filter_map(WeakEntity::upgrade).collect()
+        })
+    }
+}
+/// The person chose another key: the capsules ask which.
 pub fn again(cx: &mut App) {
-    let here = cx.try_global::<Here>().and_then(|here| here.0.upgrade());
-    if let Some(capsule) = here {
+    for capsule in Here::all(cx) {
         capsule.update(cx, |capsule, cx| capsule.read(cx));
     }
 }
@@ -212,7 +224,9 @@ impl Capsule {
         // What the first cue sounds like has to be known by then.
         Cues::of(cx);
         let (this, place) = (cx.weak_entity(), window.window_handle());
+        let own = place.window_id();
         summon.tell(
+            own,
             move |act, cx| {
                 let _ = place.update(cx, |_, window, cx| {
                     this.update(cx, |this, cx| this.does(act, window, cx))
@@ -227,29 +241,32 @@ impl Capsule {
             cx.follow(&["models."], Self::read),
             cx.observe_window_activation(window, |this, window, cx| {
                 let here = window.is_window_active();
-                this.summon.focus(here);
+                this.summon.focus(this.window, here);
                 if here {
                     this.read(cx);
                 }
             }),
             cx.observe_window_visibility(window, |this, visibility, _, _| {
                 if !visibility.is_visible() {
-                    this.summon.hidden();
+                    this.summon.hidden(this.window);
                 }
             }),
-            cx.on_release(|this, cx| {
-                this.summon.offer(false, OFF);
-                this.summon.reset();
-                this.summon.show(Shown::default(), cx);
-            }),
+            cx.on_release(|this, cx| this.summon.leaves(this.window, cx)),
         ];
-        summon.focus(window.is_window_active());
+        if window.is_window_active() {
+            summon.focus(own, true);
+        }
+        // What the client's window knows holds here too, until it is asked again.
+        let known = Here::all(cx).first().map(|one| one.read(cx));
+        let (offered, voice) =
+            known.map_or_else(Default::default, |one| (one.offered, one.voice.clone()));
         let mut this = Self {
             summon,
+            window: own,
             now: beside::now(window, cx),
             who,
-            offered: false,
-            voice: None,
+            offered,
+            voice,
             phase: Phase::Idle,
             ear: Ear::default(),
             words: SharedString::default(),
@@ -314,7 +331,7 @@ impl Capsule {
             }
             None => cx.text("copilot.voiceSummon.tooltipHintHoldOnly"),
         });
-        self.summon.show(Shown { star, hint }, cx);
+        self.summon.show(self.window, Shown { star, hint }, cx);
     }
 
     fn turn_to(&mut self, phase: Phase, cx: &mut Context<Self>) {
@@ -444,9 +461,10 @@ impl Capsule {
             if let Some(route) = at {
                 let workspace = Workspace::of(cx).me.workspace.as_ref();
                 let workspace = workspace.map_or_else(String::new, |one| one.id.clone());
+                let me = Workspace::of(cx).me.user.id.clone();
                 let asked = route.clone();
                 cx.work(
-                    move |api| on_screen::read(&api, &asked, &workspace),
+                    move |api| on_screen::read(&api, &asked, &workspace, &me),
                     move |this, answer, cx| {
                         if let Some((known, seen)) = &mut this.seen
                             && *known == route

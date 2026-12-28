@@ -3,12 +3,13 @@
 //! `tests/support/speech-stub.mjs`, which says what was heard.
 
 use crate::{
+    dictates,
     seen::files,
     support::{answers, call, go, model, stamp, start_with, trash, until, upload},
 };
 use gpui::{Modifiers, ModifiersChangedEvent, PlatformInput};
 use ows_ui::{
-    Language, Words,
+    Language, Route, Words, apart,
     tour::Tour,
     voice::{
         cues::{Cue, Cues, Pack, heard},
@@ -89,6 +90,7 @@ fn talks(look: &str, language: Language) {
     }
     speech("reset", json!({}));
     chooses(Value::Null);
+    dictates::tidy(&["copilot.voice"]);
     let others = vec![files()];
     let Some(mut tour) = start_with("copilot-talks", look, language, others) else {
         return;
@@ -208,6 +210,94 @@ fn talks(look: &str, language: Language) {
     tour.wait("send");
     tour.click("field");
     tour.keys("cmd-a backspace");
+    trash(&sheet);
+    dictates::tidy(&[]);
+}
+
+/// A window of its own has the star and a capsule too, and the agent answers beside what that window shows.
+fn talks_apart(look: &str, language: Language) {
+    if std::env::var("OWS_TOUR_SPEECH").is_err() {
+        return eprintln!("skipped: nothing stands in for the speech model");
+    }
+    speech("reset", json!({}));
+    chooses(Value::Null);
+    let Some(mut tour) = start_with("copilot-apart", look, language, vec![files()]) else {
+        return;
+    };
+    let sheet = upload(
+        "Q4 Budget.csv",
+        "text/csv",
+        b"Department,Q4\nPlatform,168\n",
+    );
+    go(&mut tour, "settings");
+    tour.until("one can talk", |cx| shown(cx).hint.map(|_| ()));
+    let at = Route::of(["file", sheet.as_str()]);
+    tour.update(|window, cx| apart::open_app(&files(), Some(at), window, cx));
+    tour.turn_to(1);
+    tour.update(|window, _| window.activate_window());
+    tour.wait("a file");
+    tour.hover(STAR);
+    tour.shot("hint");
+    // A press is a press here too.
+    tour.click(STAR);
+    tour.wait("beside-close");
+    tour.click(STAR);
+    tour.wait_gone("beside-close");
+    heard();
+
+    let mark = stamp();
+    says(&format!("Which department is over its budget {mark}"));
+    answers(
+        &mark,
+        [json!({ "text": "**Platform** is over its budget." })],
+    );
+    tour.take_up(STAR);
+    tour.wait("voice-summon");
+    tour.pass(Duration::from_millis(3800));
+    tour.picture("listens");
+    assert_eq!(star(&mut tour), Star::Listening);
+    tour.let_go();
+    tour.wait("copy-answer");
+    tour.wait_gone("voice-summon");
+    until("the question was asked", || asked(&mark).is_some());
+    assert!(
+        asked(&mark).unwrap()["context"]
+            .to_string()
+            .contains(&sheet)
+    );
+    tour.pass(SOON);
+    tour.shot("asked");
+
+    // The key as well. What is locked goes on where it began, whichever window comes to the front.
+    let mark = stamp();
+    says(&format!("And which is the second {mark}"));
+    answers(&mark, [json!({ "text": "None is." })]);
+    begins(&mut tour);
+    tour.click("voice-lock");
+    alt(&mut tour, false);
+    tour.turn_to(0);
+    tour.update(|window, _| window.activate_window());
+    tour.pass(SOON);
+    assert!(!tour.sees("voice-summon"), "it stands in the other window");
+    assert_eq!(star(&mut tour), Star::Listening);
+    tour.turn_to(1);
+    tour.update(|window, _| window.activate_window());
+    tour.wait("voice-summon");
+    tour.click("voice-send");
+    tour.wait_gone("voice-summon");
+    tour.pass(SOON);
+    tour.shot("second");
+    until("the question was asked", || asked(&mark).is_some());
+
+    // Its window goes, and one talks in the client's.
+    tour.keys("secondary-w");
+    tour.turn_to(0);
+    tour.until("one window", |cx| (cx.windows().len() == 1).then_some(()));
+    tour.update(|window, _| window.activate_window());
+    begins(&mut tour);
+    tour.keys("alt-escape");
+    alt(&mut tour, false);
+    tour.wait_gone("voice-summon");
     trash(&sheet);
 }
 
@@ -356,6 +446,8 @@ macro_rules! walks {
 walks! {
     talks_light_in_english: talks("slack:light", English);
     talks_dark_in_chinese: talks("slack:dark", Chinese);
+    apart_light_in_english: talks_apart("slack:light", English);
+    apart_dark_in_chinese: talks_apart("slack:dark", Chinese);
     shortcut_light_in_english: chooses_a_key("slack:light", English);
     shortcut_dark_in_chinese: chooses_a_key("slack:dark", Chinese);
     follows_the_organization: follows("slack:light", English);

@@ -1,6 +1,9 @@
 //! Talking to one's agent from anywhere in the client: a key that is held, or the star in the client's bar. This hears
 //! both, and says to the capsule of `apps/copilot` what they come to (`VoiceSummon.tsx` and `panels.tsx` of the page).
 //!
+//! The client's window has a capsule, and so has each window of its own with room for the agent beside its page. The one
+//! in which the person began has the turn until it is over, whichever window comes to the front meanwhile.
+//!
 //! No other program's keys are heard, and nothing asks the system for more than a window has. The framework tells
 //! neither the side of a modifier nor a key that goes to a web view. Where the program names [`Keys`] of its own, as on
 //! a Mac, both are known, and [`Summon::knows`] says what holds here.
@@ -11,18 +14,23 @@ use super::{
     rim::{self, Rim},
     shortcut::{Key, Recorded, Recording, Shortcut},
 };
+use crate::{
+    apart,
+    workspace::{self, Over},
+};
 use futures_channel::mpsc;
 use futures_util::StreamExt;
 use gpui::{
-    Animation, AnimationExt, AnyElement, App, DispatchPhase, Global, Hitbox, HitboxBehavior,
-    InteractiveElement, IntoElement, Keystroke, Modifiers, MouseButton, MouseDownEvent,
-    MouseMoveEvent, MouseUpEvent, ParentElement, Pixels, Point, SharedString, Styled, Subscription,
-    Task, canvas, deferred, div, px,
+    Animation, AnimationExt, AnyElement, AnyView, App, DispatchPhase, Global, Hitbox,
+    HitboxBehavior, InteractiveElement, IntoElement, Keystroke, Modifiers, MouseButton,
+    MouseDownEvent, MouseMoveEvent, MouseUpEvent, ParentElement, Pixels, Point, SharedString,
+    Styled, Subscription, Task, Window, WindowId, canvas, deferred, div, px,
 };
 use std::{
     any::Any,
+    collections::HashMap,
     rc::Rc,
-    sync::{Arc, Mutex, MutexGuard},
+    sync::{Arc, Mutex, MutexGuard, OnceLock},
     time::Duration,
 };
 
@@ -58,6 +66,18 @@ pub struct Knows {
     pub pages: bool,
 }
 
+static CAPSULE: OnceLock<Over> = OnceLock::new();
+/// Names the view that is the capsule: over every app of the client's window, and in the windows of their own that have
+/// the star. Once, when the client starts.
+pub fn shows(capsule: Over) {
+    let _ = CAPSULE.set(capsule);
+    workspace::over(capsule);
+}
+/// The capsule of a window of its own, whose [`beside::now`](crate::beside::now) is known by then.
+pub(crate) fn capsule(window: &mut Window, cx: &mut App) -> Option<AnyView> {
+    CAPSULE.get().map(|make| make(window, cx))
+}
+
 /// What the star shows.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Star {
@@ -74,12 +94,14 @@ pub struct Shown {
 }
 
 enum Told {
-    Act(Act),
+    /// What is to be done, by the capsule of this window.
+    Act(Option<WindowId>, Act),
     /// The star is pressed for this time.
     Press(usize),
     Recorded(Recorded),
 }
 struct Press {
+    window: WindowId,
     at: Point<Pixels>,
     held: bool,
 }
@@ -91,8 +113,10 @@ struct Inner {
     free: bool,
     /// The microphone is on its way.
     opens: bool,
-    /// Whether the window with the capsule has the focus.
-    here: bool,
+    /// The window with a capsule that has the focus.
+    here: Option<WindowId>,
+    /// The window that has the turn, which is the last one that had it while nobody speaks.
+    turn: Option<WindowId>,
     /// Whether [`Keys`] tells the keys, and not the framework.
     by_system: bool,
     recording: Option<Recording>,
@@ -110,13 +134,16 @@ impl Inner {
     }
     fn does<T>(&mut self, act: impl FnOnce(&mut Hold, Now, &mut Vec<Act>) -> T) -> T {
         let mut acts = vec![];
+        if self.hold.state() == State::Idle {
+            self.turn = self.press.as_ref().map(|press| press.window).or(self.here);
+        }
         let now = Now {
             shortcut: self.shortcut.as_ref().filter(|_| self.on),
             can_start: self.can_start(),
         };
         let answer = act(&mut self.hold, now, &mut acts);
         for act in acts {
-            let _ = self.tells.unbounded_send(Told::Act(act));
+            let _ = self.tells.unbounded_send(Told::Act(self.turn, act));
         }
         answer
     }
@@ -144,7 +171,9 @@ type Ear<T> = Rc<dyn Fn(T, &mut App)>;
 struct Talks {
     summon: Summon,
     shown: Shown,
-    ear: Option<Ear<Act>>,
+    /// The window whose capsule says that the star is not quiet.
+    of: Option<WindowId>,
+    ears: HashMap<WindowId, Ear<Act>>,
     records: Option<Ear<Recorded>>,
     _told: Task<()>,
     _keys: Option<Box<dyn Any>>,
@@ -167,7 +196,8 @@ impl Summon {
             on: false,
             free: true,
             opens: false,
-            here: false,
+            here: None,
+            turn: None,
             by_system: false,
             recording: None,
             press: None,
@@ -189,7 +219,8 @@ impl Summon {
         let framework = summon.clone();
         // Before the keys of whatever has the focus: Enter sends what was said, and not what is written there.
         let framework = cx.intercept_keystrokes(move |event, window, cx| {
-            let inside = (event.context_stack.iter()).any(|context| context.contains("Shell"));
+            let mut around = event.context_stack.iter();
+            let inside = around.any(|one| one.contains("Shell") || one.contains(apart::CONTEXT));
             if framework.keystroke(&event.keystroke, inside) {
                 cx.stop_propagation();
                 window.prevent_default();
@@ -198,7 +229,8 @@ impl Summon {
         cx.set_global(Talks {
             summon: summon.clone(),
             shown: Shown::default(),
-            ear: None,
+            of: None,
+            ears: HashMap::new(),
             records: None,
             _told: hears,
             _keys: keys,
@@ -221,14 +253,15 @@ impl Summon {
             .detach();
         };
         match told {
-            Told::Act(Act::Arm(turn)) => after(Box::new(move |summon| {
+            Told::Act(_, Act::Arm(turn)) => after(Box::new(move |summon| {
                 summon
                     .inner()
                     .does(|hold, now, acts| hold.due(turn, now, acts));
             })),
             Told::Press(turn) => after(Box::new(move |summon| summon.pressed_long(turn))),
-            Told::Act(act) => {
-                if let Some(ear) = cx.global::<Talks>().ear.clone() {
+            Told::Act(window, act) => {
+                let ears = &cx.global::<Talks>().ears;
+                if let Some(ear) = window.and_then(|window| ears.get(&window)).cloned() {
                     ear(act, cx);
                 }
             }
@@ -242,9 +275,27 @@ impl Summon {
 
     // What the capsule says.
 
-    /// Tells `ear` what is to be done, and nobody else from now on.
-    pub fn tell(&self, ear: impl Fn(Act, &mut App) + 'static, cx: &mut App) {
-        cx.global_mut::<Talks>().ear = Some(Rc::new(ear));
+    /// Tells `ear` what is to be done in this window.
+    pub fn tell(&self, window: WindowId, ear: impl Fn(Act, &mut App) + 'static, cx: &mut App) {
+        cx.global_mut::<Talks>().ears.insert(window, Rc::new(ear));
+    }
+    /// The window goes, with its capsule. Nobody can talk once that was the last.
+    pub fn leaves(&self, window: WindowId, cx: &mut App) {
+        let talks = cx.global_mut::<Talks>();
+        talks.ears.remove(&window);
+        let is_last = talks.ears.is_empty();
+        {
+            let mut inner = self.inner();
+            inner.on &= !is_last;
+            inner.here.take_if(|here| *here == window);
+            if inner.turn.take_if(|turn| *turn == window).is_some() {
+                inner.hold.reset();
+                (inner.free, inner.opens, inner.press) = (true, false, None);
+            }
+        }
+        let hint = talks.shown.hint.clone().filter(|_| !is_last);
+        let star = Star::Quiet;
+        self.show(window, Shown { star, hint }, cx);
     }
     /// Whether one can talk here, and the shortcut for it.
     pub fn offer(&self, on: bool, shortcut: &str) {
@@ -258,19 +309,25 @@ impl Summon {
         inner.free = free;
         inner.opens = opens;
     }
-    /// The window with the capsule has the focus, or lost it.
-    pub fn focus(&self, here: bool) {
+    /// A window with a capsule has the focus, or lost it. Which of two is told first is the system's to say.
+    pub fn focus(&self, window: WindowId, here: bool) {
         let mut inner = self.inner();
-        inner.here = here;
-        if !here {
+        if inner.here.is_some_and(|before| here == (before != window)) {
             inner.modifiers = Modifiers::default();
             let opens = inner.opens;
             inner.does(|hold, _, acts| hold.blur(opens, acts));
+            inner.here = None;
+        }
+        if here {
+            inner.here = Some(window);
         }
     }
     /// The window is not seen any more.
-    pub fn hidden(&self) {
-        self.inner().does(|hold, _, acts| hold.hidden(acts));
+    pub fn hidden(&self, window: WindowId) {
+        let mut inner = self.inner();
+        if inner.turn == Some(window) {
+            inner.does(|hold, _, acts| hold.hidden(acts));
+        }
     }
     pub fn lock(&self) {
         self.inner().does(|hold, _, acts| hold.lock(acts));
@@ -278,8 +335,17 @@ impl Summon {
     pub fn reset(&self) {
         self.inner().hold.reset();
     }
-    pub fn show(&self, shown: Shown, cx: &mut App) {
+    /// What the star of this window shows. It is the same in every window: one sees anywhere that somebody listens.
+    pub fn show(&self, window: WindowId, mut shown: Shown, cx: &mut App) {
         let talks = cx.global_mut::<Talks>();
+        if shown.star != Star::Quiet {
+            talks.of = Some(window);
+        } else if talks.of.is_some_and(|of| of != window) {
+            // Another one listens.
+            shown.star = talks.shown.star;
+        } else {
+            talks.of = None;
+        }
         if talks.shown != shown {
             talks.shown = shown;
             cx.refresh_windows();
@@ -315,7 +381,7 @@ impl Summon {
         let mut inner = self.inner();
         // Nobody is listened to in a window that does not show it.
         let begins = inner.hold.state() == State::Idle && inner.recording.is_none();
-        let answer = match begins && !inner.here {
+        let answer = match begins && inner.here.is_none() {
             true => Answer::default(),
             false => inner.hears(key, down),
         };
@@ -365,12 +431,13 @@ impl Summon {
 
     // What the pointer says.
 
-    fn press(&self, at: Point<Pixels>) {
+    fn press(&self, window: WindowId, at: Point<Pixels>) {
         let mut inner = self.inner();
         inner.was_held = false;
         inner.press = None;
         if inner.can_start() {
-            inner.press = Some(Press { at, held: false });
+            let held = false;
+            inner.press = Some(Press { window, at, held });
             inner.presses += 1;
             let _ = inner.tells.unbounded_send(Told::Press(inner.presses));
         }
@@ -397,6 +464,11 @@ impl Summon {
         if inner.press.take().is_some_and(|press| press.held) {
             inner.does(|hold, _, acts| hold.pointer_ends(Act::Finish, acts));
         }
+    }
+    /// Whether the capsule of this window has the turn.
+    pub fn is_in(window: &Window, cx: &App) -> bool {
+        let of = cx.try_global::<Talks>().and_then(|talks| talks.of);
+        of == Some(window.window_handle().window_id())
     }
     /// Whether the press that ends was no click, as the star was held.
     pub fn was_held(cx: &App) -> bool {
@@ -473,16 +545,17 @@ pub fn hears<E: InteractiveElement>(root: E, cx: &mut App) -> E {
 }
 
 /// Hears whether the button that holds this is held. The button's own click asks [`Summon::was_held`] first.
-pub fn holds(cx: &mut App) -> impl IntoElement {
-    let summon = Summon::of(cx);
+pub fn holds(cx: &App) -> impl IntoElement {
+    let summon = cx.try_global::<Talks>().map(|talks| talks.summon.clone());
     canvas(
         |bounds, window, _| window.insert_hitbox(bounds, HitboxBehavior::Normal),
         move |_, over: Hitbox, window, _| {
+            let Some(summon) = summon else { return };
             let (moves, ends) = (summon.clone(), summon.clone());
             window.on_mouse_event(move |event: &MouseDownEvent, phase, window, _| {
                 let is_own = event.button == MouseButton::Left && over.is_hovered(window);
                 if phase == DispatchPhase::Capture && is_own {
-                    summon.press(event.position);
+                    summon.press(window.window_handle().window_id(), event.position);
                 }
             });
             window.on_mouse_event(move |event: &MouseMoveEvent, phase, _, _| {
@@ -548,15 +621,19 @@ mod tests {
     use gpui::{TestAppContext, point};
     use std::cell::RefCell;
 
+    /// The client's window.
+    fn own() -> WindowId {
+        WindowId::from(1)
+    }
     /// One can talk, and what is to be done is written down.
     fn talks(shortcut: &str, cx: &mut TestAppContext) -> (Summon, Rc<RefCell<Vec<Act>>>) {
         let acts = Rc::new(RefCell::new(vec![]));
         let heard = acts.clone();
         let summon = cx.update(|cx| {
             let summon = Summon::of(cx);
-            summon.tell(move |act, _| heard.borrow_mut().push(act), cx);
+            summon.tell(own(), move |act, _| heard.borrow_mut().push(act), cx);
             summon.offer(true, shortcut);
-            summon.focus(true);
+            summon.focus(own(), true);
             summon
         });
         (summon, acts)
@@ -594,20 +671,20 @@ mod tests {
     fn the_star_is_held_and_a_click_stays_one(cx: &mut TestAppContext) {
         let (summon, acts) = talks("off", cx);
         let at = |x: f32| point(px(x), px(10.));
-        summon.press(at(10.));
+        summon.press(own(), at(10.));
         waits(100, cx);
         summon.lets_go();
         waits(300, cx);
         assert!(!cx.update(|cx| Summon::was_held(cx)));
         // It slips away too early, and is a click still.
-        summon.press(at(10.));
+        summon.press(own(), at(10.));
         summon.slips(at(39.));
         waits(300, cx);
         summon.lets_go();
         assert!(!cx.update(|cx| Summon::was_held(cx)));
         assert_eq!(*acts.borrow(), []);
         // Once it is held it may go anywhere.
-        summon.press(at(10.));
+        summon.press(own(), at(10.));
         summon.slips(at(37.));
         waits(220, cx);
         summon.slips(at(400.));
@@ -634,13 +711,68 @@ mod tests {
         let other = Busy::new();
         assert_eq!(tries(cx), 0);
         drop(other);
-        summon.focus(false);
+        summon.focus(own(), false);
         assert_eq!(tries(cx), 0);
-        summon.focus(true);
+        summon.focus(own(), true);
         summon.offer(false, "AltRight");
         assert_eq!(tries(cx), 0);
         summon.offer(true, "AltRight");
         assert_eq!(tries(cx), 2);
+    }
+
+    #[gpui::test]
+    fn a_window_of_its_own_has_its_turn(cx: &mut TestAppContext) {
+        let (summon, acts) = talks("AltRight", cx);
+        let (other, heard) = (WindowId::from(2), Rc::new(RefCell::new(vec![])));
+        let hears = heard.clone();
+        cx.update(|cx| summon.tell(other, move |act, _| hears.borrow_mut().push(act), cx));
+        let taken = |acts: &Rc<RefCell<Vec<Act>>>| std::mem::take(&mut *acts.borrow_mut());
+        let press = |down| summon.hears(&key("AltRight"), down, false);
+        // The other comes to the front before the client's hears that it lost the focus.
+        summon.focus(other, true);
+        summon.focus(own(), false);
+        press(true);
+        waits(300, cx);
+        press(false);
+        waits(0, cx);
+        assert_eq!(taken(&heard), [Act::Start, Act::Finish]);
+        assert_eq!(taken(&acts), []);
+        // What is locked goes on when the person turns to the client's window, and ends where it began.
+        press(true);
+        waits(300, cx);
+        summon.lock();
+        summon.focus(other, false);
+        summon.focus(own(), true);
+        summon.hidden(own());
+        waits(0, cx);
+        assert_eq!(taken(&heard), [Act::Start, Act::Lock]);
+        summon.hears(&key("Escape"), true, false);
+        waits(0, cx);
+        assert_eq!(taken(&heard), [Act::Cancel]);
+        // What is only held ends with the focus.
+        press(true);
+        waits(300, cx);
+        summon.focus(other, true);
+        waits(0, cx);
+        assert_eq!(taken(&acts), [Act::Start, Act::Cancel]);
+
+        let listens = |star| Shown { star, hint: None };
+        cx.update(|cx| {
+            summon.show(other, listens(Star::Listening), cx);
+            // The client's window has nothing to say on it.
+            summon.show(own(), listens(Star::Quiet), cx);
+            assert_eq!(shown(cx).star, Star::Listening);
+            summon.leaves(other, cx);
+            assert_eq!(shown(cx).star, Star::Quiet);
+        });
+        // Its window is gone, and one can talk in the client's still.
+        summon.focus(own(), true);
+        press(true);
+        waits(300, cx);
+        press(false);
+        waits(0, cx);
+        assert_eq!(taken(&acts), [Act::Start, Act::Finish]);
+        assert_eq!(taken(&heard), []);
     }
 
     #[gpui::test]

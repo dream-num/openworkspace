@@ -94,8 +94,10 @@ mod tests {
     fn seen(name: &str) -> OnScreen {
         OnScreen {
             name: Ok(name.into()),
+            part: None,
             kind: None,
             edits: true,
+            protected: false,
             context: Default::default(),
         }
     }
