@@ -8,10 +8,12 @@ use gpui_component::{Disableable, button::ButtonVariants};
 use ows_api::projects::{self as api, project_advisor_list::Finding};
 use ows_client::Api;
 use ows_ui::{
-    Calls, Loaded, MEDIUM, Named, Paints, Route, Words, open,
+    Calls, Loaded, MEDIUM, Named, Paints, Route, Words,
+    look::over,
+    open,
     parts::{
-        Worded, card, chip, column, failed, glyph, quiet, row, signed, small_button, symbol,
-        tiny_button, toast, toast_problem, waiting_rows,
+        Worded, chip, column, failed, glyph, quiet, row, signed, small_button, symbol, tiny_button,
+        toast, toast_problem, waiting_rows,
     },
 };
 
@@ -331,15 +333,32 @@ impl Render for Checks {
                 column().children(clear).children(lines)
             }
         };
-        card(cx)
+        // What is open stands first among the parts of the overview, on a ground of its own.
+        let goal = self.goal.read(cx).ready();
+        let stands_first = goal.is_some_and(|goal| goal.open_findings_count > 0);
+        let frame = if stands_first {
+            let share = over(paint.primary_container, 0.28, paint.surface);
+            column().px(px(20.)).py(px(16.)).rounded(px(18.)).bg(share)
+        } else {
+            column()
+                .pt(px(18.))
+                .border_t_1()
+                .border_color(paint.outline_variant)
+        };
+        frame
             .relative()
-            .p(px(16.))
+            .min_w_0()
             .gap(px(8.))
             .child(
                 row()
                     .items_start()
                     .gap(px(8.))
-                    .child(symbol("fact_check").size(px(18.)).mt(px(2.)))
+                    .child(
+                        symbol("fact_check")
+                            .size(px(18.))
+                            .mt(px(4.))
+                            .text_color(paint.primary),
+                    )
                     .child(
                         head(title, row().gap(px(6.)).children(urgent).children(run))
                             .flex_1()
