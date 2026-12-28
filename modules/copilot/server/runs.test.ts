@@ -1482,6 +1482,15 @@ test("smart table layout limits also apply during a lookup or with an open sprea
     }
   }
   assert.equal(calls.length, 8);
+  for (const context of [undefined, surface]) {
+    for (const prompt of ["查找现有资料，创建一份电子表格并冻结首行，再创建一份智能表格。", "从电子表格读取 B2，生成智能表格，同时创建一份电子表格"]) {
+      const run = await runs.start({ prompt, context }, ada);
+      for await (const _event of runs.follow(run.id, 0, ada, AbortSignal.timeout(5000))) { /* to its end */ }
+      const { tools } = calls.at(-1)!;
+      assert.ok(tools.includes("office.sheet.write") && tools.includes("office.base.write"), prompt);
+    }
+  }
+  assert.equal(calls.length, 12);
 });
 
 test("research can load a newly registered editor's native reader without permitting edits or changing the destination", async t => {

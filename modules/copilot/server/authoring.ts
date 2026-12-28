@@ -63,8 +63,8 @@ export function officeTargets(prompt: string, active?: string) {
   if (targets.size === 1 && targets.has("base")) return ["base"];
   if (output === words && workspaceResearch(words) && !readsCells(prompt)) return;
   if (targets.has("doc")) {
-    const smart = /智能文[档檔]|(?:无|無|不)分[页頁]|\b(?:smart\s*docs?|pageless)\b/iu.test(words);
-    const paged = /(?<![无無不])分[页頁]文[档檔]|传统文档|\b(?:paged|docx)\b/iu.test(words);
+    const smart = /智能文[档檔]|(?:无|無|不)分[页頁]|\b(?:smart\s*docs?|pageless)\b/iu.test(output);
+    const paged = /(?<![无無不])分[页頁]文[档檔]|传统文档|\b(?:paged|docx)\b/iu.test(output);
     if (smart && !paged) targets.delete("doc");
     if (smart || !paged) targets.add("smartdoc");
   }
@@ -125,8 +125,10 @@ export const baseGuidance = "A smart table uses kind base, typed fields and reco
 function outputRequest(prompt: string) {
   const parts = prompt.split(/(?:生成|输出|整理成|汇总成|写成|写进|制作|新建|创建|\b(?:produce|create|generate|write|build)\b)/iu);
   if (parts.length === 1) return prompt;
-  const clause = parts.at(-1)!.split(/[,，。；;\n]|\.\s|\b(?:using|from|based on)\b/iu)[0];
-  return officeKindsInSpeech.some(([, match]) => match.test(clause)) || mentionsSites(clause) || mentionsForms(clause) ? clause : prompt;
+  const outputs = parts.slice(1)
+    .map(part => part.split(/[,，。；;\n]|\.\s|\b(?:using|from|based on)\b/iu)[0])
+    .filter(clause => officeKindsInSpeech.some(([, match]) => match.test(clause)) || mentionsSites(clause) || mentionsForms(clause));
+  return outputs.length ? outputs.join(" ") : prompt;
 }
 
 /** Slide revisions often refer to a page, chart or speaker note without repeating the presentation title. */
