@@ -1,8 +1,9 @@
 //! A conversation in a window of its own, a panel that takes the whole width, and what is asked of Copilot.
 
 use crate::{Sample, ask, open, tours};
-use ows_ui::Language;
-use serde_json::json;
+use gpui::App;
+use ows_ui::{Language, Workspace};
+use serde_json::{Value, json};
 use std::time::Duration;
 
 tours!(apart);
@@ -93,4 +94,29 @@ fn apart(look: &str, language: Language, mark: &str) {
     tour.pass(Duration::from_millis(400));
     assert_eq!(tour.update(|_, cx| cx.windows().len()), 2);
     tour.shot("list");
+
+    // Both windows can have the conversation, and then they have one draft: it is gone from both once it was sent.
+    let name = format!("chat.draft/{}/", sample.room);
+    let kept = |cx: &mut App| Workspace::of(cx).own::<Value>(&name);
+    tour.click(&room);
+    tour.wait("message Almost");
+    tour.click("field");
+    tour.write("One more thing");
+    tour.until("the draft", |cx| {
+        kept(cx).filter(|draft| draft["text"] == "One more thing")
+    });
+    tour.turn_to(1);
+    tour.pass(Duration::from_millis(400));
+    tour.shot("same-draft");
+    tour.click("field");
+    tour.keys("enter");
+    tour.wait("message One more thing");
+    tour.turn_to(0);
+    tour.wait("message One more thing");
+    tour.pass(Duration::from_millis(600));
+    tour.shot("no-draft");
+    tour.double_click(&room);
+    tour.turn_to(0);
+    tour.wait_gone("composer");
+    assert_eq!(tour.update(|_, cx| kept(cx)), None);
 }

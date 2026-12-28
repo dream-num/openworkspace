@@ -107,6 +107,15 @@ impl Draft {
         self.text.trim().is_empty() && self.files.is_empty() && !self.meeting
     }
 
+    /// Whether both were written alike. What the client found out about their links is left out of it.
+    pub fn reads_as(&self, other: &Self) -> bool {
+        self.text == other.text
+            && self.picks == other.picks
+            && self.quote == other.quote
+            && self.files == other.files
+            && self.meeting == other.meeting
+    }
+
     /// Whom the text names, as the server wants it: with places in UTF-16 units.
     fn mentions(&self, workspace: &str, room: &str) -> Option<Vec<chat::message_edit::Mention>> {
         let named = self.picks.iter().filter(|pick| pick.id != ALL);

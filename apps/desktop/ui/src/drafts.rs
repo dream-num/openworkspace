@@ -38,6 +38,15 @@ fn tell(name: &str, what: Do, cx: &mut App) {
     }
 }
 
+/// Has every field that shows this draft give what was written in it until now, before another one shows it too.
+pub fn settle(name: &str, cx: &mut App) {
+    tell(name, Do::Keep, cx);
+}
+/// Says that a field gave something else than before: where the same draft is shown in another window, it changes too.
+pub fn gave(name: &str, cx: &mut App) {
+    tell(name, Do::Show, cx);
+}
+
 /// Changes a draft wherever it is, in a field or only kept. It stays as it was where `change` answers false.
 pub fn change(name: &str, change: impl FnOnce(&mut Value) -> bool, cx: &mut App) -> bool {
     tell(name, Do::Keep, cx);

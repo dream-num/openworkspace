@@ -5,7 +5,7 @@ use crate::{
     arrange::arranges,
     attach::Attached,
     book::Book,
-    draft::{Draft, Quoted},
+    draft::{Draft, File, Quoted},
     format::{self, Bold, Bullets, Dictate, Italic, Link, Screenshot, Strike, Underline},
     looks::Line,
     mention::Offers,
@@ -34,7 +34,12 @@ use ows_ui::{
     Calls, Named, Paints, Words, Workspace, drafts,
     parts::{column, hinted_button, icon_button, menu_item, quiet, row, signed, symbol},
 };
-use std::{cell::Cell, collections::HashMap, rc::Rc, time::Duration};
+use std::{
+    cell::{Cell, RefCell},
+    collections::HashMap,
+    rc::Rc,
+    time::Duration,
+};
 
 mod capture;
 mod closed;
@@ -94,6 +99,8 @@ pub struct Composer {
     preview: Option<chat::message_get::LinkPreview>,
     /// Addresses whose card or preview the person took away.
     dismissed: Vec<String>,
+    /// The draft as the client keeps it, as far as this field knows. What differs from it was written here since.
+    known: RefCell<Draft>,
     /// The message waits for an answer about who can open its files.
     pub busy: bool,
     looking: Option<Task<()>>,
@@ -138,7 +145,12 @@ impl Composer {
         cx.set_global(Latest(cx.weak_entity()));
         let speech =
             (room.kind() != "ephemeral").then(|| Speech::new(field.focus_handle(cx), window, cx));
-        let left = cx.on_release(|this: &mut Self, cx| this.keep(cx));
+        let left = cx.on_release(|this: &mut Self, cx| {
+            // Another window may have sent it meanwhile: only what was written here is kept.
+            if this.is_ahead(cx) {
+                this.keep(cx);
+            }
+        });
         let mut this = Self {
             book,
             room,
@@ -157,6 +169,7 @@ impl Composer {
             cards: HashMap::new(),
             preview: None,
             dismissed: vec![],
+            known: RefCell::default(),
             busy: false,
             looking: None,
             speech,
@@ -164,9 +177,11 @@ impl Composer {
             height: Rc::default(),
             _subscriptions: vec![typed, moved, left, recorded],
         };
+        drafts::settle(&this.place(), cx);
         let kept: Option<Draft> = Workspace::of(cx).own(&this.place());
         if let Some(kept) = kept {
             this.show(kept, window, cx);
+            this.known.replace(this.kept(cx));
         }
         this.follow_draft(window, cx);
         this.field.update(cx, |field, cx| field.focus(window, cx));
@@ -181,7 +196,7 @@ impl Composer {
                 return false;
             };
             match what {
-                drafts::Do::Keep => this.read(cx).keep(cx),
+                drafts::Do::Keep => this.update(cx, |this, cx| this.keep(cx)),
                 drafts::Do::Show => cx.defer(move |cx| {
                     let shown = held.update(cx, |_, window, cx| {
                         this.update(cx, |this, cx| this.show_kept(window, cx));
@@ -193,14 +208,31 @@ impl Composer {
         };
         drafts::shown(self.place(), follow, cx);
     }
+    /// Shows the draft as it is kept now, unless something was written here since.
     fn show_kept(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let kept: Option<Draft> = Workspace::of(cx).own(&self.place());
-        match (kept, &mut self.editing) {
-            // A message is being written anew: the draft waits behind it.
-            (Some(kept), Some((_, before))) => *before = kept,
-            (Some(kept), None) => self.start(kept, window, cx),
-            (None, _) => {}
+        let mut kept = kept.unwrap_or_default();
+        if kept.reads_as(&self.known.borrow()) || self.is_ahead(cx) {
+            return;
         }
+        // A file on its way is in the window that sends it, and in no other until it has arrived.
+        kept.files.retain(|file| !file.id.is_empty());
+        let here = self.files.iter().filter(|file| !file.is_ready());
+        let here = here.map(Attached::kept);
+        let here = here.filter(|file| !kept.files.iter().any(|kept| kept.name == file.name));
+        let here: Vec<_> = here.collect();
+        kept.files.extend(here);
+        if let Some((_, before)) = &mut self.editing {
+            // A message is being written anew: the draft waits behind it.
+            *before = kept.clone();
+            self.hold(kept.files, cx);
+            cx.notify();
+        } else if window.is_window_active() {
+            self.start(kept, window, cx);
+        } else {
+            self.show(kept, window, cx);
+        }
+        self.known.replace(self.kept(cx));
     }
 
     /// Under which name the client keeps what is written here.
@@ -208,23 +240,36 @@ impl Composer {
         let thread = self.thread.as_deref().unwrap_or_default();
         format!("chat.draft/{}/{thread}", self.room.id)
     }
-    /// What an ephemeral conversation says is never kept.
-    pub fn keep(&self, cx: &gpui::App) {
-        if self.room.kind() == "ephemeral" {
-            return;
-        }
-        let draft = match &self.editing {
+    /// The draft that is written here, also while a message is written anew in its place.
+    fn kept(&self, cx: &App) -> Draft {
+        match &self.editing {
             // Its files are on their way meanwhile.
             Some((_, before)) => Draft {
                 files: self.files.iter().map(Attached::kept).collect(),
                 ..before.clone()
             },
             None => self.draft(cx),
-        };
+        }
+    }
+    /// Whether something was written here that is not kept yet.
+    fn is_ahead(&self, cx: &App) -> bool {
+        !self.kept(cx).reads_as(&self.known.borrow())
+    }
+    /// Keeps the draft, and shows it in the other windows that have this conversation. What an ephemeral conversation
+    /// says is never kept.
+    pub fn keep(&self, cx: &mut App) {
+        let draft = self.kept(cx);
+        let known = self.known.replace(draft.clone());
+        if self.room.kind() == "ephemeral" || known == draft {
+            return;
+        }
         if draft.is_empty() && draft.quote.is_none() {
             Workspace::of(cx).drop_own(&self.place());
         } else {
             Workspace::of(cx).keep_own(&self.place(), &draft);
+        }
+        if !known.reads_as(&draft) {
+            drafts::gave(&self.place(), cx);
         }
     }
 
@@ -265,10 +310,18 @@ impl Composer {
     pub fn show(&mut self, draft: Draft, window: &mut Window, cx: &mut Context<Self>) {
         self.show_text(&draft.text, &draft.picks, window, cx);
         self.quote = draft.quote;
-        // What is here already stays: it may be on its way, or lie on this computer.
+        self.hold(draft.files, cx);
+        self.meeting = draft.meeting;
+        self.offers = None;
+        self.look_up(window, cx);
+        cx.notify();
+    }
+
+    /// What is here already stays: it may be on its way, or lie on this computer.
+    fn hold(&mut self, files: Vec<File>, cx: &App) {
         let mut here = std::mem::take(&mut self.files);
         let now = crate::actions::now(cx);
-        let files = draft.files.into_iter().map(|file| {
+        let files = files.into_iter().map(|file| {
             let at = here.iter().position(|here| here.kept() == file);
             match at {
                 Some(at) => here.remove(at),
@@ -276,10 +329,6 @@ impl Composer {
             }
         });
         self.files = files.collect();
-        self.meeting = draft.meeting;
-        self.offers = None;
-        self.look_up(window, cx);
-        cx.notify();
     }
 
     /// Begins a message with what is already written.
