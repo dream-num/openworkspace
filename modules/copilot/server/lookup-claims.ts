@@ -284,6 +284,25 @@ export function historicalDifference(answer: string, previous: string, records: 
   if (current.size === 1) return Math.abs([...current][0] - prior[0]);
 }
 
+// A partial result is not proof that nothing else occurred. A single matching
+// word in a different record (or in the question) cannot support a verdict.
+function unsupportedConclusion(answer: string, records: string[]) {
+  const normalize = (s: string) => s.normalize("NFKC").toLowerCase().replace(/[*_]/g, "").replace(/\s+/gu, " ").trim();
+  const statements = normalize(answer).split(/(?<=[.!?])\s+|[\u3002\uff01\uff1f\n]/u);
+  const evidence = records.map(normalize);
+  for (const statement of statements) {
+    if (
+      !/\b(?:no (?:other|further|outstanding|remaining) (?:issues?|problems?|risks?|delays?|exceptions?|fees?|charges?|approvals?)|(?:all|every) (?:requests?|invoices?|payments?|tasks?) (?:are |were |have been |has been )?(?:approved|paid|completed|cleared)|(?:no|without) approval (?:is )?(?:needed|required))\b|(?:\u6ca1\u6709|\u65e0)(?:\u5176\u4ed6|\u5176\u5b83|\u66f4\u591a)(?:\u5f02\u5e38|\u98ce\u9669|\u95ee\u9898|\u5ef6\u8bef|\u8d39\u7528)|(?:\u65e0\u9700|\u4e0d\u9700\u8981)(?:\u4efb\u4f55)?\u5ba1\u6279/iu.test(
+        statement,
+      )
+    )
+      continue;
+    const claim = statement.replace(/^[\s>-]+|[.!?]+$/gu, "");
+    if (!evidence.some((text) => text.includes(claim))) return true;
+  }
+  return false;
+}
+
 /** Compare the actual answer to successful results, never to model-proposed queries or tool errors. */
 export function supportedClaims(
   answer: string,
@@ -309,7 +328,7 @@ export function supportedClaims(
     (/"\s*(?:name|function)\s*"\s*:/i.test(answer) && /"(?:arguments|parameters|input)"\s*:/i.test(answer))
   )
     return false;
-  if (reversedVerdict(answer, prompt)) return false;
+  if (reversedVerdict(answer, prompt) || unsupportedConclusion(answer, records)) return false;
   const source = records.join("\n");
   const links = answer.match(urlPattern) ?? [];
   if (external && !links.length) return false;

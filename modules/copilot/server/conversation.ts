@@ -39,6 +39,7 @@ import {
 } from "./chat-highlights.ts";
 import { currentDueTodo } from "./due-reminders.ts";
 import { dayOf, effectiveWorkingHours, nextWorking } from "./hours.ts";
+import { currentPreference, preferenceWindow } from "./learning-review.ts";
 import { currentFollowup } from "./mail-followups.ts";
 import { plannedOverlaps, projectAgenda, projectHours } from "./project-agenda.ts";
 import { currentProjects, projectSubject } from "./project-followups.ts";
@@ -113,6 +114,7 @@ export async function updatePersonalWork(store: CopilotRepository, work: StoredW
 }
 
 export function createConversation(options: {
+  memory?(context: ExecutionContext): Promise<boolean>;
   busy?: BusyTime;
   preferences?(context: ExecutionContext, work: StoredWork): ReturnType<typeof projectPreferences>;
   repository: CopilotRepository;
@@ -168,6 +170,10 @@ export function createConversation(options: {
   }
 
   function messageId(entry: StoredNotice) {
+    if (entry.learning === "assets") return "copilot.notify.learning.assets";
+    if (entry.learning === "memory") return "copilot.notify.learning.memory";
+    if (entry.learning === "knowledge") return "copilot.notify.learning.knowledge";
+    if (entry.learning === "skill") return "copilot.notify.learning.skill";
     if (entry.attendeeNotes) return "copilot.notify.attendeeNotes";
     if (entry.highlight) return "copilot.notify.conversation.highlight";
     if (entry.due) return "copilot.notify.conversation.due";
@@ -193,7 +199,15 @@ export function createConversation(options: {
     const t = await copilotMessages(context);
     const todo = entry.due ? await currentDueTodo(registry, context, options.time, entry.due) : undefined;
     // Retain the private history entry without a stale title, task link or daily reminder reference.
-    const title = t(entry.due && !todo ? "copilot.notify.conversation.pastDueReminder" : messageId(entry));
+    let title = t(entry.due && !todo ? "copilot.notify.conversation.pastDueReminder" : messageId(entry));
+    let preference: string | undefined;
+    if (entry.learning === "memory") {
+      preference =
+        now() - entry.at < preferenceWindow && (await options.memory?.(context))
+          ? await currentPreference(repository, context, entry.preferenceRuns ?? [])
+          : undefined;
+      title = preference ? t("copilot.learning.preference", { preference }) : "";
+    }
     const projects =
       entry.projectReview && work?.projectReview && sourceActor
         ? await currentProjects(registry, sourceActor, work.projectReview, entry.id, now(), records, overlaps)
@@ -389,6 +403,8 @@ export function createConversation(options: {
       at: entry.at,
       kind: entry.kind,
       title: event ? title + " " + event.title : title,
+      ...(preference && { preference }),
+      ...(entry.learning && { inboxOnly: true }),
       ...(revision && { highlight: highlight.map((item) => item.display), highlightRevision: revision }),
       ...(outputs.length > 0 && { highlightOutputs: outputs }),
       ...(report && { report: { id: report.id, name: report.name } }),
@@ -486,6 +502,7 @@ export function createConversation(options: {
             ["deadline", "missed", "today", "overdue", "behind", "conflict", "overlap"].includes(reason.kind),
           ),
       );
+    const link = entry.learning || review ? "/#/notifications?source=copilot" : "/#/chat/agent";
     if (!entry.request && !quiet)
       await options.notifications?.notify(context, {
         app: "copilot",
@@ -493,11 +510,17 @@ export function createConversation(options: {
         recipients: [context.actor.id],
         includeActor: true,
         ...(review && { resource: { type: "copilot.notice", id: reminderReference(context, entry) } }),
+        // Learning suggestions belong in the private inbox. They never
+        // warrant an interruption, device push or absence delegation.
+        ...(entry.learning && {
+          resource: { type: "copilot.learning." + entry.learning, id: entry.id },
+          attention: { kind: "copilot.learning", level: "P3" as const, inboxOnly: true },
+        }),
         ...(risk && { attention: { kind: "notifications.notice", level: "P1" as const } }),
         // Keep one private link per due task but only one external reminder for that local due day.
         key: `copilot.private:${context.actor.id}:${entry.due ? "due-day:" + entry.due.date : entry.id}`,
         title: { id: messageId(entry) },
-        link: review ? "/#/notifications?source=copilot" : "/#/chat/agent",
+        link,
         ...(entry.projectReview &&
           work.projectReview?.alerts.some((row) => row.notice === entry.id && row.plan?.steps.length) && {
             body: { id: "copilot.notify.conversation.plan" },
@@ -630,6 +653,7 @@ export function createConversation(options: {
         notices.push(
           ...shown.filter(
             (notice, index) =>
+              (!batch[index].learning || notice.title) &&
               (!batch[index].minutes || notice.minutes) &&
               (!batch[index].highlight || notice.highlight) &&
               (!batch[index].meetingRecap || notice.meetingRecap) &&

@@ -1,4 +1,9 @@
 export default {
+  "copilot.notify.welcome": "{agent} đã lên lịch kiểm tra lần đầu",
+  "copilot.notify.firstCheck":
+    "Xem thời điểm kiểm tra tiếp theo, quyền của trợ lý và cách tạm dừng công việc chạy nền.",
+  "copilot.output.statement": "Văn bản gốc",
+  "copilot.notify.learning.assets": "Nguồn đã thay đổi hoặc không khả dụng. Hãy xem xét các tài sản số bị ảnh hưởng.",
   "copilot.starter.tasks": "Nhiệm vụ chưa xong",
   "copilot.starter.calendar": "Lịch",
   "copilot.starter.approvals": "Chờ phê duyệt",
@@ -230,6 +235,13 @@ export default {
   "copilot.notify.conversation.pastDueReminder": "Lời nhắc nhiệm vụ này không còn hiệu lực.",
   "copilot.notify.conversation.plan": "Trợ lý đã chuẩn bị nội dung theo dõi để bạn xem xét.",
   "copilot.notify.conversation.projects": "Các dự án của bạn cần được chú ý",
+  "copilot.notify.learning.memory": "Hãy xem lại lựa chọn bạn thường nhắc đến trong cuộc trò chuyện riêng.",
+  "copilot.notify.learning.knowledge":
+    "Nhiều tin nhắn đề cập đến cùng một chủ đề. Hãy xem lại các chủ đề lặp lại trong phần Quản trị trước khi thêm định nghĩa nghiệp vụ.",
+  "copilot.notify.learning.skill":
+    "Bạn đã thực hiện một việc nhiều lần. Hãy xem kỹ năng được đề xuất trong phần “Công việc của tôi được dùng để học”.",
+  "copilot.learning.preference":
+    "Bạn đã nói “{preference}” vào ba ngày khác nhau. Nếu muốn tôi áp dụng điều này trong các cuộc trò chuyện sau, hãy yêu cầu tôi ghi nhớ.",
   "copilot.notify.conversation.proposal": "Tác nhân có một đề xuất đang chờ bạn phê duyệt.",
   "copilot.notify.conversation.work": "Tác nhân đã hoàn thành công việc bạn giao.",
   "copilot.notify.failure.budget": "{agent} đã dùng hết ngân sách hôm nay và sẽ tiếp tục tự hoạt động vào ngày mai.",

@@ -1,4 +1,8 @@
 export default {
+  "copilot.notify.welcome": "حدّد {agent} موعد التحقق الأول",
+  "copilot.notify.firstCheck": "اطّلع على موعد التحقق التالي وصلاحيات المساعد وكيفية إيقاف العمل في الخلفية مؤقتًا.",
+  "copilot.output.statement": "النص الأصلي",
+  "copilot.notify.learning.assets": "تغيّر المصدر أو تعذّر الوصول إليه. راجع الأصول الرقمية المتأثرة.",
   "copilot.starter.tasks": "مهمة مفتوحة",
   "copilot.starter.calendar": "التقويم",
   "copilot.starter.approvals": "بانتظار الموافقة",
@@ -217,6 +221,12 @@ export default {
   "copilot.notify.conversation.pastDueReminder": "لم يعد تذكير المهمة هذا نشطًا.",
   "copilot.notify.conversation.plan": "أعدّ مساعدك متابعة لمراجعتها.",
   "copilot.notify.conversation.projects": "مشاريعك تحتاج إلى اهتمامك",
+  "copilot.notify.learning.memory": "راجِع في محادثتك الخاصة تفضيلًا ذكرته عدة مرات.",
+  "copilot.notify.learning.knowledge":
+    "تتناول عدة رسائل الموضوع نفسه. راجِع المواضيع المتكررة في لوحة الإدارة قبل إضافة تعريف لمصطلح تجاري.",
+  "copilot.notify.learning.skill": "كررت مهمة عدة مرات. راجِع المهارة المقترحة في «أعمالي المستخدمة في التعلّم».",
+  "copilot.learning.preference":
+    "قلت «{preference}» في ثلاثة أيام مختلفة. إذا أردت أن أراعي ذلك في المحادثات المقبلة، فاطلب مني تذكّره.",
   "copilot.notify.conversation.proposal": "لدى وكيلك اقتراح بانتظار موافقتك.",
   "copilot.notify.conversation.work": "أنهى وكيلك العمل الذي طلبته.",
   "copilot.notify.failure.budget": "استنفد {agent} ميزانية اليوم وسيستأنف عمله المستقل غدًا.",

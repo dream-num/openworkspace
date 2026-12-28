@@ -1,4 +1,9 @@
 export default {
+  "copilot.work.firstCheck": "Čo bude ďalej?",
+  "copilot.work.firstCheckBody":
+    "Agent kontroluje zmeny na pozadí v rámci vašich oprávnení. Ak zapnete učenie, môže navrhnúť opakované úlohy. Vy rozhodnete, ktoré postupy uložíte a zapnete.",
+  "copilot.work.firstCheckSettings": "Zmeniť plán alebo pozastaviť kontroly",
+  "copilot.work.gotIt": "Rozumiem",
   "copilot.review.unchanged": "Pri kontrole sa nezistila žiadna zmena.",
   "copilot.review.changed": "Zistila sa zmena. Overte výsledok v správe.",
   "copilot.handoff.waiting": "Čaká sa na rozhodnutie",

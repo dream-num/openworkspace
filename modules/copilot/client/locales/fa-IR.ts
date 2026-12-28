@@ -1,4 +1,9 @@
 export default {
+  "copilot.work.firstCheck": "در ادامه چه می‌شود؟",
+  "copilot.work.firstCheckBody":
+    "دستیار در محدودهٔ مجوزهای شما تغییرات را در پس‌زمینه بررسی می‌کند. با فعال بودن یادگیری ممکن است کارهای تکراری را پیشنهاد دهد. شما دربارهٔ ذخیره و فعال کردن گردش کار تصمیم می‌گیرید.",
+  "copilot.work.firstCheckSettings": "تغییر زمان‌بندی یا توقف موقت بررسی‌ها",
+  "copilot.work.gotIt": "متوجه شدم",
   "copilot.review.unchanged": "در بررسی تغییری مشاهده نشد.",
   "copilot.review.changed": "تغییری مشاهده شد. نتیجه را در صفحه مدیریت بررسی کنید.",
   "copilot.handoff.waiting": "در انتظار تصمیم",

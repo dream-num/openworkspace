@@ -1,4 +1,9 @@
 export default {
+  "copilot.notify.welcome": "{agent} ha programado la primera comprobación",
+  "copilot.notify.firstCheck":
+    "Consulta cuándo será la próxima comprobación, qué puede hacer el agente y cómo pausar el trabajo en segundo plano.",
+  "copilot.output.statement": "Texto de origen",
+  "copilot.notify.learning.assets": "Una fuente cambió o no está disponible. Revisa los activos digitales afectados.",
   "copilot.starter.tasks": "Tarea pendiente",
   "copilot.starter.calendar": "Calendario",
   "copilot.starter.approvals": "Pendiente de aprobación",
@@ -238,6 +243,13 @@ export default {
   "copilot.notify.conversation.pastDueReminder": "Este recordatorio de tarea ya no está activo.",
   "copilot.notify.conversation.plan": "Tu asistente ha preparado un seguimiento para que lo revises.",
   "copilot.notify.conversation.projects": "Tus proyectos requieren atención",
+  "copilot.notify.learning.memory": "Revisa en tu conversación privada una preferencia que has expresado varias veces.",
+  "copilot.notify.learning.knowledge":
+    "Varios mensajes tratan el mismo tema. Revisa los temas recurrentes en Administración antes de añadir una definición empresarial.",
+  "copilot.notify.learning.skill":
+    "Has repetido una tarea. Revisa la habilidad sugerida en «Mi trabajo usado para el aprendizaje».",
+  "copilot.learning.preference":
+    "Has dicho «{preference}» en tres días distintos. Si quieres que lo tenga en cuenta en futuras conversaciones, pídeme que lo recuerde.",
   "copilot.notify.conversation.proposal": "Tu agente tiene una propuesta pendiente de tu aprobación.",
   "copilot.notify.conversation.work": "Tu agente ha terminado el trabajo que le pediste.",
   "copilot.notify.failure.budget":

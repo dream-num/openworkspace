@@ -1,4 +1,5 @@
 export default {
+  "copilot.notify.learning.assets": "A source changed or expired. Check the affected work in your proposals.",
   "copilot.starter.tasks": "Open task",
   "copilot.starter.calendar": "Calendar",
   "copilot.starter.approvals": "Awaiting approval",
@@ -179,6 +180,7 @@ export default {
     "Already saved as file {id}. Read and correct that file in place. Use a different name only for a separate deliverable.",
   "copilot.output.incompleteCall":
     "The last tool request was incomplete and did not run. Check the previous steps before continuing.",
+  "copilot.output.statement": "Source statement",
   "copilot.output.unverified": "A draft was saved. I reached the limit before I could verify all requested changes.",
   "copilot.output.editNotSaved": "I couldn't verify a saved edit. Check the selected passage and try again.",
   "copilot.output.reviewDraft":
@@ -243,6 +245,16 @@ export default {
   "copilot.notify.conversation.due": "A task is due tomorrow.",
   "copilot.notify.conversation.pastDueReminder": "This task reminder is no longer active.",
   "copilot.notify.conversation.projects": "Your projects need attention",
+  "copilot.notify.welcome": "{agent} has scheduled your first check",
+  "copilot.notify.firstCheck":
+    "See when your agent will check for updates, what it can do and how to pause background work.",
+  "copilot.notify.learning.memory": "Review a recurring preference in your private conversation.",
+  "copilot.notify.learning.knowledge":
+    "Several messages discuss the same subject. Review recurring topics in Admin before adding a business definition.",
+  "copilot.notify.learning.skill":
+    "You repeated a task. Review the suggested skill in “What of my work was used for learning”.",
+  "copilot.learning.preference":
+    "You said “{preference}” on three different days. To use this in future conversations, ask me to remember it.",
   "copilot.notify.conversation.plan": "Your assistant has a follow-up ready for review.",
   "copilot.notify.conversation.highlight": "Messages for your attention",
   "copilot.notify.conversation.minutes": "Meeting minutes and next steps",

@@ -1,4 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
+import { setImmediate as yieldTurn } from "node:timers/promises";
 import {
   AGENT_PAGE,
   AUTONOMOUS_USE,
@@ -65,6 +66,7 @@ import type { Requests } from "@open-workspace/server-core/requests";
 import { backoff, RetryLater } from "@open-workspace/server-core/tasks";
 import type { TaskRun, Tasks } from "@open-workspace/server-core/tasks";
 import { actedResource, reversibleAct } from "@open-workspace/server-core/undo";
+import type { Assets, AssetReview } from "./assets.ts";
 import { eventEvidence, marked, reviewDecisions, reviewSchema, reviewSystem } from "./business-review.ts";
 import { chatNotification, currentHighlight, highlightId, windowEnd } from "./chat-highlights.ts";
 import { createConversation, personalAgentSession } from "./conversation.ts";
@@ -72,6 +74,7 @@ import { defineDueReminders } from "./due-reminders.ts";
 import type { AiFeedbackStore } from "./feedback-repository.ts";
 import { issuedFirstHourRequest, personalUpload, withinFirstHour } from "./first-hour.ts";
 import { dayOf, effectiveWorkingHours, isWorking, workingToday } from "./hours.ts";
+import { learningReview, observePreference, preferenceSubject } from "./learning-review.ts";
 import { projectFollowups, projectPreferences } from "./project-followups.ts";
 import type {
   CopilotRepository,
@@ -79,6 +82,7 @@ import type {
   StoredFailure,
   StoredInboxItem,
   StoredNotice,
+  StoredRun,
   StoredWork,
 } from "./repository.ts";
 import { copilotMessages } from "./run-messages.ts";
@@ -348,6 +352,8 @@ export class WorkFailure extends Error {
  */
 export interface Routine {
   id: string;
+  /** Keep maintenance work out of the activity and undo history of a requested task. */
+  automaticOnly?: boolean;
   due(context: ExecutionContext, at: number): boolean | Promise<boolean>;
   run(context: ExecutionContext, at: number, signal: AbortSignal): Promise<void>;
   probe?(context: ExecutionContext): Promise<boolean>;
@@ -379,6 +385,7 @@ export interface WorkOptions {
   models: ModelService;
   configuration: ConfigurationService;
   agents: Pick<Agents, "acting" | "prepare" | "pausedAt" | "remembered">;
+  assets?: Assets;
   tasks?: Tasks;
   events?: Events;
   notifications?: Notifications;
@@ -500,7 +507,14 @@ export function createWork(options: WorkOptions) {
       work,
     );
   };
+  const memoryEnabled = async (context: ExecutionContext) =>
+    (await configuration.value<boolean>(MEMORY_RULE, at(context))) !== false;
   const conversation = createConversation({
+    async memory(context) {
+      if (!(await memoryEnabled(context))) return false;
+      const notice = await registry.execute("models.learning.notice.get", {}, context).catch(() => undefined);
+      return (notice as { structureCaptureEnabled?: boolean } | undefined)?.structureCaptureEnabled === true;
+    },
     busy: options.busy,
     preferences,
     repository,
@@ -1124,7 +1138,7 @@ export function createWork(options: WorkOptions) {
   }
 
   // Planning the next wake: spread over the interval by the agent's own offset (WSA-057), inside working hours.
-  async function plan(context: ExecutionContext, from = now(), afterWake = true) {
+  async function plan(context: ExecutionContext, from = now(), afterWake = true, onlyIfMissing = false) {
     if (!tasks) return undefined;
     if (await options.emergencyStop?.isActive(context.workspace)) return undefined;
     context.localization ??= await options.localize?.(subjectOf(context));
@@ -1140,6 +1154,7 @@ export function createWork(options: WorkOptions) {
         version: 0,
       };
       if (work.stoppedAt !== undefined) return undefined;
+      if (onlyIfMissing && work.nextWake !== undefined) return work.nextWake;
       const anchor = work.wakeSchedule?.rule === rule ? work.wakeSchedule.anchor : from;
       const slot = nextScheduledWake(rule, anchor, from, `${context.workspace}\n${person}`, hours, time, afterWake);
       if (
@@ -1521,7 +1536,13 @@ export function createWork(options: WorkOptions) {
     // Legacy tasks have no slot. Once a replacement is published only the tagged task may run.
     if (scheduled && input.slot === undefined && work.wakeSchedule)
       return { skipped: "This scheduled check has been replaced." };
-    const next = async () => (scheduled ? plan(context).catch(() => undefined) : undefined);
+    const next = async () => {
+      if (scheduled) return plan(context).catch(() => undefined);
+      // A new employee can receive a work event before their creation event
+      // establishes a schedule. Do not shift a slot already reserved by another worker.
+      if (input.reason === "event" && work.nextWake === undefined)
+        return plan(context, now(), true, true).catch(() => undefined);
+    };
     const idle = await idleBecause(context, work);
     if (idle) {
       // Not set up is said on the Agent page, not told to everyone: an organization may leave the feature off. Its agents
@@ -1544,7 +1565,16 @@ export function createWork(options: WorkOptions) {
     let calls = 0;
     try {
       // Rules first: the routines decide without a model.
-      for (const routine of routines.values()) await runRoutine(routine, context, run.signal);
+      for (const routine of routines.values()) {
+        if (routine.automaticOnly && input.reason === "person") continue;
+        // Several people can wake together. SQLite promises often resolve in
+        // the same turn, starving interactive claims until every routine ends.
+        if (input.reason !== "person") {
+          await yieldTurn();
+          run.signal.throwIfAborted();
+        }
+        await runRoutine(routine, context, run.signal);
+      }
       const queued = await repository.inbox(workspace, person, INBOX_TAKEN);
       const items: StoredInboxItem[] = [];
       for (const item of queued) {
@@ -1918,6 +1948,69 @@ export function createWork(options: WorkOptions) {
   return {
     budgeted,
     routineActor,
+    assets: options.assets,
+    async methodSource(context: ExecutionContext, ids: readonly string[]) {
+      return options.assets?.methodSource(context, ids, changeWork);
+    },
+    async reviewAssets(context: ExecutionContext, input: AssetReview) {
+      personOnly(context);
+      if (!options.assets) throw new WorkspaceError("not_configured", "Asset review is unavailable.");
+      const agent =
+        (await options.ensureConversationAgent?.(context)) ?? (await agentOf(context.workspace, context.actor.id));
+      if (!agent) throw new WorkspaceError("not_found", "Open your agent before reviewing assets.");
+      await options.assets.review(context, input, changeWork, now());
+      await events?.publish(context, "copilot.assets.changed", { agent: agent.id }, { subject: agent.id });
+      return { reviewed: true };
+    },
+    async flagConflictingResult(
+      context: ExecutionContext,
+      skill: string,
+      startedAt: number,
+      receipts: Map<string, number>,
+      conflicts: Set<string>,
+    ) {
+      if (
+        context.actor.agent ||
+        context.delegation ||
+        !(await proactive(context)).on ||
+        (await options.emergencyStop?.isActive(context.workspace)) ||
+        (await options.agents.pausedAt(context.workspace, context.actor.id)) !== undefined
+      )
+        return;
+      let updated = false;
+      const work = await changeWork(context.workspace, context.actor.id, (current) => {
+        updated = false;
+        const links = current.assetLinks?.filter(
+          (link) => link.observed && link.purpose && link.target.kind === "skill" && link.target.id === skill,
+        );
+        // A newer review, even of the same revision, supersedes this run.
+        if (
+          !links ||
+          links.length !== receipts.size ||
+          links.some((link) => link.reviewedAt > startedAt || String(receipts.get(link.source.id)) !== link.revision)
+        )
+          return;
+        for (const link of links)
+          if (conflicts.has(link.source.id) && !link.resultConflict) {
+            link.resultConflict = true;
+            updated = true;
+          }
+        return updated ? current : undefined;
+      });
+      if (updated && work) {
+        const agent = await agentOf(context.workspace, context.actor.id);
+        if (agent) await events?.publish(context, "copilot.assets.changed", { agent: agent.id }, { subject: agent.id });
+      }
+    },
+    async observePreference(context: ExecutionContext, run: StoredRun) {
+      const phrase = preferenceSubject(run.prompt);
+      if (!phrase || !(await proactive(context)).on || (await options.emergencyStop?.isActive(context.workspace)))
+        return;
+      if ((await options.agents.pausedAt(context.workspace, context.actor.id)) !== undefined) return;
+      await changeWork(context.workspace, context.actor.id, (current) =>
+        observePreference(current, run, phrase, zoneOf(context)),
+      );
+    },
     attach(background: BackgroundRuns) {
       runs = background;
     },
@@ -1998,6 +2091,12 @@ export function createWork(options: WorkOptions) {
       minutesReady = handler;
     },
     plan,
+    async planFirstCheck(workspace: string, person: string) {
+      if (!tasks) return;
+      const context = personContext(workspace, person);
+      if (await idleBecause(context, await workOf(workspace, person))) return;
+      await plan(context, now(), false, true);
+    },
     record,
     propose,
     /** The requests the person's agent asked of them that wait for their decision. */
@@ -2018,6 +2117,10 @@ export function createWork(options: WorkOptions) {
       // Batch work: conversations never wait behind it (WSA-055). Per-organization share scales with copilot.agentWakeConcurrency (K.7).
       tasks.defineQueue({
         name: QUEUE,
+        // A shift change can wake a whole department before an interactive
+        // search. Leave database capacity for live updates and their index.
+        sharesDatabase: true,
+        foregroundConcurrency: 2,
         concurrency: 64,
         timeoutMs: 10 * MINUTE,
         maxWaiting: 100_000,
@@ -2029,6 +2132,21 @@ export function createWork(options: WorkOptions) {
         breaker: { failures: 5, cooldownMs: MINUTE },
       });
       conversation.define();
+      const learning = learningReview({
+        repository,
+        registry,
+        acting: routineActor,
+        change: changeWork,
+        assets: options.assets,
+        memory: memoryEnabled,
+        session: personalAgentSession,
+        async deliver(context, notice) {
+          const agent = await agentOf(context.workspace, context.actor.id);
+          if (agent)
+            await repository.atomically((store) => conversation.deliver(store, context, agent, notice, "work"));
+        },
+      });
+      routines.set(learning.id, learning);
       const reminder = defineDueReminders({
         registry,
         time,
@@ -2135,20 +2253,42 @@ export function createWork(options: WorkOptions) {
               : (await repository.agents(event.workspace)).map((agent) => agent.person);
           for (const person of people) {
             const context = personContext(event.workspace, person);
+            const agent = await agentOf(event.workspace, person);
             if (
-              !(await agentOf(event.workspace, person)) ||
+              !agent ||
               !(await proactive(context)).on ||
               (await models.available(AUTONOMOUS_USE, context)).state !== "ready"
             )
               continue;
             const work = await repository.work(event.workspace, person);
-            if (
+            const next =
               work?.nextWake !== undefined &&
               work.nextWake > now() &&
               work.wakeSchedule?.rule === (await wakeSchedule(context))
-            )
-              continue;
-            await plan(context, now(), false);
+                ? work.nextWake
+                : await plan(context, now(), false);
+            // Creation may already have scheduled the first wake. Policy edits and
+            // later checks must never send the onboarding notice again.
+            if (
+              created &&
+              agent.id === event.subject &&
+              next !== undefined &&
+              work?.stoppedAt === undefined &&
+              !(await options.emergencyStop?.isActive(event.workspace)) &&
+              (await options.agents.pausedAt(event.workspace, person)) === undefined
+            ) {
+              await notifications?.notify(context, {
+                recipients: [person],
+                includeActor: true,
+                app: "copilot",
+                category: "message",
+                key: "copilot.welcome:" + agent.id,
+                link: "/#/copilot/tasks",
+                title: { id: "copilot.notify.welcome", params: { agent: agent.name } },
+                body: { id: "copilot.notify.firstCheck" },
+                attention: { kind: "notifications.notice", level: "P2", inboxOnly: true },
+              });
+            }
           }
         },
       });

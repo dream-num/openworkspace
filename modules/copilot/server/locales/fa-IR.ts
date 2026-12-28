@@ -1,4 +1,8 @@
 export default {
+  "copilot.notify.welcome": "{agent} اولین بررسی را زمان‌بندی کرد",
+  "copilot.notify.firstCheck": "زمان بررسی بعدی، مجوزهای دستیار و روش توقف موقت کار در پس‌زمینه را ببینید.",
+  "copilot.output.statement": "متن اصلی",
+  "copilot.notify.learning.assets": "منبع تغییر کرده یا در دسترس نیست. دارایی‌های دیجیتال وابسته را بررسی کنید.",
   "copilot.starter.tasks": "کار باز",
   "copilot.starter.calendar": "تقویم",
   "copilot.starter.approvals": "در انتظار تأیید",
@@ -227,6 +231,13 @@ export default {
   "copilot.notify.conversation.pastDueReminder": "این یادآوری کار دیگر فعال نیست.",
   "copilot.notify.conversation.plan": "دستیار شما پیگیری بعدی را برای بازبینی آماده کرده است.",
   "copilot.notify.conversation.projects": "پروژه‌های شما به توجه نیاز دارند",
+  "copilot.notify.learning.memory": "ترجیحی را که چند بار بیان کرده‌اید در گفتگوی خصوصی بررسی کنید.",
+  "copilot.notify.learning.knowledge":
+    "چند پیام به یک موضوع پرداخته‌اند. پیش از افزودن تعریف یک اصطلاح کاری، موضوعات تکراری را در بخش مدیریت بررسی کنید.",
+  "copilot.notify.learning.skill":
+    "یک کار را چند بار انجام داده‌اید. مهارت پیشنهادی را در بخش «کارهای من که برای یادگیری استفاده می‌شوند» بررسی کنید.",
+  "copilot.learning.preference":
+    "در سه روز متفاوت گفتید «{preference}». اگر می‌خواهید در گفتگوهای بعدی این ترجیح را در نظر بگیرم، از من بخواهید آن را به خاطر بسپارم.",
   "copilot.notify.conversation.proposal": "عامل شما پیشنهادی برای تأییدتان دارد.",
   "copilot.notify.conversation.work": "عامل شما کار درخواستی را به پایان رساند.",
   "copilot.notify.failure.budget": "بودجهٔ امروز {agent} تمام شد و فردا فعالیت مستقل را از سر می‌گیرد.",

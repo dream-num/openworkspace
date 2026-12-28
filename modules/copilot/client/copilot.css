@@ -3577,6 +3577,39 @@
   background: var(--ow-color-surface-container-low);
   border-radius: var(--ow-radius-16);
 }
+.ag-first-check {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 16px;
+  padding: 16px 24px;
+  border: 1px solid var(--ow-color-outline-variant);
+  border-radius: var(--ow-radius-16);
+}
+.ag-first-check > svg {
+  color: var(--ow-color-primary);
+  align-self: flex-start;
+}
+.ag-first-check > button {
+  margin-inline-start: auto;
+}
+.ag-first-check > div > a {
+  margin-inline-start: -12px;
+}
+.ag-first-check > div {
+  flex: 1 1 280px;
+  min-width: 0;
+}
+.ag-first-check h2 {
+  margin: 0;
+  font: var(--ow-font-weight-medium) var(--ow-font-size-16)/var(--ow-font-line-24) var(--ow-font-family-display);
+}
+.ag-first-check p {
+  margin: 4px 0;
+  font: var(--ow-font-size-14)/var(--ow-font-line-20) var(--ow-font-family-body);
+  color: var(--ow-color-on-surface-variant);
+}
 .ag-next-check {
   margin: 6px 0 0;
   font: var(--ow-font-size-12)/var(--ow-font-line-16) var(--ow-font-family-body);

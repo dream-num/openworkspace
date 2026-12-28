@@ -1,4 +1,10 @@
 export default {
+  "copilot.notify.welcome": "{agent} ha pianificato il primo controllo",
+  "copilot.notify.firstCheck":
+    "Consulta l’orario del prossimo controllo, i permessi dell’agente e come sospendere le attività in background.",
+  "copilot.output.statement": "Testo originale",
+  "copilot.notify.learning.assets":
+    "Una fonte è cambiata o non è disponibile. Verifica le risorse digitali interessate.",
   "copilot.starter.tasks": "Attività aperta",
   "copilot.starter.calendar": "Calendario",
   "copilot.starter.approvals": "Da approvare",
@@ -240,6 +246,13 @@ export default {
   "copilot.notify.conversation.pastDueReminder": "Questo promemoria dell’attività non è più attivo.",
   "copilot.notify.conversation.plan": "Il tuo assistente ha preparato un seguito da esaminare.",
   "copilot.notify.conversation.projects": "I tuoi progetti richiedono attenzione",
+  "copilot.notify.learning.memory": "Controlla nella chat privata una preferenza espressa più volte.",
+  "copilot.notify.learning.knowledge":
+    "Più messaggi trattano lo stesso argomento. Prima di aggiungere una definizione aziendale, verifica gli argomenti ricorrenti in Amministrazione.",
+  "copilot.notify.learning.skill":
+    "Hai svolto più volte la stessa attività. Controlla la competenza suggerita in “Il mio lavoro usato per l’apprendimento”.",
+  "copilot.learning.preference":
+    "In tre giorni diversi hai detto “{preference}”. Per tenerne conto nelle prossime conversazioni, chiedimi di ricordarlo.",
   "copilot.notify.conversation.proposal": "Il tuo agente ha una proposta da sottoporre alla tua approvazione.",
   "copilot.notify.conversation.work": "Il tuo agente ha completato il lavoro richiesto.",
   "copilot.notify.failure.budget":

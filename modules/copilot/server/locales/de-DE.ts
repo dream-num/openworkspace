@@ -1,4 +1,10 @@
 export default {
+  "copilot.notify.welcome": "{agent} hat die erste Prüfung geplant",
+  "copilot.notify.firstCheck":
+    "Sehen Sie, wann die nächste Prüfung stattfindet, was der Agent darf und wie Sie die Hintergrundarbeit pausieren.",
+  "copilot.output.statement": "Originaltext",
+  "copilot.notify.learning.assets":
+    "Eine Quelle hat sich geändert oder fehlt. Prüfen Sie betroffene digitale Ressourcen.",
   "copilot.starter.tasks": "Offene Aufgabe",
   "copilot.starter.calendar": "Kalender",
   "copilot.starter.approvals": "Zu genehmigen",
@@ -252,6 +258,13 @@ export default {
   "copilot.notify.conversation.pastDueReminder": "Diese Aufgabenerinnerung ist nicht mehr aktiv.",
   "copilot.notify.conversation.plan": "Ihr Assistent hat eine Folgemaßnahme zur Prüfung vorbereitet.",
   "copilot.notify.conversation.projects": "Ihre Projekte erfordern Aufmerksamkeit",
+  "copilot.notify.learning.memory": "Prüfen Sie im privaten Chat eine mehrfach genannte Vorliebe.",
+  "copilot.notify.learning.knowledge":
+    "Mehrere Nachrichten behandeln dasselbe Thema. Prüfen Sie wiederkehrende Themen in der Verwaltung, bevor Sie einen Geschäftsbegriff definieren.",
+  "copilot.notify.learning.skill":
+    "Sie haben eine Aufgabe mehrmals ausgeführt. Prüfen Sie den vorgeschlagenen Skill unter „Meine zum Lernen verwendeten Arbeiten“.",
+  "copilot.learning.preference":
+    "Sie haben an drei verschiedenen Tagen „{preference}“ gesagt. Wenn ich das in künftigen Gesprächen berücksichtigen soll, bitten Sie mich, es mir zu merken.",
   "copilot.notify.conversation.proposal": "Ihr Agent hat einen Vorschlag zur Genehmigung vorgelegt.",
   "copilot.notify.conversation.work": "Ihr Agent hat die Aufgabe für Sie erledigt.",
   "copilot.notify.failure.budget": "{agent} hat das Tagesbudget aufgebraucht und arbeitet morgen wieder selbstständig.",

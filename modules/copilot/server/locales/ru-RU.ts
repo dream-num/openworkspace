@@ -1,4 +1,8 @@
 export default {
+  "copilot.notify.welcome": "{agent} запланировал первую проверку",
+  "copilot.notify.firstCheck": "Узнайте время следующей проверки, права агента и способ приостановить фоновую работу.",
+  "copilot.output.statement": "Исходный текст",
+  "copilot.notify.learning.assets": "Источник изменён или недоступен. Проверьте затронутые цифровые активы.",
   "copilot.starter.tasks": "Открытая задача",
   "copilot.starter.calendar": "Календарь",
   "copilot.starter.approvals": "На согласовании",
@@ -233,6 +237,13 @@ export default {
   "copilot.notify.conversation.pastDueReminder": "Это напоминание о задаче больше не действует.",
   "copilot.notify.conversation.plan": "Помощник подготовил дальнейшие действия для проверки.",
   "copilot.notify.conversation.projects": "Ваши проекты требуют внимания",
+  "copilot.notify.learning.memory": "Проверьте в личном чате предпочтение, о котором вы говорили несколько раз.",
+  "copilot.notify.learning.knowledge":
+    "В нескольких сообщениях обсуждается одна тема. Перед добавлением определения делового термина проверьте повторяющиеся темы в разделе администрирования.",
+  "copilot.notify.learning.skill":
+    "Вы несколько раз выполнили одну задачу. Проверьте предложенный навык в разделе «Мои материалы для обучения».",
+  "copilot.learning.preference":
+    "В три разных дня вы говорили «{preference}». Чтобы я учитывал это в следующих беседах, попросите меня запомнить это предпочтение.",
   "copilot.notify.conversation.proposal": "Предложение вашего агента ожидает одобрения.",
   "copilot.notify.conversation.work": "Ваш агент завершил порученную работу.",
   "copilot.notify.failure.budget": "Агент {agent} исчерпал дневной бюджет и завтра возобновит самостоятельную работу.",

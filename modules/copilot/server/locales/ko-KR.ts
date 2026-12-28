@@ -1,4 +1,8 @@
 export default {
+  "copilot.notify.welcome": "{agent} 에이전트가 첫 확인 일정을 잡았습니다",
+  "copilot.notify.firstCheck": "다음 확인 시간과 에이전트 권한, 백그라운드 작업 일시중지 방법을 확인하세요.",
+  "copilot.output.statement": "원문",
+  "copilot.notify.learning.assets": "원본이 변경되었거나 사용할 수 없습니다. 영향을 받은 디지털 자산을 확인하세요.",
   "copilot.starter.tasks": "미완료 작업",
   "copilot.starter.calendar": "일정",
   "copilot.starter.approvals": "승인 대기",
@@ -222,6 +226,13 @@ export default {
   "copilot.notify.conversation.pastDueReminder": "이 작업 알림은 더 이상 활성 상태가 아닙니다.",
   "copilot.notify.conversation.plan": "어시스턴트가 후속 작업을 준비했습니다. 검토해 주세요.",
   "copilot.notify.conversation.projects": "확인이 필요한 프로젝트가 있습니다",
+  "copilot.notify.learning.memory": "비공개 대화에서 여러 번 언급한 선호 사항을 확인하세요.",
+  "copilot.notify.learning.knowledge":
+    "여러 메시지에서 같은 주제를 다룹니다. 업무 용어의 정의를 추가하기 전에 관리자 화면에서 반복되는 주제를 검토하세요.",
+  "copilot.notify.learning.skill":
+    "같은 작업을 여러 번 수행했습니다. ‘학습에 사용되는 내 작업’에서 추천 스킬을 확인하세요.",
+  "copilot.learning.preference":
+    "서로 다른 세 날짜에 “{preference}”라고 말씀하셨습니다. 앞으로 대화에 반영하려면 기억해 달라고 요청하세요.",
   "copilot.notify.conversation.proposal": "에이전트가 승인을 기다리는 제안을 보냈습니다.",
   "copilot.notify.conversation.work": "에이전트가 요청한 작업을 완료했습니다.",
   "copilot.notify.failure.budget": "{agent}이(가) 오늘 예산을 모두 사용했습니다. 내일 자율 작업을 재개합니다",

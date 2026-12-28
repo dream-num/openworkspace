@@ -83,6 +83,8 @@ export interface ReadSkill {
   text: string;
 }
 
+export type ReportFormat = "table" | "bullets" | "numbered" | "paragraphs" | "line" | "conclusion";
+
 export interface AgentTask {
   /** The instructions: policy, profile, rules, and what is open. */
   system: string;
@@ -104,7 +106,17 @@ export interface AgentTask {
     unavailable: string;
   };
   /** A self-contained chat request eligible for a final, tool-free factual edit. */
-  answerReview?: { question: string; policy?: string; dates?: { text: string; meaning: string }[] };
+  answerReview?: {
+    question: string;
+    policy?: string;
+    heading?: string;
+    priority?: string;
+    report?: boolean;
+    format?: ReportFormat;
+    dates?: { text: string; meaning: string }[];
+  };
+  /** One explicit, private request, checked by the same gate as a model-selected save. */
+  preferenceSave?: { name: string; text: string };
   /** Saved Drive files by ID. A null name marks an existing reference, never a new deliverable. */
   officeFiles?: ReadonlyMap<string, string | null>;
   /** Initial schemas for a large interactive catalog. The rest stay available to the run by lookup. */

@@ -18,6 +18,7 @@ import type {
 } from "@open-workspace/chat-contracts";
 import { EVERYONE, MESSAGE_LIMIT } from "@open-workspace/chat-contracts/text";
 import type { InlineMark } from "@open-workspace/chat-contracts/text";
+import { recordOutputInteraction } from "@open-workspace/client-core/ai-feedback";
 import type * as AnnotatorModule from "@open-workspace/client-core/annotator";
 import { captureFileName } from "@open-workspace/client-core/annotator/model";
 import { appById } from "@open-workspace/client-core/apps";
@@ -74,6 +75,7 @@ import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { shortcutText } from "@open-workspace/client-core/ui/menu";
 import { viewerFor } from "@open-workspace/client-core/uploads";
 import type { AgentFace, AgentOwnerBadge } from "@open-workspace/core/agent-face";
+import { classifyDelivery } from "@open-workspace/core/learning";
 import { conversationRoute } from "@open-workspace/core/navigation";
 import type { ResolvedCard, StoredResourceLink } from "@open-workspace/core/resource-links";
 import { VOICE_LIMITS } from "@open-workspace/core/voice";
@@ -208,7 +210,7 @@ export function Composer({
   editing?: ChatMessage;
   reedit?: { key: number; draft: RecalledText };
   onReeditApplied?(): void;
-  onSend(draft: Draft): Promise<void>;
+  onSend(draft: Draft): Promise<boolean | undefined>;
   onVoice(clip: VoiceDraft): Promise<void>;
   onEdit(message: ChatMessage, draft: Draft): Promise<void>;
   onCancelEdit(): void;
@@ -357,10 +359,27 @@ export function Composer({
     };
   }
   const upload = useRef<HTMLInputElement>(null);
+  const [draftOrigin, setDraftOrigin] = useState<{
+    output: string;
+    text: string;
+    conversation: string;
+    thread?: string;
+  }>();
   const currentDraft = useRef(composing);
   useLayoutEffect(() => {
     currentDraft.current = composing;
   });
+  if (draftOrigin) {
+    if (
+      !composing.text ||
+      editing ||
+      conversation.encrypted ||
+      isEphemeral ||
+      draftOrigin.conversation !== conversation.id ||
+      draftOrigin.thread !== thread
+    )
+      setDraftOrigin(undefined);
+  }
   const canDraft = conversation.may.post.allowed && !editing && !busy;
   const conversationName = nameOf(conversation, me, t);
   useEffect(() => {
@@ -386,11 +405,15 @@ export function Composer({
       }),
       "editor",
       canDraft
-        ? (reply) => {
+        ? (reply, output) => {
             const draft = currentDraft.current;
             const end = draft.text.length;
             const next = replaceText(draft, end, end, (end ? "\n\n" : "") + reply);
             if (next.text.length > MESSAGE_LIMIT) return false;
+            // Several answers or a pre-existing message make attribution ambiguous.
+            setDraftOrigin(
+              output && !end ? { output, text: next.text, conversation: conversation.id, thread } : undefined,
+            );
             setComposing(next);
             focusEditor();
             return true;
@@ -1515,8 +1538,23 @@ export function Composer({
     setLinkPreview(undefined);
     setDismissedPreviewUrl(undefined);
     drafts.clear(conversation.id, thread);
+    const origin = draftOrigin;
+    setDraftOrigin(undefined);
     try {
-      await onSend(draft);
+      // A draft kept in the offline outbox has not been delivered yet.
+      const delivered = await onSend(draft);
+      if (
+        delivered &&
+        origin &&
+        origin.conversation === conversation.id &&
+        origin.thread === thread &&
+        !conversation.encrypted &&
+        !isEphemeral &&
+        sentText.text.trim()
+      ) {
+        const sender = people.find((person) => person.id === me)?.name;
+        void recordOutputInteraction(origin.output, classifyDelivery(origin.text, sentText.text, sender));
+      }
       setQuoteId((current) => (current === draft.quote ? undefined : current));
     } catch (failure) {
       if (failure instanceof CapabilityRefusal) {

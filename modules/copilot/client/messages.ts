@@ -78,6 +78,11 @@ export default {
   "copilot.pending.relatedChanges": "More actions for requests listed above ({count, number})",
   "copilot.work.checkInterval": "Scheduled checks every {interval}",
   "copilot.work.nextCheck": "Next check at {time} ({zone})",
+  "copilot.work.firstCheck": "What happens next?",
+  "copilot.work.firstCheckBody":
+    "Your agent checks for updates in the background within your permissions. When learning is on, repeated work may lead to suggestions. You decide which flows to save and whether to enable them.",
+  "copilot.work.firstCheckSettings": "Change the schedule or pause checks",
+  "copilot.work.gotIt": "Got it",
   "copilot.daily.title": "Daily report in Chat",
   "copilot.daily.recipient": "Recipient",
   "copilot.daily.lead": "Send a teammate a daily summary of completed tasks or calendar events.",
