@@ -22,6 +22,7 @@ use ows_api::sites::{
     project_get::{Project, Published},
     proposal_list::Proposal,
 };
+use ows_client::Api;
 use ows_ui::{
     Answer, Calls, Language, Loaded, Named, Paints, Route, When, Words,
     cards::{Tone, state},
@@ -32,6 +33,7 @@ use ows_ui::{
     picture::picture,
     start::high,
 };
+use std::collections::{HashMap, HashSet};
 
 /// The space beside the picture in the details, and the most the picture grows to.
 const BESIDE: f32 = 33.;
@@ -49,6 +51,8 @@ pub(crate) struct Whole {
     pub versions: Vec<Draft>,
     releases: Vec<Published>,
     proposals: Vec<Proposal>,
+    /// The names of the sheets that a proposal binds a page to, by their ids, as far as the person may see them.
+    sources: HashMap<String, String>,
     visits: Option<AnalyticsGetOutput>,
     /// Whether the whole organization sees the published site, for those who may know.
     open: Option<bool>,
@@ -110,12 +114,14 @@ impl Detail {
                     site: site(),
                     days: Some(DAYS),
                 });
+                let proposals = proposals.unwrap_or_default();
                 Ok(Whole {
                     open: is_open(&api, &id),
+                    sources: sources_of(&proposals, &api),
                     project,
                     versions: versions.unwrap_or_default(),
                     releases: releases.unwrap_or_default(),
-                    proposals: proposals.unwrap_or_default(),
+                    proposals,
                     visits: visits.ok(),
                 })
             },
@@ -211,7 +217,7 @@ impl Detail {
                 let sites = self.sites.upgrade();
                 let file = sites.and_then(|sites| sites.read(cx).files.get(&project.id).cloned());
                 let template = file.and_then(|file| file.template_id);
-                cover::drawn(template.as_deref(), wide - 2., (7., 7.))
+                cover::drawn(template.as_deref(), wide - 2., (7., 7.), window, cx)
             }
         };
         let sheet = div()
@@ -404,10 +410,13 @@ impl Detail {
             let note = proposal.note.iter().filter(|note| !note.trim().is_empty());
             let said = note.fold(said, |said, note| format!("{said} \u{b7} {note}").into());
             let words = column()
-                .child(strong(match described(proposal, cx.language()) {
-                    Some(what) => format!("{kind}: {what}").into(),
-                    None => kind,
-                }))
+                // Whole, for its end says whether visitors may write there.
+                .child(whole_line(
+                    match described(proposal, &whole.sources, cx.language()) {
+                        Some(what) => format!("{kind}: {what}"),
+                        None => kind.to_string(),
+                    },
+                ))
                 .child(quiet(said, cx).whitespace_normal());
             if proposal.state != "open" {
                 let state = cx.text(&format!("sites.proposalState.{}", proposal.state));
@@ -559,8 +568,30 @@ impl Detail {
     }
 }
 
-/// What a proposal would change, where its content says it in words.
-fn described(proposal: &Proposal, language: Language) -> Option<String> {
+/// Where a binding takes its values from.
+fn source_of(proposal: &Proposal) -> Option<&str> {
+    let source = proposal.content["source"].as_str();
+    source.filter(|_| proposal.kind == "binding")
+}
+fn sources_of(proposals: &[Proposal], api: &Api) -> HashMap<String, String> {
+    let ids: HashSet<&str> = proposals.iter().filter_map(source_of).collect();
+    let named = ids.into_iter().filter_map(|id| {
+        let path = format!("/workspace-api/files/{}", ows_ui::route::encode(id));
+        let file: serde_json::Value = api.get(&path).ok()?;
+        let stands = file["kind"] == "sheet" && file["trashedAt"].is_null();
+        let name = file["name"].as_str().filter(|_| stands)?;
+        Some((id.to_owned(), name.to_owned()))
+    });
+    named.collect()
+}
+
+/// What a proposal would change, where its content says it in words. Of a binding it is the file, the sheet and the cell,
+/// and whether visitors may write there.
+fn described(
+    proposal: &Proposal,
+    sources: &HashMap<String, String>,
+    language: Language,
+) -> Option<String> {
     let content = &proposal.content;
     let text = |value: &serde_json::Value| value.as_str().map(str::to_owned);
     let parts: Vec<String> = match proposal.kind.as_str() {
@@ -577,11 +608,28 @@ fn described(proposal: &Proposal, language: Language) -> Option<String> {
             let logo = logo.then(|| language.text("sites.proposalLogo").to_string());
             theme.into_iter().chain(logo).collect()
         }
-        // Which cell of which sheet it is.
-        _ => [&content["sheet"], &content["target"]["cell"]]
-            .into_iter()
-            .filter_map(text)
-            .collect(),
+        _ => {
+            let id = source_of(proposal).unwrap_or_default();
+            let source = sources.get(id).map_or(id, String::as_str).to_owned();
+            match text(&content["target"]["cell"]) {
+                Some(cell) => {
+                    let way = match content["direction"].as_str() {
+                        Some("readwrite") => "sites.bound.cellInput",
+                        _ => "sites.bound.cellMode.output",
+                    };
+                    let sheet = text(&content["sheet"]).unwrap_or_default();
+                    vec![source, sheet, cell, language.text(way).to_string()]
+                }
+                None => {
+                    let source = [("source", source.into())];
+                    vec![
+                        language
+                            .text_with("sites.proposalBinding", &source)
+                            .to_string(),
+                    ]
+                }
+            }
+        }
     };
     (!parts.is_empty()).then(|| parts.join(" \u{b7} "))
 }
@@ -592,6 +640,13 @@ fn strong(words: gpui::SharedString) -> Div {
         .truncate()
         .font_weight(FontWeight::BOLD)
         .child(ows_ui::cut::cut(words))
+}
+/// The same of what has to be read to its end.
+fn whole_line(words: String) -> Div {
+    div()
+        .whitespace_normal()
+        .font_weight(FontWeight::BOLD)
+        .child(words)
 }
 fn section(title: impl Into<gpui::SharedString>) -> Div {
     column().gap(px(8.)).child(
@@ -671,7 +726,8 @@ mod tests {
     #[test]
     fn a_proposal_says_what_it_changes() {
         crate::add_texts();
-        let said = |proposal: &Proposal| described(proposal, Language::English);
+        let sources = HashMap::from([("s1".to_owned(), "Orders".to_owned())]);
+        let said = |proposal: &Proposal| described(proposal, &sources, Language::English);
         let mut proposal = Proposal {
             kind: "navigation".into(),
             content: json!({ "items": [{ "label": "Home" }, { "label": "Team" }] }),
@@ -686,5 +742,19 @@ mod tests {
         );
         proposal.content = json!({});
         assert_eq!(said(&proposal), None);
+
+        // Which file it is, and whether whoever visits the site could write to it.
+        proposal.kind = "binding".into();
+        proposal.content = json!({
+            "source": "s1", "sheet": "May", "target": { "cell": "B2" }, "direction": "readwrite"
+        });
+        let editable = "Orders \u{b7} May \u{b7} B2 \u{b7} Editable cell";
+        assert_eq!(said(&proposal).as_deref(), Some(editable));
+        proposal.content["direction"] = "read".into();
+        let display = "Orders \u{b7} May \u{b7} B2 \u{b7} Display value";
+        assert_eq!(said(&proposal).as_deref(), Some(display));
+        // One that the person may not see has no name for them.
+        proposal.content = json!({ "source": "s2", "sheet": "May" });
+        assert_eq!(said(&proposal).as_deref(), Some("a binding to s2"));
     }
 }

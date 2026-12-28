@@ -165,6 +165,7 @@
   "sites.share.back": "Back",
   "sites.share.done": "Done",
   "sites.share.manage": "Manage",
+  "sites.share.openPublicLink": "Open public link",
   "sites.share.you": "(you)",
   "sites.share.onlyOwners": "Only the Site's owners change this.",
   "sites.proposalKind.binding": "Binding",
@@ -172,6 +173,9 @@
   "sites.proposalKind.navigation": "Navigation",
   "sites.proposalTheme": "the theme {name}",
   "sites.proposalLogo": "a logo",
+  "sites.proposalBinding": "a binding to {source}",
+  "sites.bound.cellInput": "Editable cell",
+  "sites.bound.cellMode.output": "Display value",
   "sites.byVia": "{name} through {via}",
   "sites.files": "{count, plural, one {# file} other {# files}}",
   "sites.restoredFrom": "restores release {number}"

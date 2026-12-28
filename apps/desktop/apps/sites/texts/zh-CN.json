@@ -165,6 +165,7 @@
   "sites.share.back": "返回",
   "sites.share.done": "完成",
   "sites.share.manage": "管理",
+  "sites.share.openPublicLink": "打开公开链接",
   "sites.share.you": "（你）",
   "sites.share.onlyOwners": "只有网站所有者可以更改此项。",
   "sites.proposalKind.binding": "绑定",
@@ -172,6 +173,9 @@
   "sites.proposalKind.navigation": "导航",
   "sites.proposalTheme": "主题 {name}",
   "sites.proposalLogo": "徽标",
+  "sites.proposalBinding": "绑定到 {source}",
+  "sites.bound.cellInput": "可编辑单元格",
+  "sites.bound.cellMode.output": "显示值",
   "sites.byVia": "{name}（通过 {via}）",
   "sites.files": "{count, plural, other {# 个文件}}",
   "sites.restoredFrom": "恢复自第 {number} 次发布"

@@ -333,6 +333,7 @@ fn share(tour: &mut Tour, id: &str) {
         },
     );
     tour.click("done");
+    public(tour, id);
     tour.click("share-settings");
     tour.click("editors-publish");
     until(
@@ -345,6 +346,72 @@ fn share(tour: &mut Tour, id: &str) {
     tour.shot("shared");
     tour.keys("escape");
     tour.wait_gone("access-dialog");
+}
+
+/// Where the organization lets anyone see a site, the way to what they see is beside that choice.
+fn public(tour: &mut Tour, id: &str) {
+    const ALLOWED: &str = "sites.publicPublishing";
+    let own = |tour: &mut Tour| {
+        let all = json!({ "scope": "organization" });
+        let all = call(tour, "admin.setting.list", all);
+        let all = all.as_array().unwrap().iter();
+        let one = all.clone().find(|one| one["key"] == ALLOWED).unwrap();
+        one["own"].clone()
+    };
+    let set = |tour: &mut Tour, value: &Value| {
+        let version = own(tour)["version"].as_i64().unwrap_or(0);
+        let change = json!({ "key": ALLOWED, "value": value, "expectedVersion": version });
+        call(tour, "admin.setting.change", change);
+    };
+    let before = own(tour)["value"].clone();
+    set(tour, &json!(true));
+    assert!(!tour.sees("open-public-link"));
+    tour.click("general published");
+    tour.shot("share-general");
+    tour.keys("down down down enter");
+    tour.wait("open-public-link");
+    tour.shot("share-public");
+    let site = call(tour, "sites.project.get", json!({ "site": id }));
+    tour.opened();
+    tour.click("open-public-link");
+    let address = site["address"].as_str().unwrap();
+    let opened = tour.opened();
+    let ours = |link: &String| link.ends_with(&format!("/public-sites/{address}"));
+    assert!(opened.iter().any(ours), "{opened:?}");
+    // The organization alone again, as before.
+    tour.click("general published");
+    tour.keys("down down enter");
+    tour.wait_gone("open-public-link");
+    set(tour, &json!(before == true));
+}
+
+/// A page's cell that shows a sheet's, and one that writes there: what each is, is said before a person agrees.
+fn bindings(tour: &mut Tour, id: &str) {
+    let named = json!({ "kind": "sheet", "name": "Orders of the workshop" });
+    let sheet = call(tour, "office.document.create", named)["id"].clone();
+    for (cell, direction) in [("D2", "read"), ("B2", "readwrite")] {
+        let content = json!({
+            "name": format!("quantity-{direction}"), "source": sheet, "sheet": "sheet-1",
+            "target": { "cell": cell }, "direction": direction,
+        });
+        let proposal = json!({ "site": id, "kind": "binding", "content": content });
+        call(tour, "sites.proposal.create", proposal);
+    }
+    reach(tour, "accept binding");
+    tour.pass(Duration::from_millis(400));
+    tour.shot("proposal-binding");
+    let open = call(tour, "sites.proposal.list", json!({ "site": id }));
+    for one in open.as_array().unwrap() {
+        if one["state"] == "open" {
+            call(
+                tour,
+                "sites.proposal.reject",
+                json!({ "proposal": one["id"] }),
+            );
+        }
+    }
+    tour.wait_gone("accept binding");
+    call(tour, "drive.file.trash", json!({ "id": sheet }));
 }
 
 /// A second release, the first one again, a proposal that is accepted, and the end of publishing.
@@ -377,6 +444,7 @@ fn releases(tour: &mut Tour, id: &str) {
     tour.wait_gone("accept navigation");
     let decided = call(tour, "sites.proposal.list", input.clone());
     assert_eq!(decided[0]["state"], "accepted");
+    bindings(tour, id);
     reach(tour, "unpublish");
     tour.click("unpublish");
     dialog(tour, "confirm");

@@ -14,7 +14,7 @@ use ows_api::{
 };
 use ows_client::Api;
 use ows_ui::{
-    Answer, Calls, Loaded, Named, Paints, Words, Workspace,
+    Answer, Calls, Loaded, Named, Paints, Route, Words, Workspace,
     checkbox::Checkbox,
     parts::{
         Worded, button, column, failed, framed, icon_button, menu_choice, quiet, row, small_button,
@@ -22,6 +22,7 @@ use ows_ui::{
     },
     pick::{People, Someone},
     who::{self, Card},
+    workspace::open_in_browser,
 };
 use serde_json::{Value, json};
 use std::collections::HashMap;
@@ -754,7 +755,16 @@ impl Access {
                     .child(cx.text(&format!("sites.part.{}", part.name()))),
             )
             .child(place(name, button))
-            .child(quiet(lead, cx).whitespace_normal());
+            .child(quiet(lead, cx).whitespace_normal())
+            .children(public_link(&self.project).filter(|_| public).map(|to| {
+                let look = small_button("open-public-link")
+                    .ghost()
+                    .px(px(0.))
+                    .text_color(paint.primary)
+                    .worded(cx.text("sites.share.openPublicLink"))
+                    .on_click(move |_, _, cx| open_in_browser(&to, cx));
+                row().child(place("open-public-link", look))
+            }));
         let manage = (part == Part::Published).then(|| {
             let manage = small_button("manage")
                 .ghost()
@@ -773,6 +783,14 @@ impl Access {
             .child(words)
             .children(manage)
     }
+}
+
+/// Where anyone on the web sees the site, once it is published for them: `sitesAddresses.publicView` of
+/// modules/sites/contracts/index.ts.
+fn public_link(project: &Project) -> Option<Route> {
+    let open = project.public_access == Some(true) && project.published.is_some();
+    let address = project.address.as_ref().filter(|_| open)?;
+    Some(Route::of(["public-sites", address]))
 }
 
 /// A title inside the dialog, with what stands under it.
@@ -826,5 +844,22 @@ mod tests {
         assert_eq!(list.grants.len(), 2);
         assert!(list.is_open());
         assert!(!List::of(&json!({ "owner": "u1", "grants": [] })).is_open());
+    }
+    #[test]
+    fn the_public_link_leads_to_what_anyone_may_see() {
+        let mut project = Project {
+            address: Some("hub".into()),
+            public_access: Some(true),
+            ..Default::default()
+        };
+        // Nothing is out yet.
+        assert_eq!(public_link(&project), None);
+        project.published = Some(Default::default());
+        assert_eq!(
+            public_link(&project),
+            Some(Route::of(["public-sites", "hub"]))
+        );
+        project.public_access = Some(false);
+        assert_eq!(public_link(&project), None);
     }
 }
