@@ -1,7 +1,9 @@
 //! Where the window stood last on this computer. It opens there again, as large as it was and maximized if it was, while
 //! the display it stood on is there and still has room for it.
 
-use gpui::{App, Bounds, DisplayId, Entity, Pixels, Size, Window, WindowBounds, point, px, size};
+use gpui::{
+    App, Bounds, DisplayId, Entity, Pixels, Size, Task, Window, WindowBounds, point, px, size,
+};
 use ows_client::store::Store;
 use serde::{Deserialize, Serialize};
 use std::time::Duration;
@@ -66,10 +68,10 @@ fn within(place: &Place, room: Bounds<Pixels>) -> Bounds<Pixels> {
 /// Writes down where the window is whenever the person has moved it or changed its size.
 pub fn follow<T: 'static>(front: &Entity<T>, store: Store, window: &mut Window, cx: &mut App) {
     front.update(cx, |_, cx| {
-        let mut rests = None;
+        let mut rests: Option<Task<()>> = None;
         cx.observe_window_bounds(window, move |_, window, cx| {
             let store = store.clone();
-            rests = Some(cx.spawn_in(window, async move |_, cx| {
+            let rest = cx.spawn_in(window, async move |_, cx| {
                 cx.background_executor().timer(RESTS).await;
                 let _ = cx.update(|window, cx| {
                     // One that is put away or minimized says nothing about where it belongs.
@@ -77,8 +79,9 @@ pub fn follow<T: 'static>(front: &Entity<T>, store: Store, window: &mut Window, 
                         store.choose(KEY, &Place::of(window, cx));
                     }
                 });
-            }));
-            let _ = &rests;
+            });
+            // The one before it is over: the window has moved on.
+            drop(rests.replace(rest));
         })
         .detach();
     });
@@ -128,10 +131,7 @@ mod tests {
         // The display it stood on is gone, or is smaller now.
         assert_eq!(there((2600., 80.), (1200., 800.)).0, (300., 100.));
         assert_eq!(there((200., -40.), (1200., 800.)).0, (300., 100.));
-        assert_eq!(
-            there((0., 0.), (3000., 2000.)),
-            ((0., 0.), (1600., 1000.))
-        );
+        assert_eq!(there((0., 0.), (3000., 2000.)), ((0., 0.), (1600., 1000.)));
         assert_eq!(there((300., 80.), (10., 10.)).1, (860., 560.));
     }
 }
