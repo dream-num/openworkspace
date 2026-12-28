@@ -943,7 +943,6 @@ export default {
   "projects.workspace.state.archived": "已封存",
   "projects.workspace.state.cancelled": "已取消",
   "projects.workspace.loading": "正在載入專案…",
-  "projects.workspace.notFound": "找不到專案。",
   "projects.workspace.deadlineDue": "{when} 到期",
   "projects.workspace.advisorCompleted": "已完成專案檢查。",
   "projects.workspace.archivedNotice": "已封存專案。共用設定不變。",

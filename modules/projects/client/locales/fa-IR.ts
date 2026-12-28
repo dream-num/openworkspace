@@ -943,7 +943,6 @@ export default {
   "projects.workspace.state.archived": "بایگانی شد",
   "projects.workspace.state.cancelled": "لغو شد",
   "projects.workspace.loading": "در حال بارگیری پروژه‌ها…",
-  "projects.workspace.notFound": "پروژه پیدا نشد.",
   "projects.workspace.deadlineDue": "سررسید {when}",
   "projects.workspace.advisorCompleted": "بررسی پروژه کامل شد.",
   "projects.workspace.archivedNotice": "پروژه بایگانی شد. اشتراک‌گذاری تغییر نکرد.",

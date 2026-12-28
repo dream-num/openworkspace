@@ -943,7 +943,6 @@ export default {
   "projects.workspace.state.archived": "مؤرشف",
   "projects.workspace.state.cancelled": "ملغى",
   "projects.workspace.loading": "جارٍ تحميل المشاريع…",
-  "projects.workspace.notFound": "لم يُعثر على المشروع.",
   "projects.workspace.deadlineDue": "الاستحقاق {when}",
   "projects.workspace.advisorCompleted": "اكتمل فحص المشروع.",
   "projects.workspace.archivedNotice": "أُرشف المشروع. لم تتغير المشاركة.",

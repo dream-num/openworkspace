@@ -946,7 +946,6 @@ export default {
   "projects.workspace.state.archived": "已归档",
   "projects.workspace.state.cancelled": "已取消",
   "projects.workspace.loading": "正在加载项目…",
-  "projects.workspace.notFound": "未找到该项目。",
   "projects.workspace.deadlineDue": "截止：{when}",
   "projects.workspace.advisorCompleted": "项目核查完成。",
   "projects.workspace.archivedNotice": "项目已归档，分享范围保持不变。",

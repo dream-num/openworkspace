@@ -943,7 +943,6 @@ export default {
   "projects.workspace.state.archived": "В архиве",
   "projects.workspace.state.cancelled": "Отменено",
   "projects.workspace.loading": "Загрузка проектов…",
-  "projects.workspace.notFound": "Проект не найден.",
   "projects.workspace.deadlineDue": "Срок: {when}",
   "projects.workspace.advisorCompleted": "Проверка проекта завершена.",
   "projects.workspace.archivedNotice": "Проект в архиве. Настройки доступа сохранены.",

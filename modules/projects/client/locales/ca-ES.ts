@@ -943,7 +943,6 @@ export default {
   "projects.workspace.state.archived": "Arxivat",
   "projects.workspace.state.cancelled": "Cancel·lat",
   "projects.workspace.loading": "S’estan carregant els projectes…",
-  "projects.workspace.notFound": "No s’ha trobat el projecte.",
   "projects.workspace.deadlineDue": "Venç el {when}",
   "projects.workspace.advisorCompleted": "Comprovació del projecte completada.",
   "projects.workspace.archivedNotice": "Projecte arxivat. La compartició no canvia.",

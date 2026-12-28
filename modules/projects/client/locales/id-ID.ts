@@ -943,7 +943,6 @@ export default {
   "projects.workspace.state.archived": "Diarsipkan",
   "projects.workspace.state.cancelled": "Dibatalkan",
   "projects.workspace.loading": "Memuat proyek…",
-  "projects.workspace.notFound": "Proyek tidak ditemukan.",
   "projects.workspace.deadlineDue": "Jatuh tempo {when}",
   "projects.workspace.advisorCompleted": "Pemeriksaan proyek selesai.",
   "projects.workspace.archivedNotice": "Proyek diarsipkan. Berbagi tidak berubah.",

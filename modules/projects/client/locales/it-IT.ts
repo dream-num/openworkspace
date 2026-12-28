@@ -943,7 +943,6 @@ export default {
   "projects.workspace.state.archived": "Archiviato",
   "projects.workspace.state.cancelled": "Annullato",
   "projects.workspace.loading": "Caricamento progetti…",
-  "projects.workspace.notFound": "Progetto non trovato.",
   "projects.workspace.deadlineDue": "Scadenza: {when}",
   "projects.workspace.advisorCompleted": "Verifica del progetto completata.",
   "projects.workspace.archivedNotice": "Progetto archiviato. Condivisione invariata.",

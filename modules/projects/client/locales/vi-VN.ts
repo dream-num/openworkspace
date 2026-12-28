@@ -943,7 +943,6 @@ export default {
   "projects.workspace.state.archived": "Đã lưu trữ",
   "projects.workspace.state.cancelled": "Đã hủy",
   "projects.workspace.loading": "Đang tải dự án…",
-  "projects.workspace.notFound": "Không tìm thấy dự án.",
   "projects.workspace.deadlineDue": "Hạn {when}",
   "projects.workspace.advisorCompleted": "Đã kiểm tra xong dự án.",
   "projects.workspace.archivedNotice": "Đã lưu trữ dự án. Chia sẻ không đổi.",

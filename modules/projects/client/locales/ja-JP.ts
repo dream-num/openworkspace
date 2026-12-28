@@ -943,7 +943,6 @@ export default {
   "projects.workspace.state.archived": "アーカイブ済み",
   "projects.workspace.state.cancelled": "キャンセル済み",
   "projects.workspace.loading": "プロジェクトを読み込んでいます…",
-  "projects.workspace.notFound": "プロジェクトが見つかりません。",
   "projects.workspace.deadlineDue": "期限：{when}",
   "projects.workspace.advisorCompleted": "プロジェクトの確認が完了しました。",
   "projects.workspace.archivedNotice": "プロジェクトをアーカイブしました。共有設定は変わりません。",

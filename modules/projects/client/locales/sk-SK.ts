@@ -943,7 +943,6 @@ export default {
   "projects.workspace.state.archived": "Archivované",
   "projects.workspace.state.cancelled": "Zrušené",
   "projects.workspace.loading": "Načítavajú sa projekty…",
-  "projects.workspace.notFound": "Projekt sa nenašiel.",
   "projects.workspace.deadlineDue": "Termín: {when}",
   "projects.workspace.advisorCompleted": "Kontrola projektu dokončená.",
   "projects.workspace.archivedNotice": "Projekt archivovaný. Zdieľanie bez zmeny.",

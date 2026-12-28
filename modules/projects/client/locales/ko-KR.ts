@@ -943,7 +943,6 @@ export default {
   "projects.workspace.state.archived": "보관처리됨",
   "projects.workspace.state.cancelled": "취소됨",
   "projects.workspace.loading": "프로젝트 로드 중…",
-  "projects.workspace.notFound": "프로젝트를 찾을 수 없습니다.",
   "projects.workspace.deadlineDue": "기한: {when}",
   "projects.workspace.advisorCompleted": "프로젝트 확인이 완료되었습니다.",
   "projects.workspace.archivedNotice": "프로젝트를 보관했습니다. 공유 설정은 유지됩니다.",
