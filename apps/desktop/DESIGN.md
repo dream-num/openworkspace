@@ -133,6 +133,8 @@ It follows Apple's guidelines for [asking in context](https://developer.apple.co
 
 A walk pretends the system: `ows_shell::testing::system::with_system`.
 - **What the agent follows up** is a part of `apps/copilot` that stands in the list, under the bell and on the card through `ows_ui::inside`. A mail leaves only when the person sends it themself, and can be taken back for a moment.
+- **What the assistant suggests** opens as a card of its own from the bell and the list, with what is true of it now. `apps/agents` reads and draws it through `ows_ui::inside`, and `apps/notices` has the head and the choices, which show only while something can be decided. One that is urgent or for somebody else keeps the full details.
+- **What became of an answer** that was put into an empty draft is remembered in `ows_ui::origin` by the draft's name. Both texts are compared on this computer, and the workspace learns the kind of change alone.
 
 ## The desk of the Workbench
 
