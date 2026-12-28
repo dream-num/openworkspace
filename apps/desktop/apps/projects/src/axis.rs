@@ -32,47 +32,47 @@ pub fn days_of(item: &Item, zone: &TimeZone) -> Option<(Date, Date)> {
     Some((day_of(start, zone), day_of(end, zone)))
 }
 
+/// How many days there are before what is planned first, and after what is last.
+const BESIDE: i32 = 90;
+
 #[derive(Clone, Debug, PartialEq)]
 pub struct Axis {
     pub origin: Date,
     pub length: i32,
+    /// Where today is, which may be before the axis begins or after its end.
     pub today: i32,
     /// The part something is in.
     pub first: i32,
     pub last: i32,
 }
+/// The days something has on the axis.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Span {
+    pub first: i32,
+    pub last: i32,
+    /// It goes on before the axis begins, or after its end.
+    pub before: bool,
+    pub after: bool,
+}
 impl Axis {
+    /// From the first to the last date of the project, whatever day it is now.
     pub fn of(goal: &Project, items: &[Item], today: Date, zone: &TimeZone) -> Self {
         let plan = goal.plan();
-        let mut days = plan
-            .milestones
-            .iter()
-            .map(|mark| mark.date.as_str())
-            .chain(
-                plan.baselines
-                    .iter()
-                    .flatten()
-                    .flat_map(|one| [one.start.as_str(), one.end.as_str()]),
-            )
-            .filter_map(|day| day.parse::<Date>().ok())
-            .collect::<Vec<_>>();
+        let marks = plan.milestones.iter().map(|mark| mark.date.as_str());
+        let plans = plan.baselines.iter().flatten();
+        let plans = plans.flat_map(|one| [one.start.as_str(), one.end.as_str()]);
+        let days = marks.chain(plans).filter_map(|day| day.parse().ok());
+        let mut days = days.collect::<Vec<Date>>();
         days.extend(goal.deadline().map(|at| day_of(at, zone)));
-        days.extend(
-            items
-                .iter()
-                .filter_map(|item| days_of(item, zone))
-                .flat_map(|(a, b)| [a, b]),
-        );
-        // A year on either side is as far as a timeline is any use, however far away one date may be.
-        let near = |day: &Date| (between(today, *day)).abs() <= 366;
-        days.retain(near);
+        let items = items.iter().filter(|item| item.status != "dismissed");
+        let items = items.filter_map(|item| days_of(item, zone));
+        days.extend(items.flat_map(|(first, last)| [first, last]));
         let first = days.iter().min().copied().unwrap_or(today);
         let last = days.iter().max().copied().unwrap_or(today);
-        let origin = first.min(today).saturating_sub(21.days());
-        let end = last.max(today).saturating_add(42.days());
+        let origin = first.saturating_sub(i64::from(BESIDE).days());
         Self {
             origin,
-            length: (between(origin, end) + 1).max(120),
+            length: between(origin, last) + BESIDE + 1,
             today: between(origin, today),
             first: between(origin, first),
             last: between(origin, last),
@@ -83,6 +83,36 @@ impl Axis {
     }
     pub fn at(&self, index: i32) -> Date {
         self.origin.saturating_add(i64::from(index).days())
+    }
+    pub fn holds(&self, index: i32) -> bool {
+        (0..self.length).contains(&index)
+    }
+    /// The days from one date to another, as far as the axis has them.
+    pub fn span(&self, first: Date, last: Date) -> Option<Span> {
+        let (first, last) = (self.index(first), self.index(last));
+        (last >= 0 && first < self.length).then(|| Span {
+            first: first.max(0),
+            last: last.min(self.length - 1),
+            before: first < 0,
+            after: last >= self.length,
+        })
+    }
+}
+/// On which side of what is in sight something lies: before it, or after it. `from` and `wide` are what is in sight, in
+/// days.
+pub fn aside(span: &Span, point: bool, (from, wide): (f32, f32), day: f32) -> Option<bool> {
+    // The day a task is due by is a diamond in the middle of it, a little wider than twelve pixels.
+    let half = 6. * std::f32::consts::SQRT_2 / day;
+    let middle = span.first as f32 + 0.5;
+    let (first, last) = if point {
+        (middle - half, middle + half)
+    } else {
+        (span.first as f32, span.last as f32 + 1.)
+    };
+    if last <= from {
+        Some(true)
+    } else {
+        (first >= from + wide).then_some(false)
     }
 }
 pub fn between(first: Date, last: Date) -> i32 {
@@ -181,7 +211,9 @@ pub fn state(item: &Item) -> State {
     if item.kind != Kind::Task {
         return State::Event;
     }
-    let after_due = item.end.zip(item.due).is_some_and(|(end, due)| end > due);
+    // What is due at the end of a day has its last moment there, and a time that ends with the day the one after it.
+    let after_due = item.end.zip(item.due);
+    let after_due = after_due.is_some_and(|(end, due)| end > due + 1);
     if item.done() {
         State::Done
     } else if item.overdue || after_due {
@@ -279,16 +311,68 @@ mod tests {
     }
 
     #[test]
-    fn the_axis_holds_today_and_every_near_date() {
+    fn the_axis_goes_from_the_first_to_the_last_date() {
         let mut goal = Project {
             deadline_at: Some("2026-04-10T00:00:00Z".into()),
             ..Project::default()
         };
-        let today = date(2026, 3, 2);
-        let axis = Axis::of(&goal, &[], today, &TimeZone::UTC);
-        assert_eq!(axis.at(axis.today), today);
-        assert!(axis.index(date(2026, 4, 10)) < axis.length);
-        goal.deadline_at = Some("2046-04-10T00:00:00Z".into());
-        assert!(Axis::of(&goal, &[], today, &TimeZone::UTC).length < 400);
+        let mut task = block("2026-03-02T09:00:00Z", "2026-03-04T09:00:00Z", "UTC");
+        let of = |goal: &Project, items: &[Item], today: Date| {
+            Axis::of(goal, items, today, &TimeZone::UTC)
+        };
+        let axis = of(&goal, &[task.clone()], date(2027, 3, 2));
+        assert_eq!(axis.at(axis.first), date(2026, 3, 2));
+        assert_eq!(axis.at(axis.last), date(2026, 4, 10));
+        assert_eq!((axis.first, axis.length), (90, axis.last + 91));
+        // Today is far behind all that, and what was dismissed counts for nothing.
+        assert!(!axis.holds(axis.today));
+        task.status = "dismissed".into();
+        let axis = of(&goal, &[task], date(2027, 3, 2));
+        assert_eq!(axis.at(axis.first), date(2026, 4, 10));
+        // With no date at all it is about today.
+        goal.deadline_at = None;
+        let axis = of(&goal, &[], date(2026, 3, 2));
+        assert_eq!((axis.first, axis.last, axis.today), (90, 90, 90));
+    }
+
+    #[test]
+    fn what_leaves_the_axis_is_cut_at_its_end() {
+        let axis = Axis {
+            origin: date(2026, 3, 1),
+            length: 31,
+            today: 0,
+            first: 0,
+            last: 30,
+        };
+        let span = axis.span(date(2026, 2, 20), date(2026, 3, 3)).unwrap();
+        assert_eq!((span.first, span.last), (0, 2));
+        assert!(span.before && !span.after);
+        assert_eq!(axis.span(date(2026, 4, 1), date(2026, 4, 2)), None);
+    }
+
+    #[test]
+    fn a_bar_out_of_sight_is_on_one_side() {
+        let span = |first, last| Span {
+            first,
+            last,
+            ..Span::default()
+        };
+        // Ten days are in sight, from the tenth on.
+        let side = |span: Span, point| aside(&span, point, (10., 10.), 26.);
+        assert_eq!(side(span(5, 9), false), Some(true));
+        assert_eq!(side(span(5, 10), false), None);
+        assert_eq!(side(span(20, 21), false), Some(false));
+        assert_eq!(side(span(19, 21), false), None);
+        assert_eq!(side(span(9, 9), true), Some(true));
+        assert_eq!(side(span(20, 20), true), Some(false));
+    }
+
+    #[test]
+    fn a_time_that_ends_with_the_day_it_is_due_is_not_late() {
+        let mut task = block("2026-03-02T09:00:00Z", "2026-03-03T00:00:00Z", "UTC");
+        task.due = task.end.map(|end| end - 1);
+        assert_eq!(state(&task), State::Planned);
+        task.end = task.end.map(|end| end + 1);
+        assert_eq!(state(&task), State::Late);
     }
 }

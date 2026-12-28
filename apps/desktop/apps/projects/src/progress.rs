@@ -22,7 +22,7 @@ use crate::{
     history::History,
     link,
     month::Month,
-    plan::{Planning, milestone},
+    plan::{Planning, milestone, milestone_on},
     rooms,
     sources::{Item, Kind},
     task,
@@ -67,7 +67,7 @@ impl Progressing {
     pub fn new(work: Entity<Work>, window: &mut Window, cx: &mut Context<Self>) -> Self {
         crate::work::table::keys(cx);
         let goal = work.read(cx).goal.clone();
-        let gantt = cx.new(|cx| Gantt::new(goal.clone(), cx));
+        let gantt = cx.new(|cx| Gantt::new(goal.clone(), cx).within(work.clone()));
         let opens: Opens = {
             let work = work.clone();
             std::rc::Rc::new(move |item: &Item, window: &mut Window, cx: &mut App| {
@@ -106,7 +106,7 @@ impl Progressing {
         ];
         let plan = cx.new(|cx| Planning::new(work.clone(), window, cx));
         let mut progress = Self {
-            month: cx.new(|cx| Month::new(goal.clone(), cx)),
+            month: cx.new(|cx| Month::new(goal.clone(), cx).within(work.clone())),
             history: cx.new(|cx| History::new(goal.clone(), cx)),
             goal,
             work,
@@ -215,6 +215,10 @@ impl Progressing {
         let goal = self.goal.clone();
         let planned = record.schedule_id.is_some();
         let meets = rooms::may(cx);
+        let work = self.work.clone();
+        // What is made while the timeline is open falls on the days that are looked at.
+        let on_timeline = work.read(cx).view.layout == "gantt";
+        let day = on_timeline.then(|| self.gantt.read(cx).center()).flatten();
         let create = button("create")
             .primary()
             .rounded(px(8.))
@@ -233,11 +237,12 @@ impl Progressing {
                     menu_item(name, icon, cx.text(id))
                 };
                 let menu = menu.item(
-                    entry("create-task", "checklist", "projects.panel.createTask", cx).on_click(
-                        act(|goal, window, cx| {
-                            task::create(goal, task::Draft::default(), window, cx)
-                        }),
-                    ),
+                    entry("create-task", "checklist", "projects.panel.createTask", cx).on_click({
+                        let work = work.clone();
+                        move |_, window, cx| {
+                            task::create_in(&work, task::Draft::default(), window, cx);
+                        }
+                    }),
                 );
                 let menu = menu.when(planned, |menu| {
                     menu.item(
@@ -253,8 +258,13 @@ impl Progressing {
                     )
                 });
                 let menu = menu.item(
-                    entry("create-milestone", "add", "projects.plan.createMark", cx)
-                        .on_click(act(|goal, window, cx| milestone(goal, None, window, cx))),
+                    entry("create-milestone", "add", "projects.plan.createMark", cx).on_click({
+                        let goal = goal.clone();
+                        move |_, window, cx| match day {
+                            Some(day) => milestone_on(&goal, day, window, cx),
+                            None => milestone(&goal, None, window, cx),
+                        }
+                    }),
                 );
                 let menu = menu.when(meets, |menu| {
                     menu.item(

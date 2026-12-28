@@ -608,6 +608,33 @@ pub fn rows(
     rows
 }
 
+/// Whether a row stands for more than one time: a calendar, or an event that comes again.
+pub fn repeats(row: &Row) -> bool {
+    let item = row.item.as_ref();
+    item.is_some_and(|item| item.kind == Kind::Calendar || item.status == "series")
+}
+/// What the calendars and the events that come again hold in another window than the rows were read for.
+pub fn occurring(
+    api: &Api,
+    rows: &[Row],
+    zone: &TimeZone,
+    during: (i64, i64),
+) -> Answer<Vec<Item>> {
+    let id = |row: &Row| row.binding.resource.id.clone();
+    let some = rows.iter().filter(|row| repeats(row));
+    let (calendars, series): (Vec<_>, Vec<_>) = some.partition(|row| row.kind == Kind::Calendar);
+    let mut found = vec![];
+    if !series.is_empty() {
+        let series = series.into_iter().map(id).collect::<Vec<_>>();
+        found = events(api, during, zone, None)?;
+        found.retain(|one| series.contains(&one.id));
+    }
+    for calendar in calendars {
+        found.extend(events(api, during, zone, Some(&id(calendar)))?);
+    }
+    Ok(found)
+}
+
 /// Everything with a time, the earliest first. An occurrence that is linked itself and through its calendar is there
 /// once.
 pub fn dated(rows: &[Row]) -> Vec<Item> {
