@@ -13,14 +13,14 @@ use gpui::{
     Animation, AnimationExt, AnyElement, App, Context, Div, Entity, Hsla, Render, Role,
     SharedString, Size, Window, div, prelude::*, px, size,
 };
-use ows_api::rtc::call_get::Participant;
+use ows_api::rtc::call_get::{Agent, Participant};
 use ows_calls::{contract::Source, engine::Track, session::Problem};
 use ows_ui::{
     Named, Words,
     look::{hsla, over},
     palette::{AVATARS, Paint},
     parts::{column, measured, row, symbol},
-    people,
+    people::{self, Owner},
 };
 use std::{
     collections::{HashMap, HashSet},
@@ -77,6 +77,15 @@ pub(super) fn called(person: &Participant, cx: &App) -> SharedString {
         Some(owner) if !name.contains(owner.as_str()) => agent_of(name, owner, cx),
         _ => said(name, cx),
     }
+}
+
+/// For whom an agent in the call speaks.
+pub(super) fn owner_of(agent: &Agent) -> Owner {
+    if agent.organization_agent == Some(true) {
+        return Owner::Organization;
+    }
+    let name = agent.for_name.clone().unwrap_or_default();
+    Owner::person(&agent.of, name).with(agent.owner_picture.clone(), agent.owner_state.clone())
 }
 
 impl Stage {
@@ -203,7 +212,9 @@ impl Stage {
                     color: face.color.clone(),
                     eyes: face.eyes.clone(),
                 });
-                people::agent(&agent.of, name.clone(), own, drawn_state(state), face)
+                let picture = people::agent(&agent.of, name.clone(), own, drawn_state(state), face);
+                // A large tile shows the agent alone. Its name says whose it is.
+                picture.owned((face <= 40.).then(|| owner_of(agent)))
             }
             None => {
                 let user = &person.user;

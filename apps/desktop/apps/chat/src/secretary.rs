@@ -2,15 +2,17 @@
 //! asked for it, until they send it or discard it. Everyone sees that the secretary was asked.
 
 use crate::{
-    access, links, mention,
+    access,
+    at_work::Doing,
+    links, mention,
     place::RoomPlace,
     resource, rich, text,
     timeline::Timeline,
     wire::{Post, Presentation, Room},
 };
 use gpui::{
-    AnyElement, App, Context, FontWeight, IntoElement, ParentElement, SharedString, Styled, Window,
-    div, prelude::*, px,
+    AnyElement, App, Context, FontWeight, IntoElement, ParentElement, Role, SharedString, Styled,
+    Task, Window, div, prelude::*, px,
 };
 use gpui_component::{
     Disableable,
@@ -24,12 +26,16 @@ use ows_ui::{
     parts::{
         Parts, Waits, Worded, button, column, glyph, quiet, row, small_button, symbol, tiny_button,
     },
-    people,
+    people::{self, Owner},
+    texts::Given,
     tip::Tip,
 };
 use serde::Deserialize;
 use serde_json::{Value, json};
-use std::collections::BTreeSet;
+use std::{
+    collections::BTreeSet,
+    time::{Duration, Instant},
+};
 
 /// The action under which a secretary asks for a decision.
 const PREPARED: &str = "chat.secretary.prepare";
@@ -167,12 +173,18 @@ pub fn asks_own(room: &Room, post: &Post, cx: &App) -> bool {
     own && post.is_mine(&Workspace::of(cx).me.user.id)
 }
 
-/// That a secretary was asked, as everyone sees it among the reactions: its face, and that it has the request. Each
-/// says whose secretary it is.
-pub fn received(post: &Post, cx: &App) -> Vec<AnyElement> {
+/// How a secretary answers a mention, as everyone sees it among the reactions: its face and a sign once it has taken it
+/// up, each of which says whose it is, and dots while it is at it. For the person who asked, the dots open what it does.
+pub fn received(timeline: &Timeline, post: &Post, cx: &mut Context<Timeline>) -> Vec<AnyElement> {
     let Some((mention, name)) = asked(post) else {
         return vec![];
     };
+    let stands = post.message.secretary.as_deref();
+    if stands == Some("asked") {
+        return vec![];
+    }
+    let owner = Owner::person(&post.sender.id, &post.sender.name);
+    let owner = owner.with(post.sender.picture.clone(), None);
     let given = [
         ("name", (&name).into()),
         ("owner", (&post.sender.name).into()),
@@ -182,7 +194,10 @@ pub fn received(post: &Post, cx: &App) -> Vec<AnyElement> {
     let look = mention.secretary_face.as_ref().map(mention::face);
     let face = {
         let (id, name) = (id, name.clone());
-        move |size| people::agent(&id, name.clone(), look.clone(), "idle", size)
+        move |size| {
+            let face = people::agent(&id, name.clone(), look.clone(), "idle", size);
+            face.owned(owner.clone())
+        }
     };
     let chip = |place: &'static str, sign: AnyElement, words: SharedString| {
         let paint = cx.paint();
@@ -223,14 +238,140 @@ pub fn received(post: &Post, cx: &App) -> Vec<AnyElement> {
     };
     let identity = cx.text_with("chat.secretary.identity", &given);
     let received = cx.text_with("chat.secretary.received", &given);
-    vec![
+    let sign = "\u{1f44c}".into_any_element();
+    let mut chips = vec![
         chip("secretary-face", face(18.).into_any_element(), identity),
-        chip(
-            "secretary-received",
-            "\u{1f44c}".into_any_element(),
-            received,
-        ),
-    ]
+        chip("secretary-received", sign, received),
+    ];
+    let works = cx.text_with("chat.secretary.working", &given);
+    chips.extend(match timeline.work_for(post, cx) {
+        Some(work) => progress(post, &work, &given, cx),
+        None => (stands == Some("working")).then(|| {
+            let paint = cx.paint();
+            row()
+                .id(SharedString::from(format!("secretary-works {}", post.id)))
+                .relative()
+                .role(Role::Image)
+                .aria_label(works.clone())
+                .h(px(24.))
+                .px(px(8.))
+                .border_1()
+                .border_color(paint.outline_variant)
+                .rounded(px(12.))
+                .bg(paint.surface)
+                .child(Dots(format!("dots {}", post.id).into()))
+                .tip(works)
+                .named("secretary-works")
+                .into_any_element()
+        }),
+    });
+    chips
+}
+
+/// What the person's own secretary does for the message, as the button of its window.
+fn progress(
+    post: &Post,
+    work: &Doing,
+    given: &[(&str, Given)],
+    cx: &mut Context<Timeline>,
+) -> Option<AnyElement> {
+    // What a program did stays under the message as a line of its own.
+    if !work.goes && work.elsewhere {
+        return None;
+    }
+    let paint = cx.paint();
+    let (name, words) = match (work.goes, work.failed) {
+        (true, _) => ("secretary-works", "chat.secretary.working"),
+        (_, true) => ("secretary-failed", "chat.secretary.unfinished"),
+        _ => ("secretary-did", "chat.secretary.finished"),
+    };
+    let words = cx.text_with(words, given);
+    let sign = match name {
+        "secretary-works" => Dots(format!("dots {}", post.id).into()).into_any_element(),
+        "secretary-failed" => symbol("error").size(px(16.)).into_any_element(),
+        _ => symbol("check").size(px(16.)).into_any_element(),
+    };
+    let ink = if work.failed {
+        paint.error
+    } else {
+        paint.on_surface_variant
+    };
+    let id = post.id.clone();
+    let button = tiny_button(SharedString::from(format!("{name} {}", post.id)))
+        .rounded(px(12.))
+        .bg(if work.open {
+            paint.surface_container
+        } else {
+            paint.surface
+        })
+        .border_1()
+        .border_color(paint.outline_variant)
+        .text_color(ink)
+        .accessibility_label(words.clone())
+        .aria_expanded(work.open)
+        .tip(words)
+        .child(sign)
+        .on_click(cx.listener(move |this, _, _, cx| this.fold_work(&id, cx)));
+    Some(
+        div()
+            .relative()
+            .child(button)
+            .named(name)
+            .into_any_element(),
+    )
+}
+
+/// Three dots that rise one after the other, or stand where less motion is asked for. The work can take long, so that
+/// they are drawn anew only as often as the eye needs it.
+#[derive(IntoElement)]
+struct Dots(SharedString);
+struct Beat {
+    began: Instant,
+    _beats: Task<()>,
+}
+impl Beat {
+    const EACH: Duration = Duration::from_millis(80);
+    fn new(cx: &mut Context<Self>) -> Self {
+        Self {
+            began: Instant::now(),
+            _beats: cx.spawn(async move |this, cx| {
+                loop {
+                    cx.background_executor().timer(Self::EACH).await;
+                    if this.update(cx, |_, cx| cx.notify()).is_err() {
+                        return;
+                    }
+                }
+            }),
+        }
+    }
+}
+impl RenderOnce for Dots {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        const ROUND: f32 = 1.2;
+        let ink = cx.paint().on_surface_variant;
+        let way = (!cx.reduce_motion()).then(|| {
+            let beat = window.use_keyed_state(self.0, cx, |_, cx| Beat::new(cx));
+            beat.read(cx).began.elapsed().as_secs_f32() / ROUND
+        });
+        row().gap(px(4.)).children((0_u8..3).map(|at| {
+            let up = way.map_or(0.5, |way| risen((way + 1. - f32::from(at) * 0.133) % 1.));
+            div()
+                .relative()
+                .top(px(1.5 - 3. * up))
+                .size(px(5.))
+                .rounded_full()
+                .bg(ink.opacity(0.35 + 0.65 * up))
+        }))
+    }
+}
+/// How far up a dot is at a moment of its round: it rises for a third of it and falls for as long, and then it rests.
+fn risen(way: f32) -> f32 {
+    let far = match way {
+        ..0.3 => way / 0.3,
+        ..0.6 => (0.6 - way) / 0.3,
+        _ => 0.,
+    };
+    far * far * (3. - 2. * far)
 }
 
 impl Timeline {

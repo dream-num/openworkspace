@@ -25,7 +25,7 @@ use ows_ui::{
         Waits, Worded, button, chip, column, confirm, failed, field, input, quiet, quiet_cut, row,
         small_button, switch, symbol, toast_problem, waiting,
     },
-    people::{self, Face},
+    people::{self, Face, Owner},
     pieces::star,
     radio::Radio,
     tip::Tip,
@@ -73,7 +73,29 @@ fn portrait(agent: &chat::conversation_get::Agent, size: f32) -> impl IntoElemen
         color: face.color.clone(),
         eyes: face.eyes.clone(),
     });
-    people::agent(&agent.id, agent.name.clone(), face, "idle", size)
+    let owner = owner_of(agent);
+    people::agent(&agent.id, agent.name.clone(), face, "idle", size).owned(owner)
+}
+/// Whose agent it is. The one of a space has a face of its own.
+pub fn owner_of(agent: &chat::conversation_get::Agent) -> Option<Owner> {
+    if agent.kind == "space" {
+        return None;
+    }
+    if let Some(owner) = agent.owner.clone() {
+        let chat::conversation_get::Owner {
+            kind,
+            id,
+            name,
+            picture,
+            state,
+        } = owner;
+        return Some(Owner::of(&kind, id, name, picture, state));
+    }
+    if agent.kind == "organization" {
+        return Some(Owner::Organization);
+    }
+    let of = agent.of.as_ref()?;
+    Some(Owner::person(&of.id, &of.name).with(of.picture.clone(), of.state.clone()))
 }
 
 /// The agent of a conversation among its members: whose it is, when it acts, and the way to all about it.
@@ -330,16 +352,17 @@ impl SpaceAgent {
         let of = agent.agent.person.as_deref();
         let mut people = self.room.people().iter();
         let of = of.and_then(|of| people.find(|person| person.id == of));
+        let here = self.room.agent.as_ref();
+        let here = here.filter(|here| here.id == agent.agent.id);
+        let owner = here.and_then(owner_of).or_else(|| {
+            let person = of.map(|of| Owner::person(&of.id, &of.name));
+            person.or((agent.agent.kind == "organization").then_some(Owner::Organization))
+        });
         let of = of.map(|person| person.name.as_str());
+        let picture = people::agent(&agent.agent.id, name.clone(), face, "idle", 40.);
         row()
             .gap(px(12.))
-            .child(people::agent(
-                &agent.agent.id,
-                name.clone(),
-                face,
-                "idle",
-                40.,
-            ))
+            .child(picture.owned(owner))
             .child(
                 column()
                     .child(

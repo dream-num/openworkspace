@@ -384,6 +384,60 @@ pub fn agent(
     avatar(name, Some(path), size).of(who)
 }
 
+/// Whose agent it is. With it, a picture of an agent is the one of its owner, with the agent's face at the corner, so
+/// that everyone sees for whom it speaks. A place too small for both shows the face alone. The page's `AgentAvatar`.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Owner {
+    Organization,
+    Person {
+        id: String,
+        name: String,
+        picture: Option<String>,
+        /// `departed` or `erased`, once they are no longer here.
+        state: Option<String>,
+    },
+}
+impl Owner {
+    pub fn person(id: impl Into<String>, name: impl Into<String>) -> Self {
+        Self::Person {
+            id: id.into(),
+            name: name.into(),
+            picture: None,
+            state: None,
+        }
+    }
+    /// The person at this computer.
+    pub fn me(cx: &App) -> Option<Self> {
+        let me = &Workspace::try_of(cx)?.me.user;
+        Some(Self::person(&me.id, &me.name).with(me.picture.clone(), None))
+    }
+    /// With the picture that came with their name, and whether they are here still.
+    pub fn with(self, shown: Option<String>, stands: Option<String>) -> Self {
+        match self {
+            Self::Organization => self,
+            Self::Person { id, name, .. } => Self::Person {
+                id,
+                name,
+                picture: shown,
+                state: stands,
+            },
+        }
+    }
+    /// As an answer of the workspace names one.
+    pub fn of(
+        kind: &str,
+        id: Option<String>,
+        name: Option<String>,
+        picture: Option<String>,
+        state: Option<String>,
+    ) -> Self {
+        if kind == "organization" {
+            return Self::Organization;
+        }
+        Self::person(id.unwrap_or_default(), name.unwrap_or_default()).with(picture, state)
+    }
+}
+
 /// The face an id leads to: FNV-1a over its UTF-16, as the server picks it.
 pub fn first_face(id: &str) -> Face {
     let hash = id.encode_utf16().fold(0x811c_9dc5u32, |hash, unit| {

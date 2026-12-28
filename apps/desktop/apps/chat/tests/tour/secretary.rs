@@ -47,7 +47,7 @@ fn secretary(look: &str, language: Language, mark: &str) {
             { "promptIncludes": "Thank them", "text": "Thank you all for coming." },
             { "promptIncludes": "newsletter card", "text": news.to_string() },
             { "promptIncludes": "invitation card", "text": card.to_string() },
-            { "promptIncludes": "When do we sail", "text": "We sail on Thursday at 14:00." },
+            { "promptIncludes": "When do we sail", "text": "We sail on Thursday at 14:00.", "delayMs": 700 },
         ]),
     );
     let allow = json!({ "conversation": sample.room, "settings": { "personalSecretaries": true } });
@@ -56,20 +56,28 @@ fn secretary(look: &str, language: Language, mark: &str) {
     let room = format!("room {}", sample.name);
     tour.wait(&room);
     tour.click(&room);
-    let says = |tour: &mut Tour, words: &str| {
+    let asks = |tour: &mut Tour, words: &str| {
         tour.click("field");
         tour.write(&format!("@{}", &name[..3]));
         tour.wait(&format!("offer {name}"));
         tour.keys("enter");
         tour.write(words);
         tour.keys("enter");
+    };
+    let says = |tour: &mut Tour, words: &str| {
+        asks(tour, words);
         tour.wait("draft-review");
         tour.pass(Duration::from_millis(500));
     };
 
-    // Only the person who asked sees what was prepared.
-    says(&mut tour, "When do we sail");
+    // While it is at it there are dots beside its face. What they open is the assistant's own (`app/tests/at_work.rs`).
+    asks(&mut tour, "When do we sail");
+    tour.wait("secretary-works");
     tour.wait("secretary-received");
+    tour.shot("asked");
+    // Only the person who asked sees what was prepared.
+    tour.wait("draft-review");
+    tour.wait_gone("secretary-works");
     tour.shot("draft");
     let list = json!({ "conversation": sample.room });
     let seen = ask(&sample.other, "chat.message.list", list);

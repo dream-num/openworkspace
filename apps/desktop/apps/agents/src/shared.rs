@@ -27,7 +27,7 @@ use ows_ui::{
         Ask, Parts, Pressed, card, column, empty, glyph, input, quiet, quiet_cut, row, symbol,
         toast,
     },
-    people::{Face, agent as face, person},
+    people::{Face, Owner, agent as face, person},
     who::{self, Card, Knows},
 };
 use serde_json::json;
@@ -91,7 +91,8 @@ fn picture(account: &Account, size: f32) -> AnyElement {
         color: profile.face.color.clone(),
         eyes: profile.face.eyes.clone(),
     });
-    face(&account.id, account.name.clone(), shape, "idle", size).into_any_element()
+    let picture = face(&account.id, account.name.clone(), shape, "idle", size);
+    picture.owned(Owner::Organization).into_any_element()
 }
 
 /// The face of whoever looks after an agent, which opens their card. The name beside it is words.

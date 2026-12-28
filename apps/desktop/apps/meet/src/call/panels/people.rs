@@ -1,7 +1,10 @@
 //! Who is in the call, who waits to be let in, whose hand is up, and what a host may do about each of them.
 
 use super::{
-    super::{Room, stage::called},
+    super::{
+        Room,
+        stage::{called, owner_of},
+    },
     hosting::Hosting,
 };
 use crate::meeting::External;
@@ -187,7 +190,8 @@ impl People {
                     color: face.color.clone(),
                     eyes: face.eyes.clone(),
                 });
-                people::agent(&agent.of, user.name.clone(), own, "idle", 32.).into_any_element()
+                let face = people::agent(&agent.of, user.name.clone(), own, "idle", 32.);
+                face.owned(owner_of(agent)).into_any_element()
             }
             None => {
                 let card = Card::person(&user.id, &user.name).picture(user.picture.clone());

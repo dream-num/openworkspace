@@ -421,7 +421,7 @@ A person holds a key or the star in the client's bar, says what they want, and l
 | Linux | Debian package | Through the package manager | No: Settings leads to the page's download |
 | Linux | Archive | By unpacking; the client registers the scheme and its icon at its start | Yes: the folder is replaced |
 
-A package holds the client, `ows` and the licenses of what both are made of, and no runtime. It should stay near 30 MB. That is a goal, and `scripts/desktop-package.ts` prints the size of each package it makes. Measured on 2026-12-24 with every app and with calls: 29.6 MB for macOS on Apple silicon, 32.6 MB for Windows, and for Linux 35.0 MB as a Debian package and 48.9 MB as an archive, which is compressed less so that every system can unpack it.
+A package holds the client, `ows` and the licenses of what both are made of, and no runtime. It should stay near 30 MB. That is a goal, and `scripts/desktop-package.ts` prints the size of each package it makes. With every app and with calls it is 34.4 MB for macOS on Apple silicon, measured on 2026-12-28. On 2026-12-24 it was 32.6 MB for Windows, and for Linux 35.0 MB as a Debian package and 48.9 MB as an archive, which is compressed less so that every system can unpack it.
 
 What keeps it small:
 
@@ -491,7 +491,7 @@ Light or dark follows the system until the person chooses. The choice is the com
 | DAT-29 | Where an administrator allows it, a person connects a program of this computer: nothing is looked for before they press, a program that is not signed in says how to, and after one answered question it is among their agents. The workspace learns the folder's name and never its path. Where it is not allowed nothing is offered |
 | DAT-30 | The program answers in the client, with the model, effort and speed chosen at the composer. Its steps are shown, a change or a command waits for a yes, and after a no nothing has run. With the computer away the composer says so and sends nothing elsewhere by itself |
 | DAT-31 | A command leaves the sandbox only where the administrator and the person allow it, each one after a question that shows all of it and says that it uses the network and the person's sign-ins |
-| DAT-32 | In Chat a person hands a program work with a mention. They see its steps, answer its questions and stop it under their message, and nobody else sees any of it. The answer waits as their draft, drawn as the message it will be |
+| DAT-32 | In Chat a person hands a program work with a mention. They see its steps, answer its questions and stop it under their message, and nobody else sees any of it. The answer waits as their draft, drawn as the message it will be. While their assistant prepares a reply itself, dots beside its face open the same window |
 | DAT-33 | Removing a connection, here or elsewhere, and signing out end its work and leave no key on the computer |
 
 The scenarios of the other packages are written here when their package starts.

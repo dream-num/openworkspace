@@ -4,6 +4,9 @@
 //!
 //! `OWS_TOUR=… OWS_TOUR_COOKIE=… OWS_TOUR_OTHER=… cargo test -p ows-desktop --test at_work -- --ignored`. The
 //! workspace has a model, and lets programs on people's computers change files and run commands outside their sandbox.
+//!
+//! `preparing` is what the assistant does itself (decision 0153). It needs the stand-in for a model,
+//! `tests/support/model-stub.mjs`, at `OWS_TOUR_MODEL`.
 
 #[path = "../src/apps.rs"]
 mod apps;
@@ -200,13 +203,16 @@ impl Walk {
     }
 
     fn mentions(&mut self, words: &str) {
+        self.asks(words);
+        self.tour.wait("work");
+    }
+    fn asks(&mut self, words: &str) {
         self.tour.click("field");
         self.tour.write(&format!("@{}", &self.secretary[..3]));
         self.tour.wait(&format!("offer {}", self.secretary));
         self.tour.keys("enter");
         self.tour.write(words);
         self.tour.keys("enter");
-        self.tour.wait("work");
     }
     /// The window is there as it says, at the width it always has.
     fn stands(&mut self, state: &str, picture: &str) {
@@ -266,6 +272,11 @@ fn hands_over(look: &str, language: Language) {
     walk.tour.wait("work-step rg \"exportCsv\" src");
     walk.stands("running", "running-open");
     walk.tour.click("work-steps");
+    // It folds into the dots beside the assistant's face.
+    walk.tour.click("secretary-works");
+    walk.tour.wait_gone("work");
+    walk.tour.click("secretary-works");
+    walk.tour.wait("work");
 
     let create = "gh issue create --title \"Export does nothing in Safari\" --label bug --body-file issue.md";
     let asks =
@@ -419,6 +430,65 @@ fn writes_there(look: &str, language: Language) {
     walk.tour.shot("written");
 }
 
+/// Without a program's name the assistant prepares the answer itself.
+fn prepares(look: &str, language: Language) {
+    let Ok(stub) = std::env::var("OWS_TOUR_MODEL") else {
+        return;
+    };
+    let Some(mut walk) = Walk::begin("at-work", look, language) else {
+        return;
+    };
+    let answer =
+        "We sail on Thursday at 14:00, from the pier behind the station. Bring a warm coat.";
+    let answers = json!([{ "promptIncludes": "When do we sail", "text": answer, "delayMs": 700 }]);
+    let stub = Address::parse(&stub).expect("OWS_TOUR_MODEL is an address");
+    let stub = Api::with_cookie(&Client::default(), stub.unencrypted(), "", "en-US");
+    stub.post::<Value>(
+        "/stub/script",
+        &json!({ "model": "gpt-4.1", "responses": answers }),
+    )
+    .expect("the stand-in takes a script");
+
+    let room = walk.room("Harbour tour", "Does anybody know the date?");
+    walk.asks("When do we sail?");
+    walk.tour.wait("secretary-works");
+    walk.tour.wait("secretary-received");
+    assert!(!walk.tour.sees("work"));
+    walk.tour.shot("preparing");
+    // The dots open what it does and what it writes.
+    walk.tour.click("secretary-works");
+    walk.tour.wait("work-written");
+    walk.stands("running", "preparing-open");
+    // The others see that it is at it, and nothing of what it does.
+    let place = json!({ "app": "chat", "place": room });
+    let seen = ask(&walk.other, "copilot.device.work.list", place);
+    assert_eq!(seen["work"], json!([]));
+    let seen = ask(
+        &walk.other,
+        "chat.message.list",
+        json!({ "conversation": room }),
+    );
+    let messages = seen["messages"].as_array().unwrap();
+    assert_eq!(messages.last().unwrap()["secretary"], "working");
+    // The draft takes the place of the window, which can be opened again.
+    walk.tour.wait("draft-review");
+    walk.tour.wait_gone("work");
+    walk.tour.wait("secretary-did");
+    walk.tour.pass(Duration::from_millis(500));
+    walk.tour.shot("prepared");
+    walk.tour.click("secretary-did");
+    walk.stands("done", "prepared-open");
+    assert_eq!(walk.steps().len(), 1);
+    walk.tour.click("secretary-did");
+    walk.tour.wait_gone("work");
+    // It goes out in the assistant's name, with the face of whose it is.
+    walk.tour.click("draft-send");
+    walk.tour.wait(&format!("message {answer}"));
+    walk.tour.wait("agent-of-owner");
+    walk.tour.pass(Duration::from_millis(700));
+    walk.tour.shot("prepared-sent");
+}
+
 macro_rules! looks {
     ($($name:ident: $walk:ident;)*) => {$(
         mod $name {
@@ -440,4 +510,5 @@ looks! {
     at_work: hands_over;
     at_fault: goes_wrong;
     at_writing: writes_there;
+    preparing: prepares;
 }

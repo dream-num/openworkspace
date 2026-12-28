@@ -23,7 +23,7 @@ use ows_api::meet::{
 use ows_ui::{
     Named, Paints, Words,
     parts::{button, column, field, glyph, quiet, row, symbol},
-    people,
+    people::{self, Owner},
     pick::choice_button,
 };
 
@@ -253,6 +253,15 @@ impl Agent {
             eyes: face.eyes.clone(),
         });
         let face = people::agent(&person.user.id, name.clone(), face, "idle", 32.);
+        let owner = person.agent.as_ref().map(|agent| {
+            let (name, id) = (agent.for_name.clone(), agent.of.clone());
+            let (picture, state) = (agent.owner_picture.clone(), agent.owner_state.clone());
+            match agent.organization_agent {
+                Some(true) => Owner::Organization,
+                _ => Owner::person(id, name.unwrap_or_default()).with(picture, state),
+            }
+        });
+        let face = face.owned(owner);
         let hears = hosting.listens();
         let notes = agent.settings.as_ref().and_then(|it| it.notes) == Some(true);
         let why = (!mine).then(|| cx.text("meet.hosting.onlyHostListen"));

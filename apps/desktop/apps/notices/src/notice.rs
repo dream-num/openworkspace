@@ -13,7 +13,8 @@ use ows_ui::{
 /// How large who tells it is in a row.
 const FACE: f32 = 40.;
 
-pub fn agent_face(agent: &PersonalAgent, size: f32) -> impl IntoElement + use<> {
+/// The person's own agent.
+pub fn agent_face(agent: &PersonalAgent, size: f32, cx: &App) -> impl IntoElement + use<> {
     let face = agent.face.as_ref();
     let face = face.and_then(|face| {
         Some(people::Face {
@@ -22,13 +23,14 @@ pub fn agent_face(agent: &PersonalAgent, size: f32) -> impl IntoElement + use<> 
             eyes: face.eyes.clone()?,
         })
     });
-    people::agent(&agent.id, agent.name.clone(), face, &agent.state, size)
+    let face = people::agent(&agent.id, agent.name.clone(), face, &agent.state, size);
+    face.owned(people::Owner::me(cx))
 }
 
 /// Who or what tells: the person's agent, whoever did it, or the app.
 pub fn face(item: &Item, size: f32, cx: &App) -> AnyElement {
     if let Some(agent) = &item.personal_agent {
-        return agent_face(agent, size).into_any_element();
+        return agent_face(agent, size, cx).into_any_element();
     }
     if let Some(actor) = &item.actor {
         let picture = actor.picture.clone();

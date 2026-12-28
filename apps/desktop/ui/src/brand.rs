@@ -11,7 +11,7 @@ use crate::{
     voice::cues::Pack,
 };
 use gpui::{
-    AnyElement, App, AppContext, Context, Entity, EntityId, Global, IntoElement, ObjectFit,
+    AnyElement, App, AppContext, Context, Entity, EntityId, Global, Img, IntoElement, ObjectFit,
     ParentElement, SharedString, Styled, StyledImage, Subscription, Window, div, px,
 };
 use serde::Deserialize;
@@ -206,6 +206,15 @@ pub fn mark(which: Which, size: f32, window: &mut Window, cx: &mut App) -> Optio
     let picture = picture.object_fit(ObjectFit::Contain);
     let picture = div().relative().flex_none().child(picture);
     Some(picture.named("organization-mark").into_any_element())
+}
+
+/// The organization's mark, to fill a circle.
+pub fn round(window: &mut Window, cx: &mut App) -> Option<Img> {
+    let dark = cx.try_global::<Look>().is_some_and(|look| look.dark);
+    let brand = Brand::known(cx)?;
+    let path = brand.read(cx).worn.picture(Which::Mark, dark)?.to_owned();
+    let picture = picture(&path, window, cx)?.size_full().rounded_full();
+    Some(picture.object_fit(ObjectFit::Cover))
 }
 
 #[cfg(test)]

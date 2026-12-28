@@ -33,7 +33,7 @@ use ows_ui::{
         Ask, Waits, button, card, column, empty, failed, glyph, heading, icon_button, main_head,
         quiet, row, symbol, toast_with, waiting_rows,
     },
-    people,
+    people::{self, Owner},
     pieces::{ground, page},
     who::{self, Card},
     workspace::open_in_browser,
@@ -91,11 +91,14 @@ pub fn asker(request: &Request, picture: Option<String>, size: f32, cx: &App) ->
         color: face.color.clone(),
         eyes: face.eyes.clone(),
     });
-    let face: AnyElement = match (&request.app, asker.kind.as_str()) {
-        (None, "agent") => {
-            people::agent(&asker.id, asker.name.clone(), face, "waiting", size).into_any_element()
-        }
-        _ => notice::mark("app-agent", size, cx).into_any_element(),
+    // An agent of the organization asks as a service of it, by its own face.
+    let whole = asker.kind == "service" && face.is_some();
+    let face: AnyElement = if request.app.is_none() && (whole || asker.kind == "agent") {
+        people::agent(&asker.id, asker.name.clone(), face, "waiting", size)
+            .owned(whole.then_some(Owner::Organization))
+            .into_any_element()
+    } else {
+        notice::mark("app-agent", size, cx).into_any_element()
     };
     line.child(face).map(|line| {
         let who = asked::who(request).to_owned();

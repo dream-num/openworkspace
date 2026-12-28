@@ -390,7 +390,7 @@ impl Card {
             })
         });
         let face = match &item.personal_agent {
-            Some(agent) => notice::agent_face(agent, 32.).into_any_element(),
+            Some(agent) => notice::agent_face(agent, 32., cx).into_any_element(),
             None => row()
                 .flex_none()
                 .justify_center()

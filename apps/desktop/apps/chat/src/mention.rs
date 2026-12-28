@@ -1,6 +1,8 @@
 //! What the field offers while one types: people, agents and apps after `@`, emoji after `:`.
 
-use crate::{composer::Composer, draft::ALL, emoji, stickers, text::EVERYONE, wire::Room};
+use crate::{
+    agent::owner_of, composer::Composer, draft::ALL, emoji, stickers, text::EVERYONE, wire::Room,
+};
 use gpui::{
     AnyElement, App, Context, IntoElement, ParentElement, SharedString, Styled, Window, deferred,
     div, prelude::*, px,
@@ -10,14 +12,14 @@ use ows_api::chat;
 use ows_ui::{
     Named, Paints, Words, Workspace,
     parts::{column, quiet, row, symbol},
-    people::{self, agent, person},
+    people::{self, Owner, agent, person},
 };
 
 const MOST: usize = 8;
 
 enum Face {
     Person(Option<String>),
-    Agent(Option<people::Face>),
+    Agent(Option<people::Face>, Option<Owner>),
     App,
     Everyone,
     Emoji,
@@ -87,14 +89,12 @@ fn named(room: &Room, query: &str, editing: bool, cx: &App) -> Vec<Offer> {
         });
     }
     let agent =
-        |kind: &str, id: &str, name: &str, look: Option<&chat::agent_get::Face>, lead: &str| {
-            Offer {
-                id: Some(format!("{kind}:{id}")),
-                name: name.to_owned(),
-                lead: Some(cx.text(lead)),
-                face: Face::Agent(look.map(face)),
-                group: "chat.agents",
-            }
+        |(kind, owner): (&str, _), id: &str, name: &str, look: Option<&_>, lead: &str| Offer {
+            id: Some(format!("{kind}:{id}")),
+            name: name.to_owned(),
+            lead: Some(cx.text(lead)),
+            face: Face::Agent(look.map(face), owner),
+            group: "chat.agents",
         };
     if let Some(own) = room
         .secretary
@@ -102,7 +102,7 @@ fn named(room: &Room, query: &str, editing: bool, cx: &App) -> Vec<Offer> {
         .filter(|own| !editing && fits(&own.name))
     {
         list.push(agent(
-            "secretary",
+            ("secretary", None),
             &own.id,
             &own.name,
             own.face.as_ref(),
@@ -111,7 +111,7 @@ fn named(room: &Room, query: &str, editing: bool, cx: &App) -> Vec<Offer> {
     }
     if let Some(own) = room.agent.as_ref().filter(|own| fits(&own.name)) {
         list.push(agent(
-            "agent",
+            ("agent", owner_of(own)),
             &own.id,
             &own.name,
             own.face.as_ref(),
@@ -120,8 +120,9 @@ fn named(room: &Room, query: &str, editing: bool, cx: &App) -> Vec<Offer> {
     }
     let others = room.mentionable_organization_agents.iter().flatten();
     list.extend(others.filter(|one| fits(&one.name)).map(|one| {
-        let (kind, lead) = ("organizationAgent", "chat.organizationAgent");
-        agent(kind, &one.id, &one.name, one.face.as_ref(), lead)
+        let whose = ("organizationAgent", Some(Owner::Organization));
+        let lead = "chat.organizationAgent";
+        agent(whose, &one.id, &one.name, one.face.as_ref(), lead)
     }));
     let apps = room.mentionable_connectors.iter().flatten();
     list.extend(apps.filter(|app| fits(&app.name)).map(|app| Offer {
@@ -226,8 +227,9 @@ impl Composer {
                     let face = person(id, offer.name.clone(), picture.clone(), 24., cx);
                     face.plain().into_any_element()
                 }
-                Face::Agent(face) => {
-                    agent(id, offer.name.clone(), face.clone(), "idle", 24.).into_any_element()
+                Face::Agent(face, owner) => {
+                    let face = agent(id, offer.name.clone(), face.clone(), "idle", 24.);
+                    face.owned(owner.clone()).into_any_element()
                 }
                 Face::App => sign("grid_view"),
                 Face::Everyone => sign("alternate_email"),

@@ -26,7 +26,7 @@ use ows_ui::{
         Parts, button, column, empty, failed, heading, icon_button, main_head, quiet, row,
         toast_problem, waiting,
     },
-    people::agent,
+    people::{Owner, agent},
     pieces::app_tile,
 };
 use std::{
@@ -213,6 +213,7 @@ impl Chat {
             let here = matches!(&self.place, Place::Room(now) if now.room == place.room && now.ask == place.ask);
             let face = crate::mention::face(&one.face);
             let face = agent(&one.address, one.name.clone(), Some(face), "idle", FACE);
+            let face = face.owned(Owner::Organization);
             let route = place.route();
             let line = Row {
                 id: SharedString::from(format!("{} {}", one.address, one.conversation)).into(),

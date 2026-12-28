@@ -63,7 +63,7 @@ impl Act {
             outside: ask.outside == Some(true),
             holds: ask.holds == Some(true),
             name: work.name.clone(),
-            computer: work.device_name.clone(),
+            computer: work.device_name.clone().unwrap_or_default(),
         }
     }
 

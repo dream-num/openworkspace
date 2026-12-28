@@ -3,7 +3,7 @@
 use crate::{
     Language,
     parts::Avatar,
-    people::{self, Face, Somebody, agent, cover, person},
+    people::{self, Face, Owner, Somebody, agent, cover, person},
     texts::Given,
 };
 use gpui::{AnyElement, App, IntoElement, SharedString};
@@ -106,6 +106,7 @@ pub struct Card {
     /// Whose agent it is.
     pub of: Option<Link>,
     pub of_state: Option<String>,
+    pub of_picture: Option<String>,
     pub organization_agent: bool,
     pub count: i64,
     pub description: Option<String>,
@@ -161,6 +162,7 @@ macro_rules! read {
                 name: from.of_name.unwrap_or_default(),
             }),
             of_state: from.of_state,
+            of_picture: from.of_picture,
             organization_agent: from.organization_agent == Some(true),
             description: some(from.description),
             department_group: from
@@ -361,16 +363,23 @@ impl Card {
         groups.filter(|group| !group.id.starts_with("dept-group:"))
     }
 
+    /// For whom the agent speaks.
+    fn owner(&self) -> Option<Owner> {
+        if self.organization_agent {
+            return Some(Owner::Organization);
+        }
+        let of = self.of.as_ref()?;
+        let owner = Owner::person(&of.id, &of.name);
+        Some(owner.with(self.of_picture.clone(), self.of_state.clone()))
+    }
     pub fn face(&self, size: f32, cx: &App) -> AnyElement {
         let plain = |avatar: Avatar| avatar.plain().into_any_element();
         match self.kind {
-            Kind::Agent => plain(agent(
-                &self.id,
-                self.name.clone(),
-                self.face.clone(),
-                "idle",
-                size,
-            )),
+            Kind::Agent => {
+                let face = self.face.clone();
+                let face = agent(&self.id, self.name.clone(), face, "idle", size);
+                plain(face.owned(self.owner()))
+            }
             Kind::Group | Kind::Label => {
                 let mut people = vec![];
                 collect(&self.members, &mut people);

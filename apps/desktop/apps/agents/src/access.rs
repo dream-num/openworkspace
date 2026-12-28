@@ -32,7 +32,7 @@ use ows_ui::{
         Parts, Pressed, Worded, bare, card, column, confirm, glyph, heading, quiet, row,
         small_button, symbol,
     },
-    people::{Face, agent as face},
+    people::{Face, Owner, agent as face},
 };
 use serde_json::Value;
 
@@ -162,7 +162,13 @@ fn acting(
             color: face.color.clone(),
             eyes: face.eyes.clone(),
         });
-        face(&agent.id, agent.name.clone(), shape, "idle", 40.).into_any_element()
+        let owner = match agent.kind.as_str() {
+            "service" => Some(Owner::Organization),
+            "inside" => Owner::me(cx),
+            _ => None,
+        };
+        let picture = face(&agent.id, agent.name.clone(), shape, "idle", 40.);
+        picture.owned(owner).into_any_element()
     };
     let tone = match agent.state.as_str() {
         "active" => Tone::Good,

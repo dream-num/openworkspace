@@ -8,7 +8,7 @@ use crate::{
     kinds, links,
     place::RoomPlace,
     pointing::Part,
-    rich,
+    rich, secretary,
     sending::Unsent,
     stickers,
     style::{Fill, Layout, Menu, Names, TOOLS},
@@ -19,11 +19,11 @@ use gpui::{
     AnyElement, App, BoxShadow, Context, Div, FontWeight, Hsla, IntoElement, ParentElement,
     SharedString, Styled, Window, canvas, div, point, prelude::*, px,
 };
-use ows_api::chat;
+use ows_api::chat::{self, message_get::Owner as Owned};
 use ows_ui::{
     Named, Paints, When, Words, Workspace, kind, open,
     parts::{Avatar, column, quiet, quiet_cut, row, symbol},
-    people::{Face, agent, person},
+    people::{Face, Owner, agent, person},
     tip::Tip,
     who::{self, Card},
 };
@@ -33,13 +33,27 @@ pub fn sender_face(sender: &chat::message_get::Sender, size: f32, cx: &App) -> A
         let picture = sender.picture.clone();
         return person(&sender.id, sender.name.clone(), picture, size, cx);
     }
-    agent(
-        &sender.id,
-        sender.name.clone(),
-        face_of(sender),
-        "idle",
-        size,
-    )
+    let (id, name) = (&sender.id, sender.name.clone());
+    agent(id, name, face_of(sender), "idle", size).owned(owner_of(sender))
+}
+/// Whose agent wrote it. That of a space is the space's own, and an app is nobody's.
+fn owner_of(sender: &chat::message_get::Sender) -> Option<Owner> {
+    if let Some(owner) = sender.owner.clone() {
+        let Owned {
+            kind,
+            id,
+            name,
+            picture,
+            state,
+        } = owner;
+        return Some(Owner::of(&kind, id, name, picture, state));
+    }
+    if sender.organization_agent == Some(true) {
+        return Some(Owner::Organization);
+    }
+    let personal = sender.personal_agent == Some(true);
+    let of = sender.of.clone().filter(|_| personal)?;
+    Some(Owner::person("", of))
 }
 fn face_of(sender: &chat::message_get::Sender) -> Option<Face> {
     sender.face.clone().map(|face| Face {
@@ -87,6 +101,7 @@ fn sender_card(sender: &chat::message_get::Sender, cx: &App) -> Option<Card> {
     };
     Some(Card {
         of_state: owner.and_then(|one| one.state.clone()),
+        of_picture: owner.and_then(|one| one.picture.clone()),
         organization_agent: sender.organization_agent == Some(true),
         ..card
     })
@@ -702,7 +717,7 @@ fn reactions(
     cx: &mut Context<Timeline>,
 ) -> Option<Div> {
     let paint = cx.paint();
-    let asked = crate::secretary::received(post, cx);
+    let asked = secretary::received(timeline, post, cx);
     if !post.is_whole() || post.reactions.is_empty() && asked.is_empty() {
         return None;
     }
@@ -749,7 +764,7 @@ fn reactions(
     });
     let chips: Vec<_> = chips.collect();
     let line = row().flex_wrap().gap(px(4.)).pt(px(4.));
-    Some(line.children(chips).children(asked))
+    Some(line.children(asked).children(chips))
 }
 
 /// How the thread that began with this message goes on. It opens beside the conversation.

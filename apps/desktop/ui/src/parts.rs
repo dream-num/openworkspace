@@ -3,9 +3,11 @@
 
 use crate::tip::Tip;
 use crate::{
+    brand,
     loading::{Bar, Shapes},
     look::{Look, Paints, contrast, of_person, over},
     palette::AVATARS,
+    people::{self, Owner},
     picture::picture,
     said::{Kind, Said},
     switch::Switch,
@@ -714,6 +716,8 @@ pub struct Avatar {
     card: Option<f32>,
     who: Option<Box<Card>>,
     known: bool,
+    owner: Option<Box<Owner>>,
+    gone: bool,
 }
 pub fn avatar(
     name: impl Into<SharedString>,
@@ -728,9 +732,101 @@ pub fn avatar(
         card: None,
         who: None,
         known: false,
+        owner: None,
+        gone: false,
     }
 }
+/// From this size on there is room for an agent's owner and its own face.
+const WITH_OWNER: f32 = 24.;
 impl Avatar {
+    /// Whose agent it is, whose picture then stands behind its face.
+    pub fn owned(mut self, owner: impl Into<Option<Owner>>) -> Self {
+        self.owner = owner.into().map(Box::new);
+        self
+    }
+    /// They are no longer here: without color, and paler.
+    fn gone(mut self) -> Self {
+        self.gone = true;
+        self
+    }
+    /// The owner's picture, and the agent's face in a circle at its lower corner, with a ring that sets it off.
+    fn with_owner(self, owner: Owner, window: &mut Window, cx: &mut App) -> AnyElement {
+        const RING: f32 = 2.;
+        let paint = cx.paint();
+        let (size, face) = (self.size, (self.size * 0.5).round().max(14.));
+        let known = self.who.clone().filter(|_| self.known);
+        let circle = || {
+            div()
+                .size(px(size))
+                .flex()
+                .items_center()
+                .justify_center()
+                .overflow_hidden()
+                .rounded_full()
+        };
+        let owner = match owner {
+            Owner::Organization => {
+                let mark = brand::round(window, cx);
+                let letter = brand::name(cx).and_then(|name| name.chars().next());
+                circle()
+                    .bg(paint.primary_container)
+                    .text_color(paint.on_primary_container)
+                    .text_size(px((size * 0.42).round().max(11.)))
+                    .font_weight(FontWeight::SEMIBOLD)
+                    .map(|circle| match (mark, letter) {
+                        (Some(mark), _) => circle.child(mark),
+                        (None, Some(letter)) => circle.child(letter.to_uppercase().to_string()),
+                        _ => {
+                            circle.child(symbol("domain").size(px((size * 0.52).round().max(14.))))
+                        }
+                    })
+                    .into_any_element()
+            }
+            Owner::Person { state, .. } if state.as_deref() == Some("erased") => circle()
+                .bg(paint.surface_container_high)
+                .text_color(paint.on_surface_variant)
+                .child(symbol("group").size(px((size * 0.52).round().max(14.))))
+                .into_any_element(),
+            Owner::Person {
+                id,
+                name,
+                picture,
+                state,
+            } => {
+                // Of somebody who left there is only what their organization still shows.
+                let owner = match state.as_deref() {
+                    Some("departed") => avatar(name, picture, size).gone(),
+                    _ => people::person(&id, name, picture, size, cx).plain(),
+                };
+                owner.into_any_element()
+            }
+        };
+        let ringed = px(face + RING * 2.);
+        let corner = px(-RING * 2.);
+        let mut agent = self;
+        (agent.size, agent.known) = (face, false);
+        div()
+            .relative()
+            .size(px(size))
+            .flex_none()
+            .children(known.map(|who| crate::who::rests(*who)))
+            .child(owner)
+            .child(
+                div()
+                    .absolute()
+                    .right(corner)
+                    .bottom(corner)
+                    .size(ringed)
+                    .flex()
+                    .items_center()
+                    .justify_center()
+                    .rounded_full()
+                    .bg(paint.surface)
+                    .child(agent)
+                    .named("agent-of-owner"),
+            )
+            .into_any_element()
+    }
     /// Whose face it is.
     pub fn of(mut self, who: Card) -> Self {
         self.who = Some(Box::new(who));
@@ -761,7 +857,11 @@ impl Avatar {
     }
 }
 impl RenderOnce for Avatar {
-    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+    fn render(mut self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        let owner = self.owner.take().filter(|_| self.size >= WITH_OWNER);
+        if let Some(owner) = owner {
+            return self.with_owner(*owner, window, cx);
+        }
         let size = px(self.size);
         let round = if let Some(scale) = self.card {
             px(6. * scale)
@@ -781,6 +881,13 @@ impl RenderOnce for Avatar {
         } else {
             of_person(color, cx.global::<crate::Look>().dark)
         };
+        let (ground, ink) = match self.gone {
+            true => (
+                cx.paint().surface_container_high,
+                cx.paint().on_surface_variant,
+            ),
+            false => (ground, ink),
+        };
         let letter = self.name.chars().find(|letter| letter.is_alphanumeric());
         let known = self.who.filter(|_| self.known);
         div()
@@ -790,8 +897,11 @@ impl RenderOnce for Avatar {
             .rounded(round)
             .overflow_hidden()
             .children(known.map(|who| crate::who::rests(*who)))
+            .when(self.gone, |frame| frame.opacity(0.72))
             .map(|frame| match shown {
-                Some(picture) => frame.child(picture.size_full().rounded(round)),
+                Some(picture) => {
+                    frame.child(picture.size_full().rounded(round).grayscale(self.gone))
+                }
                 None => frame
                     .flex()
                     .items_center()
@@ -802,6 +912,7 @@ impl RenderOnce for Avatar {
                     .font_weight(FontWeight::BOLD)
                     .child(letter.unwrap_or('?').to_uppercase().to_string()),
             })
+            .into_any_element()
     }
 }
 

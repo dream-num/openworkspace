@@ -1,9 +1,10 @@
-//! What an agent program on the person's own computer does because they asked their secretary for it here (decision
-//! 0152). Only they are given it, so it is kept apart from the messages. The assistant's app draws the window of each.
+//! What the person's secretary does because they asked it here: itself (decision 0153), or an agent program on their own
+//! computer (decision 0152). Only they are given it, so it is kept apart from the messages. The assistant's app draws
+//! the window of each.
 
 use crate::{secretary, timeline::Timeline, wire::Post};
 use gpui::{
-    AnyElement, AppContext, Context, Entity, IntoElement, ParentElement, Styled, Subscription,
+    AnyElement, App, AppContext, Context, Entity, IntoElement, ParentElement, Styled, Subscription,
     Task, WeakEntity, div, px,
 };
 use ows_api::copilot::{DeviceWorkList, DeviceWorkListInput};
@@ -35,8 +36,8 @@ impl Works {
         let live = cx.subscribe(&Workspace::hub(cx), |this, _, news, cx| {
             let concerns = match news {
                 News::Event(event) => {
-                    event.kind == "copilot.device.changed"
-                        || event.kind.starts_with("workspace.request.")
+                    let kinds = ["copilot.device.", "copilot.run.", "workspace.request."];
+                    kinds.iter().any(|kind| event.kind.starts_with(kind))
                 }
                 News::Reread | News::Online(true) => true,
                 _ => false,
@@ -76,8 +77,7 @@ impl Works {
                     cx.notify();
                 }
             }
-            let mut states = this.all.iter().map(|work| work.state.as_str());
-            let goes_on = states.any(|state| matches!(state, "running" | "waiting"));
+            let goes_on = this.all.iter().any(goes);
             this.again = goes_on.then(|| {
                 cx.spawn(async move |this, cx| {
                     cx.background_executor().timer(LOOK).await;
@@ -108,6 +108,48 @@ impl Open {
 pub struct Windows {
     works: Option<(Entity<Works>, Subscription)>,
     shown: HashMap<String, Shown>,
+    /// Those that the person opened or folded away.
+    chosen: HashMap<String, bool>,
+}
+
+fn goes(work: &Work) -> bool {
+    matches!(work.state.as_str(), "running" | "waiting")
+}
+/// A question and the end are matters of their own, whatever was opened or folded away before them.
+fn matter(work: &Work) -> String {
+    let at = match &work.ask {
+        Some(ask) => &ask.id,
+        None if goes(work) => "",
+        None => &work.state,
+    };
+    format!("{} {at}", work.item)
+}
+
+/// How it stands with what the person asked for with a message.
+pub struct Doing {
+    pub goes: bool,
+    pub failed: bool,
+    /// A program on one of their computers does it.
+    pub elsewhere: bool,
+    /// Its window is in sight.
+    pub open: bool,
+}
+impl Windows {
+    /// A program's window is there from the start, and stays as one line once it is over. The secretary's own is opened
+    /// from the dots beside its face and gives its place to the draft. A question or a failure is in sight by itself.
+    fn doing(&self, work: &Work) -> Doing {
+        let (goes, elsewhere) = (goes(work), work.device_name.is_some());
+        let failed = work.state == "failed";
+        let chosen = || self.chosen.get(&matter(work)).copied();
+        let open = elsewhere && !goes
+            || chosen().unwrap_or(elsewhere || failed || work.state == "waiting");
+        Doing {
+            goes,
+            failed,
+            elsewhere,
+            open,
+        }
+    }
 }
 
 impl Timeline {
@@ -165,6 +207,27 @@ impl Timeline {
         }
     }
 
+    fn asked_with(&self, item: &str, cx: &App) -> Option<Work> {
+        let (works, _) = self.windows.works.as_ref()?;
+        let mut all = works.read(cx).all.iter();
+        all.find(|work| work.item == item).cloned()
+    }
+    /// What is done for the person who wrote a message, where it speaks to their own secretary.
+    pub fn work_for(&self, post: &Post, cx: &App) -> Option<Doing> {
+        let work = self.asked_with(&post.id, cx)?;
+        let own = secretary::asks_own(&self.room, post, cx);
+        own.then(|| self.windows.doing(&work))
+    }
+    /// Opens the window of the work, or folds it away.
+    pub fn fold_work(&mut self, item: &str, cx: &mut Context<Self>) {
+        let Some(work) = self.asked_with(item, cx) else {
+            return;
+        };
+        let open = self.windows.doing(&work).open;
+        self.windows.chosen.insert(matter(&work), !open);
+        self.measure(item, cx);
+    }
+
     /// Something may have begun with a message that names a secretary.
     pub fn sent_to_secretary(&self, post: &Post, cx: &mut Context<Self>) {
         let mut mentions = post.mentions.iter();
@@ -178,7 +241,7 @@ impl Timeline {
     /// The window under the message that asked, for the person who wrote it.
     pub fn work_under(&self, post: &Post, cx: &Context<Self>) -> Option<AnyElement> {
         let shown = self.windows.shown.get(&post.id)?;
-        secretary::asks_own(&self.room, post, cx).then(|| {
+        self.work_for(post, cx).filter(|work| work.open).map(|_| {
             div()
                 .w(px(420.))
                 .max_w_full()
@@ -186,5 +249,60 @@ impl Timeline {
                 .child(shown.view.clone())
                 .into_any_element()
         })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::{Value, json};
+
+    fn work(more: Value) -> Work {
+        let mut work = json!({
+            "item": "i", "session": "s", "name": "Comet", "state": "running", "steps": [], "stepCount": 0, "startedAt": 1,
+        });
+        let more = more.as_object().unwrap().clone();
+        work.as_object_mut().unwrap().extend(more);
+        serde_json::from_value(work).unwrap()
+    }
+    fn is_open(windows: &Windows, more: Value) -> bool {
+        windows.doing(&work(more)).open
+    }
+
+    #[test]
+    fn the_own_window_waits_behind_the_dots() {
+        let mut windows = Windows::default();
+        assert!(!is_open(&windows, json!({})));
+        assert!(!is_open(&windows, json!({ "state": "done" })));
+        assert!(!is_open(&windows, json!({ "state": "cancelled" })));
+        assert!(is_open(&windows, json!({ "state": "failed" })));
+        windows.chosen.insert(matter(&work(json!({}))), true);
+        assert!(is_open(&windows, json!({})));
+        // It gives its place to the draft, whatever was open before.
+        assert!(!is_open(&windows, json!({ "state": "done" })));
+    }
+
+    #[test]
+    fn a_program_is_in_sight_until_it_is_folded() {
+        let mut windows = Windows::default();
+        let there = |more: Value| {
+            let mut all = json!({ "deviceName": "Studio Mac" });
+            let more = more.as_object().unwrap().clone();
+            all.as_object_mut().unwrap().extend(more);
+            all
+        };
+        assert!(is_open(&windows, there(json!({}))));
+        windows
+            .chosen
+            .insert(matter(&work(there(json!({})))), false);
+        assert!(!is_open(&windows, there(json!({}))));
+        // One line of it stays, which has no chip to bring it back.
+        assert!(is_open(&windows, there(json!({ "state": "done" }))));
+        // What it asks is a new matter.
+        let ask = json!({ "id": "a", "kind": "command", "title": "git push" });
+        assert!(is_open(
+            &windows,
+            there(json!({ "state": "waiting", "ask": ask }))
+        ));
     }
 }

@@ -1,6 +1,7 @@
 //! Work that a program on the person's own computer does for them, where they asked for it, as under their message in
-//! Chat (decision 0152). It is their assistant's run seen from outside: what it does now, its question and its stop.
-//! The rest is in the assistant. The other app gives it its place and reads it again. The page's `ProgramWork.tsx`.
+//! Chat (decision 0152), and what their assistant prepares there itself (decision 0153). It is their assistant's run
+//! seen from outside: what it does now, what it writes, its question and its stop. The rest is in the assistant. The
+//! other app gives it its place and reads it again. The page's `ProgramWork.tsx`.
 
 use crate::{
     acted::{sign, step_words},
@@ -8,14 +9,16 @@ use crate::{
     computer::{ACTS, Act, Whole},
     drawn::capability_title,
     talk::{Says, decide},
+    tasks::face,
 };
 use gpui::{
     AnyElement, App, AppContext, Context, Div, FocusHandle, IntoElement, ParentElement, Render,
-    Role, SharedString, Styled, Task, Window, div, prelude::*, px,
+    Role, ScrollHandle, SharedString, Styled, Task, Window, div, prelude::*, px,
 };
 use gpui_component::{ActiveTheme, Disableable, button::ButtonVariants};
 use ows_api::copilot::{
-    RunCancel, RunCancelInput,
+    AgentGet, AgentGetInput, RunCancel, RunCancelInput,
+    agent_get::Agent,
     device_work_list::{Ask, Step},
 };
 use ows_ui::{
@@ -45,7 +48,12 @@ pub fn draws(work: Work, host: Host, cx: &mut App) -> Shown {
             refused: None,
             focus: cx.focus_handle(),
             counts: None,
+            face: None,
+            written: ScrollHandle::new(),
         };
+        if work.device_name.is_none() {
+            this.look(cx);
+        }
         this.stands(work, cx);
         this
     });
@@ -71,6 +79,9 @@ struct AtWork {
     focus: FocusHandle,
     /// Counts the seconds while it goes on.
     counts: Option<Task<()>>,
+    /// The assistant's own face, where no program works for it.
+    face: Option<Agent>,
+    written: ScrollHandle,
 }
 
 impl AtWork {
@@ -78,7 +89,14 @@ impl AtWork {
         if self.work == work {
             return;
         }
+        // It follows the end of what is written until its reader scrolls back.
+        let (at, most) = (self.written.offset().y, self.written.max_offset().y);
+        if work.written != self.work.written && at <= px(1.) - most {
+            self.written.scroll_to_bottom();
+        }
         self.work = work;
+        // The assistant's own is folded away once it is over. Whoever opens it again looks for what was done.
+        self.all |= self.work.device_name.is_none() && is_over(&self.work.state);
         if !self.goes() {
             self.counts = None;
         } else if self.counts.is_none() {
@@ -92,6 +110,13 @@ impl AtWork {
             }));
         }
         cx.notify();
+    }
+
+    fn look(&mut self, cx: &mut Context<Self>) {
+        cx.call::<AgentGet>(AgentGetInput::default(), |this, answer, cx| {
+            this.face = answer.ok();
+            cx.notify();
+        });
     }
 
     fn goes(&self) -> bool {
@@ -173,7 +198,10 @@ impl AtWork {
             .min_w_0()
             .font_weight(MEDIUM)
             .when(over, |name| name.text_color(paint.on_surface_variant))
-            .child(format!("{} \u{b7} {}", work.name, work.device_name));
+            .child(match &work.device_name {
+                Some(computer) => format!("{} \u{b7} {computer}", work.name),
+                None => work.name.clone(),
+            });
         let who = if over {
             row().flex_wrap().gap_x(px(8.)).child(name).child(stands)
         } else {
@@ -183,13 +211,21 @@ impl AtWork {
                 .child(stands)
                 .children(error.map(|error| div().child(error)))
         };
+        let own = self.face.as_ref().filter(|_| work.device_name.is_none());
+        let size = if over { 18. } else { 28. };
         let sign = div()
             .flex()
             .flex_none()
             .items_center()
             .justify_center()
             .text_color(paint.on_surface_variant)
-            .child(symbol("computer").size(px(18.)));
+            .map(|sign| match own {
+                Some(agent) => sign.child(face(agent, "idle", size)),
+                None if work.device_name.is_none() => {
+                    sign.child(symbol("app-agent").size(px(size)))
+                }
+                None => sign.child(symbol("computer").size(px(18.))),
+            });
         let sign = match over {
             true => sign.size(px(20.)),
             false => sign
@@ -197,7 +233,9 @@ impl AtWork {
                 .size(px(32.))
                 .mt(px(2.))
                 .rounded(px(8.))
-                .bg(paint.surface_container),
+                .when(work.device_name.is_some(), |sign| {
+                    sign.bg(paint.surface_container)
+                }),
         };
         let run = work.run.clone().filter(|_| self.goes());
         let stop = run.map(|id| {
@@ -418,11 +456,27 @@ impl Render for AtWork {
                 .text_color(paint.error)
                 .child(refused)
         });
-        let given = [
-            ("name", (&work.name).into()),
-            ("computer", (&work.device_name).into()),
-        ];
-        let label = cx.text_with("copilot.device.on", &given);
+        let label = match &work.device_name {
+            Some(computer) => {
+                let given = [("name", (&work.name).into()), ("computer", computer.into())];
+                cx.text_with("copilot.device.on", &given)
+            }
+            None => work.name.clone().into(),
+        };
+        let written = work.written.clone().filter(|_| self.goes());
+        let written = written.map(|text| {
+            div()
+                .id("work-written")
+                .relative()
+                .max_h(px(180.))
+                .overflow_y_scroll()
+                .track_scroll(&self.written)
+                .rounded(px(8.))
+                .bg(paint.surface_container)
+                // The space around the words scrolls with them, so that their end is the end.
+                .child(div().px(px(12.)).py(px(10.)).child(text))
+                .named("work-written")
+        });
         let head = self.head(state, question.is_some(), beside, cx);
         let ring = paint.focus_ring;
         column()
@@ -450,6 +504,7 @@ impl Render for AtWork {
             .focus_visible(|frame| frame.border_color(ring))
             .child(head)
             .children(rows)
+            .children(written)
             .children(question)
             .children(refused)
             .children(foot)
