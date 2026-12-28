@@ -310,6 +310,22 @@ test("long work takes a callback address besides its own input, which the pipeli
   assert.equal((await refusal(noQueue.execute("notes.note.add", { text: "x", callback: "https://hooks.example.com/done" }, person()))).code, "unsupported");
 });
 
+test("input guidance uses the nested schema without reporting extra keys or supplied values", async () => {
+  const registry = createRegistry();
+  registry.register([note({ definition: definition({ input: {
+    type: "object", additionalProperties: false, description: "Use fields.",
+    properties: { fields: { type: "array", items: {
+      type: "object", properties: { options: { type: "array", items: { type: "string" }, description: "Send option names." } },
+    } } },
+  } }) })]);
+  const item = await registry.check("notes.note.add", { fields: [{ options: [{ id: "private-value" }] }] }, person());
+  assert.equal(item.refusal?.hint, "Send option names.");
+  assert.deepEqual(item.refusal?.detail, { fields: ["fields.0.options.0"], constraint: "type" });
+  const extra = await registry.check("notes.note.add", { "private-key": "private-value" }, person());
+  assert.equal(extra.refusal?.hint, "Use fields.");
+  assert.doesNotMatch(JSON.stringify([item, extra]), /private-/);
+});
+
 test("a check takes a call through the pipeline without running it or recording it, and asks the capability's own check (FLW-020)", async () => {
   const audit = memoryAudit();
   const registry = createRegistry({
@@ -326,7 +342,12 @@ test("a check takes a call through the pipeline without running it or recording 
   assert.deepEqual(await registry.check("notes.note.add", { text: "hello", color: "blue" }, person()), {
     findings: [{ code: "column_missing", message: "There is no column Blue.", fix: "Choose another column.", path: "/color" }],
   });
-  assert.deepEqual((await registry.check("notes.note.add", {}, person())).refusal, { code: "invalid_input", message: "text is needed." });
+  const missing = (await registry.check("notes.note.add", {}, person())).refusal;
+  assert.equal(missing?.code, "invalid_input");
+  assert.equal(missing.message, "text is needed.");
+  assert.deepEqual(missing.detail, { fields: ["text"], constraint: "required" });
+  assert.ok(missing.hint);
+  assert.equal(missing.retryable, false);
   assert.deepEqual((await registry.check("notes.note.add", { text: "locked" }, person())).refusal, { code: "forbidden", message: "Ada can no longer edit Locked." });
   assert.deepEqual((await registry.check("notes.note.add", { text: "x" }, person(["read"]))).refusal?.code, "forbidden");
   assert.deepEqual((await registry.check("notes.none.add", { text: "x" }, person())).refusal?.code, "not_found");

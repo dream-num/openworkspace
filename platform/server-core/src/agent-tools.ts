@@ -24,7 +24,7 @@ export const readParameters = {
   type: "object", required: ["source"], additionalProperties: false,
   properties: { source: { type: "string", minLength: 1, maxLength: 512 }, ...filters },
 };
-export type ToolSearch = { query: string; offset?: number; limit?: number };
+export type ToolSearch = { query: string; targetKind?: string; offset?: number; limit?: number };
 
 export function toolLimit(input: ToolSearch, reserved: number) {
   return Math.min(input.limit ?? CONVERSATION_TOOLS, CONVERSATION_TOOLS - reserved);
@@ -44,7 +44,10 @@ const name = { type: "string", minLength: 1, maxLength: 200 };
 export const agentTools = [
   {
     name: FIND_TOOLS, description: "Find APIs by operation, e.g. drive file search. Use keywords to narrow results and continue at next.",
-    inputSchema: { ...findParameters, properties: { ...paging, query: { ...findParameters.properties.query, description: "API keywords only. No filenames, data or glob patterns." } } },
+    inputSchema: { ...findParameters, properties: {
+      ...paging, query: { ...findParameters.properties.query, description: "API keywords only. No filenames, data or glob patterns." },
+      targetKind: { type: "string", minLength: 1, maxLength: 80, description: "Only operations declaring this target kind. Use the kind returned by the resource lookup." },
+    } },
   },
   {
     name: describe, description: "Get schema and effects by exact API name.",
@@ -94,7 +97,7 @@ export async function agentRequest(
     const request = checked<ToolSearch>(tool, args);
     // Rank static metadata first. Resolve availability only for matching
     // candidates, and count offsets only after the caller's access checks.
-    const definitions = registry.definitions();
+    const definitions = registry.definitions().filter(entry => !request.targetKind || entry.targetKinds?.includes(request.targetKind));
     const matches = request.query === "*" ? definitions.map(entry => entry.id) : (() => {
       const entries = definitions.map(entry => ({ name: toolName(entry.id), description: entry.description, id: entry.id }));
       const ids = new Map(entries.map(entry => [entry.name, entry.id]));
@@ -114,7 +117,7 @@ export async function agentRequest(
     let remaining = pageBudget - 200;
     for (const key of page.available) {
       const entry = byName.get(key)!;
-      const item = { name: key, effect: entry.effect, description: [...entry.description].slice(0, 100).join("") };
+      const item = { name: key, effect: entry.effect, ...(entry.targetKinds && { targetKinds: entry.targetKinds }), description: [...entry.description].slice(0, 100).join("") };
       remaining -= textCost(JSON.stringify(item)) + 1;
       if (remaining < 0) break;
       items.push(item);
@@ -164,6 +167,8 @@ export async function agentRequest(
     const schema = {
       name: toolName(entry.id), nextAction: "Only call_workspace_tool can execute this API. Pass this name and an input object matching inputSchema.",
       description: entry.description, effect: entry.effect, inputSchema: entry.input,
+      ...(entry.targetKinds && { targetKinds: entry.targetKinds }),
+      ...(entry.inputByKind && { inputByKind: entry.inputByKind }),
     };
     const text = JSON.stringify(schema);
     if (textCost(text) <= pageBudget) return schema;

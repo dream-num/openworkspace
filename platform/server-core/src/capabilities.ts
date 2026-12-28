@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
 import { Ajv, type ErrorObject, type ValidateFunction } from "ajv";
-import { actConditionKey, actConditionProblems, actTargetProblems, capabilityActTargets, CAPABILITY_ID, capabilityActsSchema, selectCapabilityActs, type Availability, type CapabilityAct, type CapabilityDefinition, type CatalogEntry, type Channel } from "@open-workspace/core/capability";
+import { actConditionKey, actConditionProblems, actTargetProblems, capabilityActTargets, CAPABILITY_ID, capabilityActsSchema, selectCapabilityActs, type Availability, type CapabilityAct, type CapabilityDefinition, type CatalogEntry, type Channel, type JsonSchema } from "@open-workspace/core/capability";
 import { disabledSuiteForCapability, suiteDisabledReason, type FeatureSuiteId } from "@open-workspace/core/feature-suites";
 import { activityTaskOf } from "@open-workspace/core/agent-activity";
 import type { ExecutionContext } from "@open-workspace/core/context";
@@ -356,6 +356,36 @@ function described(errors: ErrorObject[] | null | undefined) {
     if (error.keyword === "type") return `${where} must be ${[error.params.type].flat().join(" or ")}.`;
     return `${where} ${error.message}.`;
   }).join(" ");
+}
+
+/** Only schema constraints are public. Never echo supplied values or unknown property names. */
+function inputRefusal(errors: ErrorObject[] | null | undefined, definition: CapabilityDefinition) {
+  const message = described(errors);
+  const issue = errors?.[0];
+  if (!issue) return new WorkspaceError("invalid_input", message);
+  const path = issue.instancePath.split("/").filter(Boolean);
+  if (issue.keyword === "required") path.push(issue.params.missingProperty as string);
+  const field = path.join(".");
+  let property: JsonSchema | undefined = definition.input;
+  let description: string | undefined;
+  for (const part of path) {
+    if (!property) break;
+    const fields = property.properties as Record<string, JsonSchema> | undefined;
+    property = fields && Object.hasOwn(fields, part) ? fields[part]
+      : /^\d+$/.test(part) ? property.items as JsonSchema | undefined : undefined;
+    if (typeof property?.description === "string") description = property.description;
+  }
+  const detail = {
+    ...(field && { fields: [field] }), constraint: issue.keyword,
+    ...(typeof issue.params.limit === "number" && { limit: issue.params.limit }),
+  };
+  if (!description && issue.keyword === "additionalProperties" && typeof definition.input.description === "string") {
+    description = definition.input.description;
+  }
+  return new WorkspaceError("invalid_input", message, {
+    detail, retryable: false,
+    hint: description ?? "Check the input schema and correct the reported field before retrying.",
+  });
 }
 
 const known = (state: Availability["state"]): ErrorCode => state === "ready" ? "internal" : state;
@@ -1238,7 +1268,7 @@ export function createRegistry(options: RegistryOptions = {}): CapabilityRegistr
       ? { rules: role!.rules, input: role!.input, delegation: appointment.delegation, deciders: decidersOf({ ...appointment, asks: appointment.asks ?? (appointment.delegation.role === "spaceAgent" ? "managers" : "appointer") }) } : undefined;
     let given = input ?? {};
     // A route checks its own request; of the capability's input it gives what names the resources.
-    if (!fromRoute && !validInput(given)) throw new WorkspaceError("invalid_input", described(validInput.errors));
+    if (!fromRoute && !validInput(given)) throw inputRefusal(validInput.errors, definition);
     // The address to tell when a task ends is the pipeline's, not the capability's.
     let callback: string | undefined;
     if (definition.execution === "task" && typeof (given as { callback?: unknown }).callback === "string") {
