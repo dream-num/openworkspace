@@ -22,6 +22,11 @@ test("smart tables keep a record schema while explicit cross-editor requests ret
   assert.equal(baseCellLayout("合并两条同名记录"), false);
   assert.equal(baseCellLayout("合并A1和A2两条记录"), false);
   assert.ok(baseOnly("读取智能表格《日报》，合并A1:B1"));
+  assert.ok(baseOnly("查找现有智能表格并合并 A1:B1"));
+  assert.ok(baseOnly("Search my workspace for the smart table and freeze the first row."));
+  assert.ok(baseOnly("新建智能表格，不要做成电子表格，并冻结首行", "sheet"));
+  assert.ok(baseOnly("从电子表格读取 B2，生成智能表格并冻结首行", "sheet"));
+  assert.equal(baseOnly("创建一份智能表格和一份电子表格，电子表格冻结首行", "sheet"), false);
   assert.equal(baseCellLayout("不要合并单元格，按字段保存"), false);
   assert.ok(continuesDraft("把表头单元格合并", "base"));
 });

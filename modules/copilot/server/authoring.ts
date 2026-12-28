@@ -55,9 +55,13 @@ export function officeProducts(prompt: string, currentKind?: string) {
 export function officeTargets(prompt: string, active?: string) {
   const words = productWords(prompt);
   if (mentionsForms(words) || mentionsSites(words) || /附件|导出|另存|\b(?:attachments?|export)\b/iu.test(words)) return;
-  const output = workspaceResearch(prompt) ? outputRequest(words) : words;
-  if (output === words && workspaceResearch(words) && !readsCells(prompt)) return;
+  const research = workspaceResearch(prompt);
+  const output = research ? outputRequest(words) : words;
   const targets = new Set(officeProducts(output, active));
+  // An explicit smart table destination takes precedence over the open editor.
+  // Keep the layout restriction even when the request begins with a lookup.
+  if (targets.size === 1 && targets.has("base")) return ["base"];
+  if (output === words && workspaceResearch(words) && !readsCells(prompt)) return;
   if (targets.has("doc")) {
     const smart = /智能文[档檔]|(?:无|無|不)分[页頁]|\b(?:smart\s*docs?|pageless)\b/iu.test(words);
     const paged = /(?<![无無不])分[页頁]文[档檔]|传统文档|\b(?:paged|docx)\b/iu.test(words);
@@ -192,6 +196,7 @@ export function readsCells(prompt: string) {
 export function workspaceResearch(prompt: string) {
   if (/仅用以下|只用下[列面]|不要(?:检索|搜索|查找)|不(?:要|用)查阅|\b(?:without searching|only use the following|do not search)\b/iu.test(prompt)) return false;
   if (namedWorkbooks(prompt) || readsCells(prompt)) return true;
+  if (/从(?:电子表格|工作簿)(?:中|里)?(?:读取|提取|查找)|\b(?:read|extract|find)\b.{0,60}\bfrom (?:the |a )?(?:spreadsheet|workbook)\b/iu.test(prompt)) return true;
   return /跨(?:多个?)?(?:文档|文件|应用)|知识图谱|工作(?:区|空间)[中内里]|全局检索|(?:参考|读取|查找|搜索|检索|基于|根据|结合|汇总|对比|查阅|整合|从).{0,80}(?:《|已有|现有|云盘|工作区|知识库|文件|资料库|记录中|多份|两份)|\b(?:knowledge graph|across (?:my |our )?(?:files|documents|apps)|(?:search|read|using|from|based on|combine|compare|summarize)\b.{0,80}\b(?:files?|workspace|existing|documents|drive|knowledge base|reports))\b/iu.test(prompt);
 }
 

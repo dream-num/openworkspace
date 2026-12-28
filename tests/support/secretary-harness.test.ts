@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { checkSecretaryDelivery, discoverOperation, followSecretary, secretaryMetrics, verifySecretaryOutputs, type SecretaryTransport } from "./secretary-harness.ts";
+import { checkSecretaryDelivery, discoverOperation, followSecretary, secretaryMetrics, verifySecretaryOutputs, type SecretaryStep, type SecretaryTransport } from "./secretary-harness.ts";
 
 const file = { call: "write", capability: "office.document.create", outcome: "done", outputFile: "saved" };
 const run = { id: "original", session: "current", state: "done", answer: "", steps: [file], startedAt: 0, endedAt: 3000 };
@@ -38,6 +38,17 @@ test("a missing acknowledgement retains the ID and waiting never triggers a deci
   await assert.rejects(followSecretary(state("running"), run.id, 1), /same run ID: original/);
   assert.equal((await followSecretary(state("waiting"), run.id)).run.state, "waiting");
   await assert.rejects(followSecretary(reader(async () => result), "other"), /Different run/);
+});
+
+test("only a confirmed save resolves repeated input corrections for its destination", () => {
+  const bad = { capability: file.capability, call: "first", outcome: "failed", issue: { code: "invalid_input" } };
+  const again = { ...bad, call: "next", corrects: bad.call };
+  const saved = { ...file, corrects: again.call };
+  const check = (steps: SecretaryStep[]) =>
+    verifySecretaryOutputs({ ...result, run: { ...run, steps } }, ["saved"]).passed;
+  assert.equal(check([bad, again, saved]), true);
+  assert.equal(check([bad, again, file]), false);
+  assert.equal(check([{ ...bad, issue: { code: "unavailable" } }, again, saved]), false);
 });
 
 test("lost events, incomplete tasks and incorrect contents cannot pass delivery checks", async () => {

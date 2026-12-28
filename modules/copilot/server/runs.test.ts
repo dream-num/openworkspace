@@ -1361,6 +1361,42 @@ test("private CLI and MCP runs carry a verified file card into history without a
   }
 });
 
+test("each rejected save links to the previous attempt at the same destination", async t => {
+  const catalog = registry([catalogTool("office.document.create", "office", "command")]);
+  const file = { id: "report", name: "Report", kind: "doc", parentId: null };
+  catalog.execute = async (id, input) => {
+    if (id === "drive.file.list") return [file];
+    if ((input as { text: string }).text !== "Final") throw new WorkspaceError("invalid_input", "Correct the content.");
+    return file;
+  };
+  const runs = createRuns({
+    repository: memoryCopilot(), registry: catalog, contexts, profiles, settings,
+    provider: {
+      ...scripted(async () => assert.fail()),
+      start(task, tools, hooks) {
+        return scripted(async () => {
+          const tool = tools.find(t => t.capability === "office.document.create")!;
+          for (const call of ["first", "other", "again", "Final"]) {
+            const input = { kind: "doc", name: call === "other" ? "Other" : "Report", text: call };
+            hooks.event({ type: "tool.started", call, tool, input });
+            const result = await tool.execute(call, input, AbortSignal.timeout(5000));
+            hooks.event({ type: "tool.ended", call, tool, isError: result.isError, text: result.text });
+          }
+          return { state: "done", answer: "Saved Report." };
+        }).start(task, tools, hooks);
+      },
+    },
+  });
+  t.after(() => runs.close());
+  const run = await runs.start({ prompt: "Create a document called Report." }, ada);
+  const corrections = [];
+  for await (const event of runs.follow(run.id, 0, ada, AbortSignal.timeout(5000))) {
+    if (event.type === "tool.ended") corrections.push(event.corrects);
+  }
+  assert.deepEqual(corrections, [undefined, undefined, "first", "again"]);
+  assert.deepEqual((await runs.read(run.id, ada)).steps.map(s => s.corrects), corrections);
+});
+
 test("smart table tools cannot cross into cell operations, while a mixed request keeps both editors", async t => {
   const catalog = registry([
     { ...catalogTool("office.document.create", "office", "command"), inputByKind: { base: ["kind", "name", "base"], sheet: ["kind", "name", "rows"] }, input: { type: "object", properties: {
@@ -1412,6 +1448,40 @@ test("smart table tools cannot cross into cell operations, while a mixed request
   assert.ok(both.some(tool => tool.capability === "office.range.list"));
   assert.ok(both.some(tool => tool.capability === "office.sheet.write"));
   assert.ok(both.some(tool => tool.capability === "office.base.write"));
+});
+
+test("smart table layout limits also apply during a lookup or with an open spreadsheet", async t => {
+  const ref = { workspace: ada.workspace, type: "drive.file", id: "quote" };
+  const surface = { schemaVersion: 1 as const, workspaceId: ada.workspace, contextId: "book", moduleId: "office", surfaceId: "sheet:quote",
+    providerId: "office.sheet", resources: [ref], contentRefs: [], capturedAt: Date.now() };
+  const calls: { tools: string[]; system: string }[] = [];
+  const provider = scripted(async () => ({ state: "done", answer: "Smart tables do not have frozen rows." }));
+  const runs = createRuns({
+    repository: memoryCopilot(), profiles, settings,
+    contexts: { resolve: async () => ({ ...surface, sight: "file", resources: [{ ref, kind: "sheet", revision: 1, may: { read: true, edit: true } }], refused: [], note: "" }), revisionOf: async () => 1 },
+    registry: registry([
+      catalogTool("drive.file.lookup", "drive"), catalogTool("knowledge.search", "knowledge"),
+      catalogTool("office.document.create", "office", "command"),
+      { ...catalogTool("office.sheet.write", "office", "command"), targetKinds: ["sheet"] },
+      { ...catalogTool("office.base.write", "office", "command"), targetKinds: ["base"] },
+    ]),
+    provider: { ...provider, toolDiscovery: true, start(task, tools, hooks) {
+      calls.push({ tools: tools.map(tool => tool.capability), system: task.system });
+      return provider.start(task, tools, hooks);
+    } },
+  });
+  t.after(() => runs.close());
+  for (const context of [undefined, surface]) {
+    for (const prompt of ["查找现有智能表格并合并 A1:B1", "Search my workspace for the smart table and freeze the first row.",
+      "新建智能表格，不要做成电子表格，并冻结首行", "从电子表格读取 B2，生成智能表格并冻结首行"]) {
+      const run = await runs.start({ prompt, context }, ada);
+      for await (const _event of runs.follow(run.id, 0, ada, AbortSignal.timeout(5000))) { /* to its end */ }
+      const call = calls.at(-1)!;
+      assert.match(call.system, /do not support merged cells or frozen panes/, prompt);
+      assert.ok(!call.tools.some(tool => tool.startsWith("office.")), prompt);
+    }
+  }
+  assert.equal(calls.length, 8);
 });
 
 test("research can load a newly registered editor's native reader without permitting edits or changing the destination", async t => {

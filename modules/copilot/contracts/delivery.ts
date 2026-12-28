@@ -31,6 +31,26 @@ export interface Delivery {
   verified?: string[];
 }
 type Step = Pick<RunStep, "effect" | "outcome" | "call" | "issue" | "outputFile" | "outputWorktree" | "retried" | "corrects" | "capability">;
+
+type CorrectionStep = { call?: string; capability: string; outcome: string; issue?: { code: string }; corrects?: string };
+
+/** Follow only explicit same-target links ending in a confirmed success. A failed retry
+ * alone never clears a failure, and an unknown write or refusal breaks the chain. */
+export function resolvedInputCorrections(steps: readonly CorrectionStep[]) {
+  const resolved = new Set<string>();
+  const pending = new Map<string, string>();
+  for (let i = steps.length - 1; i >= 0; i--) {
+    const step = steps[i];
+    if (step.outcome !== "done") {
+      if (!step.call || pending.get(step.call) !== step.capability ||
+          step.outcome !== "failed" || step.issue?.code !== "invalid_input") continue;
+      resolved.add(step.call);
+    }
+    if (step.corrects) pending.set(step.corrects, step.capability);
+  }
+  return resolved;
+}
+
 function recovery(step: Step): Delivery["recovery"] {
   const issue = step.issue ?? { code: step.outcome === "conflict" ? "conflict" : step.outcome === "failed" ? "internal" : "forbidden" };
   const { code } = issue;
@@ -49,14 +69,7 @@ function recovery(step: Step): Delivery["recovery"] {
 
 export function delivery(state: string, steps: Step[], expected?: ExpectedFile[], actual?: DeliveryFile[]): Delivery {
   if (state === "running" || state === "waiting" || state === "cancelled") return { taskOutcome: state };
-  const resolved = new Set<string>();
-  for (const step of steps) {
-    if (!step.corrects || step.outcome !== "done") continue;
-    const prior = steps.find(item => item.call === step.corrects);
-    if (prior?.outcome === "failed" && prior.issue?.code === "invalid_input" && prior.capability === step.capability) {
-      resolved.add(prior.call);
-    }
-  }
+  const resolved = resolvedInputCorrections(steps);
   const faults = steps.filter(step => step.outcome !== "done" && !resolved.has(step.call));
   const issue = faults.find(step => recovery(step)?.writeState === "unknown") ?? faults.at(-1);
   const saved = steps.filter(step => step.outcome === "done" && step.outputFile);

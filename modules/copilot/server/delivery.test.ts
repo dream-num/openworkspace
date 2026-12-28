@@ -48,7 +48,13 @@ test("a correction must identify the failed call, and cannot clear an unknown wr
   const failure = step({ call: "bad", outcome: "failed", outputFile: undefined, issue: { code: "invalid_input" } });
   assert.equal(delivery("done", [failure, step()], [file], [file]).taskOutcome, "partial");
   assert.equal(delivery("done", [failure, step({ corrects: "bad" })], [file], [file]).taskOutcome, "recovered");
+  const retry = step({ ...failure, call: "retry", corrects: "bad" });
+  const fixed = step({ corrects: "retry" });
+  assert.equal(delivery("done", [failure, retry, fixed], [file], [file]).taskOutcome, "recovered");
+  assert.equal(delivery("done", [failure, retry, step()], [file], [file]).taskOutcome, "partial");
+  assert.equal(delivery("done", [failure, retry, { ...fixed, capability: "office.slide.compile" }], [file], [file]).taskOutcome, "partial");
   const unknown = step({ ...failure, issue: { code: "unavailable" } });
+  assert.equal(delivery("done", [unknown, retry, fixed], [file], [file]).taskOutcome, "partial");
   assert.equal(delivery("done", [unknown, step({ corrects: "bad" })], [file], [file]).taskOutcome, "partial");
 });
 

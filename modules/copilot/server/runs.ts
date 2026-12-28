@@ -1784,7 +1784,10 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
             ...(entry.id === "automation.flow.draft" && typeof detail === "object" && detail?.draftNeeds === "action" && { draftNeeds: "action" as const }),
             code: body.code, ...(task && { task }), ...(body.retryAfter !== undefined && { retryAfter: body.retryAfter }),
           };
-          if (destination && body?.code === "invalid_input") corrections.set(destination, call);
+          if (destination && failed && body?.code === "invalid_input") {
+            if (corrections.has(destination)) failed.corrects = corrections.get(destination);
+            corrections.set(destination, call);
+          }
           const unknown = entry.effect !== "none" && (!body || body.code === "unavailable" || body.code === "internal");
           // Keep the reservation after a lost write acknowledgement. Do not issue a second create.
           if (unknown) finishCreation = undefined;

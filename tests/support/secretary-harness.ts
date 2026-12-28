@@ -1,3 +1,5 @@
+import { resolvedInputCorrections } from "../../modules/copilot/contracts/delivery.ts";
+
 /**
  * End-to-end secretary contract for CLI and MCP clients. The transport owns authentication.
  * Use the compact discovery interface for setup and writes and the native read for full run history.
@@ -98,9 +100,8 @@ export function verifySecretaryOutputs(result: Awaited<ReturnType<typeof followS
   const persisted = ids(result.run.steps);
   const streamed = ids(result.events.filter(event => event.type === "tool.ended"));
   const matches = (values: string[]) => values.length === expected.length && expected.every((id, i) => id === values[i]);
-  const complete = result.run.steps.every(step => step.outcome === "done" ||
-    step.outcome === "failed" && step.issue?.code === "invalid_input" && !!step.call &&
-    result.run.steps.some(other => other.outcome === "done" && other.capability === step.capability && other.corrects === step.call));
+  const resolved = resolvedInputCorrections(result.run.steps);
+  const complete = result.run.steps.every(step => step.outcome === "done" || !!step.call && resolved.has(step.call));
   const passed = complete && expected.length > 0 && result.run.state === "done" && matches(persisted) && matches(streamed);
   return { expected, persisted, streamed, passed, eventsAvailable: result.events.length > 0 };
 }

@@ -99,7 +99,7 @@ export interface RunStep {
   outcome: StepOutcome;
   issue?: StepIssue;
   retried?: boolean;
-  /** Earlier invalid input corrected by this exact save, never a different destination. */
+  /** The previous invalid call for this same destination. Only a successful save completes the chain. */
   corrects?: string;
   /** A confirmed Drive output of this call. Resolve its current metadata as the viewer. */
   outputFile?: string;
