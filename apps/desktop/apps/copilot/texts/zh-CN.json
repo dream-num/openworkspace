@@ -94,6 +94,8 @@
   "copilot.next.arrange": "保存并邀请",
   "copilot.next.day": "日期",
   "copilot.next.length": "时长",
+  "copilot.office.leaveOut": "移除{name}",
+  "copilot.office.slide": "幻灯片",
   "copilot.organize.lead": "为文件建议文件夹、移动和标签。在你应用之前不会改动任何内容。",
   "copilot.output.saved": "云端硬盘中的文件",
   "copilot.own.agents": "我的智能体",

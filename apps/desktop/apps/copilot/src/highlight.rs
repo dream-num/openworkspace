@@ -19,13 +19,12 @@ use ows_api::copilot::{
 };
 use ows_client::Api;
 use ows_ui::{
-    Answer, Calls, MEDIUM, Named, Paints, Route, When, Words, Workspace,
+    Answer, Calls, MEDIUM, Named, Paints, Route, When, Words, drafts,
     fields::{Offer, select},
     open,
     parts::{Worded, button, column, row, small_button, tonal},
     workspace::open_link,
 };
-use serde_json::{Value, json};
 
 const HOUR: i64 = 60 * 60_000;
 const FORMATS: [&str; 4] = ["todo", "doc", "sheet", "slide"];
@@ -51,28 +50,28 @@ fn place(id: &str, format: &str) -> Route {
 
 /// Puts words into what the person writes in a conversation, after what stands there. Nothing is sent. False where
 /// both together are more than a message holds.
-pub fn draft_in_chat(room: &str, thread: Option<&str>, words: &str, cx: &gpui::App) -> bool {
-    let workspace = Workspace::of(cx);
+pub fn draft_in_chat(room: &str, thread: Option<&str>, words: &str, cx: &mut gpui::App) -> bool {
     let name = format!("chat.draft/{room}/{}", thread.unwrap_or_default());
-    let kept = workspace.own::<Value>(&name);
-    let mut draft = kept
-        .filter(Value::is_object)
-        .unwrap_or_else(|| json!({ "text": "" }));
-    let before = draft["text"].as_str().unwrap_or_default();
-    // Asking for it twice does not write it twice.
-    if before.ends_with(words) {
-        return true;
-    }
-    let text = match before {
-        "" => words.to_owned(),
-        before => format!("{before}\n\n{words}"),
-    };
-    if text.encode_utf16().count() > MESSAGE {
-        return false;
-    }
-    draft["text"] = text.into();
-    workspace.keep_own(&name, &draft);
-    true
+    let mut there = false;
+    let changed = drafts::change(
+        &name,
+        |draft| {
+            let before = draft["text"].as_str().unwrap_or_default();
+            // Asking for it twice does not write it twice.
+            there = before.ends_with(words);
+            let text = match before {
+                "" => words.to_owned(),
+                before => format!("{before}\n\n{words}"),
+            };
+            let fits = !there && text.encode_utf16().count() <= MESSAGE;
+            if fits {
+                draft["text"] = text.into();
+            }
+            fits
+        },
+        cx,
+    );
+    changed || there
 }
 
 impl Highlight {

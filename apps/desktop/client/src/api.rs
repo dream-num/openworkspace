@@ -40,6 +40,9 @@ pub struct Refused {
     pub message: String,
     pub detail: Value,
     pub retryable: bool,
+    /// The capabilities that help further, such as the one that asks for access.
+    #[serde(rename = "hintCapabilities")]
+    pub hint_capabilities: Vec<String>,
 }
 
 impl CallError {

@@ -13,11 +13,10 @@ use gpui_component::{
 };
 use ows_api::chat::{RecipientSearch, RecipientSearchInput, recipient_search::Result as Found};
 use ows_ui::{
-    Calls, Loaded, Named, Paints, Route, Words, open,
+    Calls, Loaded, Named, Paints, Route, Words, Workspace, drafts, open,
     parts::{column, empty, failed, framed, input, quiet, row, toast_problem, waiting_rows},
     people::person,
     pieces::soft_tile,
-    workspace::Workspace,
 };
 use serde_json::{Value, json};
 use std::time::Duration;
@@ -41,21 +40,20 @@ pub fn ask(file: File, window: &mut Window, cx: &mut gpui::App) {
 }
 
 /// Puts a file into what the person writes in a conversation, beside what is there.
-fn put(room: &str, file: &File, cx: &gpui::App) {
-    let workspace = Workspace::of(cx);
-    let name = format!("chat.draft/{room}/");
-    let kept = workspace.own::<Value>(&name);
-    let kept = kept.filter(Value::is_object);
-    let mut draft = kept.unwrap_or_else(|| json!({ "text": "" }));
-    if !draft["files"].is_array() {
-        draft["files"] = json!([]);
-    }
-    if let Some(files) = draft["files"].as_array_mut()
-        && files.iter().all(|one| one["id"] != file.id.as_str())
-    {
-        files.push(json!({ "id": file.id, "name": file.name, "kind": file.kind }));
-    }
-    workspace.keep_own(&name, &draft);
+fn put(room: &str, file: &File, cx: &mut gpui::App) {
+    let adds = |draft: &mut Value| {
+        if !draft["files"].is_array() {
+            draft["files"] = json!([]);
+        }
+        let files = draft["files"].as_array_mut();
+        let missing = |files: &&mut Vec<Value>| !files.iter().any(|one| one["id"] == *file.id);
+        let files = files.filter(missing);
+        let add = |files: &mut Vec<Value>| {
+            files.push(json!({ "id": file.id, "name": file.name, "kind": file.kind }));
+        };
+        files.map(add).is_some()
+    };
+    drafts::change(&format!("chat.draft/{room}/"), adds, cx);
 }
 
 impl Forward {

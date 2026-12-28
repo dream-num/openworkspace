@@ -3,7 +3,7 @@
 //! modules/copilot/contracts/runs.ts.
 
 use ows_api::copilot::{
-    run_read::{AdminReview, Ask, Attachment, Step},
+    run_read::{AdminReview, Ask, Attachment, Issue, Step},
     session_read::Turn as Run,
 };
 use serde::Deserialize;
@@ -28,6 +28,9 @@ pub struct Told {
     reason: Option<String>,
     output_file: Option<String>,
     output_worktree: Option<String>,
+    issue: Option<Issue>,
+    retried: Option<bool>,
+    corrects: Option<String>,
     ask: Value,
     state: String,
     error: Option<String>,
@@ -107,16 +110,26 @@ impl Turn {
             || (self.run.source_selection.as_ref()).is_some_and(|sources| !sources.is_empty())
     }
 
+    pub fn steps(&self) -> impl Iterator<Item = &Step> {
+        self.parts.iter().filter_map(|part| match part {
+            Part::Step { step, .. } => Some(&**step),
+            _ => None,
+        })
+    }
+    /// How many seconds an answer took that called something on its way.
+    pub fn took(&self) -> Option<i64> {
+        let took = self.run.ended_at? - self.run.started_at;
+        let tells = self.run.state == "done" && took > 0. && self.steps().next().is_some();
+        tells.then(|| (took / 1000.).ceil() as i64)
+    }
+
     /// The files this run made, each once with the worktree it was written in last.
     pub fn outputs(&self) -> Vec<(String, Option<String>)> {
         if !matches!(self.run.state.as_str(), "done" | "failed") {
             return vec![];
         }
         let mut files: Vec<(String, Option<String>)> = vec![];
-        for part in &self.parts {
-            let Part::Step { step, .. } = part else {
-                continue;
-            };
+        for step in self.steps() {
             let (Some(file), "done") = (&step.output_file, step.outcome.as_str()) else {
                 continue;
             };
@@ -175,6 +188,9 @@ impl Turn {
                     step.reason = told.reason;
                     step.output_file = told.output_file;
                     step.output_worktree = told.output_worktree;
+                    step.issue = told.issue;
+                    step.retried = told.retried;
+                    step.corrects = told.corrects;
                 }
             }
             "ask" => {
@@ -296,7 +312,7 @@ mod tests {
         );
         for event in [
             json!({"type":"answered","seq":6,"ask":"r","allowed":true}),
-            json!({"type":"tool.ended","seq":7,"call":"1","outcome":"done","outputFile":"file","at":8}),
+            json!({"type":"tool.ended","seq":7,"call":"1","outcome":"done","outputFile":"file","corrects":"0","at":8}),
             json!({"type":"steered","seq":8,"text":"In red"}),
             json!({"type":"text.done","seq":9,"message":"b","text":"Made it."}),
             json!({"type":"run.finished","seq":10,"state":"done","at":11,"adminReview":{"action":"Open trusted domains","expiresAt":20}}),
@@ -306,6 +322,11 @@ mod tests {
         assert!(turn.ended() && turn.ask.is_none());
         assert_eq!(turn.run.answer, "Let me look.\n\nMade it.");
         assert_eq!(turn.outputs(), [("file".to_owned(), None)]);
+        assert!(
+            turn.steps()
+                .all(|step| step.corrects.as_deref() == Some("0"))
+        );
+        assert_eq!(turn.took(), Some(1));
         assert_eq!(turn.parts[2], Part::Said("In red".into()));
         let review = turn.run.admin_review.as_ref();
         assert_eq!(

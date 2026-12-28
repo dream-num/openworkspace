@@ -36,6 +36,7 @@ copilot.feedback.delete
 copilot.feedback.list
 copilot.feedback.preferences.get
 copilot.feedback.preferences.set
+copilot.feedback.signal
 copilot.feedback.submit
 copilot.feedbackRequest.dismiss
 copilot.feedbackRequest.next

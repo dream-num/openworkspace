@@ -4,11 +4,14 @@
 use crate::{
     composer::{Action, Composer, Message, Wish},
     computer::{Answers, Start, or_none},
+    diagram::Diagram,
+    editors::Follows,
     mode::{self, Mode},
     notices::Notices,
     on_screen::{self, OnScreen},
     order::Place,
     output::Output,
+    proposal::{Proposal, What},
     rating::Rating,
     review::Review,
     shown::{Checklist, Draft, Insert, Shown},
@@ -16,6 +19,7 @@ use crate::{
     spoken::Aloud,
     turn::{Told, Turn},
     who::Who,
+    written::Written,
 };
 use futures_channel::mpsc;
 use futures_util::StreamExt;
@@ -86,8 +90,12 @@ pub struct Talk {
     pub open: HashSet<String>,
     /// What the person thinks of the answers, by the run.
     rated: HashMap<String, (Entity<Rating>, Subscription)>,
+    /// The answers that are meant for a place, by the run.
+    pub proposals: HashMap<String, Proposal>,
     /// The decisions on their way to the workspace.
     pub deciding: HashSet<String>,
+    /// What became of the saves that nobody confirmed, by the run. None while it is asked.
+    pub checks: HashMap<String, Option<&'static str>>,
     hint: SharedString,
     /// The agent the field asks by its name.
     who: Entity<Who>,
@@ -142,7 +150,9 @@ impl Talk {
             following: HashSet::new(),
             open: HashSet::new(),
             rated: HashMap::new(),
+            proposals: HashMap::new(),
             deciding: HashSet::new(),
+            checks: HashMap::new(),
             hint: SharedString::default(),
             who,
             welcome: None,
@@ -288,7 +298,7 @@ impl Talk {
     }
 
     /// The words in the empty field say what the next ones are for.
-    fn hint(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+    fn hint(&mut self, cx: &mut Context<Self>) {
         let agent = self.who.read(cx).agent.as_ref();
         let hint = match agent {
             _ if self.running().is_some() => cx.text("copilot.steerPlaceholder"),
@@ -297,8 +307,19 @@ impl Talk {
         };
         if self.hint != hint {
             self.hint = hint.clone();
-            self.composer
-                .update(cx, |one, cx| one.hint(hint, window, cx));
+            self.composer.update(cx, |one, cx| one.hint(hint, cx));
+        }
+        // What it proposes depends on what was said before.
+        let last = self.rows.last().map(|row| &row.turn);
+        let follows = match self.pending.is_some() {
+            true => Follows::Other,
+            false => Follows::of(last),
+        };
+        if self.composer.read(cx).follows != follows {
+            self.composer.update(cx, |one, cx| {
+                one.follows = follows;
+                cx.notify();
+            });
         }
     }
 
@@ -381,6 +402,7 @@ impl Talk {
         match message.action {
             Some(Action::Chat(action)) => input.chat_action = Some(action.into()),
             Some(Action::Mail(action)) => input.mail_action = Some(action.into()),
+            Some(Action::Doc(action)) => input.doc_action = Some(action.into()),
             // Only the person's open conversation has them.
             Some(Action::Starter(action)) if self.mode == Mode::Open => {
                 input.starter_action = Some(action.into());
@@ -495,6 +517,9 @@ impl Talk {
                 let began = self.session.is_none();
                 let session = run.session.clone();
                 self.session = Some(session.clone());
+                if let Some(what) = message.as_ref().and_then(What::of) {
+                    self.proposals.insert(run.id.clone(), Proposal::new(what));
+                }
                 self.composer.update(cx, |one, _| {
                     one.session = Some(session.clone());
                     one.place = Default::default();
@@ -778,6 +803,56 @@ impl Talk {
         views.entry(key).or_insert_with(make).clone()
     }
 
+    /// A drawing in an answer. What cannot be drawn stays code.
+    pub fn diagram(
+        &mut self,
+        at: usize,
+        key: &str,
+        source: &str,
+        cx: &mut Context<Self>,
+    ) -> Option<AnyView> {
+        if let Some(view) = self.rows[at].views.get(key) {
+            return Some(view.clone());
+        }
+        let diagram = Diagram::new(key.to_owned(), source)?;
+        let view = self.grows(at, cx.new(|_| diagram), cx);
+        self.rows[at].views.insert(key.to_owned(), view.clone());
+        Some(view)
+    }
+
+    /// A page the assistant wrote.
+    pub fn written(
+        &mut self,
+        at: usize,
+        key: String,
+        source: String,
+        cx: &mut Context<Self>,
+    ) -> AnyView {
+        if let Some(view) = self.rows[at].views.get(&key) {
+            return view.clone();
+        }
+        let id = key.clone();
+        let view = self.grows(at, cx.new(|cx| Written::new(id, source, cx)), cx);
+        self.rows[at].views.insert(key, view.clone());
+        view
+    }
+
+    /// A part whose height changes with what is opened in it.
+    fn grows<T: gpui::Render>(
+        &mut self,
+        at: usize,
+        view: Entity<T>,
+        cx: &mut Context<Self>,
+    ) -> AnyView {
+        let run = self.rows[at].turn.run.id.clone();
+        let heard = cx.observe(&view, move |this, _, cx| {
+            this.remeasure(&run);
+            cx.notify();
+        });
+        self.rows[at]._heard.push(heard);
+        view.into()
+    }
+
     pub fn forget_problem(&mut self, cx: &mut Context<Self>) {
         self.problem = None;
         cx.notify();
@@ -953,7 +1028,7 @@ fn even(text: &SharedString, room: Pixels, window: &Window) -> Pixels {
 
 impl Render for Talk {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        self.hint(window, cx);
+        self.hint(cx);
         if self.order != self.placed(cx) {
             self.measure(cx);
         }

@@ -5,6 +5,7 @@ use crate::{
     attach::{Attached, File},
     computer::{Answerer, Computer},
     dictate::Dictates,
+    editors::{Editor, Follows},
     mention::Offers,
     mode::Mode,
     on_screen::OnScreen,
@@ -14,12 +15,15 @@ use crate::{
 use gpui::{
     AnyElement, AppContext, BoxShadow, ClipboardEntry, ClipboardItem, Context, Entity,
     EventEmitter, ExternalPaths, FocusHandle, Focusable, IntoElement, ParentElement, Render,
-    SharedString, Styled, Subscription, Window, div, prelude::*, px,
+    SharedString, Styled, StyledText, Subscription, Window, div, prelude::*, px,
 };
 use gpui_component::{
     Disableable, Sizable,
     button::{Button, ButtonCustomVariant, ButtonVariants},
-    input::{Enter, Escape, IndentInline, InputEvent, MoveDown, MoveUp, Textarea, TextareaState},
+    input::{
+        Enter, Escape, IndentInline, InputEvent, MoveDown, MoveRight, MoveUp, Textarea,
+        TextareaState,
+    },
 };
 use ows_api::{
     copilot::{SkillList, SkillListInput, UploadPrepareOutput, skill_get::Skill as Skill2},
@@ -52,6 +56,7 @@ pub enum Wish {
 pub enum Action {
     Chat(&'static str),
     Mail(&'static str),
+    Doc(&'static str),
     /// What is offered of the app that is open. The workspace answers it from that app alone, and changes nothing.
     Starter(&'static str),
 }
@@ -85,8 +90,12 @@ pub struct Composer {
     pub sending: bool,
     /// Why nothing can be asked, where that is so.
     pub closed: Option<SharedString>,
-    /// What the empty field says.
+    /// What the field is called, and what it says while it is empty.
     asks: SharedString,
+    shows: SharedString,
+    /// The kind of file that the question names as one to make, and what came before the question.
+    pub editor: Option<Editor>,
+    pub follows: Follows,
     /// Takes what the person says, in their own thread with their agent.
     recorder: Option<Entity<Recorder>>,
     /// Who turns it into words, and in which language.
@@ -140,6 +149,10 @@ impl Composer {
                 if let Some(dictates) = &mut this.dictates {
                     dictates.edited(&text);
                 }
+                // A name that was changed or taken out is no editor any more.
+                if this.editor(cx).is_none() {
+                    this.editor = None;
+                }
                 this.offer(cx);
             }
         });
@@ -153,6 +166,9 @@ impl Composer {
             sending: false,
             closed: None,
             asks: SharedString::default(),
+            shows: SharedString::default(),
+            editor: None,
+            follows: Follows::default(),
             recorder: None,
             voice: None,
             dictates: None,
@@ -297,11 +313,18 @@ impl Composer {
     pub fn text(&self, cx: &gpui::App) -> String {
         self.field.read(cx).value().to_string()
     }
-    /// What the empty field says, which is also what it is called.
-    pub fn hint(&mut self, hint: SharedString, window: &mut Window, cx: &mut Context<Self>) {
-        self.asks = hint.clone();
-        self.field
-            .update(cx, |field, cx| field.set_placeholder(hint, window, cx));
+    /// What the field is called, which it also says while it is empty and has nothing to propose.
+    pub fn hint(&mut self, hint: SharedString, cx: &mut Context<Self>) {
+        self.asks = hint;
+        cx.notify();
+    }
+    fn show_hint(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let shows = self.example(cx).unwrap_or_else(|| self.asks.clone());
+        if self.shows != shows {
+            self.shows = shows.clone();
+            self.field
+                .update(cx, |field, cx| field.set_placeholder(shows, window, cx));
+        }
     }
     pub fn focus(&self, window: &mut Window, cx: &mut Context<Self>) {
         self.field.update(cx, |field, cx| field.focus(window, cx));
@@ -338,6 +361,7 @@ impl Composer {
         self.about = None;
         self.kept = None;
         self.left = None;
+        self.editor = None;
         self.settle();
         self.write("", window, cx);
     }
@@ -386,7 +410,10 @@ impl Composer {
         let prompt = match text.trim() {
             "" if files.is_empty() => return None,
             "" => cx.text("copilot.attachments.defaultPrompt").to_string(),
-            text => text.to_owned(),
+            text => match self.editor(cx) {
+                Some(editor) => editor.without_sign(text),
+                None => text.to_owned(),
+            },
         };
         // A project whose name was taken out of the question is no longer meant.
         let meant = |source: &&Source| !source.is_project() || prompt.contains(&source.mention());
@@ -421,7 +448,11 @@ impl Composer {
     /// being written takes words alone: until then everything stays where it is.
     fn may_send(&self, cx: &gpui::App) -> bool {
         let words_alone = self.files.is_empty() && self.sources.is_empty();
-        self.closed.is_none() && !self.sending && (!self.busy || words_alone) && !self.is_barred(cx)
+        self.closed.is_none()
+            && !self.sending
+            && (!self.busy || words_alone)
+            && !self.is_barred(cx)
+            && !self.is_editor_alone(cx)
     }
 
     pub fn submit(&mut self, window: &mut Window, cx: &mut Context<Self>) {
@@ -432,6 +463,7 @@ impl Composer {
             self.settle();
             self.files.clear();
             self.sources.clear();
+            self.editor = None;
             self.write("", window, cx);
             cx.emit(Wish::Send(Box::new(message)));
         }
@@ -567,6 +599,7 @@ impl Render for Composer {
                 .named("closed")
                 .into_any_element();
         }
+        self.show_hint(window, cx);
         let view = cx.entity();
         let field = Textarea::new(&self.field)
             .appearance(false)
@@ -583,6 +616,30 @@ impl Render for Composer {
         // The words of the page's own field are larger than those beside an app.
         let (size, line) = if beside { (14., 22.) } else { (16., 24.) };
         let field = field.text_size(px(size)).line_height(px(line));
+        // What an editor could make follows its name, where nothing else does yet. The words are as high as they are,
+        // and what is written lies over them, on the same lines.
+        let proposed = self.example(cx).filter(|_| self.is_editor_alone(cx));
+        let proposed = proposed.map(|example| {
+            let written = self.text(cx);
+            let looks = [
+                (0..written.len(), gpui::transparent_black().into()),
+                (
+                    written.len()..written.len() + example.len(),
+                    paint.on_surface_variant.opacity(0.78).into(),
+                ),
+            ];
+            div()
+                .w_full()
+                .text_size(px(size))
+                .line_height(px(line))
+                .child(StyledText::new(format!("{written}{example}")).with_highlights(looks))
+        });
+        let lies_over = proposed.is_some();
+        let field = div()
+            .when(lies_over, |field| {
+                field.absolute().top_0().left_0().right_0()
+            })
+            .child(field);
         let boxed = column()
             .relative()
             .map(|boxed| match beside {
@@ -609,7 +666,14 @@ impl Render for Composer {
             .children(self.limits(cx))
             .children(self.scope(cx))
             .children(self.screen(cx))
-            .child(div().relative().w_full().child(field).named("field"))
+            .child(
+                div()
+                    .relative()
+                    .w_full()
+                    .children(proposed)
+                    .child(field)
+                    .named("field"),
+            )
             .children(self.tidied(cx))
             .child(self.buttons(cx))
             .children(self.offered(cx))
@@ -618,6 +682,11 @@ impl Render for Composer {
         div()
             .capture_action(cx.listener(|this, _: &MoveUp, _, cx| this.walk(-1, cx)))
             .capture_action(cx.listener(|this, _: &MoveDown, _, cx| this.walk(1, cx)))
+            .capture_action(cx.listener(|this, _: &MoveRight, window, cx| {
+                if this.take_example(window, cx) {
+                    cx.stop_propagation();
+                }
+            }))
             .capture_action(cx.listener(|this, enter: &Enter, window, cx| {
                 // Enter goes no further: the field would hand it on, and the system write a line break of its own.
                 if !enter.shift {

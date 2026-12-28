@@ -20,11 +20,7 @@ use gpui_component::{ActiveTheme, Disableable, Sizable, spinner::Spinner};
 use ows_api::copilot::run_read::Attachment;
 use ows_ui::{
     MEDIUM, Named, Paints, Route, Words, open,
-    parts::{
-        Worded, column, glyph, icon_button, quiet, row, small_button, symbol, tiny_icon_button,
-        toast,
-    },
-    workspace::open_in_browser,
+    parts::{column, glyph, icon_button, row, symbol, tiny_icon_button, toast},
 };
 
 /// How wide the conversation is at most: longer lines are hard to read.
@@ -112,7 +108,9 @@ impl Talk {
             body = body.child(note(cx.text_with("copilot.skills.used", &given), cx));
         }
         body = body.children(self.cited(at, cx));
-        if !working && !run.answer.trim().is_empty() {
+        let proposal = self.proposals.get(&run.id);
+        let dropped = proposal.is_some_and(|one| one.is_dropped());
+        if !working && !dropped && !run.answer.trim().is_empty() {
             let rating = self.rating(&run.id, cx);
             let skill = run.skills.iter().flatten().next();
             let skill = skill.map(|skill| skill.id.clone());
@@ -131,8 +129,11 @@ impl Talk {
         }
         let failed = run.state == "failed" && turn.outputs().is_empty();
         let failed = failed.then(|| {
-            let why = run.error.clone().unwrap_or_default();
-            broken(why.into(), cx).named("run-failed")
+            // Where a step failed, what went wrong stands there already, and the whole report is behind a line.
+            let told = !turn.scoped() && turn.steps().any(|step| step.outcome == "failed");
+            let why = run.error.clone().filter(|_| !told).unwrap_or_default();
+            let details = told.then(|| self.details(at, cx)).flatten();
+            broken(why.into(), cx).children(details).named("run-failed")
         });
         let kept = run.error.as_ref().filter(|_| run.state == "done");
         let kept = kept.map(|error| {
@@ -172,8 +173,18 @@ impl Talk {
         if let Some(card) = run.admin_review.clone() {
             parts.push(self.review(at, card, window, cx).into_any_element());
         } else {
-            for (place, part) in turn.parts.iter().enumerate() {
-                match part {
+            // Calls that followed each other stand together, in the order of everything else.
+            let called = |part: &Part| matches!(part, Part::Step { .. });
+            let mut next = 0;
+            for these in turn
+                .parts
+                .chunk_by(|one, other| called(one) && called(other))
+            {
+                let place = next;
+                next += these.len();
+                match &these[0] {
+                    // It is shown whole, as it will read in its place.
+                    Part::Text { .. } if self.proposals.contains_key(&run.id) => {}
                     Part::Text { message, text } => {
                         let key = format!("{}-{message}", run.id);
                         parts.extend(self.answer(at, &key, text, turn.ended(), window, cx));
@@ -184,10 +195,12 @@ impl Talk {
                         let line = row().w_full().justify_end().child(words);
                         parts.push(line.into_any_element());
                     }
-                    Part::Step { .. } => parts.extend(self.step(at, place, turn.scoped(), cx)),
+                    Part::Step { .. } => parts.extend(self.steps(at, place..next, cx)),
                 }
             }
         }
+        parts.extend(self.proposed(at, cx));
+        parts.extend(self.recovery(at, cx));
         let outputs = turn.outputs();
         if !outputs.is_empty() {
             parts.extend(self.made(at, turn, &outputs, cx));
@@ -208,34 +221,8 @@ impl Talk {
     ) -> Vec<AnyElement> {
         let run = &turn.run;
         let partial = (run.state == "failed").then(|| {
-            let key = format!("partial {}", run.id);
-            let open = self.open.contains(&key);
-            let details = run.error.as_ref().map(|error| {
-                let head = fold(
-                    "partial-details",
-                    cx.text("copilot.source.details"),
-                    open,
-                    cx,
-                );
-                let head = head
-                    .mt(px(4.))
-                    .text_color(cx.paint().on_error_container)
-                    .on_click(cx.listener(move |this, _, _, cx| {
-                        if !this.open.remove(&key) {
-                            this.open.insert(key.clone());
-                        }
-                        this.grew(at, cx);
-                    }));
-                let report = open.then(|| {
-                    let id = SharedString::from(format!("partial-{}", run.id));
-                    acted::report(id, error.into(), cx)
-                });
-                column()
-                    .child(head.named("partial-details"))
-                    .children(report)
-            });
             broken(cx.text("copilot.output.partial"), cx)
-                .children(details)
+                .children(self.details(at, cx))
                 .named("run-failed")
                 .into_any_element()
         });
@@ -260,6 +247,30 @@ impl Talk {
             .into_iter()
             .chain([cards.into_any_element()])
             .collect()
+    }
+
+    /// The whole report of a run that broke off, behind a line.
+    fn details(&self, at: usize, cx: &mut Context<Self>) -> Option<AnyElement> {
+        let run = &self.rows[at].turn.run;
+        let error = run.error.clone()?;
+        let key = format!("details {}", run.id);
+        let open = self.open.contains(&key);
+        let report = open.then(|| {
+            let id = SharedString::from(format!("report-{}", run.id));
+            acted::report(id, error.into(), cx)
+        });
+        let words = cx.text("copilot.source.details");
+        let head = fold("run-details", words, open, cx)
+            .mt(px(4.))
+            .text_color(cx.paint().on_error_container)
+            .on_click(cx.listener(move |this, _, _, cx| {
+                if !this.open.remove(&key) {
+                    this.open.insert(key.clone());
+                }
+                this.grew(at, cx);
+            }));
+        let details = column().child(head.named("run-details")).children(report);
+        Some(details.into_any_element())
     }
 
     /// What can be done with a question that was asked: it is taken along, changed, or asked again.
@@ -321,12 +332,20 @@ impl Talk {
                     name,
                     source,
                     whole,
-                } => code(&id, &name, &source, whole, cx),
+                } => {
+                    let drawing = (whole && name == "mermaid")
+                        .then(|| self.diagram(at, &id, &source, cx))
+                        .flatten();
+                    match drawing {
+                        Some(drawing) => drawing.into_any_element(),
+                        None => code(&id, &name, &source, whole, cx),
+                    }
+                }
                 Piece::View(visual) => self.shown(at, id, &visual, window, cx).into_any_element(),
                 Piece::Draft(text) => self.draft(at, id, &text, window, cx).into_any_element(),
                 Piece::Checklist(items) => self.checklist(at, id, items, cx).into_any_element(),
                 Piece::Choices(choices) => self.choices(choices, cx),
-                Piece::Page(source) => self.page(id, source, cx),
+                Piece::Page(source) => self.written(at, id, source, cx).into_any_element(),
                 Piece::Source(source) => self.source(at, id, &source, whole, cx),
             });
         }
@@ -420,31 +439,6 @@ impl Talk {
             .into_any_element()
     }
 
-    /// A page the assistant wrote: its text here, and the page itself where pages are shown.
-    fn page(&self, id: String, source: String, cx: &mut Context<Self>) -> AnyElement {
-        let place = self.in_browser();
-        let look = small_button("page-in-browser")
-            .icon(glyph("open_in_new"))
-            .worded(cx.text("copilot.pageInBrowser"))
-            .on_click(move |_, _, cx| open_in_browser(&place, cx));
-        column()
-            .gap(px(8.))
-            .child(
-                row()
-                    .justify_between()
-                    .child(quiet(cx.text("copilot.visual.page"), cx))
-                    .child(look.named("page-in-browser")),
-            )
-            .child(
-                div()
-                    .id(SharedString::from(format!("{id}-code")))
-                    .max_h(px(320.))
-                    .overflow_y_scroll()
-                    .child(code(&id, "html", &source, true, cx)),
-            )
-            .into_any_element()
-    }
-
     /// What can be done with an answer: it is read aloud, taken along, and said to be good or bad.
     fn after(
         &self,
@@ -471,14 +465,35 @@ impl Talk {
             .ml(px(4.))
             .mr(px(2.))
             .bg(cx.paint().outline_variant);
+        let took = self.rows[at].turn.took().map(|seconds| {
+            row()
+                .relative()
+                .flex_none()
+                .ml_auto()
+                .gap(px(5.))
+                .text_size(px(12.))
+                .line_height(px(16.))
+                .text_color(cx.paint().on_surface_variant)
+                .child(symbol("schedule").size(px(14.)).flex_none())
+                .child(cx.text_with("copilot.steps.elapsed", &[("seconds", seconds.into())]))
+                .named("took")
+        });
         let actions = row()
             .gap(px(4.))
             .child(self.reads(at, cx))
             .child(copy.named("copy-answer"));
         let actions = match &wrong {
             // What was wrong takes a line of its own, with the two buttons over it.
-            Some(_) => column().gap(px(2.)).child(actions).child(thumbs),
-            None => actions.flex_wrap().child(line).child(thumbs),
+            Some(_) => column()
+                .gap(px(2.))
+                .child(actions.children(took))
+                .child(thumbs),
+            None => actions
+                .w_full()
+                .flex_wrap()
+                .child(line)
+                .child(thumbs)
+                .children(took),
         };
         column()
             .gap(px(8.))

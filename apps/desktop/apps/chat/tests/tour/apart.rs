@@ -23,7 +23,7 @@ fn apart(look: &str, language: Language, mark: &str) {
     tour.opened();
     tour.click(&format!("ask {}", sample.name));
     let opened = tour.opened();
-    let asked = |link: &String| link.contains("#/copilot?new=1&prompt=");
+    let asked = |link: &String| link.contains("#/copilot?new=1&unread=");
     assert!(opened.iter().any(asked), "{opened:?}");
 
     let room = format!("room {}", sample.name);

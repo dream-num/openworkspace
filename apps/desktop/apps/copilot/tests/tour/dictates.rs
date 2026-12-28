@@ -88,7 +88,7 @@ fn dictates(look: &str, language: Language) {
 }
 
 /// Has the workspace tidy what is said to Copilot, or not.
-fn tidy(uses: &[&str]) {
+pub fn tidy(uses: &[&str]) {
     let settings = call("admin.setting.list", json!({ "scope": "organization" }));
     let key = "models.voice.tidy";
     let mut settings = settings.as_array().into_iter().flatten();

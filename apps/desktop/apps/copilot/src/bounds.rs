@@ -13,17 +13,19 @@ use gpui::{
 use gpui_component::button::ButtonVariants;
 use ows_api::copilot::skill_get::Skill;
 use ows_ui::{
-    Answer, Calls, MEDIUM, Named, Paints, Words, Workspace,
+    Answer, Calls, MEDIUM, Named, Paints, Route, Words, Workspace,
     beside::Now,
     parts::{quiet, row, sized, tiny_button, tiny_icon_button, toast_note, toast_problem},
     pieces::app_mark,
 };
 
-/// The icon of what a question can be limited to. An app of the workspace has its own mark, in its color.
+/// The icon of what a question can be limited to, or can name. An app of the workspace and a kind of file have their
+/// own marks, in their colors.
 pub fn sign(icon: &str, size: f32, cx: &App) -> AnyElement {
-    match icon.strip_prefix("app-") {
-        Some(app) => app_mark(app, size, cx),
-        None => sized(icon, size).flex_none().into_any_element(),
+    match (icon.strip_prefix("app-"), icon.strip_prefix("kind-")) {
+        (Some(app), _) => app_mark(app, size, cx),
+        (_, Some(kind)) => ows_ui::kind::mark(kind, size, cx),
+        _ => sized(icon, size).flex_none().into_any_element(),
     }
 }
 
@@ -164,19 +166,24 @@ impl Composer {
         if own || self.before.as_ref().is_some_and(|(at, _)| *at == left) {
             return;
         }
-        let organization = workspace.me.workspace.as_ref().map(|one| one.id.clone());
-        self.before = Some((left.clone(), None));
+        self.look_at(left.clone(), left, cx);
+    }
+    /// Asks what is at an address, for as long as the person stays where they are now.
+    pub fn look_at(&mut self, stays: Route, at: Route, cx: &mut Context<Self>) {
+        let me = &Workspace::of(cx).me;
+        let organization = me.workspace.as_ref().map(|one| one.id.clone());
+        let me = me.user.id.clone();
+        self.before = Some((stays.clone(), None));
         cx.notify();
-        let Some(organization) = organization.filter(|_| on_screen::about(&left)) else {
+        let Some(organization) = organization.filter(|_| on_screen::about(&at)) else {
             return;
         };
-        let at = left.clone();
         cx.work(
-            move |api| on_screen::read(&api, &at, &organization),
+            move |api| on_screen::read(&api, &at, &organization, &me),
             move |this, answer, cx| {
                 // What cannot be read now is not offered. Nothing else depends on it.
                 if let (Some((at, seen)), Ok(found)) = (&mut this.before, answer)
-                    && *at == left
+                    && *at == stays
                 {
                     *seen = found;
                     cx.notify();
@@ -187,13 +194,9 @@ impl Composer {
 
     /// What the question is about, with a way to leave it out; or what it could be about.
     pub fn screen(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
-        let name = |seen: &OnScreen, cx: &gpui::App| match &seen.name {
-            Ok(name) => SharedString::from(name),
-            Err(word) => cx.text(word),
-        };
         let paint = cx.paint();
         let about = self.about.as_ref().map(|about| {
-            let name = name(about, cx);
+            let name = about.title(cx);
             let words = cx.text_with("copilot.source.remove", &[("name", (&*name).into())]);
             let away = tiny_icon_button("about-away", "close", words)
                 .on_click(cx.listener(|this, _, _, cx| {
@@ -212,12 +215,12 @@ impl Composer {
         let settled = self.beside.is_none() && (self.about.is_some() || self.session.is_some());
         let known = |seen: &OnScreen| {
             let about = self.about.as_ref();
-            about.is_some_and(|about| about.context.surface_id == seen.context.surface_id)
+            about.is_some_and(|about| about.is_same(seen))
         };
         let limited = self.busy || !self.sources.is_empty() || self.kept.is_some();
         let seen = seen.filter(|seen| !settled && !limited && !known(seen));
         let ask = seen.map(|seen| {
-            let name = name(&seen, cx);
+            let name = seen.title(cx);
             let words = [("name", (&*name).into())];
             let words = cx.text_with("copilot.screen.ask", &words);
             limit("keep", words, cx)

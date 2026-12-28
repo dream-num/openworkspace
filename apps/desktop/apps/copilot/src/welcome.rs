@@ -4,6 +4,7 @@ use crate::{
     composer::{Action, Composer},
     drawn::WIDTH,
     mode::Mode,
+    office::{self, Offered},
     on_screen::{self, OnScreen},
     talk::Talk,
     who::Who,
@@ -12,13 +13,15 @@ use gpui::{
     AnyElement, App, Context, Div, ElementId, Entity, FontWeight, IntoElement, ParentElement,
     Render, Role, SharedString, Stateful, Styled, Window, div, prelude::*, px,
 };
+use ows_client::Api;
 use ows_ui::{
-    MEDIUM, Named, Paints, Route, Words, Workspace, beside,
+    Calls, MEDIUM, Named, Paints, Route, Words, Workspace, beside,
     cut::cut,
     look::over,
-    parts::{column, row, symbol},
+    parts::{column, quiet, row, symbol},
     tip::Tip,
 };
+use serde::Deserialize;
 use std::rc::Rc;
 
 /// The apps that have a question of their own about how something is done there.
@@ -55,9 +58,12 @@ const WORKFLOWS: [&str; 29] = [
 ];
 /// The files that the workspace can say the content of in short.
 const SUMMED_UP: [&str; 7] = ["base", "board", "slide", "doc", "smartdoc", "sheet", "pdf"];
+/// What is written into a document, and not into the conversation.
+const INLINE: &str = "inlineDocumentSummary";
 type Asks = Vec<(&'static str, Option<Action>)>;
 
-/// The page's `suggestionsFor`, for what this client can say of a place: what is selected in an editor it does not know.
+/// The page's `suggestionsFor`, for what this client can say of a place. An editor does not tell it what is selected:
+/// what needs the selected cells, passage or slide is not offered.
 fn suggested(about: Option<&OnScreen>) -> Asks {
     let Some(about) = about else {
         return vec![];
@@ -76,25 +82,37 @@ fn suggested(about: Option<&OnScreen>) -> Asks {
             ("projectRisks", None),
             ("projectReview", None),
         ],
-        "chat.conversation" => vec![
-            ("summarizeChat", Some(Action::Chat("summarizeChat"))),
-            (
-                "summarizeChatWithDocuments",
-                Some(Action::Chat("summarizeChatWithDocuments")),
-            ),
-            ("draftChatReply", Some(Action::Chat("draftChatReply"))),
-        ],
-        "mail.thread" => vec![
-            (
-                "summarizeConversation",
-                Some(Action::Mail("summarizeConversation")),
-            ),
-            ("draftReply", Some(Action::Mail("draftReply"))),
+        "chat.unread" => chat(&["summarizeUnreadChat"]),
+        "chat.conversation" => {
+            let mut asks = chat(&["summarizeChat", "summarizeChatWithDocuments"]);
+            if about.edits {
+                asks.extend(chat(&["draftChatReply"]));
+            }
+            asks
+        }
+        "mail.thread" => {
+            let mail = |id: &'static str| (id, Some(Action::Mail(id)));
+            let reply = about.edits.then(|| mail("draftReply"));
+            [mail("summarizeConversation")]
+                .into_iter()
+                .chain(reply)
+                .collect()
+        }
+        // The summary goes to the top of the document, or takes the place of the one that is there.
+        "office.doc" | "office.smartdoc" if about.edits => vec![
+            (INLINE, Some(Action::Doc(INLINE))),
+            ("summarizeFile", summary()),
+            ("whatCanYouDo", Some(Action::Starter("whatCanYouDo"))),
         ],
         "office.sheet" if about.edits => vec![("summarizeSheet", None), ("totalRow", None)],
         "office.sheet" => vec![("summarizeSheet", None)],
         _ => vec![("summarizeFile", summary())],
     }
+}
+fn chat(asks: &[&'static str]) -> Asks {
+    asks.iter()
+        .map(|id| (*id, Some(Action::Chat(id))))
+        .collect()
 }
 /// The page's `appSuggestions`: what can be asked of an app where nothing in it is open.
 fn of_app(app: Option<&str>) -> Asks {
@@ -102,13 +120,15 @@ fn of_app(app: Option<&str>) -> Asks {
         Some("workbench" | "copilot") => &["priorities", "recentFiles", "whatCanYouDo"],
         Some("projects") => &["planProject", "projectOverview", "appHelp"],
         Some("drive") => &["recentFiles", "appHelp", "appWorkflow"],
+        Some("sheet") => &["newSheet", "appHelp", "appWorkflow"],
         Some("tasks") => &["openTasks", "appHelp", "appWorkflow"],
         Some("calendar") => &["todayEvents", "appHelp", "appWorkflow"],
         Some("approvals") => &["waitingApprovals", "appHelp", "appWorkflow"],
         Some(_) => &["appHelp", "appWorkflow"],
         None => &["whatCanYouDo"],
     };
-    let ask = |id: &&'static str| (*id, Some(Action::Starter(id)));
+    // To make something is no question about the app: any model may be asked for it.
+    let ask = |id: &&'static str| (*id, (*id != "newSheet").then_some(Action::Starter(id)));
     asks.iter().map(ask).collect()
 }
 
@@ -148,9 +168,23 @@ fn parts(composer: &Composer, cx: &App) -> Vec<(Route, &'static str, &'static st
 }
 const ORGANIZE: &str = "copilot.driveOrganize.start";
 
+/// What the workspace says of a capability: whether it is ready, and why not.
+#[derive(Deserialize)]
+struct Known {
+    id: String,
+    availability: Availability,
+}
+#[derive(Deserialize)]
+struct Availability {
+    state: String,
+    reason: Option<String>,
+}
+
 pub struct Welcome {
     talk: Entity<Talk>,
     who: Entity<Who>,
+    /// The file that work is offered for, and what the workspace says of what that needs.
+    works: Option<(String, Vec<Known>)>,
 }
 
 /// Something to begin with: its icon, what it says, a word on it, and what it does.
@@ -193,11 +227,86 @@ impl Welcome {
     pub fn new(talk: &Entity<Talk>, cx: &mut Context<Self>) -> Self {
         cx.observe(talk, |_, _, cx| cx.notify()).detach();
         let composer = talk.read(cx).composer.clone();
-        cx.observe(&composer, |_, _, cx| cx.notify()).detach();
+        cx.observe(&composer, |this, _, cx| {
+            this.ask_works(cx);
+            cx.notify();
+        })
+        .detach();
         let who = Who::here(cx);
         cx.observe(&who, |_, _, cx| cx.notify()).detach();
-        let talk = talk.clone();
-        Self { talk, who }
+        let mut welcome = Self {
+            talk: talk.clone(),
+            who,
+            works: None,
+        };
+        welcome.ask_works(cx);
+        welcome
+    }
+
+    /// The work that is done with an open file, and the file.
+    fn offered(&self, cx: &App) -> Option<(String, Vec<Offered>)> {
+        let seen = self.talk.read(cx).composer.read(cx).seen()?;
+        let offered = office::offered(seen);
+        let file = seen.context.resources.first()?.id.clone();
+        (!offered.is_empty()).then_some((file, offered))
+    }
+    /// Asks once for each file whether its work can be done. Until that is known it is not offered.
+    fn ask_works(&mut self, cx: &mut Context<Self>) {
+        let offered = self.offered(cx);
+        let of = offered.as_ref().map(|(file, _)| file);
+        if self.works.as_ref().map(|(file, _)| file) == of {
+            return;
+        }
+        self.works = offered.as_ref().map(|(file, _)| (file.clone(), vec![]));
+        let Some((file, offered)) = offered else {
+            return;
+        };
+        let mut needs: Vec<_> = offered.iter().map(|one| one.needs).collect();
+        needs.dedup();
+        let path = format!(
+            "/workspace-api/capabilities?availability={}",
+            needs.join(",")
+        );
+        let ask = move |api: Api| api.get::<Vec<Known>>(&path);
+        cx.work(ask, move |this, known, cx| {
+            if let Some((_, works)) = this.works.as_mut().filter(|(of, _)| *of == file) {
+                *works = known.unwrap_or_default();
+                cx.notify();
+            }
+        });
+    }
+    /// The work with the file that was open, each with whether it can be done, and why some of it cannot.
+    fn work(&self, cx: &App) -> (Vec<(Start, bool)>, Vec<SharedString>) {
+        let (Some((file, offered)), Some((_, known))) = (self.offered(cx), &self.works) else {
+            return (vec![], vec![]);
+        };
+        let mut reasons: Vec<SharedString> = vec![];
+        let mut starts = vec![];
+        for one in offered {
+            let Some(known) = known.iter().find(|known| known.id == one.needs) else {
+                continue;
+            };
+            let why = match known.availability.state.as_str() {
+                "ready" => one.blocked.map(|why| cx.text(&why)),
+                _ => {
+                    let why = known.availability.reason.clone();
+                    Some(why.map_or_else(|| cx.text(one.missing), Into::into))
+                }
+            };
+            let off = why.is_some();
+            reasons.extend(why.filter(|why| !reasons.contains(why)));
+            let to = Route::of(["copilot", one.part, &file]);
+            let go = move |window: &mut Window, cx: &mut App| beside::ask(to.clone(), window, cx);
+            let start = Start {
+                name: one.part.into(),
+                icon: None,
+                words: cx.text(one.words),
+                lead: SharedString::default(),
+                press: Rc::new(go),
+            };
+            starts.push((start, off));
+        }
+        (starts, reasons)
     }
 
     /// The app that the person looks at, with its name. On its own page the assistant is that app.
@@ -242,8 +351,16 @@ impl Welcome {
         let (app, name) = self.app(cx);
         let name = name.unwrap_or_default();
         let own = app.filter(|app| WORKFLOWS.contains(app));
+        let in_thread = |about: &OnScreen| {
+            about
+                .conversation()
+                .is_some_and(|(_, thread)| thread.is_some())
+        };
         let words = match own {
             Some(app) if id == "appWorkflow" => cx.text(&format!("copilot.workflow.{app}")),
+            _ if id == "summarizeChat" && about.as_ref().is_some_and(in_thread) => {
+                cx.text("copilot.suggest.summarizeThread")
+            }
             _ => cx.text_with(
                 &format!("copilot.suggest.{id}"),
                 &[("app", (&*name).into())],
@@ -251,8 +368,11 @@ impl Welcome {
         };
         let (talk, said) = (self.talk.clone(), words.to_string());
         let ask = move |window: &mut Window, cx: &mut App| {
-            talk.update(cx, |talk, cx| {
-                talk.suggest(said.clone(), about.clone(), action, window, cx);
+            talk.update(cx, |talk, cx| match (&about, action) {
+                (Some(about), Some(Action::Doc(INLINE))) => {
+                    talk.suggest_summary(said.clone(), about.clone(), window, cx);
+                }
+                _ => talk.suggest(said.clone(), about.clone(), action, window, cx),
             });
         };
         Start {
@@ -405,9 +525,10 @@ impl Render for Hello {
 }
 
 /// One of the things to begin with, as a button.
-fn draw(start: Start, id: SharedString, cx: &App) -> Stateful<Div> {
+fn draw(start: Start, off: bool, id: SharedString, cx: &App) -> Stateful<Div> {
     let press = start.press;
     resting(id, cx)
+        .when(off, |start| start.opacity(0.48).cursor_default())
         .children(start.icon.map(|icon| {
             symbol(icon)
                 .size(px(16.))
@@ -415,7 +536,9 @@ fn draw(start: Start, id: SharedString, cx: &App) -> Stateful<Div> {
                 .text_color(cx.paint().primary)
         }))
         .child(div().min_w_0().child(start.words))
-        .on_click(move |_, window, cx| press(window, cx))
+        .when(!off, |start| {
+            start.on_click(move |_, window, cx| press(window, cx))
+        })
 }
 /// The skills that are on, under a line that says so. Each has its sign and tells what it does under the pointer.
 fn skilled(skills: Vec<Start>, cx: &App) -> Div {
@@ -478,9 +601,9 @@ impl Render for Welcome {
         let whose = agent.map(|agent| crate::profile::whose(agent, cx));
         let face = self.who.read(cx).face(48., cx);
         let (title, lead) = (greeting(cx), self.lead(cx));
-        let one = |start: Start| {
+        let one = |(start, off): (Start, bool)| {
             let name = SharedString::from(format!("suggest {}", start.name));
-            let start = draw(start, name.clone(), cx);
+            let start = draw(start, off, name.clone(), cx);
             // One under the other they are as wide as the field under them.
             let line = |share| over(paint.outline_variant, share, paint.surface);
             let start = match beside {
@@ -501,23 +624,41 @@ impl Render for Welcome {
                 true => paint.surface_container_low,
                 false => paint.surface_container,
             };
-            let start = start.hover(|start| start.bg(hover).border_color(paint.outline));
+            let start = start.when(!off, |start| {
+                start.hover(|start| start.bg(hover).border_color(paint.outline))
+            });
             let start = start
                 .min_h(px(42.))
                 .line_height(px(20.))
                 .font_weight(MEDIUM);
             start.named(name)
         };
-        let starts = self.starts(cx).into_iter().map(one);
-        let starts = match beside {
-            true => column().w_full().gap(px(8.)).children(starts),
-            false => row()
-                .w_full()
-                .flex_wrap()
-                .justify_center()
-                .gap(px(10.))
-                .children(starts),
+        let group = |starts: Vec<(Start, bool)>| {
+            let group = match beside {
+                true => column().gap(px(8.)),
+                false => row().flex_wrap().justify_center().gap(px(10.)),
+            };
+            group.w_full().children(starts.into_iter().map(one))
         };
+        let (works, reasons) = self.work(cx);
+        // Why something cannot be done is said once, under what it is about.
+        let reasons = reasons.into_iter().map(|why| {
+            let why = quiet(why, cx).text_size(px(12.)).line_height(px(16.));
+            why.when(!beside, |why| why.text_center())
+        });
+        let works = (!works.is_empty()).then(|| {
+            column()
+                .w_full()
+                .gap(px(8.))
+                .child(group(works))
+                .children(reasons)
+        });
+        let starts = self.starts(cx).into_iter().map(|start| (start, false));
+        let starts = column()
+            .w_full()
+            .gap(px(if beside { 8. } else { 10. }))
+            .children(works)
+            .child(group(starts.collect()));
         let skills = self.skills(cx);
         let skills = (!skills.is_empty()).then(|| skilled(skills, cx));
         let starts = column()
@@ -552,8 +693,10 @@ mod tests {
         let of = |provider: &str, kind: Option<&str>, edits| {
             let mut seen = OnScreen {
                 name: Ok("A".into()),
+                part: None,
                 kind: kind.map(str::to_owned),
                 edits,
+                protected: false,
                 context: Default::default(),
             };
             seen.context.provider_id = provider.into();
@@ -573,7 +716,29 @@ mod tests {
         assert_eq!(kept, [("summarizeFile", None)]);
         let mail = of("mail.thread", None, true);
         assert_eq!(mail[1].1, Some(Action::Mail("draftReply")));
+        // Whoever may not answer is not offered a reply.
+        assert_eq!(
+            names(of("mail.thread", None, false)),
+            ["summarizeConversation"]
+        );
         assert_eq!(of("chat.conversation", None, true).len(), 3);
+        assert_eq!(of("chat.conversation", None, false).len(), 2);
+        let unread = Some(Action::Chat("summarizeUnreadChat"));
+        assert_eq!(
+            of("chat.unread", None, true),
+            [("summarizeUnreadChat", unread)]
+        );
+        let doc = of("office.doc", Some("doc"), true);
+        assert_eq!(names(doc), [INLINE, "summarizeFile", "whatCanYouDo"]);
+        assert_eq!(
+            names(of("office.doc", Some("doc"), false)),
+            ["summarizeFile"]
+        );
+        // Which slide is meant is not known here.
+        assert_eq!(
+            names(of("office.slide", Some("slide"), true)),
+            ["summarizeFile"]
+        );
     }
     #[test]
     fn an_app_has_questions_of_its_own() {
@@ -588,6 +753,8 @@ mod tests {
             ["openTasks", "appHelp", "appWorkflow"]
         );
         assert_eq!(names(Some("contacts")), ["appHelp", "appWorkflow"]);
+        assert_eq!(names(Some("sheet")), ["newSheet", "appHelp", "appWorkflow"]);
+        assert_eq!(of_app(Some("sheet"))[0].1, None);
         assert_eq!(names(Some("copilot"))[0], "priorities");
         assert_eq!(names(None), ["whatCanYouDo"]);
     }

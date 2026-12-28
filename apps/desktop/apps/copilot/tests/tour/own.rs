@@ -141,6 +141,7 @@ fn works(look: &str, language: Language) {
     tour.shot("voice");
     let aloud = || call("copilot.speech.get", json!({}))["readAloud"] == true;
     let before = aloud();
+    tour.bring("read-aloud");
     tour.click("read-aloud");
     until("the setting is kept", || aloud() != before);
     tour.pass(SOON);
@@ -508,6 +509,8 @@ fn proposes(look: &str, language: Language) {
         tour.wait_gone("confirm");
         go(&mut tour, "agent/talk");
         tour.bring("look at briefing");
+        // The table that was made appears beside it and moves the card.
+        tour.pass(SOON);
         tour.click("look at briefing");
         tour.wait("confirm");
         tour.shot("briefing");

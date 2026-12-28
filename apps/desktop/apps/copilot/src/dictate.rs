@@ -88,6 +88,10 @@ impl Dictates {
     pub fn is_busy(&self, cx: &App) -> bool {
         self.dictation.read(cx).is_busy()
     }
+    /// Whether what was said is made tidy, or waits for the person to take it so.
+    pub fn is_tidying(&self) -> bool {
+        self.tidies || self.proposal.is_some()
+    }
     /// The question goes, or another conversation comes: nothing that was said waits any more.
     pub fn settle(&mut self) {
         self.turn += 1;

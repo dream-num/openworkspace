@@ -648,7 +648,7 @@ fn named_line(name: impl Into<SharedString>, bold: bool) -> Div {
     row().gap(px(6.)).child(name)
 }
 
-/// Brings a question about what is new in a conversation to the assistant. The person sends it there.
+/// Asks the assistant what is new in a conversation. It reads what the person has not, and offers what follows from it.
 fn ask_unread(room: &Room, at: i64, cx: &App) -> Option<AnyElement> {
     let closed = room.muted() || room.encrypted == Some(true) || room.kind() == "ephemeral";
     if closed || !room.is_unread() || !Workspace::of(cx).has("copilot") {
@@ -656,10 +656,9 @@ fn ask_unread(room: &Room, at: i64, cx: &App) -> Option<AnyElement> {
     }
     let name = room.name(cx);
     let given = [("name", (&*name).into())];
-    let question = cx.text_with("chat.askUnread.prompt", &given);
     let route = Route::of(["copilot"])
         .with("new", "1")
-        .with("prompt", question.to_string());
+        .with("unread", room.id.clone());
     let ask = icon_button(
         SharedString::from(format!("ask {at}")),
         "app-agent",

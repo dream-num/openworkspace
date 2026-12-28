@@ -5,7 +5,10 @@
 use crate::{
     highlight::draft_in_chat,
     material,
-    notices::{Noticed, Notices},
+    notices::{
+        Noticed, Notices,
+        followups::{self, Begun},
+    },
     output::Output,
     panel::{dated, detail},
     proposed::question,
@@ -31,7 +34,7 @@ use ows_client::{
 use ows_ui::{
     Calls, Named, Paints, Route, When, Words, Workspace,
     cards::tell,
-    form::{Choice, Form, Given, ask, choices},
+    form::{Choice, Form, Given, ask, ask_either, choices},
     open,
     parts::{
         Ask, Worded, button, column, icon_button, menu_item, row, small_button, toast_note, tonal,
@@ -85,15 +88,23 @@ pub struct Source {
     notice: String,
     of: Of,
     topic: String,
-    focus: String,
+    pub focus: String,
     facts: Vec<String>,
     /// What the report proposes to do next.
     follow: Vec<String>,
     routine: Option<String>,
     /// The steps the agent would take, in their order.
-    plan: Vec<Step>,
+    pub plan: Vec<Step>,
+    /// The notification it was begun from, where it is done in place: a mail can go at once then, once the person says so.
+    pub begun: Option<Begun>,
 }
 
+/// The sign of a step.
+pub fn icon(step: Step) -> &'static str {
+    let mut steps = STEPS.iter().flat_map(|group| group.iter());
+    let sign = steps.find(|(one, _)| *one == step);
+    sign.map_or("checklist", |(_, icon)| icon)
+}
 fn step(name: &str) -> Option<Step> {
     let mut steps = STEPS.iter().flat_map(|group| group.iter());
     let step = steps.find(|(step, _)| *step == name);
@@ -144,6 +155,7 @@ impl Source {
             follow,
             routine: project.routine.clone(),
             plan: plan(project),
+            begun: None,
             of: Of::Project(project.clone()),
         }
     }
@@ -188,6 +200,7 @@ impl Source {
             routine: None,
             plan,
             of: Of::Minutes(minutes.clone()),
+            begun: None,
         }
     }
     pub fn recap(notice: &Notice, recap: &MeetingRecap) -> Self {
@@ -213,6 +226,7 @@ impl Source {
             routine: None,
             plan,
             of: Of::Recap(recap.clone()),
+            begun: None,
         }
     }
     pub fn todo(notice: &Notice, todo: &Todo) -> Self {
@@ -225,6 +239,7 @@ impl Source {
             routine: None,
             plan: vec![],
             of: Of::Todo(todo.clone()),
+            begun: None,
         }
     }
 
@@ -314,7 +329,7 @@ impl Source {
 }
 
 /// What the agent proposes for a project, unless it said so itself. That it proposes nothing is said too.
-fn plan(project: &Project) -> Vec<Step> {
+pub fn plan(project: &Project) -> Vec<Step> {
     if let Some(steps) = &project.steps {
         return steps.iter().filter_map(|name| step(name)).collect();
     }
@@ -425,16 +440,27 @@ pub fn steps(
 }
 
 /// A file with its name and what was written into it.
-type Written = (String, String, String);
+pub type Written = (String, String, String);
 
 /// What a step made: where it stands, and the file it is.
 #[derive(Clone)]
 pub struct Made {
     to: Route,
     /// The next step tells of it.
-    file: Option<Written>,
+    pub file: Option<Written>,
     /// Words for a conversation, which wait there for the person to send them.
     draft: Option<(String, String)>,
+    /// A change to a file that waits for the person's decision, by its id.
+    pub pending: Option<String>,
+    /// A mail that goes in a moment, unless it is taken back.
+    pub sent: Option<Sent>,
+}
+#[derive(Clone)]
+pub struct Sent {
+    pub mailbox: String,
+    pub send: String,
+    /// For how long it can be taken back, in milliseconds.
+    pub remaining: u64,
 }
 impl Made {
     fn at(to: Route) -> Self {
@@ -442,6 +468,8 @@ impl Made {
             to,
             file: None,
             draft: None,
+            pending: None,
+            sent: None,
         }
     }
 }
@@ -475,9 +503,11 @@ struct Known {
     boxes: Vec<String>,
     /// The project as it is now.
     project: Value,
+    /// What a mail is known by, so that a second try sends no second one.
+    send: String,
 }
 
-fn begin(
+pub fn begin(
     step: Step,
     guided: bool,
     prior: Option<Written>,
@@ -495,7 +525,10 @@ fn begin(
     cx.work_in(
         window,
         move |api| -> Answer<Known> {
-            let mut known = Known::default();
+            let mut known = Known {
+                send: ows_client::new_id(),
+                ..Default::default()
+            };
             if let Some(project) = project {
                 let input = json!({ "projectId": project, "scheduleZone": zone });
                 known.project = api.call_value("projects.project.get", &input)?;
@@ -645,6 +678,7 @@ fn prepare(
     }
 
     let zone = zone_here(cx);
+    let sends = step == "mail" && source.begun.is_some();
     let count = source.plan.len();
     let place = source.plan.iter().position(|one| *one == step);
     let form = Form::new(window, cx, |form| {
@@ -733,34 +767,35 @@ fn prepare(
         if step != "meeting" {
             form.lines("text", "copilot.next.preview", &text).needed();
         }
-        form.note(&format!("copilot.next.hint.{step}"));
+        match sends {
+            true => form.note("copilot.reminder.mailHint"),
+            false => form.note(&format!("copilot.next.hint.{step}")),
+        };
     });
     let action = match step {
         "meeting" => cx.text("copilot.next.arrange"),
         step => cx.text(&format!("copilot.next.confirm.{step}")),
     };
-    let words = Ask::new(cx.text(&format!("copilot.next.{step}")), action).width(528.);
+    let mut words = Ask::new(cx.text(&format!("copilot.next.{step}")), action).width(528.);
     let scope = project.as_ref().map(|project| {
         let given = [("id", (&project.id).into())];
         cx.text_with("copilot.next.scope", &given).to_string()
     });
     let changed = cx.text("copilot.material.changed").to_string();
     let no_branch = cx.text("copilot.next.noBranch").to_string();
-    ask(
-        words,
-        form,
-        move |api, given| {
-            still(api, &source, &known.project, &changed)?;
-            let made = make(api, step, given, &source, &known, scope.as_deref(), &zone);
-            match made {
-                Err(CallError::Refused(_)) if step == "update" => Err(refused(&no_branch)),
-                made => made,
-            }
-        },
-        made,
-        window,
-        cx,
-    );
+    let work = move |api: &Api, given: &Given| {
+        still(api, &source, &known.project, &changed)?;
+        let made = make(api, step, given, &source, &known, scope.as_deref(), &zone);
+        match made {
+            Err(CallError::Refused(_)) if step == "update" => Err(refused(&no_branch)),
+            made => made,
+        }
+    };
+    if sends {
+        let draft = std::mem::replace(&mut words.action, cx.text("copilot.reminder.send"));
+        return ask_either(words.careful(), draft, form, work, made, window, cx);
+    }
+    ask(words, form, work, made, window, cx);
 }
 
 /// Refuses what was prepared from something that is no longer so.
@@ -791,6 +826,9 @@ fn taken(
         && !draft_in_chat(room, None, words, cx)
     {
         return toast_note(cx.text("copilot.next.chatFailed"), window, cx);
+    }
+    if let Some(begun) = &source.begun {
+        return followups::made(step, source, begun, made, window, cx);
     }
     let next = view.update(cx, |this, cx| {
         let all = this.taken.entry(source.about()).or_default();
@@ -861,9 +899,8 @@ fn keep(
                     },
                     move |_, (id, name), window, cx| {
                         let made = Made {
-                            to: Route::of(["file", &id]),
-                            file: Some((id, name, facts)),
-                            draft: None,
+                            file: Some((id.clone(), name, facts)),
+                            ..Made::at(Route::of(["file", &id]))
                         };
                         // The notices are being changed here: what follows changes them again.
                         window.defer(cx, move |window, cx| then(made, window, cx));
@@ -940,17 +977,20 @@ fn make(
                 "expectedVersion": known.project["version"], "file": file, "format": format,
                 "text": text,
             });
-            api.call_value("copilot.agent.project.stage", &input)?;
-            Made::at(Route::of(["copilot", "approvals"]))
+            let staged = api.call_value("copilot.agent.project.stage", &input)?;
+            Made {
+                pending: staged["pendingChangeId"].as_str().map(str::to_owned),
+                ..Made::at(Route::of(["copilot", "approvals"]))
+            }
         }
         "report" | "contract" => {
             let kind = if step == "report" { "smartdoc" } else { "doc" };
             let input = json!({ "kind": kind, "name": title, "text": text });
             let id = made("office.document.create", input)?;
+            let to = Route::of(["file", &id]);
             Made {
-                to: Route::of(["file", &id]),
                 file: Some((id, title, text)),
-                draft: None,
+                ..Made::at(to)
             }
         }
         "form" => {
@@ -979,10 +1019,25 @@ fn make(
             let mailbox = given.text("mailbox");
             let to = given.people("to").into_iter().next();
             let to = to.map(|one| one.email.unwrap_or(one.id));
-            let input = json!({
+            let mut input = json!({
                 "mailbox": mailbox, "to": [to.unwrap_or_default()], "cc": [], "bcc": [],
-                "subject": title, "text": text, "attachments": [], "keep": [],
+                "subject": title, "text": text, "attachments": [],
             });
+            // It goes on the person's own press of that button alone, and waits a moment for them to take it back.
+            if source.begun.is_some() && !given.is_other() {
+                (input["send"], input["undo"]) = (known.send.as_str().into(), true.into());
+                let held = api.call_value("mail.message.send", &input)?;
+                let sent = Sent {
+                    mailbox: mailbox.clone(),
+                    send: held["send"].as_str().unwrap_or(&known.send).to_owned(),
+                    remaining: held["remainingMs"].as_u64().unwrap_or_default(),
+                };
+                return Ok(Made {
+                    sent: Some(sent),
+                    ..Made::at(Route::of(["mail", &mailbox]))
+                });
+            }
+            input["keep"] = json!([]);
             api.call_value("mail.draft.save", &input)?;
             Made::at(Route::of(["mail", &mailbox, "drafts"]))
         }

@@ -165,6 +165,27 @@ pub fn trash(id: &str) {
     call("drive.file.trash", json!({ "id": id }));
 }
 
+/// A use of a model that is off until this is dropped.
+pub struct Off(&'static str);
+impl Off {
+    pub fn now(of: &'static str) -> Self {
+        Self::set(of, false);
+        Self(of)
+    }
+    fn set(of: &str, on: bool) {
+        let uses = call("models.use.list", json!({}));
+        let mut uses = uses["uses"].as_array().expect("the uses").iter();
+        let version = &uses.find(|one| one["id"] == of).expect("the use")["version"];
+        let input = json!({ "use": of, "expectedVersion": version, "enabled": on });
+        call("models.use.update", input);
+    }
+}
+impl Drop for Off {
+    fn drop(&mut self) {
+        Self::set(self.0, true);
+    }
+}
+
 /// Writes into a field after what it held is chosen.
 pub fn fill(tour: &mut Tour, field: &str, words: &str) {
     tour.wait(field);

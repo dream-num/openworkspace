@@ -19,9 +19,11 @@ mod composer;
 mod computer;
 mod connected;
 mod desk;
+mod diagram;
 mod dictate;
 mod drawn;
 mod drive;
+mod editors;
 mod evidence;
 mod followup;
 mod forward;
@@ -31,10 +33,12 @@ mod instructions;
 mod lines;
 mod mailbox;
 mod material;
+mod math;
 mod memory;
 mod mention;
 mod mode;
 mod notices;
+mod office;
 mod on_call;
 mod on_screen;
 mod order;
@@ -49,9 +53,12 @@ mod plan;
 mod plus;
 mod private;
 mod profile;
+mod proposal;
 mod proposed;
 mod prose;
 mod rating;
+mod reader;
+mod recovery;
 mod references;
 mod review;
 mod reviewed;
@@ -76,6 +83,7 @@ mod wanted;
 mod ways;
 mod welcome;
 mod who;
+mod written;
 mod wrong;
 
 mod copilot;
@@ -119,6 +127,12 @@ pub fn copilot() -> Entry {
         app: "chat",
         id: "agent",
         page: page!(private::Private),
+    });
+    // What it follows up is looked at in the notification that tells of it.
+    ows_ui::inside::add(Inside {
+        app: "notifications",
+        id: "follow-ups",
+        page: page!(notices::followups::FollowUps),
     });
     ows_ui::beside::add(Beside {
         id: "copilot",
@@ -177,7 +191,7 @@ pub fn begin(cx: &mut gpui::App) {
 pub fn agent() -> Entry {
     texts();
     ows_ui::workspace::over(calls::ringing);
-    ows_ui::workspace::over(summon::capsule);
+    ows_ui::voice::summon::shows(summon::capsule);
     Entry {
         id: "agent",
         name: "copilot.own.name",

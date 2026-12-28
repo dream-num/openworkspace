@@ -6,6 +6,7 @@ use crate::{
     copilot::PLACES,
     frame::{Frame, is_member},
     mode::Mode,
+    office,
     past::Past,
     summon::deliver,
     talk::Talk,
@@ -29,6 +30,9 @@ use ows_ui::{
         symbol, toast_problem, waiting_rows,
     },
 };
+
+/// Tells a part that it is shown in the panel, whose head says what it is called.
+pub const PANEL: &str = "panel";
 
 /// Where the person was when they opened the page out of the panel, for as long as they are on it.
 struct Host {
@@ -146,7 +150,7 @@ impl Panel {
             talk,
             past,
             who,
-            parts: Frame::new("copilot", PLACES),
+            parts: Frame::new("copilot", PLACES.into_iter().chain(office::PARTS)),
             view: View::Conversation,
             shown: false,
             stops: false,
@@ -475,7 +479,9 @@ impl Page for Panel {
                 self.look(View::Conversation, window, cx);
                 deliver(&self.talk, window, cx);
             }
-            Some(_) if self.parts.go(route, window, cx) => self.look(View::Part, window, cx),
+            Some(_) if self.parts.go(&route.clone().with(PANEL, "1"), window, cx) => {
+                self.look(View::Part, window, cx)
+            }
             Some(_) => {
                 beside::close(window, cx);
                 open(route.clone(), window, cx);

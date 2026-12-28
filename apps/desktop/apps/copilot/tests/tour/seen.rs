@@ -154,7 +154,7 @@ fn begins(look: &str, language: Language) {
     tour.shot("project-gone");
 }
 
-fn chat() -> Entry {
+pub fn chat() -> Entry {
     Entry {
         id: "chat",
         routes: &["chat"],

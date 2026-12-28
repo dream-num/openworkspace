@@ -38,7 +38,6 @@
   "chat.apps.mention": "Mention an app",
   "chat.appsAndIntegrations": "Apps & integrations",
   "chat.askUnread": "Ask about unread messages in {name}",
-  "chat.askUnread.prompt": "Sum up the unread messages in “{name}” and tell me what waits for my answer.",
   "chat.attachment": "Attachment",
   "chat.blockQuote": "Block quote",
   "chat.board": "Board",

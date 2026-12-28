@@ -79,6 +79,11 @@ impl Composer {
         assistant.is_some_and(|(computer, _)| computer.organization == Some(false))
     }
 
+    /// Whether a program answers what would be asked now, and not the organization's model.
+    pub fn is_program_asked(&self, cx: &App) -> bool {
+        self.assistant(cx).is_some() && !self.is_scoped() && !self.asks_organization(cx)
+    }
+
     /// Whether nobody can answer what would be asked now. It stays in the field.
     pub fn is_barred(&self, cx: &App) -> bool {
         let Some((computer, device)) = self.assistant(cx).filter(|_| !self.busy) else {

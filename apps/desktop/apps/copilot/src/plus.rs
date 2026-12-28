@@ -22,14 +22,15 @@ use ows_ui::{
     cut::cut,
     look::over,
     open,
-    parts::{column, icon_button, large, lifted, row, symbol},
+    parts::{column, icon_button, large, lifted, quiet, row, symbol},
     tip::Tip,
 };
 use std::rc::Rc;
 
-/// How high an entry is, and how many of them are seen at once.
+/// How high an entry is, and how many of them are seen at once: more where the editors stand over the apps.
 const ROW: f32 = 37.;
 const SEEN: f32 = 6.;
+const SEEN_WITH_EDITORS: f32 = 8.;
 
 actions!(assistant, [LeaveAdds]);
 const CONTEXT: &str = "AssistantAdds";
@@ -120,6 +121,8 @@ struct Item {
     press: Press,
     /// Whether a line stands over it.
     apart: bool,
+    /// Whether it is an editor: they stand over the other entries, two beside each other.
+    makes: bool,
 }
 impl Item {
     fn new(
@@ -138,6 +141,7 @@ impl Item {
             off: None,
             press: Rc::new(press),
             apart: false,
+            makes: false,
         }
     }
     fn off(mut self, why: Option<SharedString>) -> Self {
@@ -148,6 +152,23 @@ impl Item {
         self.apart = true;
         self
     }
+}
+
+/// Which line of a list an entry is on. The editors come first, two on a line; a heading stands over them and another
+/// over what follows.
+fn line_of(at: usize, editors: usize) -> usize {
+    match at < editors {
+        true => 1 + at / 2,
+        false if editors == 0 => at,
+        false => 2 + editors.div_ceil(2) + at - editors,
+    }
+}
+
+fn heading(id: &str, cx: &App) -> AnyElement {
+    let words = quiet(cx.text(id), cx).font_weight(MEDIUM);
+    let words = words.text_size(px(12.)).line_height(px(16.));
+    let words = words.flex_none().px(px(10.)).py(px(4.));
+    words.into_any_element()
 }
 
 impl Composer {
@@ -405,6 +426,21 @@ impl Composer {
         let list = list
             .into_iter()
             .filter(|one| one.is_project() || one.fits(&query, cx.language()));
+        let editors = match branch {
+            Branch::Apps => self.editors(&query, cx),
+            _ => vec![],
+        };
+        let editors = editors.into_iter().map(|editor| {
+            let (name, icon) = (format!("make {}", editor.id), editor.icon);
+            let words = editor.name.clone().into();
+            let press = move |this: &mut Self, window: &mut Window, cx: &mut Context<Self>| {
+                this.editor = Some(editor.clone());
+                this.name_it(&editor.mention(), window, cx);
+            };
+            let mut item = Item::new(name, icon, words, press);
+            item.makes = true;
+            item
+        });
         let items = list.map(|source| {
             let chosen = self.sources.iter().any(|one| one.kind == source.kind);
             let one = source.clone();
@@ -417,7 +453,7 @@ impl Composer {
             item.chosen = chosen;
             item.off(full.clone().filter(|_| !chosen))
         });
-        items.collect()
+        editors.chain(items).collect()
     }
 
     /// A project is named in the question itself. An app or a connection stands over the field, and is taken away by the
@@ -458,7 +494,9 @@ impl Composer {
         }
     }
     fn walk_adds(&mut self, by: isize, cx: &mut Context<Self>) {
-        let can: Vec<_> = (self.items(cx).iter().enumerate())
+        let items = self.items(cx);
+        let editors = items.iter().filter(|item| item.makes).count();
+        let can: Vec<_> = (items.iter().enumerate())
             .filter(|(_, item)| item.off.is_none())
             .map(|(at, _)| at)
             .collect();
@@ -475,7 +513,7 @@ impl Composer {
             None => 0,
         };
         adds.at = Some(can[next]);
-        adds.scroll.scroll_to_item(can[next]);
+        adds.scroll.scroll_to_item(line_of(can[next], editors));
         cx.notify();
     }
     fn take_adds(&mut self, window: &mut Window, cx: &mut Context<Self>) {
@@ -554,7 +592,29 @@ impl Composer {
         let mut parts: Vec<AnyElement> = vec![];
         let connections = adds.branch == Some(Branch::Connectors);
         let mut rows: Vec<AnyElement> = vec![];
-        for (at, item) in self.items(cx).into_iter().enumerate() {
+        let mut items = self.items(cx);
+        let others = items.split_off(items.iter().take_while(|item| item.makes).count());
+        let editors = items.len();
+        let mut items = items.into_iter().enumerate().peekable();
+        if editors > 0 {
+            rows.push(heading("copilot.composer.editors", cx));
+        }
+        while items.peek().is_some() {
+            let pair = items.by_ref().take(2).collect::<Vec<_>>();
+            let pair = pair.into_iter().map(|(at, item)| {
+                let entry = self.entry(at, item, adds.at == Some(at), false, cx);
+                div().w(relative(0.5)).min_w_0().child(entry)
+            });
+            let pair = row()
+                .flex_none()
+                .w_full()
+                .children(pair.collect::<Vec<_>>());
+            rows.push(pair.into_any_element());
+        }
+        if editors > 0 && !others.is_empty() {
+            rows.push(heading("copilot.source.workspace", cx));
+        }
+        for (at, item) in (editors..).zip(others) {
             // With the line over it an entry is one child still: the arrows scroll to it by its number.
             let over = (item.apart && at > 0).then(line);
             let row = self.entry(at, item, adds.at == Some(at), connections, cx);
@@ -580,7 +640,8 @@ impl Composer {
                 parts.push(self.branch_head(branch, adds, cx));
                 parts.push(line().into_any_element());
                 let state = self.standing(branch, rows.is_empty(), cx);
-                let list = list(rows).children(state).max_h(px(ROW * SEEN));
+                let seen = if editors > 0 { SEEN_WITH_EDITORS } else { SEEN };
+                let list = list(rows).children(state).max_h(px(ROW * seen));
                 // While one looks for something the menu stays as high as it is.
                 let list = list.when(adds.find.is_some(), |list| list.h(px(ROW * SEEN)));
                 parts.push(list.into_any_element());
@@ -605,7 +666,7 @@ impl Composer {
             .bottom(relative(1.))
             .left(px(-1.))
             .mb(px(9.))
-            .w(px(244.))
+            .w(px(if editors > 0 { 300. } else { 244. }))
             .max_w_full()
             .max_h(px(420.))
             .p(px(5.))
@@ -820,5 +881,18 @@ impl Composer {
                 .on_click(cx.listener(move |this, _, window, cx| press(this, window, cx))),
         };
         line.named(item.name).into_any_element()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::line_of;
+
+    #[test]
+    fn the_arrows_scroll_to_the_line_an_entry_is_on() {
+        let lines: Vec<_> = (0..8).map(|at| line_of(at, 6)).collect();
+        assert_eq!(lines, [1, 1, 2, 2, 3, 3, 5, 6]);
+        assert_eq!(line_of(2, 1), 4);
+        assert_eq!(line_of(2, 0), 2);
     }
 }

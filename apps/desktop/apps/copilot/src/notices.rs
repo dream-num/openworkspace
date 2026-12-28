@@ -1,6 +1,8 @@
 //! What the agent told the person of its own accord: each notice with what it is about and what can be done at once. The
 //! page's is `NoticeCard.tsx` in `modules/copilot/client`.
 
+pub mod followups;
+
 use crate::{
     drawn::WIDTH,
     followup::Reply,

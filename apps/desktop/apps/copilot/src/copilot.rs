@@ -5,6 +5,7 @@ use crate::{
     frame::{Frame, Part, board, board_with, is_member},
     mailbox::Mailbox,
     mode::Mode,
+    office,
     organize::Organize,
     panel::full_time,
     past::Past,
@@ -135,7 +136,11 @@ impl Copilot {
         let who = Who::here(cx);
         let welcome = cx.new(|cx| Welcome::new(&talk, cx));
         talk.update(cx, |talk, _| talk.welcome = Some(welcome.into()));
-        let parts = search(cx).into_iter().chain(PARTS).chain(PLACES);
+        let parts = search(cx)
+            .into_iter()
+            .chain(PARTS)
+            .chain(PLACES)
+            .chain(office::PARTS);
         Self {
             lists: Lists::kept("copilot", 0., cx),
             _observed: [

@@ -94,6 +94,8 @@
   "copilot.next.arrange": "Save and invite",
   "copilot.next.day": "Day",
   "copilot.next.length": "Length",
+  "copilot.office.leaveOut": "Leave out {name}",
+  "copilot.office.slide": "Slide",
   "copilot.organize.lead": "Propose folders, moves and labels for files. Nothing changes until you apply it.",
   "copilot.output.saved": "File in Drive",
   "copilot.own.agents": "My agents",

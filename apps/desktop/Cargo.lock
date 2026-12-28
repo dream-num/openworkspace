@@ -6555,6 +6555,7 @@ dependencies = [
  "ows-api",
  "ows-shell",
  "ows-ui",
+ "ows-web",
  "serde",
  "serde_json",
 ]
@@ -6563,16 +6564,21 @@ dependencies = [
 name = "ows-copilot"
 version = "0.1.0"
 dependencies = [
+ "base64 0.23.1",
  "futures-channel",
  "futures-util",
  "gpui",
  "gpui-component",
+ "html5ever 0.27.0",
  "jiff 1.1.1",
+ "markup5ever_rcdom",
  "ows-api",
  "ows-client",
  "ows-harness",
  "ows-shell",
  "ows-ui",
+ "ows-web",
+ "regex",
  "serde",
  "serde_json",
  "sha2 0.11.3",
@@ -6617,13 +6623,13 @@ dependencies = [
  "ows-sites",
  "ows-sound",
  "ows-sync",
- "ows-sync-folder",
  "ows-todos",
  "ows-ui",
  "ows-web",
  "ows-workbench",
  "raw-window-handle",
  "serde_json",
+ "ureq",
  "url",
  "winresource",
 ]
@@ -6632,17 +6638,24 @@ dependencies = [
 name = "ows-drive"
 version = "0.1.0"
 dependencies = [
+ "base64 0.23.1",
+ "futures-channel",
+ "futures-util",
  "gpui",
  "gpui-component",
  "hayro",
  "image",
  "jiff 1.1.1",
  "ows-api",
+ "ows-capture",
  "ows-client",
  "ows-shell",
+ "ows-sync",
  "ows-ui",
+ "ows-web",
  "serde",
  "serde_json",
+ "sha2 0.11.3",
 ]
 
 [[package]]
@@ -6872,6 +6885,7 @@ dependencies = [
 name = "ows-shell"
 version = "0.1.0"
 dependencies = [
+ "base64 0.23.1",
  "futures-channel",
  "futures-util",
  "gpui",
@@ -6912,6 +6926,8 @@ dependencies = [
  "nanomp3",
  "objc2 0.6.5",
  "objc2-av-foundation",
+ "objc2-avf-audio",
+ "objc2-foundation 0.3.2",
  "ows-ui",
 ]
 
@@ -6940,21 +6956,6 @@ dependencies = [
  "ureq",
  "windows 0.62.2",
  "windows-sys 0.61.2",
-]
-
-[[package]]
-name = "ows-sync-folder"
-version = "0.1.0"
-dependencies = [
- "futures-channel",
- "futures-util",
- "gpui",
- "gpui-component",
- "ows-client",
- "ows-shell",
- "ows-sync",
- "ows-ui",
- "sha2 0.11.3",
 ]
 
 [[package]]

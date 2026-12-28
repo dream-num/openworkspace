@@ -2,12 +2,17 @@
 //! conversation. It is offered by its name, and goes with a question only once the person takes it. The question then
 //! says where the content is; Copilot reads it with the person's own rights.
 
-use ows_api::copilot::{
-    ContextResolve, ContextResolveInput,
-    run_start::{ContentRef, Context, Resource},
+use gpui::{App, SharedString};
+use ows_api::{
+    chat::{ConversationGet, ConversationGetInput},
+    copilot::{
+        ContextResolve, ContextResolveInput,
+        run_start::{ContentRef, Context, Resource},
+    },
+    mail::{MailboxList, MailboxListInput},
 };
 use ows_client::{Api, api::Answer};
-use ows_ui::{Route, beside::Surface};
+use ows_ui::{Route, Words, beside::Surface};
 use serde::Deserialize;
 use serde_json::{Value, json};
 
@@ -15,10 +20,42 @@ use serde_json::{Value, json};
 pub struct OnScreen {
     /// The name it has, or the text id of what it is where it has none.
     pub name: Result<String, &'static str>,
-    /// What kind of file it is, and whether the person may change it.
+    /// The text that says which part of it is meant, where it is a part.
+    pub part: Option<&'static str>,
+    /// What kind of file it is, and whether the person may change it. In a conversation it is whether they may answer.
     pub kind: Option<String>,
     pub edits: bool,
+    /// Whether it is a file whose content no model may see.
+    pub protected: bool,
     pub context: Context,
+}
+impl OnScreen {
+    /// What it is called over the field and beside a question.
+    pub fn title(&self, cx: &App) -> SharedString {
+        let name = match &self.name {
+            Ok(name) => name.into(),
+            Err(word) => cx.text(word),
+        };
+        match self.part {
+            Some(part) => cx.text_with(part, &[("name", (&*name).into())]),
+            None => name,
+        }
+    }
+    /// Whether both are the same place. Every conversation of Chat has the same surface.
+    pub fn is_same(&self, other: &Self) -> bool {
+        let of = |one: &Self| {
+            let read = one.context.content_refs.as_ref()?.first()?;
+            Some((read.capability.clone(), read.input.clone()))
+        };
+        of(self) == of(other)
+    }
+    /// The conversation it is, and the thread in it.
+    pub fn conversation(&self) -> Option<(&str, Option<&str>)> {
+        let read = self.context.content_refs.as_ref()?.first()?;
+        let of = |name: &str| read.input[name].as_str();
+        (self.context.provider_id == "chat.conversation")
+            .then_some((of("conversation")?, of("thread")))
+    }
 }
 
 #[derive(Deserialize)]
@@ -27,6 +64,8 @@ struct Opened {
     kind: String,
     #[serde(rename = "mediaType")]
     media_type: Option<String>,
+    #[serde(default)]
+    protected: bool,
 }
 
 /// How a place is described: its module, which part of it, and what is read there.
@@ -98,25 +137,46 @@ fn place(route: &Route) -> Option<Place> {
             ),
             word: "copilot.context.mail",
         },
-        ["chat", "c", room, ..] => Place {
-            module: "chat",
-            provider: "chat.conversation".into(),
-            surface: "chat:conversation".into(),
-            resource: ("chat.conversation", room.to_owned()),
-            read: (
-                "chat.message.list",
-                json!({ "conversation": room, "forAssistant": true }),
-            ),
-            word: "copilot.context.chat",
-        },
+        ["chat", "c", room, "t", thread, ..] => chat(
+            "chat:thread",
+            room,
+            json!({ "conversation": room, "thread": thread, "forAssistant": true }),
+        ),
+        ["chat", "c", room, ..] => chat(
+            "chat:conversation",
+            room,
+            json!({ "conversation": room, "forAssistant": true }),
+        ),
         _ => return None,
     };
     Some(place)
 }
+/// What is unread of a conversation in Chat's list of all of them.
+const UNREAD: &str = "chat:home";
+fn chat(surface: &str, room: &str, read: Value) -> Place {
+    let provider = match surface {
+        UNREAD => "chat.unread",
+        _ => "chat.conversation",
+    };
+    Place {
+        module: "chat",
+        provider: provider.into(),
+        surface: surface.into(),
+        resource: ("chat.conversation", room.to_owned()),
+        read: ("chat.message.list", read),
+        word: "copilot.context.chat",
+    }
+}
+/// The conversation whose unread messages an address of the assistant asks about.
+pub fn unread_of(route: &Route) -> Option<&str> {
+    route
+        .get("unread")
+        .filter(|_| route.part(0) == Some("copilot"))
+}
 
 /// Whether a question can be about what is at an address, as far as the address says.
 pub fn about(route: &Route) -> bool {
-    file_of(route).is_some() || place(route).is_some()
+    file_of(route).is_some() || unread_of(route).is_some() || place(route).is_some()
 }
 
 /// Where a question comes from that is about nothing on the screen: the app that is open, and what it says of its
@@ -148,11 +208,23 @@ pub fn general(at: &Route, app: &str, said: Option<Surface>, workspace: &str) ->
     }
 }
 
-/// Asks the workspace what is at an address, and whether the person may read it.
-pub fn read(api: &Api, route: &Route, workspace: &str) -> Answer<Option<OnScreen>> {
-    let (mut named, mut kind) = (None, None);
-    let place = match file_of(route) {
-        Some(id) => {
+/// Whether the person may answer in a mailbox: they may write there, and it keeps drafts.
+fn answers(api: &Api, mailbox: &str) -> Answer<bool> {
+    let all = api.call::<MailboxList>(&MailboxListInput {})?;
+    let one = all.mailboxes.into_iter().find(|one| one.address == mailbox);
+    Ok(one.is_some_and(|one| {
+        let drafts = |ability: &ows_api::mail::mailbox_list::Ability| {
+            ability.ability == "drafts" && ability.available
+        };
+        one.rights.send_as == Some(true) && one.abilities.iter().flatten().any(drafts)
+    }))
+}
+
+/// Asks the workspace what is at an address, and whether the person, who is `me`, may read it.
+pub fn read(api: &Api, route: &Route, workspace: &str, me: &str) -> Answer<Option<OnScreen>> {
+    let (mut named, mut kind, mut protected) = (None, None, false);
+    let place = match (file_of(route), unread_of(route)) {
+        (Some(id), _) => {
             let opened = api.get::<Opened>(&format!("/workspace-api/files/{id}"))?;
             let place = file(id, &opened);
             // What was only kept, as a PDF, is a file to the workspace. The page calls it by what it is.
@@ -161,12 +233,43 @@ pub fn read(api: &Api, route: &Route, workspace: &str) -> Answer<Option<OnScreen
                 _ => opened.kind,
             });
             named = Some(opened.name);
+            protected = opened.protected;
             place
         }
-        None => match place(route) {
+        (_, Some(room)) => {
+            let read = json!({ "conversation": room, "unreadOnly": true, "forAssistant": true });
+            chat(UNREAD, room, read)
+        }
+        _ => match place(route) {
             Some(place) => place,
             None => return Ok(None),
         },
+    };
+    let (resource, id) = &place.resource;
+    let answers = match *resource {
+        "chat.conversation" => {
+            let input = ConversationGetInput {
+                conversation: id.clone(),
+                ..Default::default()
+            };
+            let room = api.call::<ConversationGet>(&input)?;
+            // What is said there is for the people in it alone.
+            if room.encrypted == Some(true) || room.kind == "ephemeral" {
+                return Ok(None);
+            }
+            let others = room.people.iter().filter(|one| one.id != me);
+            let others: Vec<_> = others.map(|one| one.name.as_str()).collect();
+            let names = [room.name, others.join(", ")];
+            named = names.into_iter().find(|name| !name.is_empty());
+            Some(room.may.get("post").is_some_and(|post| post.allowed))
+        }
+        "mail.mailbox" => Some(answers(api, id)?),
+        _ => None,
+    };
+    let part = match place.surface.as_str() {
+        "chat:thread" => Some("copilot.context.thread"),
+        UNREAD => Some("copilot.context.unread"),
+        _ => None,
     };
     let now = jiff::Timestamp::now().as_millisecond();
     let resource = Resource {
@@ -201,8 +304,10 @@ pub fn read(api: &Api, route: &Route, workspace: &str) -> Answer<Option<OnScreen
     };
     Ok(Some(OnScreen {
         name: named.or(main.name).ok_or(place.word),
+        part,
         kind,
-        edits: main.may.edit == Some(true),
+        edits: answers.unwrap_or(main.may.edit == Some(true)),
+        protected,
         context,
     }))
 }
@@ -249,6 +354,16 @@ mod tests {
             place(&Route::of(["chat", "c", "room"])).unwrap().resource.1,
             "room"
         );
+        // A thread is read as a thread, and not as the conversation around it.
+        let thread = place(&Route::of(["chat", "c", "room", "t", "root"])).unwrap();
+        assert_eq!(thread.surface, "chat:thread");
+        assert_eq!(thread.read.1["thread"], "root");
+        let of = |address: &str| {
+            let route = Route::parse(address, "").unwrap();
+            unread_of(&route).map(str::to_owned)
+        };
+        assert_eq!(of("#/copilot?unread=room"), Some("room".into()));
+        assert_eq!(of("#/chat?unread=room"), None);
         assert!(at("#/mail/ada@example.com/inbox/m"));
         for list in [
             "#/drive",
@@ -268,6 +383,7 @@ mod tests {
                 name: "A".into(),
                 kind: kind.into(),
                 media_type: media.map(str::to_owned),
+                protected: false,
             };
             let place = file("x", &opened);
             (place.provider, place.surface, place.read.0)

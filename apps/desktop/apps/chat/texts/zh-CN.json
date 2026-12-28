@@ -38,7 +38,6 @@
   "chat.apps.mention": "在消息中提及应用",
   "chat.appsAndIntegrations": "应用和集成",
   "chat.askUnread": "询问{name}的未读消息",
-  "chat.askUnread.prompt": "总结“{name}”里的未读消息，并告诉我哪些在等我回复。",
   "chat.attachment": "附件",
   "chat.blockQuote": "块引用",
   "chat.board": "置顶板",

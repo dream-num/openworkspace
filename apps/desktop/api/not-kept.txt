@@ -31,6 +31,7 @@ automation.dataconnection.test
 copilot.device.list
 copilot.device.work.list
 drive.upload.get
+mail.import.personal.list
 meet.agenda.get
 meet.agent.get
 meet.attendee.agent.availability
@@ -40,6 +41,7 @@ meet.present.get
 meet.question.list
 meet.reaction.summary
 meet.session.list
+notifications.mention.pending
 rtc.call.get
 rtc.call.ringing
 rtc.network.check
@@ -72,6 +74,8 @@ contacts.source.export
 copilot.context.resolve
 drive.file.access.check
 drive.file.blocks
+mail.account.shared.find
+mail.anchor.resolve
 mail.card.check
 meet.attendance.export
 minutes.summary.export
@@ -99,6 +103,13 @@ mail.draft.proofread
 mail.draft.suggest
 meet.assistant.ask
 models.voice.tidy
+office.doc.draft
+office.doc.illustrate
+office.image.isolate
+office.presentation.outline
+office.slide.draft
+office.slide.illustrate
+office.slide.narrate
 todos.rules.suggest
 
 # Searches, as far as somebody typed something.

@@ -4,6 +4,7 @@
 use crate::{
     bounds::sign,
     composer::Composer,
+    editors::Editor,
     skill_text::{self, Linked},
     sources::{self, Kind, Source, Suggested},
 };
@@ -25,6 +26,8 @@ const MOST: usize = 8;
 enum Takes {
     /// The name, as a skill or a flow is called in a question.
     Name,
+    /// The name of an editor, which stands for a file to make.
+    Editor(Editor),
     Source(Box<Source>),
     /// The list of all projects.
     All,
@@ -108,7 +111,8 @@ impl Composer {
             let names = self.skills().iter().map(|skill| &skill.name);
             let names = names.chain(&self.offers.flows);
             let projects = self.sources.iter().filter(|one| one.is_project());
-            let mut names = names.chain(projects.map(|one| &one.name));
+            let names = names.chain(projects.map(|one| &one.name));
+            let mut names = names.chain(self.editor.iter().map(|one| &one.name));
             names.any(|name| {
                 let rest = query.strip_prefix(name.as_str());
                 rest.is_some_and(|rest| rest.starts_with(char::is_whitespace))
@@ -298,6 +302,17 @@ impl Composer {
                 );
             }
         }
+        if !browses {
+            for editor in self.editors(&query, cx) {
+                let of = "copilot.composer.editors";
+                let (id, icon, name) = (
+                    format!("editor {}", editor.id),
+                    editor.icon,
+                    editor.name.clone(),
+                );
+                add(of, id, icon, &name, String::new(), Takes::Editor(editor));
+            }
+        }
         if self.offers_sources() && !browses && self.sources.len() < sources::MOST {
             let about_projects = self.about_projects();
             let known = self.known().iter().filter(|one| {
@@ -396,6 +411,11 @@ impl Composer {
                 return true;
             }
             Takes::Name => format!("@{} ", offer.name),
+            Takes::Editor(editor) => {
+                let word = editor.mention();
+                self.editor = Some(editor);
+                word
+            }
             Takes::Source(source) => {
                 let word = match source.is_project() {
                     true => format!("{} ", source.mention()),

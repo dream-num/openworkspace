@@ -1,6 +1,9 @@
 //! The conversations with the assistant that there were, the latest first, and the addresses that open one.
 
-use crate::talk::{Talk, Talked};
+use crate::{
+    on_screen,
+    talk::{Talk, Talked},
+};
 use gpui::{Context, Entity, SharedString, Subscription, Window};
 use ows_api::copilot::{
     SessionList, SessionListInput, SessionRemove, SessionRemoveInput, session_list::Session,
@@ -98,6 +101,12 @@ impl Talk {
             composer.update(cx, |composer, cx| composer.focus(window, cx));
         }
         composer.update(cx, |composer, cx| {
+            if on_screen::unread_of(route).is_some() {
+                let now = composer.beside.as_ref();
+                let stays = now.and_then(|now| now.read(cx).at.clone());
+                let stays = stays.unwrap_or_else(|| route.clone());
+                composer.look_at(stays, route.clone(), cx);
+            }
             composer.begin(projects, words, window, cx);
             if let Some(file) = route.get("file") {
                 composer.take_file(file, window, cx);
