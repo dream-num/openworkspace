@@ -93,7 +93,7 @@ impl Front {
             Shown::Home(home) => home.update(cx, |home, cx| home.arrive(what, window, cx)),
             Shown::Fell(_) => {
                 self.waiting.push(what);
-                cx.activate(true);
+                crate::show(cx);
             }
         }
     }
@@ -285,7 +285,7 @@ impl Home {
     }
 
     pub fn arrive(&mut self, what: Arriving, window: &mut Window, cx: &mut Context<Self>) {
-        cx.activate(true);
+        crate::show(cx);
         match what {
             Arriving::Link(link) => self.open_link(link, window, cx),
             Arriving::Document(document) => self.open_document(document, window, cx),

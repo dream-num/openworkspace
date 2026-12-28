@@ -357,7 +357,7 @@ impl FirstRun {
                 if this.turn != turn {
                     return;
                 }
-                cx.activate(true);
+                crate::show(cx);
                 match answer {
                     Answer::Approved { code, verifier } => {
                         let to = address.clone();
@@ -500,7 +500,7 @@ impl FirstRun {
     /// A link of the page. It is shown and asked about, unless the client is at that address already: then its code
     /// is dropped, unused, and the window opens the place.
     pub fn open_link(&mut self, link: Link, cx: &mut Context<Self>) {
-        cx.activate(true);
+        crate::show(cx);
         if self.resuming {
             self.early = Some(link);
             return;

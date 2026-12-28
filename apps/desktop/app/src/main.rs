@@ -393,18 +393,21 @@ fn take_from_screen(window: &Window) {
     }
 }
 
-/// Brings the client's window to the front, from wherever it was put away.
+/// Brings the client's window to the front, from wherever it was put away. Only macOS brings a program there, every other
+/// system one window of it. Whoever asks may be at work in that window, which nobody else has until they are done.
 fn show(cx: &mut App) {
     cx.activate(true);
-    if let Some(window) = own_window(cx) {
-        let _ = window.update(cx, |_, window, _| {
-            #[cfg(windows)]
-            if let Some(handle) = handle(window) {
-                ows_computer::tray::show_window(handle, true);
-            }
-            window.activate_window();
-        });
-    }
+    cx.defer(|cx| {
+        if let Some(window) = own_window(cx) {
+            let _ = window.update(cx, |_, window, _| {
+                #[cfg(windows)]
+                if let Some(handle) = handle(window) {
+                    ows_computer::tray::show_window(handle, true);
+                }
+                window.activate_window();
+            });
+        }
+    });
 }
 
 #[cfg(test)]
@@ -415,6 +418,20 @@ mod tests {
         collections::{BTreeSet, HashSet},
         path::{Path, PathBuf},
     };
+
+    /// A second start is heard by a task of the window, and nobody else has the window as long as that is at work.
+    #[gpui::test]
+    fn the_window_comes_to_the_front_for_one_at_work_in_it(cx: &mut gpui::TestAppContext) {
+        let window = cx.add_window(|_, _| gpui::Empty);
+        let is_in_front = |cx: &mut gpui::TestAppContext| {
+            let asked = window.update(cx, |_, window, _| window.is_window_active());
+            asked.unwrap()
+        };
+        assert!(!is_in_front(cx));
+        window.update(cx, |_, _, cx| super::show(cx)).unwrap();
+        cx.run_until_parked();
+        assert!(is_in_front(cx));
+    }
 
     /// What the rail draws of an app is there, and no two apps answer to one address.
     #[test]
