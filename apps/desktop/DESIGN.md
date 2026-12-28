@@ -233,6 +233,15 @@ The client differs from the page in these places, and nowhere else on purpose:
 | "Wide" gives a view the whole window, not the whole screen | The window can be made as large as the screen by the system |
 | Names in Chinese are sorted by their code points | The client has no collation by language yet |
 
+## Flows
+
+`apps/flows` draws the chart, the step panel and the runs itself, from the same definition as the page.
+
+- **A flow that ends in a choice** whose cases each jump to a last step of their own is shown as numbered paths. `model/ends.rs` follows the page's `terminal-paths.ts` rule for rule, with tests of the same cases: which switch counts, what of a condition is said in its name, which reviewers it asks for and the sample input.
+- **A sample is checked before it is shown.** The page evaluates the condition with the workspace's whole expression language. `model/guard.rs` reads the part of it that such conditions are written in: paths, comparisons, `and`, `or`, `not`, `//` and `length`. A condition that needs more stands there as it is, without a sample.
+- **Who would decide now** is asked for with one press, through `approvals.request.preview`, and nothing is sent. The answer goes with the step: another selection forgets it.
+- **A result somebody looked at** is told to the workspace once (`run/seen.rs`): the output of a run for real that is done, 1.5 seconds in sight, in a window that is in front. It says that the report was opened and nothing of what is in it.
+
 ## The frame of a window
 
 The client draws the whole window, with one bar on every system (`ui/src/frame.rs`). Only the buttons that make it smaller, larger or close it stand where the system has them:
