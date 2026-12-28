@@ -2107,6 +2107,8 @@ body.panel-expanded .ml-composer {
 }
 .ml-access-card {
   padding: 12px;
+  font-size: 14px;
+  line-height: 20px;
   border: 1px solid var(--ow-color-outline-variant);
   border-radius: 12px;
   background: var(--ow-color-page);
@@ -2115,6 +2117,7 @@ body.panel-expanded .ml-composer {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
   margin-bottom: 8px;
 }
 .ml-access-card h3 {
