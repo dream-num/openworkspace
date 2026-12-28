@@ -1,7 +1,6 @@
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { agentColors } from "../platform/core/src/agent-face.ts";
-import { expectReadableHover } from "./support/contrast";
+import { expectReadableHover } from "../support/contrast";
 import {
   chooseInitialLayout,
   CORE,
@@ -12,9 +11,9 @@ import {
   skipStarterPack,
   submitAdministrator,
   WITH_AI,
-} from "./support/first-run";
-import { STUB_KEY, startModelStub } from "./support/model-stub.mjs";
-import { menuItem, row, side } from "./support/workspace";
+} from "../support/first-run";
+import { STUB_KEY, startModelStub } from "../support/model-stub.mjs";
+import { menuItem, row, side } from "../support/workspace";
 
 /*
  * The set-up pages (FR1; docs/requirements-first-run.md, SUT-01 to SUT-04, SUT-06 and SUT-12 as a person sees them):
@@ -540,7 +539,7 @@ test("SUT-01, SUT-03, SUT-04, SUT-05, SUT-06: the link opens the steps of what w
     const red = page
       .getByRole("radiogroup", { name: "Color", exact: true })
       .getByRole("radio", { name: "Red", exact: true });
-    const redColor = agentColors.find((entry) => entry.name === "red")!.value;
+    const redColor = await red.inputValue();
     await red.click();
     const eyes = page.getByRole("radio", { name: "Light eyes" });
     await eyes.click();
