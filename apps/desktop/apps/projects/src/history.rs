@@ -6,22 +6,19 @@ use gpui::{
     AnyElement, App, Context, Entity, IntoElement, Render, SharedString, Subscription, Window, div,
     prelude::*, px,
 };
-use gpui_component::{
-    button::ButtonVariants,
-    date_picker::{DatePickerEvent, DatePickerState},
-};
+use gpui_component::date_picker::{DatePickerEvent, DatePickerState};
 use jiff::ToSpan;
 use ows_api::Value;
 use ows_client::{Api, api::Answer};
 use ows_ui::{
     Calls, Named, Paints, When, Words,
-    parts::{Worded, column, field, glyph, quiet, row, small_button, waiting_rows},
+    parts::{column, field, glyph, quiet, row, waiting_rows},
     pick::{Day, choice_button, date_field},
 };
 use serde_json::json;
 
 use crate::{
-    bits::small,
+    bits::{small, tool},
     goal::{Goal, zone},
     sources::{EVENT, Item, Kind, ms, start_of},
 };
@@ -323,10 +320,9 @@ impl History {
         column()
             .relative()
             .gap(px(2.))
-            .px(px(12.))
-            .py(px(8.))
-            .border_l_2()
-            .border_color(paint.primary)
+            .py(px(10.))
+            .border_b_1()
+            .border_color(paint.outline_variant)
             .child(Self::time(&schedule["time"], cx))
             .children(rule)
             .children(others.collect::<Vec<_>>())
@@ -375,19 +371,15 @@ impl Render for History {
         if events.is_empty() {
             return column();
         }
-        let toggle = small_button("event-history")
-            .ghost()
-            .icon(
-                glyph(if self.open {
-                    "keyboard_arrow_down"
-                } else {
-                    "chevron_right"
-                })
-                .size(px(16.)),
-            )
-            .worded(cx.text("projects.schedule.history"))
-            .on_click(cx.listener(|this, _, window, cx| this.unfold(window, cx)))
-            .named("event-history");
+        let toggle = tool(
+            "event-history",
+            "",
+            cx.text("projects.schedule.history"),
+            cx,
+        )
+        .child(glyph("keyboard_arrow_down").size(px(16.)))
+        .on_click(cx.listener(|this, _, window, cx| this.unfold(window, cx)))
+        .named("event-history");
         let line = column().gap(px(12.)).child(row().child(toggle));
         if !self.open {
             return line;
@@ -454,9 +446,7 @@ impl Render for History {
             field(cx.text("projects.schedule.moment"), row().child(choose), cx)
         });
         let every = self.at.is_some().then(|| {
-            small_button("all-changes")
-                .ghost()
-                .worded(cx.text("projects.schedule.all"))
+            tool("all-changes", "", cx.text("projects.schedule.all"), cx)
                 .on_click(cx.listener(|this, _, window, cx| this.all_changes(window, cx)))
                 .named("all-changes")
         });
