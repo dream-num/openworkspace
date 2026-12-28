@@ -148,6 +148,15 @@ impl Clock {
         }
     }
 
+    /// `Monday`, whole, where a day of the week is chosen.
+    pub fn weekday_name(&self, day: Weekday) -> String {
+        // The year 2024 began with a Monday.
+        let day = Date::constant(2024, 1, 1 + day.to_monday_zero_offset());
+        let time = day
+            .to_zoned_datetime(TimeZone::UTC)
+            .expect("a day has a midnight in UTC");
+        self.write(&time, "%A", "%W")
+    }
     /// `December 2026`, or `December` alone where the year is said already.
     pub fn month_of(&self, date: Date, with_year: bool) -> String {
         let time = date
@@ -365,6 +374,11 @@ mod tests {
         ] {
             assert_eq!(english.dates(day(first), day(last)), said);
         }
+        assert_eq!(english.weekday_name(Weekday::Friday), "Friday");
+        assert_eq!(
+            chinese.weekday_name(Weekday::Sunday),
+            "\u{661f}\u{671f}\u{65e5}"
+        );
         assert_eq!(
             chinese.dates(day("2026-12-20"), day("2026-12-26")),
             "12\u{6708}20\u{65e5} \u{2013} 12\u{6708}26\u{65e5}"
