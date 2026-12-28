@@ -47,6 +47,7 @@ impl Walk {
         self.by_browser("way microsoft", "Hello at Contoso");
         self.shared_with();
         self.again(&stand);
+        self.by_settings();
         self.leave_others();
         self.tour.wait_gone("reconnect");
         self.tour.wait("mailboxes");
@@ -223,11 +224,11 @@ impl Walk {
         }
         self.tour.click("mailboxes");
         self.tour.click("mailbox ada@gmail.test");
-        self.tour.click("sync");
+        // The mailbox itself says that it waits, and nothing else has to be closed.
+        self.tour.click("refresh");
         self.tour.wait("reconnect");
         self.tour.shot("waits");
-        // What the service refused is said until somebody closes it.
-        self.tour.click("toast-close");
+        assert!(!self.tour.sees("toast-close"));
         self.tour.opened();
         self.tour.click("reconnect");
         self.tour.wait("way gmail");
@@ -238,7 +239,43 @@ impl Walk {
         self.tour.wait_gone("signing-in");
         self.tour.wait_gone("reconnect");
         self.tour.shot("reconnected");
+        // It is read again where its messages are.
+        self.tour.click("refresh");
+        self.tour.pass(Duration::from_millis(900));
+        self.tour.hover("refresh");
+        self.tour.pass(Duration::from_millis(900));
+        self.tour.shot("refreshed");
+    }
+    /// The settings lead to another mailbox, also over all of them, and take the one that is open away.
+    fn by_settings(&mut self) {
+        let menu = |walk: &mut Self, shot: &str| {
+            walk.tour.click("mail-settings");
+            walk.tour.wait("settings-add");
+            walk.tour.pass(Duration::from_millis(300));
+            walk.tour.shot(shot);
+        };
         self.tour.click("mailboxes");
+        self.tour.click("mailbox __all__");
+        self.tour.pass(Duration::from_millis(900));
+        menu(self, "settings-of-all");
+        assert!(!self.tour.sees("disconnect"));
+        self.tour.click("settings-add");
+        self.tour.wait("way gmail");
+        self.tour.keys("escape");
+        self.tour.wait_gone("way gmail");
+        self.tour.click("mailboxes");
+        self.tour.click("mailbox ada@gmail.test");
+        self.tour.wait("message Hello in Gmail");
+        menu(self, "settings-of-one");
+        self.tour.click("disconnect");
+        self.tour.wait("confirm");
+        self.tour.pass(Duration::from_millis(300));
+        self.tour.shot("disconnect");
+        self.tour.click("confirm");
+        self.tour.wait_gone("message Hello in Gmail");
+        self.tour.click("mailboxes");
+        self.tour.wait(&format!("mailbox {MINE}"));
+        assert!(!self.tour.sees("mailbox ada@gmail.test"));
         self.tour.click(&format!("mailbox {MINE}"));
         self.tour.wait("message Budget, draft 3");
     }

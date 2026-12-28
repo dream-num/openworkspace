@@ -132,9 +132,17 @@ impl Walk {
             } else {
                 "outside"
             };
-            tour.hover("sync");
+            tour.hover("refresh");
             tour.pass(Duration::from_millis(900));
             tour.shot(name);
+            // Which mailbox this is, how it stands and the way out are in its settings.
+            tour.click("mail-settings");
+            tour.wait("outside");
+            tour.wait("disconnect");
+            tour.pass(Duration::from_millis(300));
+            tour.shot(&format!("{name}-settings"));
+            tour.keys("escape");
+            tour.wait_gone("disconnect");
         }
         self.tour.click("mailboxes");
         self.tour.click(&format!("mailbox {MINE}"));

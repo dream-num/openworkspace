@@ -4,8 +4,7 @@ use crate::known::{Label, Mailbox};
 use crate::{
     Mail, View,
     compose::Start,
-    mailboxes::{ALL, can_send, waits},
-    told::list_time,
+    mailboxes::{ALL, can_read, can_send, waits},
 };
 use gpui::{
     AnyElement, App, AppContext, Context, Div, Entity, FontWeight, IntoElement, SharedString,
@@ -21,14 +20,14 @@ use gpui_component::{
 use ows_api::mail::{
     AccountRemove, AccountRemoveInput, ExternalSync, ExternalSyncInput, LabelCreate,
     LabelCreateInput, LabelDelete, LabelDeleteInput, LabelRename, LabelRenameInput,
+    StatusGetOutput,
 };
 use ows_ui::{
-    Calls, Loaded, MEDIUM, Named, Paints, When, Words,
+    CallError, Calls, Loaded, MEDIUM, Named, Paints, Words,
     cut::{self, Said},
     parts::{
-        Ask, Worded, avatar, button, column, confirm, glyph, input, on_row, quiet, row, side,
-        side_button, side_head, side_main, side_row, side_row_button, side_section, small_button,
-        symbol, toast, toast_problem,
+        Ask, avatar, button, column, confirm, glyph, input, on_row, quiet, row, side, side_button,
+        side_head, side_main, side_row, side_row_button, side_section, symbol, toast_problem,
     },
     tip::Tip,
 };
@@ -42,6 +41,30 @@ pub(crate) fn able(mailbox: &Mailbox, ability: &str) -> Result<(), Option<String
         Some(found) => Err(found.reason.clone()),
         None => Err(None),
     }
+}
+
+/// Why a mailbox outside the workspace cannot be looked at now.
+#[derive(Debug, PartialEq)]
+enum Unsynced {
+    /// What its provider needs first, in the server's words.
+    Said(String),
+    /// The organization turned such mailboxes off.
+    Policy,
+    /// It waits to be connected again.
+    Waits,
+}
+fn unsynced(mailbox: &Mailbox, status: Option<&StatusGetOutput>) -> Option<Unsynced> {
+    let allowed = status.and_then(|status| status.external_accounts_allowed);
+    if allowed == Some(false) || !can_read(mailbox) {
+        let mut ways = status
+            .into_iter()
+            .flat_map(|status| &status.connect)
+            .flatten();
+        let way = ways.find(|way| way.provider == mailbox.provider);
+        let reason = way.and_then(|way| way.reason.clone());
+        return Some(reason.map_or(Unsynced::Policy, Unsynced::Said));
+    }
+    waits(mailbox).then_some(Unsynced::Waits)
 }
 
 /// Where a mailbox is kept, by its provider's id.
@@ -374,91 +397,55 @@ impl Mail {
             .into_any_element()
     }
 
-    /// Where a mailbox outside the workspace is kept and when it was last looked at, or how far one is shared.
+    /// How far a mailbox of the workspace is shared with the person.
     fn draw_account(&self, cx: &mut Context<Self>) -> Option<Div> {
         let mailbox = self.current()?;
-        if mailbox.provider == "native" {
-            let shared = mailbox.kind == "shared";
-            let note = shared.then(|| note(mailbox, cx)).flatten();
-            return note.map(|note| said(note).pt(px(16.)));
-        }
-        let at = provider(&mailbox.provider, cx);
-        let last = mailbox.sync.as_ref().and_then(|sync| sync.last_synced_at);
-        let last = match last {
-            Some(at) => cx.text_with(
-                "mail.web.lastSyncedAt",
-                &[("time", list_time(at, cx.clock()).into())],
-            ),
-            None => cx.text("mail.web.notSyncedYet"),
-        };
-        // Neither a mailbox that waits to be connected again nor one the organization turned off can be looked at.
-        let allowed = self
-            .status
-            .ready()
-            .and_then(|status| status.external_accounts_allowed);
-        let refused = match allowed {
-            Some(false) => Some("mail.web.syncDisabledPolicy"),
-            _ => waits(mailbox).then_some("mail.web.reconnectNeeded"),
-        };
-        let words = if self.syncing {
-            "mail.web.syncing"
-        } else {
-            "mail.web.syncNow"
-        };
-        let sync = small_button("sync")
-            .custom(self.on_side(cx))
-            .worded(cx.text(words))
-            .disabled(self.syncing || refused.is_some())
-            .on_click(cx.listener(|this, _, window, cx| this.sync(window, cx)))
-            .named("sync");
-        let sync = why("sync", sync, refused.map(|refused| cx.text(refused)));
-        let remove = small_button("disconnect")
-            .custom(self.on_side(cx))
-            .worded(cx.text("mail.web.disconnectMailbox"))
-            .on_click(cx.listener(|this, _, window, cx| this.ask_disconnect(window, cx)))
-            .named("disconnect");
-        Some(
-            column()
-                .pt(px(16.))
-                .gap(px(4.))
-                .child(said(cx.text_with(
-                    "mail.web.connectedAt",
-                    &[("provider", at.as_ref().into())],
-                )))
-                .child(said(last))
-                .child(
-                    row()
-                        .flex_wrap()
-                        .px(px(8.))
-                        .gap(px(4.))
-                        .child(sync)
-                        .child(remove),
-                ),
-        )
+        let shared = mailbox.provider == "native" && mailbox.kind == "shared";
+        let note = shared.then(|| note(mailbox, cx)).flatten();
+        note.map(|note| said(note).pt(px(16.)))
     }
-    fn sync(&mut self, window: &Window, cx: &mut Context<Self>) {
-        self.syncing = true;
-        let input = ExternalSyncInput {
-            mailbox: self.mailbox.clone(),
+    /// The mailbox that is open, where it is kept outside the workspace.
+    pub(crate) fn outside(&self) -> Option<&Mailbox> {
+        self.current()
+            .filter(|mailbox| mailbox.provider != "native")
+    }
+    /// Why such a mailbox cannot be looked at now.
+    pub(crate) fn unsynced(&self, mailbox: &Mailbox, cx: &App) -> Option<SharedString> {
+        Some(match unsynced(mailbox, self.status.ready())? {
+            Unsynced::Said(reason) => reason.into(),
+            Unsynced::Policy => cx.text("mail.web.syncDisabledPolicy"),
+            Unsynced::Waits => cx.text("mail.web.reconnectNeeded"),
+        })
+    }
+    /// Reads the list again. Of a mailbox outside the workspace its provider is asked first.
+    pub(crate) fn renew(&mut self, window: &Window, cx: &mut Context<Self>) {
+        let Some(outside) = self.outside() else {
+            return self.refresh(cx);
         };
+        if self.syncing.is_some() || self.unsynced(outside, cx).is_some() {
+            return;
+        }
+        let mailbox = outside.address.clone();
+        self.syncing = Some(mailbox.clone());
+        let input = ExternalSyncInput { mailbox };
         cx.call_in::<ExternalSync>(window, input, |this, answer, window, cx| {
-            this.syncing = false;
+            this.syncing = None;
             match answer {
-                Ok(done) => {
-                    let given = [
-                        ("count", done.inbox_total.into()),
-                        ("unread", done.inbox_unread.into()),
-                    ];
-                    toast(cx.text_with("mail.web.syncedNotice", &given), window, cx);
+                // It answers with the first of the inbox alone: what is open is read where it stands.
+                Ok(_) => {
                     this.read(cx);
                     this.refresh(cx);
+                }
+                // The mailbox says itself that it waits to be connected again.
+                Err(CallError::Refused(refused)) if refused.detail["reconnect"] == true => {
+                    this.read(cx);
                 }
                 Err(error) => toast_problem(&error, window, cx),
             }
         });
         cx.notify();
     }
-    fn ask_disconnect(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+    pub(crate) fn ask_disconnect(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let address = self.mailbox.clone();
         let lead = cx.text_with(
             "mail.web.removeConfirm",
@@ -531,15 +518,17 @@ impl Mail {
             return vec![];
         };
         let labels = able(mailbox, "labels");
-        if labels == Err(None) {
+        // A mailbox that is only kept can still have some to look through.
+        if labels.is_err() && self.labels.is_empty() {
             return vec![];
         }
-        let reason = labels.err().flatten();
-        let title = reason
-            .clone()
+        let off = labels.is_err();
+        let title = labels
+            .err()
+            .flatten()
             .map_or(cx.text("mail.label.createNew"), SharedString::from);
         let create = side_button("new-label", "add", title, cx)
-            .disabled(reason.is_some())
+            .disabled(off)
             .on_click(cx.listener(|this, _, window, cx| this.ask_label(None, vec![], window, cx)))
             .named("new-label");
         let head = row()
@@ -548,11 +537,9 @@ impl Mail {
             .child(side_section(cx.text("mail.label.labels")))
             .child(create)
             .into_any_element();
-        let off = reason.is_some();
         let rows = self.labels.iter();
         let rows: Vec<_> = rows.map(|label| self.draw_label(label, off, cx)).collect();
-        let why = reason.map(|reason| said(reason).pt(px(4.)).into_any_element());
-        [head].into_iter().chain(rows).chain(why).collect()
+        [head].into_iter().chain(rows).collect()
     }
 
     fn draw_label(&self, label: &Label, off: bool, cx: &mut Context<Self>) -> AnyElement {
@@ -739,5 +726,45 @@ impl Mail {
             .foreground(paint.on_chrome_container)
             .hover(paint.on_chrome_container.opacity(0.12))
             .active(paint.on_chrome_container.opacity(0.2))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn a_mailbox_elsewhere_says_why_it_is_not_looked_at() {
+        let mailbox = |read: bool, state: Option<&str>| {
+            let mut mailbox = Mailbox {
+                provider: "gmail".into(),
+                state: state.map(str::to_owned),
+                ..Default::default()
+            };
+            mailbox.rights.read = Some(read);
+            mailbox
+        };
+        let status = |allowed: bool, reason: Option<&str>| -> StatusGetOutput {
+            let mut way = json!({ "provider": "gmail", "available": reason.is_none() });
+            if let Some(reason) = reason {
+                way["reason"] = reason.into();
+            }
+            let known = StatusGetOutput {
+                external_accounts_allowed: Some(allowed),
+                ..Default::default()
+            };
+            let mut known = serde_json::to_value(known).unwrap();
+            known["connect"] = json!([way]);
+            serde_json::from_value(known).unwrap()
+        };
+        let why = |mailbox: Mailbox, status: StatusGetOutput| unsynced(&mailbox, Some(&status));
+        assert_eq!(why(mailbox(true, None), status(true, None)), None);
+        let waits = mailbox(true, Some("reconnect"));
+        assert_eq!(why(waits, status(true, None)), Some(Unsynced::Waits));
+        let off = why(mailbox(true, None), status(false, None));
+        assert_eq!(off, Some(Unsynced::Policy));
+        let off = why(mailbox(false, None), status(true, Some("Not set up")));
+        assert_eq!(off, Some(Unsynced::Said("Not set up".into())));
     }
 }
