@@ -3186,13 +3186,16 @@ copilotScenario(
           who,
         )
       ).notifications;
-    const delivered = await inbox(employee);
+    // Each participant may already have a private first-check notice. Only
+    // the callback must be delivered to the caller, with no calendar details.
+    const callbacks = async (who: Headers) => (await inbox(who)).filter((n) => n.link !== "/#/copilot/tasks");
+    const delivered = await callbacks(employee);
     assert.deepEqual(
       delivered.map((notice) => [notice.title, notice.body, notice.link, notice.resource]),
       [["It is time for the callback you scheduled.", undefined, "/#/chat/agent", undefined]],
     );
     assert.deepEqual(
-      await inbox(ada),
+      await callbacks(ada),
       [],
       "the organization's administrator does not receive the employee's notification",
     );

@@ -3518,7 +3518,7 @@ for (const engine of engines) {
     `${engine}: L.2 proposals require matching, confirmed work in scope and a consecutive local schedule`,
     { skip: needsPostgres(engine), timeout: 90_000 },
     async (context) => {
-      const { ada, bob, carol, ok, database, mcp } = await setupWorkspace(context, engine);
+      const { ada, bob, carol, ok, database, mcp, sales } = await setupWorkspace(context, engine);
       const scan = async () =>
         (await ok<{ created: LearningProposalRecord[] }>("models.learning.proposals.scan", {}, bob)).created;
       const orgScan = async () =>
@@ -3600,6 +3600,7 @@ for (const engine of engines) {
           id: `local-${week}-${hour}`,
           workspace: "default",
           userId: "bob",
+          departmentId: sales.id,
           kind: "trajectory",
           app: "drive",
           captureMode: "structure_only",
