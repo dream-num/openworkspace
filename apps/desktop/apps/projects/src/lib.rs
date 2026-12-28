@@ -34,6 +34,7 @@ mod plan;
 mod policies;
 mod prefs;
 mod progress;
+mod pulse;
 mod reference;
 mod relations;
 mod reminders;
@@ -43,6 +44,7 @@ mod rooms;
 mod share;
 mod sources;
 mod span;
+mod suggest;
 mod talk;
 mod task;
 mod team;
@@ -410,11 +412,15 @@ mod tests {
                 include_str!("month.rs"),
                 include_str!("one.rs"),
                 include_str!("overview.rs"),
+                include_str!("overview/focus.rs"),
+                include_str!("overview/metrics.rs"),
+                include_str!("overview/records.rs"),
                 include_str!("pick_task.rs"),
                 include_str!("plan.rs"),
                 include_str!("policies.rs"),
                 include_str!("prefs.rs"),
                 include_str!("progress.rs"),
+                include_str!("pulse.rs"),
                 include_str!("reference.rs"),
                 include_str!("relations.rs"),
                 include_str!("reminders.rs"),
@@ -425,6 +431,7 @@ mod tests {
                 include_str!("sources.rs"),
                 include_str!("sources/offered.rs"),
                 include_str!("span.rs"),
+                include_str!("suggest.rs"),
                 include_str!("talk.rs"),
                 include_str!("task.rs"),
                 include_str!("task/timing.rs"),
@@ -449,7 +456,8 @@ mod tests {
         let sections = dashboard::SECTIONS.iter().chain(&dashboard::MORE);
         let sections = sections.map(|id| format!("projects.nav.{id}"));
         let kinds = Kind::ALL.map(|kind| format!("projects.panel.kind.{}", kind.id()));
-        for id in sections.chain(kinds) {
+        let health = ["onTrack", "atRisk", "offTrack"].map(|one| format!("projects.updates.{one}"));
+        for id in sections.chain(kinds).chain(health) {
             assert!(texts[&id].is_string(), "{id}");
         }
     }

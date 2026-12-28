@@ -79,6 +79,34 @@ pub fn open(goal: &Entity<Goal>, window: &mut Window, cx: &mut App) {
     );
 }
 
+/// What of the workspace helps with a project: a model that is set up, the assistant that may ask it, and flows.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Helps {
+    pub models: bool,
+    pub assistant: bool,
+    pub flows: bool,
+}
+pub fn ask_helps<V: 'static>(cx: &mut Context<V>, then: impl FnOnce(&mut V, Helps) + 'static) {
+    cx.work(
+        |api| api.get::<Value>("/workspace-api/session"),
+        |this, answer, cx| {
+            let session = answer.unwrap_or_default();
+            let on = |suite: &str| {
+                let suites = session["enabledSuites"].as_array();
+                suites.is_some_and(|all| all.iter().any(|one| one == suite))
+            };
+            let models = session["modelsConfigured"] == true;
+            let helps = Helps {
+                models,
+                assistant: models && on("ai.assistant"),
+                flows: on("automation.flows"),
+            };
+            then(this, helps);
+            cx.notify();
+        },
+    );
+}
+
 /// Whether the organization has set up a model, told to a view once it is known.
 pub fn ask_models<V: 'static>(cx: &mut Context<V>, then: impl FnOnce(&mut V, bool) + 'static) {
     cx.work(

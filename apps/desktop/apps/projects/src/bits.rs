@@ -1,15 +1,19 @@
 //! Small parts several sections draw alike.
 
 use gpui::{
-    AnyElement, App, Div, ElementId, Entity, FontWeight, IntoElement, ParentElement, SharedString,
-    Styled, Window, div, prelude::*, px,
+    AnyElement, App, Div, ElementId, Entity, FontWeight, Hsla, IntoElement, ParentElement,
+    SharedString, Stateful, Styled, Window, div, prelude::*, px,
 };
-use gpui_component::{Icon, Sizable, button::ButtonVariants};
+use gpui_component::{
+    Icon, Sizable,
+    button::{Button, ButtonVariants},
+};
 use ows_api::projects::project_get::Project;
 use ows_ui::{
-    MEDIUM, Named, Paints, Route, Words, open,
+    Language, MEDIUM, Named, Paints, Route, When, Words, open,
     parts::{
-        Pressed, Worded, avatar, chip, column, empty, glyph, icon_button, row, sized, small_button,
+        Pressed, Worded, avatar, bare, chip, column, empty, glyph, icon_button, row, sized,
+        small_button,
     },
     people::person,
     who::{self, Card},
@@ -193,7 +197,7 @@ pub fn line(
         .child(
             row()
                 .flex_none()
-                .w(px(24.))
+                .min_w(px(24.))
                 .justify_center()
                 .text_color(paint.on_surface_variant)
                 .child(start),
@@ -215,6 +219,91 @@ pub fn line(
     };
     line.named(name).into_any_element()
 }
+/// A card at the right of the overview: quieter than what stands at the left of it.
+pub fn soft_card(cx: &App) -> Div {
+    column()
+        .relative()
+        .min_w_0()
+        .px(px(20.))
+        .py(px(18.))
+        .gap(px(10.))
+        .rounded(px(12.))
+        .bg(cx.paint().surface_tonal)
+}
+/// A part of the page that is shut until somebody wants it: the button with its name, for the page's `<details>`.
+pub fn fold(
+    id: impl Into<ElementId>,
+    label: impl Into<SharedString>,
+    open: bool,
+    cx: &App,
+) -> Button {
+    let icon = if open {
+        "keyboard_arrow_down"
+    } else {
+        "chevron_right"
+    };
+    bare(small_button(id), cx)
+        // Its sign begins where the lines above do.
+        .ml(px(-10.))
+        .icon(glyph(icon).size(px(18.)))
+        .worded(label)
+}
+/// A name that leads somewhere, as a link in a text does.
+pub fn way(
+    id: impl Into<ElementId>,
+    words: impl Into<SharedString>,
+    to: Route,
+    cx: &App,
+) -> Stateful<Div> {
+    let paint = cx.paint();
+    div()
+        .id(id)
+        .relative()
+        .min_w_0()
+        .rounded(px(4.))
+        .text_color(paint.primary)
+        .hover(|way| way.underline())
+        .pressed(paint.focus_ring)
+        .on_click(move |_, window, cx| open(to.clone(), window, cx))
+        .child(words.into())
+}
+/// A day with its year and the time, as the page writes when something is due.
+pub fn on_day(at: i64, cx: &App) -> SharedString {
+    let clock = cx.clock();
+    let joint = joint(cx);
+    format!(
+        "{}{joint}{}",
+        clock.dated(clock.at(at).date()),
+        clock.time(at)
+    )
+    .into()
+}
+/// The same to the second, for what was published.
+pub fn exactly(at: i64, cx: &App) -> SharedString {
+    let clock = cx.clock();
+    let (time, second) = (clock.time(at), clock.at(at).second());
+    let end = time.rfind(|one: char| one.is_ascii_digit());
+    let (time, rest) = time.split_at(end.map_or(time.len(), |end| end + 1));
+    let day = clock.dated(clock.at(at).date());
+    format!("{day}{}{time}:{second:02}{rest}", joint(cx)).into()
+}
+fn joint(cx: &App) -> &'static str {
+    if cx.clock().language == Language::English {
+        ", "
+    } else {
+        " "
+    }
+}
+/// The time of something that happened today, and the day of anything else.
+pub fn when(at: i64, cx: &App) -> SharedString {
+    let clock = cx.clock();
+    if clock.at(at).date() == clock.now().date() {
+        clock.time(at).into()
+    } else {
+        clock.date(at).into()
+    }
+}
+
 /// Words in the small type, in a color that says how it stands.
 pub fn small(text: impl Into<SharedString>, urgent: bool, cx: &App) -> Div {
     let paint = cx.paint();
@@ -228,6 +317,13 @@ pub fn small(text: impl Into<SharedString>, urgent: bool, cx: &App) -> Div {
             paint.on_surface_variant
         })
         .child(ows_ui::cut::cut(text.into()))
+}
+/// The same as the page's records have it: a round word in the colors that say what it is.
+pub fn badge(text: impl Into<SharedString>, ground: Hsla, ink: Hsla) -> Div {
+    chip(text, ground, ink)
+        .h(px(22.))
+        .px(px(10.))
+        .rounded_full()
 }
 pub fn plain_chip(text: impl Into<SharedString>, cx: &App) -> Div {
     let paint = cx.paint();
