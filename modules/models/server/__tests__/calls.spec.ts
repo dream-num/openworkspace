@@ -16,6 +16,7 @@ import type { ModelUseDeclaration } from "@open-workspace/server-core/models";
 import { createTasks } from "@open-workspace/server-core/tasks";
 import { memoryTasks } from "@open-workspace/server-core/tasks/memory";
 import { acceptWebSocket } from "@open-workspace/server-core/websocket";
+import { getGlobalDispatcher } from "undici";
 import { createCalls } from "../calls.ts";
 import type { CallsOptions, DeclaredUse } from "../calls.ts";
 import { entryOf } from "../catalog.ts";
@@ -199,6 +200,72 @@ async function setUp(
 const ask = (text = "What did we decide?") => ({
   use: "minutes.summary",
   messages: [{ role: "user" as const, content: text }],
+});
+
+test("only an unanswered interactive chat reconnects once, without repeating delivered text", async () => {
+  const lines = new Map(uses);
+  lines.set("copilot.chat", {
+    declaration: { id: "copilot.chat", kind: "chat", label: "Copilot", description: "Answers a person." },
+    module: "copilot",
+  });
+  let attempts = 0;
+  let mode = "recover";
+  const { service, repository } = await setUp(undefined, undefined, {
+    uses: lines,
+    providerFor: (endpoint) => {
+      const provider = providerFor({
+        ...endpoint,
+        transport: {
+          dispatcher: getGlobalDispatcher(),
+          send: async (...args) => {
+            attempts++;
+            if (mode === "recover" && attempts === 2) return fetch(...args);
+            if (mode === "http") return Response.json({ error: { message: "Down" } }, { status: 503 });
+            throw TypeError("fetch failed", { cause: Error("Socket closed") });
+          },
+        },
+      });
+      return {
+        ...provider,
+        async generate(model, input, signal) {
+          if (mode === "partial") input.onText?.("first");
+          return provider.generate(model, input, signal);
+        },
+      };
+    },
+  });
+  const model = { connection: "c1", model: "gpt-4.1" };
+  await repository.putUse({
+    workspace: "default",
+    use: "copilot.chat",
+    enabled: true,
+    model,
+    fallbacks: [],
+    version: 1,
+    changedAt: 1,
+    changedBy: "ada",
+  });
+  const input = { ...ask(), use: "copilot.chat" };
+  await service.generate(input, context);
+  assert.equal(attempts, 2);
+  assert.deepEqual((await repository.usage("default", { limit: 10 })).map((row) => row.outcome).sort(), [
+    "done",
+    "failed",
+  ]);
+  for (mode of ["partial", "http", "batch", "offline"]) {
+    attempts = 0;
+    await assert.rejects(
+      service.generate(
+        {
+          ...input,
+          priority: mode === "batch" ? "batch" : "interactive",
+          ...(mode === "partial" && { onText: () => {} }),
+        },
+        context,
+      ),
+    );
+    assert.equal(attempts, mode === "offline" ? 2 : 1, mode);
+  }
 });
 
 test("a checked fallback can answer an invalid structured reply; only exhausted invalid replies are final", async () => {

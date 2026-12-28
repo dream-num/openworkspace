@@ -3983,13 +3983,15 @@ export function createProcessOpsService(options: ProcessOpsOptions): ProcessOpsS
             );
             try {
               sandboxDispatcher.assertModelConnectionAllowed(ref.connection);
+              // evaluateModel queues each attempt under that connection's timeout
+              // and replay budget. A shorter deadline here scores queue latency
+              // as a model regression, including for tool follow-ups.
               const liveAns = await sandboxReleaseOverride.run(override, async () =>
                 evaluateModel(
                   ref,
                   {
                     use: item.useId,
                     priority: "batch",
-                    signal: AbortSignal.timeout(3_000),
                     messages: [
                       { role: "system", content: systemPrompt },
                       { role: "user", content: item.prompt },
@@ -4017,7 +4019,6 @@ export function createProcessOpsService(options: ProcessOpsOptions): ProcessOpsS
                       {
                         use: item.useId,
                         priority: "batch",
-                        signal: AbortSignal.timeout(3_000),
                         messages: [
                           { role: "system", content: systemPrompt },
                           { role: "user", content: item.prompt },

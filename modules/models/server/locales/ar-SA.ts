@@ -1,4 +1,21 @@
 export default {
+  "models.learning.proposal.accept": "قبول",
+  "models.learning.proposal.enable": "قبول وتفعيل",
+  "models.learning.proposal.decline": "رفض",
+  "models.learning.proposal.weekly":
+    "الموعد الأسبوعي المقترح {weekday} الساعة 09:00 ({zone}). يمكنك تعديل الوقت قبل التفعيل. القبول وحده يحفظ مسودة غير نشطة. الرفض لا ينشئ تدفقًا.",
+  "models.learning.proposal.weeklyTime": "كل {weekday} الساعة {time} ({zone}).",
+  "models.learning.proposal.saveDraft": "حفظ مسودة",
+  "models.learning.proposal.enableWeekly": "تفعيل أسبوعي",
+  "models.learning.proposal.varying": "أوقات العمل متغيرة. احفظ مسودة أو اختر الوقت قبل التفعيل.",
+  "models.learning.proposal.manual":
+    "لا تغيّر المعاينة شيئًا. يمكن لكل تشغيل يدوي إرسال طلب واحد وإخطار الموافقين ومستلمي النسخ. يتخذ الأشخاص جميع القرارات.\n{paths}",
+  "models.learning.proposal.preview": "معاينة",
+  "models.learning.proposal.saved": "فتح سير العمل المحفوظ",
+  "models.learning.proposal.inactive": "تم الحفظ دون تفعيل. راجع الخطوات والجدول في سير العمل.",
+  "models.learning.proposal.active": "تم تفعيل سير العمل. راجع المشغّل والخطوات في سير العمل.",
+  "models.learning.proposal.route": "راجع مسارات الموافقة من {count} طلبات",
+  "models.learning.proposal.pair": "اختر مهارة يدوية أو جدولا أو كليهما وأكّد كل اختيار.",
   "models.connect.key": "رفض مقدّم الخدمة المفتاح (401). لم يُحفظ أي شيء. تحقّق من مفتاح API وحاول مجددًا.",
   "models.connect.denied": "رفض مقدّم الخدمة الوصول (403). لم يُحفظ أي شيء. تحقّق من أن المفتاح يتيح استخدام هذا النموذج.",
   "models.connect.limit": "يحدّ مقدّم الخدمة من معدّل الطلبات (429). لم يُحفظ أي شيء. حاول لاحقًا.",

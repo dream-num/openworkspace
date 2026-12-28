@@ -1,4 +1,22 @@
 export default {
+  "models.learning.proposal.accept": "Принять",
+  "models.learning.proposal.enable": "Принять и включить",
+  "models.learning.proposal.decline": "Отклонить",
+  "models.learning.proposal.weekly":
+    "Предлагаемое время каждую неделю — {weekday}, 09:00 ({zone}). Перед включением можно изменить время. При принятии без включения сохранится неактивный черновик. При отказе процесс не создаётся.",
+  "models.learning.proposal.weeklyTime": "Еженедельно · {weekday}, {time} ({zone}).",
+  "models.learning.proposal.saveDraft": "Сохранить черновик",
+  "models.learning.proposal.enableWeekly": "Запускать еженедельно",
+  "models.learning.proposal.varying": "Время работы меняется. Сохраните черновик или выберите время перед включением.",
+  "models.learning.proposal.manual":
+    "Предпросмотр ничего не меняет. При каждом ручном запуске можно подать одну заявку и уведомить согласующих и получателей копии. Решения принимают люди.\n{paths}",
+  "models.learning.proposal.preview": "Предпросмотр",
+  "models.learning.proposal.saved": "Открыть сохранённый процесс",
+  "models.learning.proposal.inactive": "Сохранено без включения. Проверьте шаги и расписание в приложении «Процессы».",
+  "models.learning.proposal.active": "Процесс включён. Проверьте условие запуска и шаги в приложении «Процессы».",
+  "models.learning.proposal.route": "Проверьте маршруты согласования по заявкам ({count})",
+  "models.learning.proposal.pair":
+    "Выберите навык с ручным запуском, расписание или оба варианта. Подтвердите каждый выбор.",
   "models.connect.key": "Поставщик отклонил ключ (401). Данные не сохранены. Проверьте ключ API и повторите попытку.",
   "models.connect.denied":
     "Поставщик отказал в доступе (403). Данные не сохранены. Проверьте, даёт ли ключ доступ к модели.",

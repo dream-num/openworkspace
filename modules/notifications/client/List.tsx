@@ -2,7 +2,7 @@ import { useSession } from "@open-workspace/client-core/account";
 import { AgentAvatar } from "@open-workspace/client-core/AgentAvatar";
 import { appFor, StaticIdentity } from "@open-workspace/client-core/apps";
 import type { AppIdentity } from "@open-workspace/client-core/apps";
-import { attentionText, openAttentionDetail } from "@open-workspace/client-core/attention";
+import { attentionText, findAttentionDetailRenderer, openAttentionDetail } from "@open-workspace/client-core/attention";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { activityCalendar, displayDateFormatter } from "@open-workspace/client-core/model";
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
@@ -257,6 +257,9 @@ function Rows({ status, kind, app, limit, variant, identity }: ListProps & { ide
           const heading = grouped && (!index || section(entry.at) !== section(entries[index - 1].at));
           const important = entry.level === "P0" || entry.level === "P1";
           const review = reviewFor(entry);
+          const renderer = findAttentionDetailRenderer(entry);
+          const detail = entry.decision || !!renderer;
+          const source = renderer?.suggestionSource ?? entry.app;
           const groupActions: MenuEntry[] = [];
           if (review) {
             const unread = entry.readAt === undefined;
@@ -303,10 +306,10 @@ function Rows({ status, kind, app, limit, variant, identity }: ListProps & { ide
                 </div>
               ) : (
                 <a
-                  {...(!entry.decision && documentTarget(entry.link))}
-                  href={entry.decision ? `#attention-${encodeURIComponent(entry.id)}` : addressOf(entry)}
+                  {...(!detail && documentTarget(entry.link))}
+                  href={detail ? `#attention-${encodeURIComponent(entry.id)}` : addressOf(entry)}
                   onClick={(event) => {
-                    if (entry.decision) {
+                    if (detail) {
                       event.preventDefault();
                       openAttentionDetail(entry.id);
                     } else if (entry.readAt === undefined) {
@@ -339,7 +342,7 @@ function Rows({ status, kind, app, limit, variant, identity }: ListProps & { ide
                         embedded
                       />
                     ) : (
-                      <ProductIcon kind={entry.app} size={40} />
+                      <ProductIcon kind={source} size={40} />
                     )}
                   </span>
                   <span className="nt-text">
@@ -354,7 +357,7 @@ function Rows({ status, kind, app, limit, variant, identity }: ListProps & { ide
                             {entry.personalAgent.id === identity?.id ? identity.name : entry.personalAgent.name}
                           </UserText>
                         ) : (
-                          sourceName(entry.app, locale)
+                          sourceName(source, locale)
                         )}
                         {" · "}
                         <time dateTime={new Date(entry.at).toISOString()}>

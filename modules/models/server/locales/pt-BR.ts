@@ -1,4 +1,21 @@
 export default {
+  "models.learning.proposal.accept": "Aceitar",
+  "models.learning.proposal.enable": "Aceitar e ativar",
+  "models.learning.proposal.decline": "Recusar",
+  "models.learning.proposal.weekly":
+    "Horário semanal sugerido para {weekday} às 09:00 ({zone}). Você pode alterar a hora antes da ativação. Aceitar sem ativar salva um rascunho inativo. Recusar não cria um fluxo.",
+  "models.learning.proposal.weeklyTime": "Toda semana · {weekday}, {time} ({zone}).",
+  "models.learning.proposal.saveDraft": "Salvar rascunho",
+  "models.learning.proposal.enableWeekly": "Ativar semanalmente",
+  "models.learning.proposal.varying": "Os horários variam. Salve um rascunho ou escolha um horário antes de ativar.",
+  "models.learning.proposal.manual":
+    "A prévia não altera nada. Cada execução manual pode enviar uma solicitação e notificar aprovadores e destinatários em cópia. As decisões são humanas.\n{paths}",
+  "models.learning.proposal.preview": "Prévia",
+  "models.learning.proposal.saved": "Abrir fluxo salvo",
+  "models.learning.proposal.inactive": "Salvo sem ativação. Confira as etapas e a programação em Fluxos.",
+  "models.learning.proposal.active": "Fluxo ativado. Confira o gatilho e as etapas em Fluxos.",
+  "models.learning.proposal.route": "Revise os caminhos de aprovação de {count} solicitações",
+  "models.learning.proposal.pair": "Escolha uma habilidade manual, um agendamento ou ambos. Confirme cada opção.",
   "models.connect.key": "O provedor recusou a chave (401). Nada foi salvo. Confira a chave de API e tente novamente.",
   "models.connect.denied": "O provedor negou o acesso (403). Nada foi salvo. Confira se a chave permite usar o modelo.",
   "models.connect.limit":

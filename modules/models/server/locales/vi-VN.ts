@@ -1,4 +1,21 @@
 export default {
+  "models.learning.proposal.accept": "Đồng ý",
+  "models.learning.proposal.enable": "Đồng ý và bật",
+  "models.learning.proposal.decline": "Từ chối",
+  "models.learning.proposal.weekly":
+    "Lịch đề xuất vào {weekday} hằng tuần lúc 09:00 ({zone}). Bạn có thể đổi giờ trước khi bật. Chỉ chấp nhận sẽ lưu bản nháp chưa bật. Từ chối sẽ không tạo quy trình.",
+  "models.learning.proposal.weeklyTime": "Mỗi {weekday} lúc {time} ({zone}).",
+  "models.learning.proposal.saveDraft": "Lưu bản nháp",
+  "models.learning.proposal.enableWeekly": "Bật hằng tuần",
+  "models.learning.proposal.varying": "Giờ làm việc thay đổi. Lưu bản nháp hoặc chọn thời gian trước khi bật.",
+  "models.learning.proposal.manual":
+    "Bản xem trước không thay đổi dữ liệu. Mỗi lần chạy thủ công có thể gửi một yêu cầu và thông báo cho người phê duyệt và người nhận bản sao. Con người quyết định.\n{paths}",
+  "models.learning.proposal.preview": "Xem trước",
+  "models.learning.proposal.saved": "Mở quy trình đã lưu",
+  "models.learning.proposal.inactive": "Đã lưu nhưng chưa bật. Kiểm tra các bước và lịch trong Quy trình.",
+  "models.learning.proposal.active": "Đã bật quy trình. Kiểm tra điều kiện kích hoạt và các bước trong Quy trình.",
+  "models.learning.proposal.route": "Xem xét quy trình phê duyệt từ {count} yêu cầu",
+  "models.learning.proposal.pair": "Chọn kỹ năng thủ công, lịch trình hoặc cả hai. Xác nhận từng lựa chọn.",
   "models.connect.key":
     "Nhà cung cấp đã từ chối khóa (401). Không có dữ liệu nào được lưu. Hãy kiểm tra khóa API rồi thử lại.",
   "models.connect.denied":

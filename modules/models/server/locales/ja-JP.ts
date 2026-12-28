@@ -1,4 +1,22 @@
 export default {
+  "models.learning.proposal.accept": "同意",
+  "models.learning.proposal.enable": "同意して有効化",
+  "models.learning.proposal.decline": "拒否",
+  "models.learning.proposal.weekly":
+    "毎週{weekday}の09:00（{zone}）を提案します。有効にする前に時刻を変更できます。承認のみの場合は無効な下書きを保存します。辞退するとフローは作成されません。",
+  "models.learning.proposal.weeklyTime": "毎週{weekday} {time}（{zone}）",
+  "models.learning.proposal.saveDraft": "下書きを保存",
+  "models.learning.proposal.enableWeekly": "毎週実行する",
+  "models.learning.proposal.varying":
+    "実行時刻が一定ではありません。下書きを保存するか、時刻を選んで有効にしてください。",
+  "models.learning.proposal.manual":
+    "プレビューでは変更しません。手動実行ごとに最大1件の申請を送り、承認者とCC宛先に通知します。承認は人が行います。\n{paths}",
+  "models.learning.proposal.preview": "実行プレビュー",
+  "models.learning.proposal.saved": "保存したフローを開く",
+  "models.learning.proposal.inactive": "無効のまま保存しました。フローで手順と実行予定を確認してください。",
+  "models.learning.proposal.active": "フローを有効にしました。フローで開始条件と手順を確認できます。",
+  "models.learning.proposal.route": "{count} 件の申請から学習した承認経路を確認",
+  "models.learning.proposal.pair": "手動スキル、スケジュール、または両方を選び、それぞれ確認してください。",
   "models.connect.key":
     "プロバイダがキーを拒否しました（401）。何も保存されていません。API キーを確認して、もう一度お試しください。",
   "models.connect.denied":

@@ -1,4 +1,22 @@
 export default {
+  "models.learning.proposal.accept": "Annehmen",
+  "models.learning.proposal.enable": "Annehmen und aktivieren",
+  "models.learning.proposal.decline": "Ablehnen",
+  "models.learning.proposal.weekly":
+    "Vorgeschlagen ist {weekday} um 09:00 Uhr ({zone}) jede Woche. Sie können die Zeit vor der Aktivierung ändern. Nur annehmen speichert einen inaktiven Entwurf. Ablehnen erstellt keinen Ablauf.",
+  "models.learning.proposal.weeklyTime": "Jeden {weekday} um {time} ({zone}).",
+  "models.learning.proposal.saveDraft": "Entwurf speichern",
+  "models.learning.proposal.enableWeekly": "Wöchentlich aktivieren",
+  "models.learning.proposal.varying":
+    "Die Uhrzeiten variieren. Als Entwurf speichern oder vor der Aktivierung eine Uhrzeit wählen.",
+  "models.learning.proposal.manual":
+    "Die Vorschau ändert nichts. Jeder manuelle Lauf kann einen Antrag stellen und Prüfer und Kopieempfänger benachrichtigen. Menschen entscheiden.\n{paths}",
+  "models.learning.proposal.preview": "Vorschau",
+  "models.learning.proposal.saved": "Gespeicherten Ablauf öffnen",
+  "models.learning.proposal.inactive": "Inaktiv gespeichert. Schritte und Zeitplan in Flows prüfen.",
+  "models.learning.proposal.active": "Ablauf aktiviert. Auslöser und Schritte in Flows prüfen.",
+  "models.learning.proposal.route": "Freigabewege aus {count} Anfragen prüfen",
+  "models.learning.proposal.pair": "Manuelle Fähigkeit, Zeitplan oder beides wählen und einzeln bestätigen.",
   "models.connect.key":
     "Der Anbieter hat den Schlüssel abgelehnt (401). Es wurde nichts gespeichert. Prüfen Sie den API-Schlüssel und versuchen Sie es erneut.",
   "models.connect.denied":

@@ -1,23 +1,31 @@
 import { useSession } from "@open-workspace/client-core/account";
 import { capability as feedbackCap, useFeedbackCapabilityReady } from "@open-workspace/client-core/ai-feedback";
 import type { AppPageProps } from "@open-workspace/client-core/apps";
-import { callCapability } from "@open-workspace/client-core/capabilities";
+import { callCapability, capabilityLabel } from "@open-workspace/client-core/capabilities";
 import { ProductBar } from "@open-workspace/client-core/home/bar";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { displayDate } from "@open-workspace/client-core/model";
 import { errorText } from "@open-workspace/client-core/shell";
+import { Badge } from "@open-workspace/client-core/ui/Badge";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { Checkbox } from "@open-workspace/client-core/ui/Checkbox";
 import { Dialog } from "@open-workspace/client-core/ui/Dialog";
+import { ChevronRight } from "@open-workspace/client-core/ui/icons";
 import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { TextField } from "@open-workspace/client-core/ui/TextField";
 import type { FeedbackRecord, FeedbackUserPreferences } from "@open-workspace/core/ai-feedback";
-import { DEFAULT_LEARNING_EMPLOYEE_NOTICE } from "@open-workspace/core/learning";
+import type { TopicSuggestions } from "@open-workspace/core/knowledge";
+import { DEFAULT_LEARNING_EMPLOYEE_NOTICE, proposalLocalTime } from "@open-workspace/core/learning";
 import type { LearningCapturePolicy, LearningErasureRecord } from "@open-workspace/core/learning";
 import type { LearningProposalRecord } from "@open-workspace/core/process-ops";
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { FormEvent } from "react";
+import type { FormEvent, ReactNode } from "react";
+import { ApprovalPreview } from "./ApprovalPreview.tsx";
+import { LearningRow } from "./LearningRows.tsx";
+import { useSourceReviews } from "./SourceReview.tsx";
+import type { GovernedFlow } from "./SourceReview.tsx";
+import { nextWeeklyRun } from "./weekly-preview.ts";
 import "./models.css";
 
 interface MineResponse {
@@ -38,6 +46,8 @@ interface MineResponse {
     byOutcome: Record<string, number>;
   };
   pendingProposals: LearningProposalRecord[];
+  governedFlows?: GovernedFlow[];
+  savedMethods?: { id: string; assetId?: string; title: string; capabilityIds: string[] }[];
 }
 
 interface DecideResponse {
@@ -46,19 +56,62 @@ interface DecideResponse {
   publishedSkillId?: string;
   draftedSkill?: { id?: string; name?: string; description?: string; scope?: string; published?: boolean };
   flowId?: string;
-  flowUrl?: string;
-  draftedFlow?: { id?: string; name?: string; description?: string; enabled?: boolean; flowUrl?: string };
 }
-
 const capability = feedbackCap;
-const safeFlowHref = (raw?: string) => (raw && /^#\/flows(?:\/|$)/.test(raw) ? raw : "#/flows");
+interface Preference {
+  id: string;
+  preference: string;
+}
+async function privateSuggestions() {
+  const response = await callCapability<{ notices: Preference[] }>("copilot.agent.conversation.get", {
+    includeNotices: true,
+  });
+  return response.notices.filter((row) => !!row.preference);
+}
+const groupLabels = {
+  knowledge: "models.assets.knowledge",
+  memory: "models.assets.memory",
+  skill: "models.assets.skill",
+  weekly: "models.assets.recurring",
+  approval: "models.assets.approval",
+} as const;
+const noFlows: GovernedFlow[] = [];
 
 export default function MyLearningPage({ app }: AppPageProps) {
+  return <LearningContent app={app} />;
+}
+
+export function Recommendation({
+  reference,
+  category,
+  actions,
+}: {
+  reference: string;
+  category: string;
+  actions?: ReactNode;
+}) {
+  return <LearningContent reference={reference} category={category} actions={actions} />;
+}
+
+function LearningContent({
+  app,
+  reference,
+  category,
+  actions,
+}: {
+  actions?: ReactNode;
+  app?: AppPageProps["app"];
+  reference?: string;
+  category?: string;
+}) {
   const t = useT();
   const who = useSession();
   const modelsConfigured = Boolean(who?.modelsConfigured);
   const locale = useLocale();
   const [data, setData] = useState<MineResponse>();
+  const [preferences, setPreferences] = useState<Preference[]>([]);
+  const [topics, setTopics] = useState<TopicSuggestions["suggestions"]>([]);
+  const [opened, setOpened] = useState(category === "flow" ? (reference ?? "") : "");
   const [structureOptOut, setStructureOptOut] = useState(false);
   const [contentOptOut, setContentOptOut] = useState(false);
   const [confirmErasure, setConfirmErasure] = useState(false);
@@ -69,6 +122,9 @@ export default function MyLearningPage({ app }: AppPageProps) {
   const [acceptedOutcome, setAcceptedOutcome] = useState<DecideResponse | null>(null);
   const [hideBadgesOwnView, setHideBadgesOwnView] = useState(false);
   const feedbackAvailable = useFeedbackCapabilityReady(capability("copilot.feedback.list"));
+  const assetsAvailable = useFeedbackCapabilityReady(capability("copilot.assets.list"));
+  const noticesAvailable = useFeedbackCapabilityReady(capability("copilot.agent.conversation.get"));
+  const topicsAvailable = useFeedbackCapabilityReady(capability("knowledge.ontology.suggestions"));
   const [feedbackRequestsEnabled, setFeedbackRequestsEnabled] = useState(true);
   const [myFeedback, setMyFeedback] = useState<FeedbackRecord[]>([]);
   const mountedRef = useRef(true);
@@ -96,22 +152,34 @@ export default function MyLearningPage({ app }: AppPageProps) {
   const load = useCallback(async () => {
     const seq = ++loadSeqRef.current;
     try {
-      const [res] = await Promise.all([callCapability<MineResponse>("models.learning.mine", {}), loadPreferences()]);
+      const [res, notes, terms] = await Promise.all([
+        callCapability<MineResponse>(
+          "models.learning.mine",
+          category === "flow" ? { proposalId: reference } : { includeOffers: category === "skill" },
+        ),
+        category === "memory" && noticesAvailable ? privateSuggestions().catch(() => []) : [],
+        category === "knowledge" && topicsAvailable
+          ? callCapability<TopicSuggestions>("knowledge.ontology.suggestions", {}).catch(() => undefined)
+          : undefined,
+        app && loadPreferences(),
+      ]);
       if (!mountedRef.current || loadSeqRef.current !== seq) return;
       setData(res);
+      setPreferences(res.structureCaptureEnabled ? notes.filter((note) => note.id === reference) : []);
+      setTopics(terms?.suggestions ?? []);
       setStructureOptOut(Boolean(res.optOut?.structureOptOut));
       setContentOptOut(Boolean(res.optOut?.contentOptOut));
       setFailure("");
     } catch (err) {
       if (mountedRef.current && loadSeqRef.current === seq) setFailure(errorText(err));
     }
-  }, [loadPreferences]);
+  }, [loadPreferences, noticesAvailable, topicsAvailable, app, category, reference]);
 
   useEffect(
     () =>
       scheduleLoad(() => {
         const seq = ++feedbackSeqRef.current;
-        if (!modelsConfigured || !feedbackAvailable) {
+        if (!app || !modelsConfigured || !feedbackAvailable) {
           setMyFeedback([]);
           return;
         }
@@ -126,7 +194,7 @@ export default function MyLearningPage({ app }: AppPageProps) {
           setMyFeedback(fbList.items ?? []);
         });
       }),
-    [modelsConfigured, feedbackAvailable],
+    [modelsConfigured, feedbackAvailable, app],
   );
 
   async function toggleFeedbackRequests(next: boolean) {
@@ -235,15 +303,42 @@ export default function MyLearningPage({ app }: AppPageProps) {
     }
   }
 
-  async function scanMine() {
+  async function nominate(id: string, departmentId?: string) {
     setBusy(true);
     setFailure("");
     setStatusNote("");
     try {
-      const res = await callCapability<{ created: LearningProposalRecord[] }>("models.learning.proposals.scan", {
-        targetScope: "personal",
-      });
-      setStatusNote(t("models.learning.proposalsScanned", { count: res.created.length }));
+      let departmentGroupId: string | undefined;
+      if (departmentId) {
+        const directory = await callCapability<{ departments: { id: string; directGroupId?: string }[] }>(
+          "organization.department.list",
+          {},
+        );
+        departmentGroupId = directory.departments.find((d) => d.id === departmentId)?.directGroupId;
+        if (!departmentGroupId) {
+          setFailure(t("models.mine.noDepartment"));
+          return;
+        }
+      }
+      await callCapability("models.learning.proposals.decide", { id, decision: "nominate", departmentGroupId });
+      setStatusNote(t("models.mine.submitted"));
+    } catch (err) {
+      setFailure(errorText(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function remember(note: Preference) {
+    setBusy(true);
+    setFailure("");
+    setStatusNote("");
+    try {
+      const current = await privateSuggestions();
+      if (current.some((item) => item.id === note.id && item.preference === note.preference)) {
+        await callCapability("copilot.memory.save", { text: note.preference });
+        setStatusNote(t("models.learning.proposalAccepted"));
+      } else setFailure(t("models.assets.outdated"));
       await load();
     } catch (err) {
       setFailure(errorText(err));
@@ -252,15 +347,136 @@ export default function MyLearningPage({ app }: AppPageProps) {
     }
   }
 
+  const pending = data?.pendingProposals ?? [];
+  const companions = new Set(pending.map((p) => p.draftPayload.companionSkillId));
+  const proposals = {
+    skill: pending.filter((p) => category === "skill" && p.kind === "skill" && !companions.has(p.id)),
+    weekly: pending.filter(
+      (p) => category === "flow" && p.id === reference && p.kind === "flow" && !p.draftPayload.approvalRoute,
+    ),
+    approval: pending.filter(
+      (p) => category === "flow" && p.id === reference && p.kind === "flow" && p.draftPayload.approvalRoute,
+    ),
+  };
+  const submit = (method?: { id: string }) =>
+    method && (
+      <>
+        {data?.departmentId && (
+          <Button size="sm" disabled={busy} onClick={() => void nominate(method.id, data.departmentId)}>
+            {t("models.mine.departmentReview", { name: data.departmentName ?? data.departmentId })}
+          </Button>
+        )}
+        <Button size="sm" variant="tonal" disabled={busy} onClick={() => void nominate(method.id)}>
+          {t("models.mine.organizationReview")}
+        </Button>
+      </>
+    );
+  const reviews = useSourceReviews(
+    category === "assets" && !!data && modelsConfigured && assetsAvailable,
+    data?.governedFlows ?? noFlows,
+    opened,
+    setOpened,
+    (asset) => submit(data?.savedMethods?.find((item) => item.assetId === asset)),
+  );
+  function proposalName(proposal: LearningProposalRecord) {
+    const { templateName, label, objectTypes } = proposal.draftPayload;
+    if (typeof templateName === "string" && templateName) return templateName;
+    if (typeof label === "string" && label) return label;
+    if (Array.isArray(objectTypes) && objectTypes.length) return objectTypes.join(" · ");
+    return proposal.title;
+  }
+
+  function skillPreview(proposal: LearningProposalRecord) {
+    const preview = proposal.draftPayload.methodPreview as
+      | {
+          effort?: { distinctActions: number; potentialReduction: number };
+          comparison?: { repeatedTasks: number; estimatedFewerRequests: number };
+          days: string[];
+          outcomes?: { accepted: number; approved: number; edited: number };
+        }
+      | undefined;
+    if (!preview?.days?.length) return;
+    const date = Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" });
+    const method = t("models.assets.method", {
+      days: preview.days.map((day) => date.format(Date.parse(day))).join(", "),
+    });
+    if (!preview.outcomes) return method;
+    const { accepted, approved, edited } = preview.outcomes;
+    const usage = t("models.assets.methodResults", { count: accepted + approved + edited, edited });
+    const effort = preview.effort;
+    const comparison = preview.comparison;
+    const savings = comparison?.estimatedFewerRequests
+      ? t("models.assets.estimate", {
+          count: comparison.repeatedTasks,
+          saved: comparison.estimatedFewerRequests,
+        })
+      : "";
+    return (
+      <>
+        <p>{method}</p>
+        <p>{usage}</p>
+        {(!!effort?.potentialReduction || !!savings) && (
+          <details className="md-evidence">
+            <summary>
+              <ChevronRight size={18} aria-hidden />
+              {t("models.features.details")}
+            </summary>
+            {effort?.potentialReduction ? (
+              <p>{t("models.assets.combined", { count: effort.distinctActions })}</p>
+            ) : null}
+            {savings && <p>{savings}</p>}
+          </details>
+        )}
+      </>
+    );
+  }
+
+  function trigger(proposal: LearningProposalRecord) {
+    const payload = proposal.draftPayload;
+    if (payload.approvalRoute) return t("models.mine.manual");
+    const day = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"].indexOf(
+      String(payload.weekday),
+    );
+    if (day < 0) return;
+    const schedule = Intl.DateTimeFormat(locale, { weekday: "long", timeZone: "UTC" }).format(
+      Date.UTC(1970, 0, 4 + day),
+    );
+    const hour = payload.timeUndetermined ? "" : proposalLocalTime(payload);
+    const zone = String(payload.timeZone ?? "UTC");
+    const preview = payload.schedulePreview as { actionsPerRun: number; observedWeeks: number } | undefined;
+    const next = hour && nextWeeklyRun(day, hour, zone);
+    return (
+      <>
+        {hour ? t("models.mine.weekly", { schedule, time: hour, zone }) : t("models.mine.varying")}
+        {next && (
+          <strong className="md-first-run">
+            {t("models.mine.firstRun", {
+              date: Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: zone }).format(Date.parse(next)),
+            })}
+          </strong>
+        )}
+        {preview && (
+          <span className="md-caption">
+            {t("models.assets.weeklyChecks", { count: preview.actionsPerRun, weeks: preview.observedWeeks })}
+          </span>
+        )}
+      </>
+    );
+  }
+
   async function decide(id: string, decision: "accept" | "decline") {
     setBusy(true);
     setFailure("");
     setStatusNote("");
     try {
-      const res = await callCapability<DecideResponse>("models.learning.proposals.decide", { id, decision });
-      setAcceptedOutcome(decision === "accept" ? res : null);
+      const res = await callCapability<DecideResponse>("models.learning.proposals.decide", {
+        id,
+        decision,
+      });
+      setOpened("");
+      setAcceptedOutcome(decision === "decline" ? null : res);
       setStatusNote(
-        decision === "accept" ? t("models.learning.proposalAccepted") : t("models.learning.proposalDeclined"),
+        decision === "decline" ? t("models.learning.proposalDeclined") : t("models.learning.proposalAccepted"),
       );
       await load();
     } catch (err) {
@@ -270,6 +486,208 @@ export default function MyLearningPage({ app }: AppPageProps) {
     }
   }
 
+  if (!app)
+    return (
+      <div className="md-collection">
+        {failure && (
+          <p className="ad-error" role="alert">
+            {failure}
+          </p>
+        )}
+        {statusNote && (
+          <p className="md-notice">
+            <output>{statusNote}</output>
+          </p>
+        )}
+
+        {modelsConfigured && !data && !failure && <LoadingBar label={t("models.loading")} />}
+
+        {data && (
+          <>
+            {reviews.error && (
+              <p className="ad-error" role="alert">
+                {reviews.error}
+              </p>
+            )}
+
+            {!statusNote &&
+              category !== "assets" &&
+              !preferences.length &&
+              !topics.length &&
+              !Object.values(proposals).some((items) => items.length) && (
+                <p className="md-blank">{t("models.assets.outdated")}</p>
+              )}
+            <ul className="md-lines">
+              {reviews.rows.map(({ row }) => row)}
+              {category === "knowledge" && topics.length > 1 && (
+                <LearningRow
+                  kind="knowledge"
+                  title={t("models.assets.knowledge") + " · " + Intl.NumberFormat(locale).format(topics.length)}
+                  subtitle={
+                    <bdi>
+                      {topics
+                        .slice(0, 2)
+                        .map((term) => term.label)
+                        .join(" · ")}
+                      {topics.length > 2 && "…"}
+                    </bdi>
+                  }
+                  expanded={opened === "knowledge-topics"}
+                  toggle={() => setOpened(opened === "knowledge-topics" ? "" : "knowledge-topics")}
+                >
+                  <Button size="sm" href="#/admin/knowledge">
+                    {t("models.assets.reviewKnowledge")}
+                  </Button>
+                  <ul>
+                    {topics.map((term) => (
+                      <li key={term.label}>
+                        <bdi>{term.label}</bdi>
+                        {" · "}
+                        {t("models.assets.evidence", { count: term.count })}
+                      </li>
+                    ))}
+                  </ul>
+                </LearningRow>
+              )}
+              {category === "knowledge" &&
+                topics.length === 1 &&
+                topics.map((term) => (
+                  <LearningRow
+                    key={term.label}
+                    kind="knowledge"
+                    title={<bdi>{term.label}</bdi>}
+                    subtitle={t("models.assets.knowledge") + " · " + t("models.assets.evidence", { count: term.count })}
+                    status={
+                      <Button size="sm" href="#/admin/knowledge">
+                        {t("models.assets.reviewKnowledge")}
+                      </Button>
+                    }
+                  />
+                ))}
+              {category === "memory" &&
+                preferences.map((note) => (
+                  <LearningRow
+                    key={note.id}
+                    kind="memory"
+                    title={<bdi>{note.preference}</bdi>}
+                    subtitle={t("models.assets.memory")}
+                    status={
+                      <Button size="sm" disabled={busy} onClick={() => void remember(note)}>
+                        {t("models.assets.remember")}
+                      </Button>
+                    }
+                  />
+                ))}
+              {(["skill", "weekly", "approval"] as const).map((kind) =>
+                proposals[kind].map((prop) => {
+                  const payload = prop.draftPayload;
+                  const sources = (payload.sourcePreviews ??
+                    (payload.sourcePreview ? [payload.sourcePreview] : [])) as {
+                    id: string;
+                    name: string;
+                    revision: string;
+                  }[];
+
+                  const unavailable = payload.needsReview === true || (kind === "approval" && !payload.preview);
+                  return (
+                    <LearningRow
+                      kind={kind}
+                      key={prop.id}
+                      title={
+                        <bdi>
+                          {kind === "skill" && sources.length > 1
+                            ? sources.map((s) => s.name).join(" · ")
+                            : proposalName(prop)}
+                        </bdi>
+                      }
+                      subtitle={
+                        t(groupLabels[kind]) + " · " + t("models.assets.evidence", { count: prop.evidenceCount })
+                      }
+                      status={unavailable && <Badge tone="warning">{t("models.assets.review")}</Badge>}
+                      expanded={opened === prop.id}
+                      toggle={() => setOpened(opened === prop.id ? "" : prop.id)}
+                    >
+                      {kind === "approval" ? (
+                        <ApprovalPreview payload={payload} />
+                      ) : (
+                        <>
+                          {prop.kind === "flow" ? (
+                            <p>{opened === prop.id && (trigger(prop) ?? prop.description)}</p>
+                          ) : (
+                            (skillPreview(prop) ?? prop.description)
+                          )}
+                          {prop.kind === "skill" && sources.length > 1 && <p>{t("models.assets.sourceUse")}</p>}
+                          {sources.map((source) => (
+                            <p key={source.id}>
+                              {t("models.assets.depends")} ·{" "}
+                              <a
+                                href={"#/file/" + encodeURIComponent(source.id)}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                              >
+                                <bdi>{source.name}</bdi>
+                              </a>
+                              {/^\d{1,8}$/.test(source.revision) && <> · v{source.revision}</>}
+                            </p>
+                          ))}
+                          {Array.isArray(payload.capabilityIds) && (
+                            <div className="md-caption">
+                              <bdi>{payload.capabilityIds.map((id) => capabilityLabel(t, id)).join(" → ")}</bdi>
+                            </div>
+                          )}
+                          {Array.isArray(payload.paths) &&
+                            payload.paths.map((path, index) => (
+                              <p key={index}>
+                                <bdi>{path}</bdi>
+                              </p>
+                            ))}
+                        </>
+                      )}
+
+                      {kind === "skill" && (
+                        <div className="md-buttons md-decisions">
+                          <Button disabled={busy} onClick={() => void decide(prop.id, "decline")}>
+                            {t("models.learning.proposalDecline")}
+                          </Button>
+                          <Button
+                            variant="filled"
+                            disabled={busy || unavailable}
+                            onClick={() => void decide(prop.id, "accept")}
+                          >
+                            {t("models.mine.accept")}
+                          </Button>
+                        </div>
+                      )}
+                    </LearningRow>
+                  );
+                }),
+              )}
+            </ul>
+
+            {[...proposals.weekly, ...proposals.approval].some(
+              (p) => p.draftPayload.needsReview !== true && (!p.draftPayload.approvalRoute || p.draftPayload.preview),
+            ) && actions}
+            {acceptedOutcome && (
+              <div className="md-result" data-accepted-proposal="true">
+                {(acceptedOutcome.createdSkillId || acceptedOutcome.draftedSkill) && (
+                  <>
+                    <h3>{t("models.mine.skillCreated")}</h3>
+                    <p>
+                      <strong>{acceptedOutcome.draftedSkill?.name ?? acceptedOutcome.proposal?.title ?? ""}</strong>
+                    </p>
+                    <p>
+                      {acceptedOutcome.publishedSkillId
+                        ? t("models.mine.skillPublishedNote")
+                        : t("models.mine.skillPersonalNote")}
+                    </p>
+                  </>
+                )}
+              </div>
+            )}
+          </>
+        )}
+      </div>
+    );
   return (
     <>
       <ProductBar app={app} />
@@ -298,6 +716,28 @@ export default function MyLearningPage({ app }: AppPageProps) {
         {modelsConfigured && !data && !failure && <LoadingBar label={t("models.loading")} />}
         {modelsConfigured && data && (
           <>
+            {!!data.savedMethods?.length && (
+              <section className="ad-card md-learning-card md-collection" aria-label={t("models.mine.shareMethods")}>
+                <h2>{t("models.mine.shareMethods")}</h2>
+                <p className="md-sub">{t("models.mine.shareNote")}</p>
+                <ul className="md-lines">
+                  {data.savedMethods.map((method) => (
+                    <LearningRow
+                      key={method.id}
+                      kind="skill"
+                      title={<bdi>{method.title}</bdi>}
+                      subtitle={
+                        <bdi title={method.capabilityIds.join(" → ")}>
+                          {method.capabilityIds.map((id) => capabilityLabel(t, id)).join(" → ")}
+                        </bdi>
+                      }
+                      status={<div className="md-buttons">{submit(method)}</div>}
+                    />
+                  ))}
+                </ul>
+              </section>
+            )}
+
             <section className="ad-card md-learning-card" aria-label={t("models.mine.switchesTitle")}>
               <h2>{t("models.mine.switchesTitle")}</h2>
               <p className="md-hint">
@@ -434,100 +874,6 @@ export default function MyLearningPage({ app }: AppPageProps) {
                   </span>
                 ))}
               </div>
-            </section>
-
-            <section className="ad-card md-learning-card" aria-label={t("models.mine.proposalsTitle")}>
-              <div className="md-heading">
-                <h2>{t("models.mine.proposalsTitle")}</h2>
-                <Button type="button" variant="outlined" disabled={busy} onClick={() => void scanMine()}>
-                  {t("models.mine.scanMine")}
-                </Button>
-              </div>
-              {data.pendingProposals.length === 0 ? (
-                <p className="ad-message">{t("models.mine.noProposals")}</p>
-              ) : (
-                <ul className="md-sample-list">
-                  {data.pendingProposals.map((prop) => (
-                    <li key={prop.id} className="ad-card">
-                      <div className="md-heading">
-                        <div>
-                          <strong>{prop.title}</strong>
-                          <span className="md-sub">{prop.description}</span>
-                        </div>
-                        <div className="ad-actions">
-                          <Button
-                            type="button"
-                            variant="filled"
-                            disabled={busy}
-                            onClick={() => void decide(prop.id, "accept")}
-                          >
-                            {t("models.learning.proposalAccept")}
-                          </Button>
-                          <Button
-                            type="button"
-                            variant="outlined"
-                            disabled={busy}
-                            onClick={() => void decide(prop.id, "decline")}
-                          >
-                            {t("models.learning.proposalDecline")}
-                          </Button>
-                        </div>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              )}
-              {acceptedOutcome &&
-                (acceptedOutcome.flowId ||
-                  acceptedOutcome.draftedFlow ||
-                  acceptedOutcome.createdSkillId ||
-                  acceptedOutcome.draftedSkill) && (
-                  // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The proposal outcome includes separate headings, guidance and links.
-                  <div className="md-impact" data-accepted-proposal="true" role="status">
-                    {(acceptedOutcome.flowId || acceptedOutcome.draftedFlow) && (
-                      <>
-                        <h3>{t("models.mine.flowDraftCreated")}</h3>
-                        <p>
-                          <strong>{acceptedOutcome.draftedFlow?.name ?? acceptedOutcome.proposal?.title ?? ""}</strong>
-                          {acceptedOutcome.flowId && (
-                            <>
-                              {" "}
-                              · <code>{acceptedOutcome.flowId}</code>
-                            </>
-                          )}
-                        </p>
-                        <p>{t("models.mine.flowDisabledNote")}</p>
-                        <div className="ad-actions">
-                          <Button
-                            variant="filled"
-                            href={safeFlowHref(acceptedOutcome.flowUrl ?? acceptedOutcome.draftedFlow?.flowUrl)}
-                          >
-                            {t("models.mine.openFlowEditor")}
-                          </Button>
-                        </div>
-                      </>
-                    )}
-                    {(acceptedOutcome.createdSkillId || acceptedOutcome.draftedSkill) && (
-                      <>
-                        <h3>{t("models.mine.skillCreated")}</h3>
-                        <p>
-                          <strong>{acceptedOutcome.draftedSkill?.name ?? acceptedOutcome.proposal?.title ?? ""}</strong>
-                          {acceptedOutcome.createdSkillId && (
-                            <>
-                              {" "}
-                              · <code>{acceptedOutcome.createdSkillId}</code>
-                            </>
-                          )}
-                        </p>
-                        <p>
-                          {acceptedOutcome.publishedSkillId
-                            ? t("models.mine.skillPublishedNote")
-                            : t("models.mine.skillPersonalNote")}
-                        </p>
-                      </>
-                    )}
-                  </div>
-                )}
             </section>
           </>
         )}
