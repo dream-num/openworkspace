@@ -268,11 +268,13 @@ function drafts(
     available: async () => ({ state: "ready" as const }),
   } as unknown as ModelService;
   let catalogReads = 0;
+  let requested: readonly string[] | undefined;
   const registry = {
-    catalog: async (context: ExecutionContext) => {
+    catalog: async (context: ExecutionContext, ids?: readonly string[]) => {
       assert.equal(context.channel, "automation");
       catalogReads++;
-      return more.entries ?? entries;
+      requested = ids;
+      return (more.entries ?? entries).filter((entry) => !ids || ids.includes(entry.id));
     },
     execute: async (id: string, _input: object, context: ExecutionContext) => {
       assert.equal(context.actor.id, ada.actor.id);
@@ -305,8 +307,25 @@ function drafts(
       };
     },
   });
-  return { ...made, asked, verified, catalogReads: () => catalogReads };
+  return { ...made, asked, verified, catalogReads: () => catalogReads, requested: () => requested };
 }
+
+test("a daily risk review resolves only the steps it needs and preserves the full discovery result", async () => {
+  const { discover, requested } = drafts([], {
+    entries: [...entries, entry("knowledge.graph.context", { effect: "none" }), entry("todos.item.create")],
+    graph: () => ({ risks: [{ entity: "review-me", reason: "overdue" }] }),
+  });
+  const full = await discover(ada);
+  const only = await discover(ada, "business-review");
+  assert.deepEqual(requested(), ["knowledge.graph.context", "todos.item.create"]);
+  assert.equal(only.templates.length, 1);
+  assert.deepEqual(
+    only.templates,
+    full.templates.filter((t) => t.id === "business-review"),
+  );
+  assert.deepEqual((await discover(ada, "missing")).templates, []);
+  assert.deepEqual(requested(), []);
+});
 
 test("business context promotes authorized catalog entries without adding private data to model inputs", async () => {
   const catalog = [

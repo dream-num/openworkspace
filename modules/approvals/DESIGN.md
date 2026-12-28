@@ -16,6 +16,8 @@ The `approvals.template` family supports HTTP and CLI. Administrative MCP exposu
 
 ## Routing, progress and cover
 
+A caller that has previewed a request can pass `expectedTemplateVersion` to `approvals.request.create`. Submission checks the published version selected for routing, after confirming the submitter audience and before creating material or recording an approval. An obsolete version returns a precondition failure. The server always resolves current reviewers. Learned flows also set `requireHumanReview` to reject routes with a missing, skipped or automatically passable stage, including when assignments have changed since preview. Leaving out both fields preserves the existing submission behavior.
+
 A quick template creates a normal versioned definition. The request records step identifiers and its version. When a waiting step activates, the resolver checks its people against the directory and current delegation windows. A `department_heads` step needs eligible heads for every selected department and at least two distinct people. All-of review fails closed if delegation or role conflicts collapse the required seats. Concurrent decisions serialize on the active step and re-evaluate a vote against the same step when a peer has just voted.
 
 Templates may enable `showUpcomingProgress`. The unfiltered All view can then show a waiting reviewer the current stage and counts without the title, requester, contents, links or actions. Link search excludes these summaries. The normal B.4 read check applies to every detail view.

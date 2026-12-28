@@ -498,9 +498,9 @@ export function startDrafts(options: DraftOptions) {
   const { models, registry } = options;
 
   /** What the caller may build a flow from now: the steps as flows are offered them, and the events that start one. */
-  async function catalogFor(context: ExecutionContext) {
+  async function catalogFor(context: ExecutionContext, ids?: readonly string[]) {
     const blocked = new Set(await options.blocked(context.workspace));
-    const available = await registry.catalog({ ...context, channel: "automation" });
+    const available = await registry.catalog({ ...context, channel: "automation" }, ids);
     const entries = available.filter(
       (entry) => offeredFunction(entry, blocked) && entry.availability.state === "ready",
     );
@@ -1081,12 +1081,23 @@ export function startDrafts(options: DraftOptions) {
     );
   }
 
-  async function discover(context: ExecutionContext): Promise<FlowDiscover> {
-    const { catalog, available } = await catalogFor(context);
+  async function discover(context: ExecutionContext, templateId?: string): Promise<FlowDiscover> {
+    const words = starterWords(context.localization?.uiLocale);
+    const includeReview = !templateId || templateId === "business-review";
+    const starters = starterTemplates(words).filter((item) => !templateId || item.id === templateId);
+    // A scheduled review needs only its own functions. Checking every installed
+    // operation also resolves model policies for unrelated editors on every wake.
+    const ids = new Set<string>();
+    if (includeReview) {
+      ids.add(knowledgeGraphCapabilities.context.id);
+      ids.add("todos.item.create");
+    }
+    for (const { plan } of starters) {
+      for (const step of walkPlan(plan.steps)) if (step.kind === "step") ids.add(step.function.split(":")[0]);
+    }
+    const { catalog, available } = await catalogFor(context, [...ids]);
     // A step that is listed and not ready is named with its reason, rather than as if it were not installed.
     const all = new Map(available.map((entry) => [entry.id, entry]));
-    const words = starterWords(context.localization?.uiLocale);
-    const starters = starterTemplates(words);
     const t = await texts(context);
     const untitled = t("flows.untitled");
     const templates = starters.map((template): FlowTemplate => {
@@ -1112,7 +1123,7 @@ export function startDrafts(options: DraftOptions) {
         missing.push(t("flows.missingEvent", { event: plan.starter.event }));
       return { ...shown, missing: missing.length ? missing : built.problems };
     });
-    const review = await explore(context, catalog);
+    const review = includeReview ? await explore(context, catalog) : undefined;
     if (review?.risks.length && catalog.functions.has("todos.item.create")) {
       const copy = words.starter;
       // An agent proposal binds an opaque entity, never its label or a copy of the observation.
@@ -1211,7 +1222,8 @@ export function startDrafts(options: DraftOptions) {
         openWorld: false,
         acts: [{ act: "read", resource: "automation.catalog" }],
       },
-      run: ((_input: object, context: ExecutionContext) => discover(context)) as Capability["run"],
+      run: ((input: { templateId?: string }, context: ExecutionContext) =>
+        discover(context, input.templateId)) as Capability["run"],
     },
   ];
   return { capabilities, draft, discover, suggest };

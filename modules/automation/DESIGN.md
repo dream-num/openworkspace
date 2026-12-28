@@ -4,6 +4,8 @@ How this part is built. What it owns and where it stands is in [README.md](READM
 
 ## Shape
 
+With Copilot installed, each live capability call in a personal document flow rechecks `copilot.assets.check` as the activating person, including after a wait. Early personal activations omitted the optional actor kind. They receive the same check. A changed policy stops the step before a side effect. A passing check adds no permissions. Service account flows have separate activation controls.
+
 `contracts/` (models, service interface, capability and event definitions), `server/`, `client/`. The detail is in `docs/design/automation.md`.
 
 ## Contracts
