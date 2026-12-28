@@ -1704,6 +1704,8 @@ async function seeded() {
       addedAt: now + 8,
     }],
   );
+  assert.ok(await goalRepo.saveProgress("default", "goal-move-1", 0, JSON.stringify({ updates: [], pending: [] })));
+  assert.ok(await goalRepo.attachThread("default", { taskId: "task-move", conversation: "room", root: "message" }));
   await sqliteProjectMaterials(database).insert({
     workspace: "default", projectId: "goal-move-1", bindingId: "bind-move-1", fileId: "sheet",
     revision: "v1", sourceOwner: "u-ada", sourceDrive: "shared", digest: "digest", payload: "payload",
@@ -1953,6 +1955,8 @@ function expectedTables() {
     { table: "policy_user_views", rows: 1 },
     { table: "project_preferences", rows: 1 },
     { table: "decision_goals", rows: 1 },
+    { table: "project_progress", rows: 1 },
+    { table: "project_task_threads", rows: 1 },
     { table: "decision_goal_participants", rows: 1 },
     { table: "decision_goal_bindings", rows: 1 },
     { table: "decision_goal_advisor_findings", rows: 1 },
@@ -2032,6 +2036,10 @@ test("a moved installation reads the same in PostgreSQL, and every table has its
   assert.deepEqual(await postgresProjectInitiationPolicy(target).get("default"), await sqliteProjectInitiationPolicy(source).get("default"));
   assert.deepEqual(await postgresProjectMaterials(target).find("default", "goal-move-1", "bind-move-1"),
     await sqliteProjectMaterials(source).find("default", "goal-move-1", "bind-move-1"));
+  assert.deepEqual(await postgresProjects(target).progress("default", "goal-move-1"),
+    await sqliteProjects(source).progress("default", "goal-move-1"));
+  assert.deepEqual(await postgresProjects(target).threads("default", ["task-move"]),
+    await sqliteProjects(source).threads("default", ["task-move"]));
   const preferences = await sqliteProjects(source).personal("default", "u-ada", "home");
   assert.ok(preferences);
   assert.deepEqual(await postgresProjects(target).personal("default", "u-ada", "home"),
