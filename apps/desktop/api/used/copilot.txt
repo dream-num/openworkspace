@@ -20,6 +20,8 @@ copilot.agent.wake
 copilot.approvals.get
 copilot.approvals.set
 copilot.apps.status
+copilot.assets.list
+copilot.assets.review
 copilot.context.resolve
 copilot.dailyreport.confirm
 copilot.dailyreport.get

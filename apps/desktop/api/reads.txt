@@ -120,6 +120,7 @@ chat.style.get
 chat.survey.get
 chat.thread.list
 chat.todos.board
+chat.unread.get
 chat.voice.get
 contacts.addressbook.resolve
 contacts.addressbook.search
@@ -143,6 +144,7 @@ copilot.agent.status
 copilot.agent.voice.get
 copilot.approvals.get
 copilot.apps.status
+copilot.assets.list
 copilot.context.resolve
 copilot.dailyreport.get
 copilot.device.list
@@ -225,6 +227,7 @@ knowledge.fact.history
 knowledge.graph.context
 knowledge.ontology.owned
 knowledge.ontology.settings
+knowledge.ontology.suggestions
 knowledge.passage.get
 knowledge.search
 knowledge.source.list

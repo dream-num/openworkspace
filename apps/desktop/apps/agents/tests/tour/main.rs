@@ -294,8 +294,38 @@ fn learns(look: &str, language: Language) {
     tour.click("leave-structure");
     until("the choice back", || out() == before);
     tour.pass(SOON);
-    tour.bring("scan");
-    tour.click("scan");
+    // What was done the same way three times is suggested among the notifications. Kept, it may be shared from here.
+    for _ in 0..3 {
+        let done = json!({
+            "kind": "trajectory",
+            "app": "todos",
+            "capabilityIds": ["todos.item.list", "todos.list.list"],
+            "objectTypes": ["Balance review"],
+            "outcome": "accepted",
+        });
+        call("models.learning.capture.record", done);
+    }
+    call(
+        "models.learning.proposals.scan",
+        json!({ "targetScope": "personal" }),
+    );
+    let offered = call("models.learning.mine", json!({ "includeOffers": true }));
+    let offered = offered["pendingProposals"].as_array().cloned();
+    let method = offered.unwrap_or_default().into_iter();
+    let method = method.filter(|one| one["kind"] == "skill").next_back();
+    if let Some(method) = method {
+        let input = json!({ "id": method["id"], "decision": "accept" });
+        call("models.learning.proposals.decide", input);
+        tour.bring("leave-structure");
+        tour.click("leave-structure");
+        until("the choice again", || out() != before);
+        tour.click("leave-structure");
+        until("the choice back again", || out() == before);
+    }
+    tour.wait("to-organization");
+    tour.bring("to-organization");
+    tour.shot("methods");
+    tour.click("to-organization");
     tour.pass(SOON);
     tour.bring("erase");
     tour.click("erase");

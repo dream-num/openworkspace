@@ -415,6 +415,8 @@ impl Paper {
                     related_request_ids,
                     attachments,
                     copy_to_user_ids: Some(self.copy_to.read(cx).ids()),
+                    // Only a flow that files requests binds them to a version and a review.
+                    ..Default::default()
                 };
                 cx.call_in::<RequestCreate>(window, input, Self::took);
             }

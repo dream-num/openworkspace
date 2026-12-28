@@ -380,7 +380,7 @@ impl Calendar {
             .size_full()
             .child(self.draw_top(cx))
             .child(div().flex_1().min_h_0().child(body))
-            .children(self.draw_drag(cx))
+            .child(Self::draw_drag(cx))
             .children(self.draw_float(window, cx))
             .into_any_element()
     }

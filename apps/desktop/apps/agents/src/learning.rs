@@ -1,12 +1,13 @@
 //! What of the person's work was used for learning: which capture applies to them, what they opt out of, having it
-//! erased, what was proposed from it, and their own feedback on answers. The organization's side is administration.
+//! erased, the ways of working they may share, and their own feedback on answers. What was learned is suggested among
+//! the notifications (`ows_notices`). The organization's side is administration.
 
 use crate::draw::section;
 use gpui::{
     AnyElement, App, Context, IntoElement, ParentElement, SharedString, Styled, Window, div,
     prelude::*, px,
 };
-use gpui_component::{Disableable, WindowExt};
+use gpui_component::Disableable;
 use ows_api::{
     copilot::{
         FeedbackDelete, FeedbackDeleteInput, FeedbackList, FeedbackListInput, FeedbackListOutput,
@@ -18,19 +19,17 @@ use ows_api::{
         DisclosurePreferencesSetInput, LearningErasureRequest, LearningErasureRequestInput,
         LearningMine, LearningMineInput, LearningMineOutput, LearningOptoutSet,
         LearningOptoutSetInput, LearningProposalsDecide, LearningProposalsDecideInput,
-        LearningProposalsScan, LearningProposalsScanInput,
     },
+    organization::{DepartmentList, DepartmentListInput},
 };
 use ows_client::{Api, api::CallError};
 use ows_ui::{
     Named, Route, When, Words, Workspace,
-    board::{Board, Body, Reading, Sheet, press, press_first, reading},
-    cards::{Tone, block, facts, front, line, listed, note, state, tell},
+    board::{Board, Body, Reading, Sheet, press, reading},
+    cards::{Tone, block, facts, front, line, listed, note, state},
     form::Form,
-    open,
-    parts::{Ask, Parts, card, column, quiet, row, toast},
+    parts::{Ask, Parts, Worded, card, quiet, row, small_button, toast},
 };
-use serde_json::Value;
 
 /// How much of one's own feedback is listed, as the page lists it.
 const MOST: i64 = 100;
@@ -93,9 +92,9 @@ impl Sheet for Learning {
         let mut parts: Parts = vec![];
         match &read.learning {
             Some(mine) => {
+                parts.extend(shares(board, mine, cx));
                 parts.push(applies(mine, cx));
                 parts.push(leaves(board, mine, cx));
-                parts.push(proposed(board, mine, cx));
                 parts.push(erases(board, mine, cx));
             }
             None => {
@@ -277,129 +276,108 @@ fn leaves(
     section(None, title, None, vec![], ways, cx).into_any_element()
 }
 
-/// Skills and flows somebody could make from what the person does often.
-fn proposed(
+/// Ways of working the person saved, which a department or the organization may take after somebody else reviewed them.
+fn shares(
     board: &Board<Learning>,
     mine: &LearningMineOutput,
     cx: &mut Context<Board<Learning>>,
-) -> AnyElement {
-    let scan = press("scan", "agents.learning.scanMine", cx)
-        .loading(board.busy)
-        .disabled(board.busy)
-        .on_click(cx.listener(|board, _, window, cx| {
-            let work = |api: &Api| {
-                api.call::<LearningProposalsScan>(&LearningProposalsScanInput {
-                    target_scope: Some("personal".into()),
-                })
-            };
-            board.act_then(window, cx, work, |_, found, window, cx| {
-                let count = [("count", found.created.len().into())];
-                let said = cx.text_with("agents.learning.proposalsScanned", &count);
-                toast(said, window, cx);
-            });
-        }));
-    let title = cx.text("agents.learning.proposalsTitle");
-    let scan = vec![scan.into_any_element()];
-    if mine.pending_proposals.is_empty() {
-        let none = quiet(cx.text("agents.learning.noProposals"), cx);
-        let none = card(cx).w_full().p(px(16.)).child(none);
-        return section(None, title, None, scan, none, cx).into_any_element();
+) -> Option<AnyElement> {
+    let methods = mine.saved_methods.as_deref().unwrap_or_default();
+    if methods.is_empty() {
+        return None;
     }
-    let rows = mine.pending_proposals.iter().map(|proposal| {
-        let text = |key: &str| proposal[key].as_str().unwrap_or_default().to_owned();
-        let id = text("id");
-        let accepted = id.clone();
-        let accept = press_first("accept", "agents.learning.proposalAccept", cx)
-            .disabled(board.busy)
-            .on_click(cx.listener(move |board, _, window, cx| {
-                accept(board, accepted.clone(), window, cx);
-            }));
-        let decline = press("decline", "agents.learning.proposalDecline", cx)
-            .disabled(board.busy)
-            .on_click(cx.listener(move |board, _, window, cx| {
-                let input = LearningProposalsDecideInput {
-                    id: id.clone(),
-                    decision: "decline".into(),
-                    reason: None,
-                };
-                board.act("agents.learning.proposalDeclined", window, cx, move |api| {
-                    api.call::<LearningProposalsDecide>(&input)
-                });
-            }));
-        let back = vec![decline.into_any_element(), accept.into_any_element()];
-        let title = text("title");
-        let under = [SharedString::from(text("description"))];
-        let row = line(Some(front("lightbulb", cx)), &title, under, back, cx);
+    let department = mine.department_id.as_ref().map(|id| {
+        let name = mine.department_name.as_ref().unwrap_or(id);
+        let label = cx.text_with("agents.learning.departmentReview", &[("name", name.into())]);
+        (id.clone(), label)
+    });
+    let rows = methods.iter().map(|method| {
+        let text = |key: &str| method[key].as_str().unwrap_or_default().to_owned();
+        let (id, title) = (text("id"), text("title"));
+        let steps = method["capabilityIds"].as_array();
+        let steps = steps.into_iter().flatten().filter_map(|step| step.as_str());
+        let steps: Vec<_> = steps.map(|step| capability(step, cx)).collect();
+        let mut back: Parts = vec![];
+        if let Some((department, label)) = &department {
+            let (id, department) = (id.clone(), department.clone());
+            back.push(
+                small_button("to-department")
+                    .worded(label.clone())
+                    .disabled(board.busy)
+                    .on_click(cx.listener(move |board, _, window, cx| {
+                        nominate(board, id.clone(), Some(department.clone()), window, cx);
+                    }))
+                    .named("to-department")
+                    .into_any_element(),
+            );
+        }
+        let nominated = id.clone();
+        back.push(
+            press("to-organization", "agents.learning.organizationReview", cx)
+                .disabled(board.busy)
+                .on_click(cx.listener(move |board, _, window, cx| {
+                    nominate(board, nominated.clone(), None, window, cx);
+                }))
+                .into_any_element(),
+        );
+        let under = [steps.join(" \u{2192} ").into()];
+        let row = line(Some(front("bolt", cx)), &title, under, back, cx);
         div()
-            .id(SharedString::from(text("id")))
+            .id(SharedString::from(id))
             .relative()
             .w_full()
             .child(row)
-            .named(format!("proposal {title}"))
+            .named(format!("method {title}"))
             .into_any_element()
     });
     let rows = listed(rows.collect(), cx);
-    section(None, title, None, scan, rows, cx).into_any_element()
+    let title = cx.text("agents.learning.shareMethods");
+    let lead = Some(cx.text("agents.learning.shareNote"));
+    Some(section(None, title, lead, vec![], rows, cx).into_any_element())
 }
 
-/// Makes the draft that was proposed, and says where it is.
-fn accept(
+/// What a capability does, in words.
+fn capability(id: &str, cx: &App) -> SharedString {
+    let known = cx.language().text_if(&format!("agents.capability.{id}"));
+    known.unwrap_or_else(|| id.replace(['.', '_', '-'], " ").into())
+}
+
+/// Hands a way of working to whoever reviews those of a department, or of the whole organization.
+fn nominate(
     board: &mut Board<Learning>,
     id: String,
+    department: Option<String>,
     window: &mut Window,
     cx: &mut Context<Board<Learning>>,
 ) {
-    let input = LearningProposalsDecideInput {
-        id,
-        decision: "accept".into(),
-        reason: None,
+    let work = move |api: &Api| {
+        let mut group = None;
+        if let Some(department) = &department {
+            let all = api.call::<DepartmentList>(&DepartmentListInput::default())?;
+            let mine = all
+                .departments
+                .into_iter()
+                .find(|one| one.id == *department);
+            group = mine.and_then(|one| one.direct_group_id);
+            if group.is_none() {
+                return Ok(false);
+            }
+        }
+        api.call::<LearningProposalsDecide>(&LearningProposalsDecideInput {
+            id,
+            decision: "nominate".into(),
+            department_group_id: group,
+            ..Default::default()
+        })
+        .map(|_| true)
     };
-    let work = move |api: &Api| api.call::<LearningProposalsDecide>(&input);
-    board.act_then(window, cx, work, |_, made, window, cx| {
-        let proposed = made.proposal["title"].as_str().unwrap_or_default();
-        let name = |made: &Option<Value>| {
-            let name = made.as_ref().and_then(|made| made["name"].as_str());
-            SharedString::from(name.unwrap_or(proposed).to_owned())
-        };
-        let flow = made.flow_id.is_some() || made.drafted_flow.is_some();
-        let (title, name, lead) = if flow {
-            (
-                "agents.learning.flowDraftCreated",
-                name(&made.drafted_flow),
-                "agents.learning.flowDisabledNote",
-            )
-        } else if made.published_skill_id.is_some() {
-            (
-                "agents.learning.skillCreated",
-                name(&made.drafted_skill),
-                "agents.learning.skillPublishedNote",
-            )
+    board.act_then(window, cx, work, |_, sent, window, cx| {
+        let said = if sent {
+            "agents.learning.submitted"
         } else {
-            (
-                "agents.learning.skillCreated",
-                name(&made.drafted_skill),
-                "agents.learning.skillPersonalNote",
-            )
+            "agents.learning.noDepartment"
         };
-        let to = match &made.flow_id {
-            Some(flow) => Route::of(["flows", "f", flow]),
-            None if flow => Route::of(["flows"]),
-            None => Route::of(["agent", "skills"]),
-        };
-        let body = move |_: &mut Window, cx: &mut App| {
-            let to = to.clone();
-            let place = press("open-made", "agents.own.open", cx).on_click(move |_, window, cx| {
-                window.close_dialog(cx);
-                open(to.clone(), window, cx);
-            });
-            column()
-                .gap(px(8.))
-                .child(name.clone())
-                .child(quiet(cx.text(lead), cx))
-                .child(row().child(place))
-                .into_any_element()
-        };
-        tell(cx.text(title), 480., body, window, cx);
+        toast(cx.text(said), window, cx);
     });
 }
 
