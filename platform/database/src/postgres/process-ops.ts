@@ -358,6 +358,10 @@ export function postgresProcessOps(database: PostgresDatabase): ProcessOpsReposi
       if (filter.kind) push("kind", filter.kind);
       if (filter.targetScope) push("target_scope", filter.targetScope);
       if (filter.targetUserId) push("target_user_id", filter.targetUserId);
+      if (filter.assets) {
+        values.push(filter.assets);
+        where.push(`draft_payload_json::jsonb->>'assetId' = ANY($${values.length}::text[])`);
+      }
       if (filter.status) push("status", filter.status);
       values.push(filter.limit ?? 200);
       return (
@@ -375,6 +379,22 @@ export function postgresProcessOps(database: PostgresDatabase): ProcessOpsReposi
         )
       ).rows[0];
       return row ? learningProposalFromRow(row) : undefined;
+    },
+    claimProposal: async (on, workspace, id, actor) => {
+      const result = await on.query(
+        `UPDATE models_learning_proposals SET decided_by = $3
+         WHERE workspace_id = $1 AND id = $2 AND status = 'proposed' AND decided_by IS NULL`,
+        [workspace, id, actor],
+      );
+      return (result.rowCount ?? 0) > 0;
+    },
+    purgePendingFlows: async (on, workspace, userId, before) => {
+      await on.query(
+        `DELETE FROM models_learning_proposals
+         WHERE workspace_id = $1 AND target_user_id = $2 AND target_scope = 'personal'
+           AND kind = 'flow' AND status = 'proposed' AND decided_by IS NULL AND created_at < $3`,
+        [workspace, userId, before],
+      );
     },
     putProposal: async (on, proposal) => {
       await on.query(
