@@ -22,6 +22,17 @@ import { conversationRoute, documentRoute } from "@open-workspace/core/navigatio
 import { officeReviewCapabilities, type DocumentWorktree } from "@open-workspace/core/office-review";
 import { AttachmentIcon, attachmentMeta } from "./AttachmentCards";
 
+// The native save excerpt contains one record per line. Older previews contain only
+// table names. Keep those on the standard thumbnail and never fetch extra records.
+function RecordPreview({ preview }: { preview: string }) {
+  const rows = preview.split("\n", 4).map(line => line.split("\t", 5));
+  return <span className="cp-output-records">
+    {rows.map((row, index) => <span className="cp-output-record" key={index}>
+      {row.map((value, column) => <span key={column}><UserText>{value}</UserText></span>)}
+    </span>)}
+  </span>;
+}
+
 function OfficePreview({ file }: { file: WorkspaceFile }) {
   const cover = useCover(file);
   const preview = file.preview;
@@ -29,6 +40,7 @@ function OfficePreview({ file }: { file: WorkspaceFile }) {
   const whole = target?.whole || (target?.render === "pdf" && Boolean(cover && cover.width > cover.height));
   return <span className="cp-output-preview" data-whole={whole || undefined} aria-hidden>
     {cover && cover.revision === contentRevision(file) ? <img src={cover.url} alt="" style={target?.ownBackground ? { background: cover.edge } : undefined}/>
+      : file.kind === "base" && preview?.includes("\t") && !preview.startsWith("data:") ? <RecordPreview preview={preview}/>
       : preview && !preview.startsWith("data:") ? <Miniature kind={file.kind} preview={preview}/>
       : <AttachmentIcon file={file} size={48}/>}
   </span>;

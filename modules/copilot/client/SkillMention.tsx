@@ -2,6 +2,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent
 import { useModelsConfigured } from "@open-workspace/client-core/account";
 import { displayFormats, useFormatLocale } from "@open-workspace/client-core/localization";
 import { useT } from "@open-workspace/client-core/i18n";
+import { ProductIcon } from "@open-workspace/client-core/shell";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { ProjectChip, rememberProject, useMatchingProjects } from "./ProjectMentions";
 import { references } from "./project-references";
@@ -13,6 +14,7 @@ import { SkillChip, SkillIcon } from "./SkillChip";
 import { useManualFlows } from "./SkillFlows";
 import { SourceIcon } from "./TurnSources";
 import type { usePromptDraft } from "./PromptDraft";
+import { composerApps, type ComposerApp } from "./composer-apps";
 
 /** The @ and the letters typed after it, just before the caret, when the caret is in one. */
 function mentionAt(text: string, caret: number) {
@@ -25,11 +27,11 @@ function mentionAt(text: string, caret: number) {
   return { at, typed };
 }
 
-type MentionOption = { id: string; name: string; detail?: string; source?: SourceOption; flow?: boolean; projectId?: string; preview?: string; action?(): void };
+type MentionOption = { id: string; name: string; detail?: string; source?: SourceOption; app?: ComposerApp; flow?: boolean; projectId?: string; preview?: string; action?(): void };
 type Group = { label: string; options: MentionOption[]; start: number };
 
 export function useSkillMention(draft: ReturnType<typeof usePromptDraft>, sources?: {
-  projectScope?: string; onlySources: boolean; options: SourceOption[]; add(option: SourceOption): void;
+  projectScope?: string; onlySources: boolean; offerEditors?: boolean; options: SourceOption[]; add(option: SourceOption): void;
 }) {
   const t = useT();
   const id = useId();
@@ -79,6 +81,8 @@ export function useSkillMention(draft: ReturnType<typeof usePromptDraft>, source
     group(projectLabel, projects);
   }
   if (open && !projectsOnly) {
+    if (sources?.offerEditors) group(t("copilot.composer.editors"), composerApps(typed).map(({ id, name }) =>
+      ({ id: "app:" + id, name, app: id })));
     const matches = (sources?.options ?? []).filter(item => !item.searchOnly && matchesSource(item, typed));
     const option = (source: SourceOption) => ({ id: sourceKey(source.selection), name: source.name, detail: source.detail, source });
     group(t("workspace.apps"), appSources(matches).map(option));
@@ -107,7 +111,9 @@ export function useSkillMention(draft: ReturnType<typeof usePromptDraft>, source
       return;
     }
     const value = `@${option.name} `;
-    if (option.projectId) {
+    if (option.app) {
+      draft.replace(found.at, caret, value, { kind: "app", app: option.app });
+    } else if (option.projectId) {
       rememberProject(sources?.projectScope, option.projectId);
       draft.replace(found.at, caret, value, { kind: "project", projectId: option.projectId });
     } else draft.replace(found.at, caret, value, option.flow ? undefined : { kind: "skill" });
@@ -165,6 +171,7 @@ export function SkillMenu({ mention }: { mention: ReturnType<typeof useSkillMent
   }, [id, active, options.length]);
   if (!visible) return null;
   const label = mention.projectsOnly || options.every(item => item.projectId || item.action) ? "copilot.project.group"
+    : options.every(item => item.app) ? "copilot.composer.editors"
     : options.some(item => item.projectId) ? "copilot.project.mentions"
     : options.some(item => item.flow) ? "copilot.skills.studioMentions" : options.some(item => item.source) ? "copilot.source.mentions" : "copilot.skills.mention";
   return <div ref={menu} className="cp-mention" onMouseDown={event => event.preventDefault()}>
@@ -179,7 +186,7 @@ export function SkillMenu({ mention }: { mention: ReturnType<typeof useSkillMent
         {group.options.map((option, i) => <div key={option.id} id={`${id}-${group.start + i}`} role="option"
           className={option.projectId ? "cp-mention-project" : option.action ? "cp-mention-action" : undefined}
           aria-selected={group.start + i === active} onClick={() => mention.pick(option)}>
-          {option.action ? <ChevronRight size={20}/>
+          {option.app ? <ProductIcon kind={option.app} size={20} menu/> : option.action ? <ChevronRight size={20}/>
             : option.projectId ? <FolderKanban size={20} aria-hidden/> : option.source ? <SourceIcon option={option.source}/>
             : option.flow ? <Workflow size={20}/> : <SkillIcon size={20}/>}
           <div className={option.preview ? "cp-mention-preview" : undefined}>

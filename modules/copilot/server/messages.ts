@@ -139,6 +139,7 @@ export default {
   "copilot.minutes.mentionedOwnerTime": "{task} (name mentioned: {name}, timing mentioned: {time})",
   "copilot.output.circular": "The total in row {row}, column {column} includes itself. No file was saved. Count rows from 1 including headers, correct the ranges and retry.",
   "copilot.output.exists": "Already saved as file {id}. Read and correct that file in place. Use a different name only for a separate deliverable.",
+  "copilot.output.incompleteCall": "The last tool request was incomplete and did not run. Check the previous steps before continuing.",
   "copilot.output.unverified": "A draft was saved. I reached the limit before I could verify all requested changes.",
   "copilot.output.editNotSaved": "I couldn't verify a saved edit. Check the selected passage and try again.",
   "copilot.output.reviewDraft": "The edit is in a draft. The original is unchanged. Compare the versions in Pending changes before you decide.",

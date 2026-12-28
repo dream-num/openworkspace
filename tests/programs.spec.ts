@@ -412,7 +412,11 @@ test("tells who is asking and serves its modules' tools to MCP clients", async (
   expect(loaded.find((module: { id: string }) => module.id === "office")).toMatchObject({ requires: ["workspace.documents"], provides: ["office.pending-change-worktrees", "office.worktree.covers", "office.forms-port", "office.base-reporting"] });
   // A tool that cannot do what was asked says why instead of failing the request.
   const refused = await call("tools/call", { name: "drive_folder_create", arguments: { project: "yes" } });
-  expect(refused.result).toMatchObject({ isError: true, content: [{ type: "text", text: "name is needed. project must be boolean." }] });
+  expect(refused.result).toMatchObject({
+    isError: true,
+    content: [{ type: "text", text: "name is needed. project must be boolean.\n\nHint: What to call it." }],
+    structuredContent: { code: "invalid_input", detail: { fields: ["name"], constraint: "required" }, hint: "What to call it.", retryable: false },
+  });
   expect((await request.get(endpoint)).status()).toBe(405);
   expect((await request.post(endpoint, { headers: { Host: "elsewhere.example:3010" }, data: {} })).status()).toBe(403);
 
@@ -465,7 +469,10 @@ test("serves a capability over HTTP and MCP from one definition and one implemen
     .toMatchObject({ isError: true, content: [{ text: "There is no such file, or it has not been shared with you." }] });
   const invalid = await http("drive.folder.create", { project: "yes" });
   expect(invalid.status()).toBe(400);
-  expect(await invalid.json()).toEqual({ code: "invalid_input", message: "name is needed. project must be boolean.", retryable: false });
+  expect(await invalid.json()).toEqual({
+    code: "invalid_input", message: "name is needed. project must be boolean.", retryable: false,
+    detail: { fields: ["name"], constraint: "required" }, hint: "What to call it.",
+  });
   expect((await http("drive.file.read", { id: "no-such-file" })).status()).toBe(404);
 });
 
@@ -544,14 +551,18 @@ test("lets a program make documents and change what is in them, and the page sho
     kind: "sheet", name: "Budget", rows: [["Item", "Cost", "Qty", "Total"], ["Pens", 1.5, 10, "=B2*C2"], ["Cards", 4, 3, "=B3*C3"], ["Sum", null, null, "=SUM(D2:D3)"]],
   });
   expect(book).toMatchObject({ kind: "sheet", name: "Budget", parentId: null, preview: expect.stringContaining("Pens\t1.5\t10\t15") });
-  expect(await made("office_sheet_read", { id: book.id })).toEqual({
+  const firstRead = await made("office_sheet_read", { id: book.id });
+  expect(firstRead).toEqual({
+    fileName: book.name, sheetId: expect.stringMatching(/\S/),
     sheets: [{ name: "Sheet1", rows: 4, columns: 4 }], sheet: "Sheet1", range: "A1:D4",
     values: [["Item", "Cost", "Qty", "Total"], ["Pens", 1.5, 10, 15], ["Cards", 4, 3, 12], ["Sum", null, null, 27]],
     formulas: { D2: "=B2*C2", D3: "=B3*C3", D4: "=SUM(D2:D3)" },
   });
   // One cell changes, and what depends on it follows.
   expect((await made("office_sheet_write", { id: book.id, cell: "B2", rows: [[2]] })).values).toEqual([[2]]);
-  expect((await made("office_sheet_read", { id: book.id, range: "D2:D4" })).values).toEqual([[20], [12], [32]]);
+  const totals = await made("office_sheet_read", { id: book.id, sheetId: firstRead.sheetId, range: "D2:D4" });
+  expect(totals.sheetId).toBe(firstRead.sheetId);
+  expect(totals.values).toEqual([[20], [12], [32]]);
   // A sheet that is named and missing is added; true stays true, and null empties a cell.
   expect(await made("office_sheet_write", { id: book.id, sheet: "Notes", rows: [["Checked", true], ["Gone", "x"]] }))
     .toMatchObject({ sheets: [{ name: "Sheet1" }, { name: "Notes", rows: 2, columns: 2 }], range: "A1:B2", values: [["Checked", true], ["Gone", "x"]] });
@@ -601,8 +612,18 @@ test("lets a program make documents and change what is in them, and the page sho
   expect(await said("office_doc_write", { id: blank.id, text: "First words." })).toBe("First words.");
   // The other editors' files can be made; a tool that works on another kind says which it works on.
   expect(await made("office_document_create", { kind: "board", name: "Ideas" })).toMatchObject({ kind: "board", name: "Ideas" });
-  expect(await refusal("office_document_create", { kind: "slide", name: "Deck", rows: [[1]] })).toBe("Only a sheet starts with rows.");
-  expect(await refusal("office_doc_read", { id: book.id })).toBe("Budget is a sheet file. This works on doc and smartdoc files.");
+  const invalidSlides = await tool("office_document_create", { kind: "slide", name: "Deck", rows: [[1]] });
+  expect(invalidSlides).toMatchObject({ isError: true, structuredContent: {
+    code: "invalid_input", message: "A slide file cannot start with rows.", retryable: false,
+    detail: { fields: ["rows"], kind: "slide", allowed: { fields: ["kind", "name", "folder", "slides", "brief"] } },
+    hint: expect.stringContaining("Keep kind slide"),
+  } });
+  const wrongEditor = await tool("office_doc_read", { id: book.id });
+  expect(wrongEditor).toMatchObject({ isError: true, structuredContent: {
+    code: "invalid_input", message: "Budget is a sheet file. This works on doc and smartdoc files.", retryable: false,
+    detail: { fields: ["id"], actual: "sheet", allowed: { kind: ["doc", "smartdoc"] } },
+    hint: expect.stringContaining("office_sheet_read"),
+  } });
   expect(await refusal("office_sheet_read", { id: "no-such-file" })).toContain("There is no file with that id.");
 
   // The page opens what the program made, with the program's values in it.

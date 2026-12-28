@@ -9,7 +9,7 @@ import { officeReviewCapabilities as ids, worktreeStates, type DocumentReviewUpd
 import { worktreeStorageSummarySchema } from "@open-workspace/core/pending-changes";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import { reviewLimits } from "./engine.ts";
-import { reviewEvents, type DocumentReviews } from "./service.ts";
+import { reviewEvents, reviewKinds, type DocumentReviews } from "./service.ts";
 
 /*
  * "Agent changes need review" for the page and for programs (AP5; AGP-050 to AGP-053): one implementation, called by
@@ -37,7 +37,7 @@ export const reviewEventDefinitions: EventDefinition[] = [
   worktreeEvent(reviewEvents.staleDiscarded, "A stale unmerged worktree passed its expiry threshold (default 30 days) and was automatically discarded with notice and audit."),
 ];
 
-const base = { version: 1, module: "office", channels: ["http", "mcp", "cli", "automation"], execution: "inline", openWorld: false } as const;
+const base = { version: 1, module: "office", targetKinds: reviewKinds.filter(kind => kind !== "pdf"), channels: ["http", "mcp", "cli", "automation"], execution: "inline", openWorld: false } as const;
 const query = { ...base, kind: "query", effect: "none", idempotent: true, requires: { scopes: ["read"] } } as const;
 const command = { ...base, kind: "command", effect: "write", requires: { scopes: ["write"] } } as const;
 const fileId = { type: "string", description: "The document's id, as drive.file.list gives it." };
@@ -115,7 +115,7 @@ export function reviewTools({ reviews, offered, engine }: ReviewToolOptions): Ca
 
   return [
     defined<{ id: string }>({
-      ...query, id: ids.get, acts: [{ act: "read", resource: "drive.file", target: "id" }],
+      ...query, id: ids.get, targetKinds: reviewKinds, acts: [{ act: "read", resource: "drive.file", target: "id" }],
       description: "Reads a document's \"Agent changes need review\" setting: whether it is on, who besides the document's managers may merge, and whether you may change it. While it is on, every change an agent, an app or a service account makes to the document's content goes into a worktree, which a person reviews and merges; people keep editing the main document. `limit` says why it cannot be turned on, when it cannot: the organization does not offer worktrees, the file is a PDF, or this server has no Worktree service.",
       input: { type: "object", required: ["id"], properties: { id: fileId } }, output: settingSchema,
     }, ({ id }, context) => reviews.setting(context, id)),

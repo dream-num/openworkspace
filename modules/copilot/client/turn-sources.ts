@@ -1,4 +1,5 @@
 import type { PromptToken } from "./project-references";
+import { isComposerApp } from "./composer-apps";
 import type { conversationStore } from "./store";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { appById, appName, apps } from "@open-workspace/client-core/apps";
@@ -219,7 +220,8 @@ export function takeSourceDraft(scope: string): PendingDraft | undefined {
         !validSources(draft.selected)) return;
     if (!Array.isArray(draft.tokens) || !draft.tokens.every((token, i, tokens) => token && Number.isInteger(token.start) &&
       Number.isInteger(token.end) && token.start >= (tokens[i - 1]?.end ?? 0) && token.end > token.start + 2 &&
-      (token.kind === "skill" || token.kind === "project" && typeof token.projectId === "string" && !!token.projectId &&
+      (token.kind === "skill" || token.kind === "app" && isComposerApp(token.app) ||
+        token.kind === "project" && typeof token.projectId === "string" && !!token.projectId &&
         (token.linkedSince === undefined || Number.isFinite(token.linkedSince))) &&
       (draft.text[token.start] === "@" || draft.text.startsWith(" @", token.start)) && draft.text[token.end - 1] === " ")) delete draft.tokens;
     return draft;

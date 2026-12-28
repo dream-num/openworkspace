@@ -25,6 +25,18 @@ test("a project pick binds its id, including duplicate names and repeated mentio
   assert.deepEqual(serializePrompt("@Client A", []).refs, []);
 });
 
+test("editor mentions are plain names and keep following project spans aligned", () => {
+  const text = "@智能表格 @采购 清点库存";
+  const draft = serializePrompt(text, [
+    { kind: "app", app: "base", start: 0, end: 6 },
+    { kind: "project", projectId: "purchase", start: 6, end: 10 },
+  ]);
+  assert.equal(draft.text, "智能表格 @采购 清点库存");
+  assert.equal(draft.refs.length, 1);
+  const [ref] = draft.refs;
+  assert.equal(draft.text.slice(ref.start, ref.end), "@采购");
+});
+
 test("skill and project chips count UTF-16 offsets after insertion, boundary repair and trimming", () => {
   const text = "  \u{1f5c2}@Plan and@Plan now";
   const result = serializePrompt(text, [

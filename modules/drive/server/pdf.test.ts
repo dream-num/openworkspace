@@ -6,6 +6,18 @@ import { assertSharedDrivePlacementLimits, driveDepthOf, sharedDriveStats, subtr
 import { extractPdfPagesFromBytes, extractPdfPagesFromSnapshot, extractPdfTextFallback, hasPdfHeader } from "./pdf.ts";
 import type { OwnedFile } from "./repository.ts";
 
+test("PDF orientation does not manufacture text for a scanned or redacted first page", async () => {
+  const bytes = makeMinimalPdf(["not accessible"]);
+  const result = await extractPdfPagesFromBytes(bytes, {
+    async read() {
+      return { pageCount: 1, firstPageOrientation: "landscape", redacted: true, passages: [], ocrPages: [] };
+    },
+  });
+  assert.equal(result.firstPageOrientation, "landscape");
+  assert.deepEqual(result.pages, []);
+  assert.equal(result.redacted, true);
+});
+
 /** Builds a valid minimal multi-page PDF with real PDF objects and optional FlateDecode streams. */
 function makeMinimalPdf(pages: string[], compress = false): Buffer {
   const objects: string[] = [];

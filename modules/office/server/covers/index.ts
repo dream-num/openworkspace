@@ -520,7 +520,7 @@ export const covers: ServerModule = {
 
     const render: Capability<{ unit: CoverUnit; content: Record<string, unknown> }> = {
       definition: {
-        id: "office.page.render", version: 1, module: "office", kind: "query", effect: "none", idempotent: true, openWorld: false,
+        id: "office.page.render", targetKinds: coverUnits, version: 1, module: "office", kind: "query", effect: "none", idempotent: true, openWorld: false,
         acts: [{ act: "preview", resource: "office.input", reaches: ["outside"] }],
         channels: ["http", "mcp", "cli"], execution: "inline", requires: { scopes: ["read"] },
         leftOut: { automation: "Not a step of flows: a flow's steps hand nothing on to one another, so a picture drawn in one would go nowhere." },

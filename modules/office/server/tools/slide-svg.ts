@@ -112,8 +112,8 @@ export async function compileSlide(api: FUniver, deck: Presentation, { page, svg
     });
   const { width, height } = deck.getPageSize();
   if (result.viewport.width !== width || result.viewport.height !== height) throw new SlideError(`Use the presentation size width="${width}" height="${height}".`);
-  const issues = [...result.warnings, ...result.lints];
-  if (issues.length) throw new SlideError(issues.join("\n").slice(0, 900));
+  const issues = [...new Set([...result.warnings, ...result.lints])];
+  if (issues.length) throw new SlideError(`Page ${page} was not changed. Correct this page and retry.\n${issues.join("\n")}`.slice(0, 900));
   if (result.code.length > 512_000) throw new SlideError("Simplify this page before compiling.");
   const { parse } = await import("@babel/parser");
   const { body } = parse(result.code).program;

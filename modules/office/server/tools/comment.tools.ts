@@ -8,7 +8,7 @@ import type { Capability } from "@open-workspace/server-core/capabilities";
 import { commentMentionRanges, commentMentions } from "../comment-mentions.ts";
 import type { CommentReaction, CommentPlace, KeptComment, KeptThread, OfficeComments } from "../comments.ts";
 import { readComment, writeComment, type CommentMentionToWrite } from "./comment-text.ts";
-import { capability, command, id, query, ToolInputError } from "./define.ts";
+import { command, editorKinds, forFiles, id, query, ToolInputError } from "./define.ts";
 import type { ToolKit } from "./kit.ts";
 import { mentionable, type MentionableOptions } from "./mentionable.ts";
 
@@ -18,7 +18,6 @@ import { mentionable, type MentionableOptions } from "./mentionable.ts";
  * asked, never editing. They open no document in the headless queue: its tasks ask for editing and may run twice.
  */
 
-const KINDS = ["doc", "smartdoc", "sheet", "slide", "base", "board"];
 const TEXT_MAX = 10_000;
 
 interface MentionInput { person: string; replace?: string; withoutNotifying?: boolean }
@@ -148,8 +147,9 @@ export function commentTools({ kit, comments, documents, authorization, names, f
     },
   });
 
+  const fileTool = forFiles(kit, ...editorKinds);
   return [
-    capability<{ id: string; threadId?: string; commentId?: string; cursor?: string; limit?: number }>({
+    fileTool<{ id: string; threadId?: string; commentId?: string; cursor?: string; limit?: number }>({
       ...query, id: "office.comment.list",
       acts: [{ act: "read", resource: "drive.file", target: "id" }],
       description: "Lists the comment threads of a doc, a smart doc, a spreadsheet, a presentation, a smart table or a board, resolved ones included: where each stands (the words of a document, the sheet and cell, the slide or board element, the table's record), and its comments in order, the one that started it first, each with its author, its words and the people it mentions, by the names they have now. Whoever reads the document reads its comments. Threads whose place is gone or hidden are left out.",
@@ -165,8 +165,7 @@ export function commentTools({ kit, comments, documents, authorization, names, f
           threadId: { type: "string" }, resolved: { type: "boolean" }, place: { type: "object", properties: Object.fromEntries(Object.keys(place).map((name) => [name, { type: "string" }])) }, comments: { type: "array", items: comment },
         } } },
       } },
-    }, async (input, context) => {
-      const file = await kit.fileOf(context, input.id, ...KINDS);
+    }, async (input, context, file) => {
       const limit = input.limit ?? 50;
       if (input.commentId && (input.cursor || input.threadId)) throw new ToolInputError("Use a comment id without a cursor or thread id.");
       const threads = input.threadId !== undefined
@@ -183,25 +182,23 @@ export function commentTools({ kit, comments, documents, authorization, names, f
         threads: page.map((thread) => ({ threadId: thread.threadId, resolved: thread.resolved, place: thread.place, comments: shown.splice(0, thread.comments.length) })),
       };
     }),
-    speaking(capability<{ id: string } & CommentPlace & Written>({
+    speaking(fileTool<{ id: string } & CommentPlace & Written>({
       ...command, id: "office.comment.add", idempotent: false, acts,
       description: `Starts a comment thread in a doc, a smart doc, a spreadsheet, a presentation, a smart table or a board, as its caller; commenting access is enough. Say where by the document's kind: \`quote\` for the words of a document, \`cell\` for a spreadsheet, \`pageId\` and \`elementId\` for a slide, \`elementId\` for a board, \`recordId\` for a smart table. ${TELLING}`,
       input: { type: "object", required: ["id"], additionalProperties: false, properties: { id, ...place, text, mentions, attachments } },
       output: made,
-    }, async (input, context) => {
-      const file = await kit.fileOf(context, input.id, ...KINDS);
+    }, async (input, context, file) => {
       const at = Object.fromEntries(Object.keys(place).flatMap((name) => input[name as keyof CommentPlace] !== undefined ? [[name, input[name as keyof CommentPlace]]] : [])) as CommentPlace;
       const body = await bodyOf(context, file.id, input);
       const started = await comments.start(context, file.id, at, body, input.attachments);
       return answer(context, file.id, started.threadId, started.commentId);
     })),
-    speaking(capability<{ id: string; threadId: string; replyToCommentId?: string } & Written>({
+    speaking(fileTool<{ id: string; threadId: string; replyToCommentId?: string } & Written>({
       ...command, id: "office.comment.reply", idempotent: false, acts,
       description: `Answers in a comment thread of a document of the editors, as its caller; commenting access is enough. ${TELLING}`,
       input: { type: "object", required: ["id", "threadId"], additionalProperties: false, properties: { id, threadId, replyToCommentId, text, mentions, attachments } },
       output: made,
-    }, async (input, context) => {
-      const file = await kit.fileOf(context, input.id, ...KINDS);
+    }, async (input, context, file) => {
       const thread = await threadOf(context, file.id, input.threadId);
       if (input.replyToCommentId !== undefined && !thread.comments.some((comment) => comment.commentId === input.replyToCommentId)) {
         throw new WorkspaceError("not_found", "The comment to reply to no longer exists in this thread.");
@@ -209,49 +206,45 @@ export function commentTools({ kit, comments, documents, authorization, names, f
       const written = await comments.reply(context, file.id, input.threadId, await bodyOf(context, file.id, input), input.replyToCommentId, input.attachments);
       return answer(context, file.id, written.threadId, written.commentId);
     })),
-    speaking(capability<{ id: string; threadId: string; commentId: string } & Written>({
+    speaking(fileTool<{ id: string; threadId: string; commentId: string } & Written>({
       ...command, id: "office.comment.edit", idempotent: true, acts,
       description: `Replaces the words of a comment the caller wrote. Give its mentions again: one left out is taken out, and its person is not told when they were not told yet; someone the comment named already is not told again. ${TELLING}`,
       input: { type: "object", required: ["id", "threadId", "commentId", "text"], additionalProperties: false, properties: { id, threadId, commentId, text, mentions, attachments } },
       output: made,
-    }, async (input, context) => {
-      const file = await kit.fileOf(context, input.id, ...KINDS);
+    }, async (input, context, file) => {
       const before = (await threadOf(context, file.id, input.threadId)).comments.find((each) => each.commentId === input.commentId);
       if (!before) throw new WorkspaceError("not_found", "There is no such comment in this thread.");
       await comments.edit(context, file.id, input.threadId, input.commentId, await bodyOf(context, file.id, input, before), input.attachments);
       return answer(context, file.id, input.threadId, input.commentId);
     })),
-    capability<{ id: string; threadId: string }>({
+    fileTool<{ id: string; threadId: string }>({
       ...command, id: "office.comment.resolve", idempotent: true, acts,
       description: "Resolves a visible discussion by file and thread id with the comment editor's permissions and returns its resolved state.",
       input: { type: "object", required: ["id", "threadId"], additionalProperties: false, properties: { id, threadId } },
       output: { type: "object", required: ["resolved"], properties: { resolved: { type: "boolean" } } },
-    }, async (input, context) => {
-      const file = await kit.fileOf(context, input.id, ...KINDS);
+    }, async (input, context, file) => {
       const thread = await threadOf(context, file.id, input.threadId);
       if (!thread.resolved) await comments.resolve(context, file.id, input.threadId);
       return { resolved: true };
     }),
-    capability<{ id: string; threadId: string; commentId: string; emoji: string; active: boolean }>({
+    fileTool<{ id: string; threadId: string; commentId: string; emoji: string; active: boolean }>({
       ...command, id: "office.comment.reaction.set", idempotent: true, acts,
       description: "Adds or removes the caller's emoji reaction on one comment. Repeating the same request keeps the same count.",
       input: { type: "object", required: ["id", "threadId", "commentId", "emoji", "active"], additionalProperties: false, properties: {
         id, threadId, commentId, emoji: { type: "string", minLength: 1, maxLength: 64 }, active: { type: "boolean" },
       } },
       output: { type: "object", required: ["reactions"], properties: { reactions } },
-    }, async (input, context) => {
-      const file = await kit.fileOf(context, input.id, ...KINDS);
+    }, async (input, context, file) => {
       const thread = await threadOf(context, file.id, input.threadId);
       if (!thread.comments.some((entry) => entry.commentId === input.commentId)) throw new WorkspaceError("not_found", "There is no such comment in this thread.");
       return { reactions: await comments.react(context, file.id, input.threadId, input.commentId, input.emoji, input.active) };
     }),
-    capability<{ id: string; threadId: string; commentId?: string }>({
+    fileTool<{ id: string; threadId: string; commentId?: string }>({
       ...command, id: "office.comment.delete", effect: "destructive", idempotent: true, acts,
       description: "Deletes a comment the caller wrote, or the whole thread when `commentId` is left out or names the comment that started it. Someone who manages the document may delete anyone's. A person it mentions who was not told yet is not told.",
       input: { type: "object", required: ["id", "threadId"], additionalProperties: false, properties: { id, threadId, commentId: { ...commentId, description: "One comment of the thread. Left out, the whole thread is deleted." } } },
       output: { type: "object", required: ["id", "threadId"], properties: { id: { type: "string" }, threadId: { type: "string" }, commentId: { type: "string" } } },
-    }, async (input, context) => {
-      const file = await kit.fileOf(context, input.id, ...KINDS);
+    }, async (input, context, file) => {
       const thread = await threadOf(context, file.id, input.threadId);
       if (input.commentId !== undefined && !thread.comments.some((each) => each.commentId === input.commentId)) throw new WorkspaceError("not_found", "There is no such comment in this thread.");
       await comments.remove(context, file.id, input.threadId, input.commentId);

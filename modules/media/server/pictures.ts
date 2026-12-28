@@ -167,7 +167,7 @@ export function pictureCapabilities({ files, documents, renderer, tasks, events,
     },
   };
 
-  const exported: Capability<{ id: string; format?: Format; name?: string; folder?: string | null }, WorkspaceFile> = {
+  const exported: Capability<{ id: string; format?: Format; name?: string; folder?: string | null }, WorkspaceFile & { pixels?: ImageSize }> = {
     definition: {
       ...shared, execution: "task", id: "media.image.export", kind: "command", effect: "write", idempotent: false, requires: { scopes: ["write"] },
       acts: [{ act: "export", resource: "drive.file", target: "id", undo: "drive.file.trash" }],
@@ -181,7 +181,16 @@ export function pictureCapabilities({ files, documents, renderer, tasks, events,
           folder: { type: ["string", "null"], description: "The id of the folder to keep it in; null for the top of My files. Left out, the image file's folder." },
         },
       },
-      output: fileEntrySchema,
+      output: {
+        ...fileEntrySchema,
+        properties: {
+          ...fileEntrySchema.properties,
+          pixels: {
+            type: "object", description: "Dimensions from the exported file header, when verified.",
+            required: ["width", "height"], properties: { width: { type: "integer" }, height: { type: "integer" } },
+          },
+        },
+      },
     },
     availability: async (context) => renderer.configured ? { state: "ready" } : { state: "not_configured", reason: (await texts(context))("media.renderer") },
     async run({ id, format = "png", name, folder }, context, signal) {
@@ -191,15 +200,23 @@ export function pictureCapabilities({ files, documents, renderer, tasks, events,
         mediaEvents.exported.type, caller.workspace, caller.user, context.taskId, context.idempotencyKey,
       ])).digest("hex");
       const title = named(name) ?? entry.name, endings = format === "jpg" ? [".jpg", ".jpeg"] : [".png"];
+      const receipt: { pixels?: ImageSize } = {};
       const made = await documents.upload(caller, id, {
         name: endings.some((ending) => title.toLowerCase().endsWith(ending)) ? title : `${title}.${format}`,
         parentId: folder !== undefined ? folder : await beside(context, entry), mediaType: FORMATS[format],
       }, bytes, {
         previous: async () => ((eventId ? await events?.get(eventId) : undefined)?.data as { file?: string } | undefined)?.file,
-        created: async (kept) => { await events?.publish(context, mediaEvents.exported.type, { id, format, file: kept.id }, { subject: id, ...(eventId ? { id: eventId } : {}) }); },
+        created: async (kept) => {
+          // A replay can return an older file. Only inspect the bytes for a fresh upload.
+          const header = headerOf(bytes);
+          if (typeof header !== "string" && header.type === FORMATS[format]) {
+            receipt.pixels = { width: header.width, height: header.height };
+          }
+          await events?.publish(context, mediaEvents.exported.type, { id, format, file: kept.id }, { subject: id, ...(eventId ? { id: eventId } : {}) });
+        },
       });
       await passOn(caller.workspace, id, made.id);
-      return made;
+      return { ...made, ...receipt };
     },
   };
   return [create, exported] as Capability[];

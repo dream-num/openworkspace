@@ -67,8 +67,24 @@ export const protectedEdit = (name: string) => `${name} is protected: it changes
 /** Missing and inaccessible workspace files have the same capability refusal. */
 export async function visibleFile(documents: Documents, context: ExecutionContext, id: string) {
   const file = await documents.find(callerOf(context), id);
-  if (!file) throw new WorkspaceError("not_found", "There is no file with that id. Use drive.file.list to see the ids.");
+  if (!file) throw new WorkspaceError("not_found", "There is no file with that id. Use drive.file.list to see the ids.", {
+    detail: { fields: ["id"] }, hintCapabilities: ["drive.file.list"],
+    hint: "Use `drive.file.list` to locate the accessible file. Check the name, folder and kind before using its id.",
+  });
   return file;
+}
+
+/** Called only after resolving the file as the caller. Never disclose the kind of an inaccessible file. */
+export function requireFileKind(file: WorkspaceFile, wanted: readonly string[]) {
+  if (wanted.includes(file.kind)) return;
+  const reader = file.kind === "smartdoc" ? "doc" : file.kind;
+  const capability = ["sheet", "base", "doc", "slide", "board"].includes(reader) ? "office." + reader + ".read" : undefined;
+  const hint = file.kind === "base" ? "Smart tables use typed fields and records. Cell ranges, merges and frozen panes require a separate spreadsheet. " : "";
+  throw new WorkspaceError("invalid_input", `${file.name} is a ${file.kind} file. This works on ${wanted.join(" and ")} files.`, {
+    detail: { fields: ["id"], actual: file.kind, allowed: { kind: [...wanted] } }, retryable: false,
+    hintCapabilities: capability ? [capability, "drive.file.list"] : ["drive.file.list"],
+    hint: hint + (capability ? "Inspect this file with `" + capability + "`. " : "") + "Check the intended file with `drive.file.list` before changing anything.",
+  });
 }
 
 export interface DirectEditCapture {
@@ -91,7 +107,7 @@ export function unitSessions(options: {
   /** The file a call was pointed at, if the caller may read it and it is of a kind the tool works on. */
   async function fileOf(context: ExecutionContext, given: string, ...wanted: string[]) {
     const file = await visibleFile(documents, context, given);
-    if (!wanted.includes(file.kind)) throw new WorkspaceError("invalid_input", `${file.name} is a ${file.kind} file. This works on ${wanted.join(" and ")} files.`);
+    requireFileKind(file, wanted);
     return file;
   }
 

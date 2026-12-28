@@ -492,10 +492,11 @@ export function driveAiCapabilities(options: DriveAiOptions): Capability[] {
           },
           truncated: { type: "boolean" },
           redacted: { type: "boolean" },
+          firstPageOrientation: { type: "string", enum: ["portrait", "landscape", "square"], description: "Orientation of the first page only, after rotation. Does not establish text or signature legibility." },
         },
       },
     },
-    async run(input: { id: string; maxPages?: number }, context: ExecutionContext): Promise<PdfReadResult> {
+    async run(input: { id: string; maxPages?: number }, context: ExecutionContext): Promise<PdfReadResult & Pick<ExtractedPdf, "firstPageOrientation">> {
       const caller = callerOf(context);
       const { file, extracted } = await loadReadablePdf(caller, input.id, { maxPages: input.maxPages });
       await taken(caller, file.id);
@@ -503,6 +504,7 @@ export function driveAiCapabilities(options: DriveAiOptions): Capability[] {
         file: { id: file.id, name: file.name, kind: file.kind, pageCount: extracted.pageCount },
         pages: extracted.pages,
         truncated: extracted.truncated,
+        ...(extracted.firstPageOrientation && { firstPageOrientation: extracted.firstPageOrientation }),
         ...(extracted.redacted ? { redacted: true } : {}),
       };
     },

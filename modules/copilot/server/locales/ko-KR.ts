@@ -250,6 +250,7 @@ export default {
   "copilot.output.exists": "이미 파일 {id}(으)로 저장했습니다. 해당 파일을 읽고 직접 수정하세요. 별도의 결과물이 필요한 경우에만 다른 이름을 사용하세요.",
   "copilot.output.newSite": "새 사이트 생성 요청입니다. sites_project_create를 사용하고 이번 실행에서 반환된 ID의 사이트만 수정하세요.",
   "copilot.output.reviewRequired": "이 파일은 검토가 필요하지만 조직에서 작업 트리를 꺼 두었습니다. 변경 사항이 저장되지 않았습니다. 편집을 중단하세요. 다른 도구로 재시도하거나 설정을 변경하거나 사본을 만들지 마세요. 차단된 편집은 성공한 변경 사항과 별도로 보고하세요.",
+  "copilot.output.incompleteCall": "마지막 도구 요청이 불완전하여 실행되지 않았습니다. 계속하기 전에 이전 단계를 확인하세요.",
   "copilot.output.unverified": "초안을 저장했습니다. 요청한 변경 사항을 모두 확인하기 전에 한도에 도달했습니다.",
   "copilot.policy.asks": "{effect, select, external {작업공간 외부에 영향을 줍니다. } destructive {되돌릴 수 없는 작업입니다. } other {}}에이전트가 먼저 확인을 요청합니다. {basis}",
   "copilot.policy.basis": "‘{rule}’ 설정은 ‘{value}’입니다. 설정한 곳: {level}{locked, select, yes {(잠김)} other {}}.",

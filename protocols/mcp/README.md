@@ -2,6 +2,38 @@
 
 Capabilities as tools for assistants and programs, at one endpoint.
 
+The core Office toolset includes smart tables and whiteboards. For a complete task, use the compact agent endpoint to find and describe `copilot_run_start`, call it with an idempotency key, then read `copilot_run_read` on the native endpoint. Stop at a pending confirmation. Compare successful `tool.ended` file IDs with the saved steps and read the actual file before reporting success. The [shared client harness](../../tests/support/secretary-harness.ts) accepts either an MCP or CLI transport.
+
+Pass the returned session to `startSecretary` for a follow-up. Resume an interrupted poll with `followSecretary` and the existing run ID. Use `secretaryMetrics` on the result to count recorded workspace steps separately from model service calls. The optional `run.finished.modelCalls` includes corrections. If the event has expired or a provider did not report usage, exclude the missing measurement from averages and report the observed sample size. A finished run alone does not establish that the task was solved.
+
+### Discovering operations for an editor
+
+Pass `{"query":"*","targetKind":"base"}` to `find_workspace_tools` to list operations declaring smart-table support. Keep the same filter on each page and use the returned `next` as `offset`. Omit the filter to find general tools. The result contains only ready tools available to this caller. `describe_workspace_tool` includes `targetKinds` and, for creation, `inputByKind`. Native `tools/list` carries the same data under `_meta["open-workspace/targetKinds"]` and `_meta["open-workspace/inputByKind"]`.
+
+Use `discoverOperation(transport, "office_base_read", "base")` in the shared harness to check both discovery and the complete schema before calling the reader. The server independently checks the supplied ID, grants, file permissions and revision requirements.
+
+### Checking file delivery
+
+Define the checklist before starting work. For example, request a two-record smart table and a separate spreadsheet with the same name. Pass this input to `copilot_run_read` or send the same JSON on stdin to `ows call copilot.run.read - --json --no-wait`. Replace the run ID with the saved receipt.
+
+```json
+{
+  "id": "original-run-id",
+  "after": 0,
+  "expectedFiles": [
+    { "kind": "base", "name": "Handover", "minimumItems": 2 },
+    { "kind": "sheet", "name": "Handover" }
+  ]
+}
+```
+
+Use `id` for an existing file and `parentId` to constrain the destination. The server checks at most 50 entries against distinct, currently readable saved files. For a board or slide deck the default minimum is one element or populated page. Specify zero for an intentionally empty file. Set the minimum explicitly for a smart table. The response includes `run.verified` IDs and zero-based `run.missing` checklist indices when checked. Use the original ID to resume after a disconnect.
+
+- `running` and `waiting` require polling or a decision from the principal. Never issue a decision automatically.
+- `success` and `recovered` indicate a matched file checklist. Pass an independent content reader to `checkSecretaryDelivery` to verify facts, formulas, record IDs or required fields before reporting completion.
+- `unverified` covers missing evidence, including a read without a checklist. Check the native resource. An expired event stream leaves event consistency unverified.
+- For `partial`, `failed` or `cancelled`, preserve receipts and inspect the outstanding work. When present, follow `run.recovery.nextAction` and check its code and affected fields. A write with unknown status requires checking the original task. Never replay a write based on a transport retry flag. The harness retries a transient read at most once and honors an explicit rate-limit delay of up to 30 seconds.
+
 Technical design: [DESIGN.md](DESIGN.md). Implementation plan: [PLAN.md](PLAN.md).
 
 | | |

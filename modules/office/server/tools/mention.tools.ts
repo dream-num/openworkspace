@@ -7,7 +7,7 @@ import { callerOf, type Documents } from "@open-workspace/server-core/documents"
 import { commentMentionAnchor, commentMentions } from "../comment-mentions.ts";
 import type { OfficeComments } from "../comments.ts";
 import { listedMentions, mentionsOf, type FoundMention, type MentioningKind } from "../mentions.ts";
-import { capability, command, id, kinds, query, ToolInputError } from "./define.ts";
+import { command, forFiles, id, kinds, query, ToolInputError } from "./define.ts";
 import { emptySmartDocument, newDocument, openDocument, previewOf as docPreview } from "./docs.ts";
 import type { ToolKit } from "./kit.ts";
 import { mentionable, type MentionableOptions } from "./mentionable.ts";
@@ -38,7 +38,7 @@ const workbooks: UnitKind<Workbook> = {
   type: kinds.sheet, open: (api, file, snapshot) => openWorkbook(api, file.id, file.name, snapshot), save: (workbook) => workbook.save(), preview: sheetPreview,
 };
 
-const WRITABLE = ["doc", "smartdoc", "sheet", "slide"];
+const WRITABLE = ["doc", "smartdoc", "sheet", "slide"] as const;
 const mentioningKind = (kind: string): MentioningKind => kind === "sheet" || kind === "slide" || kind === "board" ? kind : "doc";
 
 interface MentionCreate {
@@ -60,15 +60,16 @@ export interface MentionToolsOptions extends MentionableOptions {
 
 export function mentionTools({ kit, authorization, snapshots, names, findable, comments, published, prepareShare }: MentionToolsOptions): Capability[] {
   const named = mentionable({ authorization, names, findable });
+  const list = forFiles(kit, ...WRITABLE, "board", "base");
+  const create = forFiles(kit, ...WRITABLE);
   return [
-    capability<{ id: string }>({
+    list<{ id: string }>({
       ...query, id: officeMentionCapabilities.list,
       acts: [{ act: "read", resource: "drive.file", target: "id" }],
       description: "Lists the people mentioned in the text of a doc, a smart doc, a spreadsheet, a presentation or a board, and in the comments of any document of the editors, as they are saved. Each mention includes the person's id and their name now, its anchor as office.mention.created and office.mention.removed name it, and where it is (document segment, sheet and cell, page and element of a presentation or board, shape, or comment and thread). A mention is one picked with @ in the editor, or written with office.mention.create or the office.comment capabilities. Text that only looks like one is not listed.",
       input: { type: "object", required: ["id"], properties: { id } },
       output: { type: "object", required: ["id", "revision", "mentions"], properties: { id: { type: "string" }, revision: { type: "integer" }, mentions: { type: "array", items: officeMentionSchema } } },
-    }, async ({ id: given }, context): Promise<OfficeMentions> => {
-      const file = await kit.fileOf(context, given, ...WRITABLE, "board", "base");
+    }, async (_input, context, file): Promise<OfficeMentions> => {
       const { snapshot, revision } = await snapshots.read(callerOf(context), file.id);
       const found: FoundMention[] = file.kind === "base" ? [] : mentionsOf(mentioningKind(file.kind), file.id, snapshot);
       for (const thread of await comments?.threads(context, file.id) ?? []) {
@@ -80,7 +81,7 @@ export function mentionTools({ kit, authorization, snapshots, names, findable, c
       }
       return { id: file.id, revision: revision ?? 0, mentions: await listedMentions(await names(context, found.map((mention) => mention.person)), found) };
     }),
-    capability<MentionCreate>({
+    create<MentionCreate>({
       ...command, id: officeMentionCapabilities.create, idempotent: false,
       acts: [{ act: "edit", resource: "drive.file", target: "id" }, { act: "share", resource: "drive.file", target: "id", when: "share", reaches: ["people"] }],
       description: "Mentions a person in the text of a doc, a smart doc, a spreadsheet's cell, or a shape, text box or placeholder of a document, a sheet or a slide, as picking them after an @ does. Give the person's id, from organization.people.search. The mention takes the place of `replace`, its first occurrence in that text, or goes at the end, after `text`. The person is told once, after the organization's delay; notifications.mention.undo takes the telling back before. A person who cannot read the document is refused with the reason person_cannot_read and nothing is written: give their role in share, or mention them with withoutNotifying. Not possible in a formula. Answers with the mention as office.mention.list gives it.",
@@ -99,9 +100,8 @@ export function mentionTools({ kit, authorization, snapshots, names, findable, c
         },
       },
       output: { type: "object", required: ["id", "mention"], properties: { id: { type: "string" }, mention: officeMentionSchema } },
-    }, async (input, context): Promise<{ id: string; mention: OfficeMention }> => {
+    }, async (input, context, file): Promise<{ id: string; mention: OfficeMention }> => {
       if (input.replace !== undefined && input.text !== undefined) throw new ToolInputError("Give either `replace` or `text`.");
-      const file = await kit.fileOf(context, input.id, ...WRITABLE);
       if (input.share && input.withoutNotifying) throw new ToolInputError("Choose either share or withoutNotifying.");
       const role = input.share;
       const { name, needsShare } = await named(context, file.id, input.person, input.withoutNotifying, Boolean(role));

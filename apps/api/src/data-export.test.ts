@@ -155,7 +155,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
     // Seed Drive: folder, Office sheet, uploaded binary file (Ada) + private file (Grace).
     const folder = await capability("drive.folder.create", { name: "Finance" }, ada);
     assert.equal(folder.status, 200, JSON.stringify(folder.body));
-    const sheet = await capability("office.document.create", { kind: "sheet", name: "Q4 Budget", parentId: folder.body.id as string }, ada);
+    const sheet = await capability("office.document.create", { kind: "sheet", name: "Q4 Budget", folder: folder.body.id as string }, ada);
     assert.equal(sheet.status, 200, JSON.stringify(sheet.body));
     const uploadBytes = Buffer.from("Quarter,Revenue\nQ4,125000\n", "utf8");
     const uploadRes = await server.server.app.inject({

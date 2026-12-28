@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { useT } from "@open-workspace/client-core/i18n";
+import { ProductIcon } from "@open-workspace/client-core/shell";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { CalendarDays, Check, ChevronLeft, ChevronRight, FolderKanban, FolderOpen, Layers, Link, Paperclip, Search, Settings, X } from "@open-workspace/client-core/ui/icons";
 import { CONTEXT_MAX_RESOURCES } from "@open-workspace/core/surface";
@@ -9,6 +10,7 @@ import type { usePromptDraft } from "./PromptDraft";
 import { SkillIcon } from "./SkillChip";
 import { loadSkills, useSkills } from "./skill-store";
 import { SourceIcon } from "./TurnSources";
+import { composerApps } from "./composer-apps";
 import { appSources, matchesSource, sourceKey, type useTurnSources } from "./turn-sources";
 
 type Kind = "project" | "skill" | "app" | "connection";
@@ -20,6 +22,7 @@ interface Props {
   projectScope?: string;
   selectedProjects: ProjectSelection[];
   offerSources: boolean;
+  offerEditors?: boolean;
   sourceConflict?: string;
   canAttach: boolean;
   removeSources?: string;
@@ -119,6 +122,7 @@ export function ComposerMenu(props: Props) {
   }
 
   const items: Item[] = [];
+  const editors = kind === "app" && props.offerEditors ? composerApps(filter) : [];
   let loading = false, failed = false;
   if (kind === "project") {
     loading = Boolean(projects.loading);
@@ -209,6 +213,18 @@ export function ComposerMenu(props: Props) {
       <hr className="cp-menu-divider"/>
       <div className="cp-menu-choices" data-kind={kind} ref={list} role="group" aria-label={heading}
         onScroll={event => { if (kind === "project") projects.scroll(event.currentTarget); }}>
+        {editors.length > 0 && <>
+          <div className="cp-mention-label">{t("copilot.composer.editors")}</div>
+          <div className="cp-editor-choices">
+            {editors.map(({ id, name }) => <button type="button" key={id} className="cp-menu-item" role="menuitem" onClick={() => {
+              const field = prompt.field.current;
+              const at = field?.selectionStart ?? prompt.text.length;
+              close();
+              prompt.replace(at, field?.selectionEnd ?? at, "@" + name + " ", { kind: "app", app: id });
+            }}><ProductIcon kind={id} size={18} menu/><span>{name}</span></button>)}
+          </div>
+          {items.length > 0 && <div className="cp-mention-label">{t("copilot.source.workspace")}</div>}
+        </>}
         {items.map(item => <button type="button" className="cp-menu-item" role="menuitemcheckbox" aria-checked={Boolean(item.checked)}
           key={item.id} title={item.disabled ? t("copilot.project.limit", { count: CONTEXT_MAX_RESOURCES }) : item.hint ?? [item.name, item.detail].filter(Boolean).join(" · ")}
           disabled={item.disabled} onClick={item.pick}>
@@ -218,7 +234,7 @@ export function ComposerMenu(props: Props) {
         {loading && <LoadingBar label={t("copilot.loading")}/>}
         {failed && <button className="cp-menu-item" type="button" role="menuitem"
           onClick={kind === "project" ? projects.next : kind === "skill" ? () => void loadSkills(true) : sources.refresh}>{t("workspace.tryAgain")}</button>}
-        {!loading && !failed && !items.length && <div role="status">{emptyLabel()}</div>}
+        {!loading && !failed && !items.length && !editors.length && <div role="status">{emptyLabel()}</div>}
       </div>
       {kind === "connection" && sources.catalog?.manage && <div className="cp-menu-actions">
         <button type="button" role="menuitem" className="cp-menu-item" aria-haspopup="dialog" onClick={props.manage}>

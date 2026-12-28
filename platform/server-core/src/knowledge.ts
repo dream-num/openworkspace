@@ -17,7 +17,10 @@ export interface IndexedSource extends PassageSource {
   /** Changes when an installation must rebuild completed projections of pre-existing resources. */
   projectionVersion?: string;
   /** Check the indexing revision and location without reading or projecting file content again. */
-  metadata?(resource: ResourceRef): Promise<Pick<PassageSnapshot, "revision" | "places"> | undefined>;
+  metadata?(resource: ResourceRef): Promise<(Pick<PassageSnapshot, "revision" | "places"> & {
+    /** Present only when the source has switched to a native editor revision. */
+    native?: string;
+  }) | undefined>;
   /** A program may need an additional product grant to read a particular passage in a readable resource. */
   admitPassage?(context: ExecutionContext, passage: Pick<KnowledgePassage, "resource" | "anchor">, mode?: "candidate"): boolean | Promise<boolean>;
   /** Resolve accepted work for the visible citations of one resource. The map is keyed by passage ID. */
@@ -101,6 +104,8 @@ export interface PassageSources {
   registerProjection(kinds: readonly string[], project: PassageProjection, canonical?: CanonicalPassages): void;
   canonical?(kind: string): CanonicalPassages | undefined;
   projectionEvents?(): readonly string[];
+  /** The first native open replaces the stored file revision, even without an edit. */
+  nativeOpened?(resource: ResourceRef, revision: number): Promise<void>;
   /** An asynchronous native snapshot can finish after the same revision was already indexed. */
   snapshotSaved?(resource: ResourceRef, revision: number): Promise<void>;
   project(kind: string, snapshot: unknown): SourcePassage[];

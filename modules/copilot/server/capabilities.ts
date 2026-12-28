@@ -1,7 +1,7 @@
 import { ADMIN_REVIEW } from "@open-workspace/core/request";
 import { namesAgent } from "@open-workspace/core/agent-delegation";
 import { createHash } from "node:crypto";
-import { WorkspaceError } from "@open-workspace/core/errors";
+import { WorkspaceError, errorCodes } from "@open-workspace/core/errors";
 import { supportsPersonalAgent } from "@open-workspace/core/call";
 import type { CallExits } from "@open-workspace/server-core/call-exits";
 import type { Calls } from "@open-workspace/server-core/calls";
@@ -11,7 +11,7 @@ import type { ExecutionContext } from "@open-workspace/core/context";
 import { usedSkillSchema } from "@open-workspace/core/skills";
 import { knowledgePassageSchema } from "@open-workspace/core/knowledge";
 import { adminSurfaceContextSchema, CONTEXT_MAX_RESOURCES, contextEnvelopeSchema, type ContextEnvelope } from "@open-workspace/core/surface";
-import { INSTRUCTIONS_MAX, chatActions, docActions, mailActions, sheetActions, slideActions, starterActions, profileItems, promptInputs, runStates, stepOutcomes, type PromptInput, type StartRun } from "@open-workspace/copilot-contracts";
+import { taskOutcomes, recoveryActions, type ExpectedFile, INSTRUCTIONS_MAX, chatActions, docActions, mailActions, sheetActions, slideActions, starterActions, profileItems, promptInputs, runStates, stepOutcomes, type PromptInput, type StartRun } from "@open-workspace/copilot-contracts";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { WeekDay } from "@open-workspace/core/localization";
 import type { ModelService } from "@open-workspace/server-core/models";
@@ -83,12 +83,19 @@ const target: JsonSchema = {
   type: "object", required: ["resource"], description: "What the run works on, and the revision of it the run read last.",
   properties: { resource: ref, name: { type: "string" }, revision: { type: "number" } },
 };
+const issueFields = {
+  fields: { type: "array", items: { type: "string" } },
+  draftNeeds: { type: "string", const: "action" },
+  circularTotal: { type: "object", required: ["row", "column"], properties: { row: { type: "integer" }, column: { type: "integer" } } },
+  code: { type: "string", enum: [...errorCodes] }, task: { type: "string" }, retryAfter: { type: "integer", minimum: 0 },
+};
 const step: JsonSchema = {
   type: "object", required: ["call", "capability", "effect", "title", "target", "outcome", "at"],
   properties: {
     call: { type: "string" }, capability: { type: "string" }, effect: { type: "string", enum: ["none", "write", "external", "destructive"] }, title: { type: "string" },
     target: { type: "boolean", description: "Whether the call named the run's target." }, outcome: { type: "string", enum: [...stepOutcomes] },
     outputFile: { type: "string", description: "Drive ID of a file saved by this step. Access is checked when opened." },
+    issue: { type: "object", required: ["code"], properties: issueFields }, retried: { type: "boolean" }, corrects: { type: "string" },
     outputWorktree: { type: "string", description: "The exact worktree that received the edit. Read its current state before showing it." },
     reason: { type: "string" },
     rule: { type: "object", required: ["key", "level"], description: "The setting that refused the step and the level that set it.", properties: { key: { type: "string" }, level: { type: "string" } } },
@@ -188,6 +195,13 @@ const run: JsonSchema = {
       action: { type: "string" }, expiresAt: { type: "number" }, page: { type: "string", description: "Available only after checking the current caller on a fresh read." },
     } },
     flowDraft: { type: "string", description: "The private Flow draft saved for its owner to preview." },
+    taskOutcome: { type: "string", enum: [...taskOutcomes], description: "Run state alone does not prove delivery. Success checks file identity and requested native counts. Verify the actual business data separately." },
+    verified: { type: "array", items: { type: "string" } },
+    missing: { type: "array", items: { type: "integer" }, description: "Zero-based indices of unmatched expected files." },
+    recovery: { type: "object", required: ["call", "code", "nextAction", "writeState", "safeToReplay"], properties: {
+      ...issueFields, call: { type: "string" }, nextAction: { type: "string", enum: [...recoveryActions] },
+      writeState: { type: "string", enum: ["unknown", "not_attempted", "check_required"] }, safeToReplay: { type: "boolean", const: false },
+    } },
     error: { type: "string" }, steps: { type: "array", items: step }, ask,
     skills: { type: "array", items: usedSkillSchema, description: "The caller's skills the run was given: named with @ or given, then those whose line fitted." },
     time: { ...runTime, description: "The time the run reads its prompt in, fixed when it started, and the expressions of time in its prompt, worked out. While one is ambiguous or unresolved, the run's calls that change something with a date or a time in them are refused." },
@@ -422,14 +436,21 @@ export function copilotCapabilities({ calls, media, runs, contexts, profiles, mo
       authorizeResult: async ({ id }, caller) => { await runs.read(id, caller); },
     }),
 
-    define<{ id: string; after?: number; checkReview?: boolean }>({
+    define<{ id: string; after?: number; checkReview?: boolean; expectedFiles?: ExpectedFile[] }>({
       ...query, id: "copilot.run.read", acts: [{ act: "read", resource: "copilot.run" }],
       description: "Reads one of the caller's runs: its state (running, waiting, done, failed, cancelled), its answer as far as it is written, its target, the calls it made with how each ended, and the question it waits on; with after, also the events it said since that number, while it is kept in this server's memory.",
       input: { type: "object", required: ["id"], additionalProperties: false, properties: { id, after: { type: "integer", minimum: 0, description: "The number of the last event already seen." },
+        expectedFiles: { type: "array", minItems: 1, maxItems: 50, description: "Independent checklist of saved files. Checks current accessible files by receipt. Omit for ordinary polling.", items: {
+          type: "object", additionalProperties: false, required: ["kind"], properties: {
+            kind: { type: "string", minLength: 1 }, id: { type: "string", minLength: 1 }, name: { type: "string" },
+            parentId: { anyOf: [{ type: "string", minLength: 1 }, { type: "null" }] },
+            minimumItems: { type: "integer", minimum: 0, description: "Minimum board elements, populated slides or smart table records. Boards and slides default to 1. Use 0 for an intentionally blank file." },
+          },
+        } },
         checkReview: { type: "boolean", description: "Recheck the visible policy on a personal Admin card. No policy value is returned." } } },
       output: { type: "object", required: ["run", "events", "ended"], properties: { run, events: { type: "array", items: event }, ended: { type: "boolean" } } },
-    }, async ({ id: runId, after, checkReview }, call) => {
-      const view = await runs.read(runId, call, checkReview);
+    }, async ({ id: runId, after, checkReview, expectedFiles }, call) => {
+      const view = await runs.read(runId, call, checkReview, expectedFiles);
       const said = after === undefined ? { events: [], ended: ["done", "failed", "cancelled"].includes(view.state) } : await runs.events(runId, after, call);
       return { run: view, ...said };
     }),

@@ -13,10 +13,11 @@ import type { SourcePassage } from "@open-workspace/core/knowledge";
  */
 
 export interface PdfPassagesReader {
-  read(bytes: Uint8Array): Promise<{ passages: SourcePassage[]; pageCount: number; ocrPages: number[]; redacted?: boolean }>;
+  read(bytes: Uint8Array): Promise<{ passages: SourcePassage[]; pageCount: number; ocrPages: number[]; redacted?: boolean; firstPageOrientation?: ExtractedPdf["firstPageOrientation"] }>;
 }
 
 export interface ExtractedPdf {
+  firstPageOrientation?: "portrait" | "landscape" | "square";
   pageCount: number;
   pages: PdfPageText[];
   truncated: boolean;
@@ -408,6 +409,7 @@ export async function extractPdfPagesFromBytes(
   }
   return {
     pageCount: Math.max(result.pageCount, pages.at(-1)?.page ?? 0),
+    ...(result.firstPageOrientation && { firstPageOrientation: result.firstPageOrientation }),
     pages,
     truncated,
     ...(result.redacted ? { redacted: true } : {}),

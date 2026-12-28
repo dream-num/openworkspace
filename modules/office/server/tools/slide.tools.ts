@@ -5,7 +5,7 @@ import { inspectAiProvenance, type AiDisclosurePort } from "@open-workspace/serv
 import type { EmbeddedImageStore } from "../embedded-files.ts";
 import { allowedImageTypes, decodeImageInput, MAX_IMAGE_ALT, safeImageFilename, sanitizeAlt, type AllowedImageType } from "../generate/illustration.ts";
 import { presentationMentions } from "../mentions.ts";
-import { capability, command, id, kinds, query } from "./define.ts";
+import { command, forFiles, id, kinds, query } from "./define.ts";
 import { layoutReview, type ToolKit } from "./kit.ts";
 import type { UnitKind } from "./session.ts";
 import { compileSlide, type SvgPage } from "./slide-svg.ts";
@@ -65,7 +65,7 @@ const presentationView = {
     },
   },
 };
-const revision = { type: "integer", minimum: 0, description: "The exact saved revision of the presentation." };
+const revision = { type: "integer", minimum: 0, description: "Use nativeRevision from office.version.current for collaborative presentations. The Drive timestamp and versionNumber are different." };
 const slideView = presentationView.properties.slides.items;
 const slide = { type: ["integer", "string"], description: "Use a slide ID from office.slide.read, or its position as an integer counted from 1. A string that matches an ID addresses that slide." };
 
@@ -74,15 +74,15 @@ const secondVersion = { type: "object", required: ["element", "paragraphs"], pro
 
 export function slideTools(kit: ToolKit, embedded?: EmbeddedImageStore, aiDisclosure?: () => AiDisclosurePort | undefined,
   currentNames?: (context: ExecutionContext, people: string[]) => Promise<ReadonlyMap<string, string>>): Capability[] {
+  const fileTool = forFiles(kit, "slide");
   return [
-    capability<{ id: string; slideId?: string; titleRevision?: number; element?: string; expectedRevision?: number }>({
+    fileTool<{ id: string; slideId?: string; titleRevision?: number; element?: string; expectedRevision?: number }>({
       ...query, id: "office.slide.read",
       acts: [{ act: "read", resource: "drive.file", target: "id" }],
       description: "Reads a presentation: its slides in order, each with its layout, its speaker notes and what is on it, from back to front: placeholders with what they hold (title, body), text, shapes and pictures, each with its text and where it is. Answers with the presentation's name, the size of a slide and the slides. Give slideId to read only that native slide. With titleRevision, return just its plain-text title at the stated revision. With element and expectedRevision, return only the selected text box as paragraphs of formatted spans.",
       input: { type: "object", required: ["id"], properties: { id, titleRevision: revision, expectedRevision: revision, element: { type: "string", minLength: 1 }, slideId: { type: "string", minLength: 1, description: "Exact native slide ID; positions are not accepted here." } } },
       output: { oneOf: [presentationView, { type: "string" }, paragraphs] },
-    }, async ({ id: given, slideId, titleRevision, element, expectedRevision }, context) => {
-      const file = await kit.fileOf(context, given, "slide");
+    }, async ({ slideId, titleRevision, element, expectedRevision }, context, file) => {
       if (element !== undefined || expectedRevision !== undefined) {
         if (!slideId || !element || expectedRevision === undefined || titleRevision !== undefined) throw new SlideError("A reviewed text box needs the native slide and element IDs and its saved revision.");
         return kit.read(context, file, presentations, (_api, deck) => reviewSlideWording(deck, slideId, element), expectedRevision);
@@ -97,26 +97,25 @@ export function slideTools(kit: ToolKit, embedded?: EmbeddedImageStore, aiDisclo
         return readPresentation(presentation, slideId, people.length ? await currentNames!(context, people) : undefined);
       });
     }),
-    capability<SvgPage & { id: string; expectedRevision?: number }>({
+    fileTool<SvgPage & { id: string; expectedRevision?: number }>({
       ...command, id: "office.slide.compile", idempotent: false,
       acts: [{ act: "edit", resource: "drive.file", target: "id" }],
-      description: "Apply one SVG with the Univer CLI compiler as editable native elements. Replace page N or append at count + 1. Returns the applied page for inspection. Fix diagnostics on the same page before continuing.",
+      description: "Apply one SVG as editable native elements. Replace page N or append at count + 1. Returns the applied page for inspection. Fix diagnostics on the same page before continuing.",
       input: {
         type: "object", required: ["id", "page", "svg"], additionalProperties: false,
         properties: {
           id, page: { type: "integer", minimum: 1 },
-          expectedRevision: { ...revision, description: "Only for edits with a known exact saved revision. Omit on new decks. Never use timestamps or page numbers." },
+          expectedRevision: { ...revision, description: "Use nativeRevision from office.version.current for edits to a collaborative deck. Refresh after each save. Omit on new decks." },
           notes: { type: "string" },
-          svg: { type: "string", maxLength: 64000, description: "Complete self-contained SVG at deck size (default 960 × 540). Use shapes, paths and text. No letter-spacing, word-spacing or external assets." },
+          svg: { type: "string", maxLength: 64000, description: "Complete self-contained SVG at deck size (default 960 × 540). Use shapes, paths and text. Align labels with separately positioned text elements. Avoid repeated spaces, letter-spacing, word-spacing and external assets." },
         },
       },
       output: { ...presentationView, properties: { ...presentationView.properties, review: layoutReview } },
-    }, async ({ id: given, expectedRevision, ...page }, context) => {
-      const file = await kit.fileOf(context, given, "slide");
+    }, async ({ id: _id, expectedRevision, ...page }, context, file) => {
       const applied = await kit.change(context, "office.slide.compile", file, presentations, (api, deck) => compileSlide(api, deck, page), expectedRevision);
       return { ...applied, review: await kit.inspect?.(context, file.id, "slide", page.page) };
     }),
-    capability<{ id: string; slides: NewSlide[]; at?: number }>({
+    fileTool<{ id: string; slides: NewSlide[]; at?: number }>({
       ...command, id: "office.slide.add", idempotent: false,
       acts: [{ act: "edit", resource: "drive.file", target: "id" }],
       description: "Adds slides to a presentation, each made from a layout with its title, its body and its speaker notes. The body's lines become the bullets of the body placeholder. A presentation that holds nothing but the empty slide it was made with has that slide replaced. Answers with the presentation afterwards, as office.slide.read does.",
@@ -129,11 +128,10 @@ export function slideTools(kit: ToolKit, embedded?: EmbeddedImageStore, aiDisclo
         },
       },
       output: presentationView,
-    }, async ({ id: given, slides, at }, context) => {
-      const file = await kit.fileOf(context, given, "slide");
+    }, async ({ slides, at }, context, file) => {
       return kit.change(context, "office.slide.add", file, presentations, (api, presentation) => addSlides(api, presentation, slides, at));
     }),
-    capability<{ id: string; slide: NewSlide; mode: "insert" | "replace"; slideId?: string; expectedRevision: number }>({
+    fileTool<{ id: string; slide: NewSlide; mode: "insert" | "replace"; slideId?: string; expectedRevision: number }>({
       ...command, id: "office.slide.place", idempotent: false,
       acts: [{ act: "edit", resource: "drive.file", target: "id" }],
       description: "Puts one slide a person reviewed into a presentation, as Gemini's Insert and Replace do: mode insert adds it after the slide slideId names, or at the end without one; mode replace puts it in place of the slide slideId names, which is removed. It is one change, made only while the presentation is at expectedRevision; otherwise it asks for a new draft. office.slide.draft writes such a slide. Answers the new slide as office.slide.read shows one.",
@@ -146,11 +144,10 @@ export function slideTools(kit: ToolKit, embedded?: EmbeddedImageStore, aiDisclo
         },
       },
       output: slideView,
-    }, async ({ id: given, slide: wanted, mode, slideId, expectedRevision }, context) => {
-      const file = await kit.fileOf(context, given, "slide");
+    }, async ({ slide: wanted, mode, slideId, expectedRevision }, context, file) => {
       return kit.change(context, "office.slide.place", file, presentations, (api, deck) => placeSlide(api, deck, wanted, mode, slideId), expectedRevision);
     }),
-    capability<{ id: string; slideId?: string; expectedRevision: number; data: string; mediaType: AllowedImageType; alt?: string; left?: number; top?: number; width?: number; height?: number }>({
+    fileTool<{ id: string; slideId?: string; expectedRevision: number; data: string; mediaType: AllowedImageType; alt?: string; left?: number; top?: number; width?: number; height?: number }>({
       ...command, id: "office.slide.image.place", idempotent: false,
       acts: [{ act: "edit", resource: "drive.file", target: "id" }],
       description: "Inserts a reviewed PNG, JPEG or WebP illustration onto a slide as one change at expectedRevision, positioned cleanly inside the slide canvas without overflowing. Validates image bytes, size and media type; external URLs are not accepted. Keeps the bytes as a part of the file when collaboration runs, named by their SHA-256 (drive.file.part.list lists it; fileId is its name). Refuses when the presentation moved on from expectedRevision or is protected. office.slide.illustrate draws such an illustration.",
@@ -184,10 +181,9 @@ export function slideTools(kit: ToolKit, embedded?: EmbeddedImageStore, aiDisclo
           },
         },
       },
-    }, async ({ id: given, slideId, expectedRevision, data, mediaType, alt, left, top, width, height }, context) => {
+    }, async ({ slideId, expectedRevision, data, mediaType, alt, left, top, width, height }, context, file) => {
       const valid = decodeImageInput(data, mediaType);
       const cleanAlt = sanitizeAlt(alt, "Slide illustration");
-      const file = await kit.fileOf(context, given, "slide");
       const storedFileIds: string[] = [];
       let committedFileId: string | undefined;
       try {
@@ -262,7 +258,7 @@ export function slideTools(kit: ToolKit, embedded?: EmbeddedImageStore, aiDisclo
         throw error;
       }
     }),
-    capability<{ id: string; change: SlideChange; slide: string | number; expectedRevision?: number; element?: string; text?: string; paragraphs?: string[][]; to?: number; bullets?: boolean; placement?: "replace" | "below" }>({
+    fileTool<{ id: string; change: SlideChange; slide: string | number; expectedRevision?: number; element?: string; text?: string; paragraphs?: string[][]; to?: number; bullets?: boolean; placement?: "replace" | "below" }>({
       ...command, id: "office.slide.change", idempotent: false,
       acts: [{ act: "edit", resource: "drive.file", target: "id" }],
       description: "Changes one slide of a presentation: set_title, set_body or set_notes puts text in its title, its body or its speaker notes; set_text puts text in one element office.slide.read names; move puts the slide at the number `to`; duplicate adds a copy after it; delete removes it; delete_element removes one element from it. With expectedRevision, set_title requires the exact native slide ID and returns the accepted title. With expectedRevision, set_text replaces the selected element with the reviewed paragraphs and returns those paragraphs; with placement below it keeps the element as it was and adds the reviewed paragraphs as a text box under it, and returns that box's id with them; with bullets every reviewed paragraph becomes a bullet. Other changes return the presentation.",
@@ -278,8 +274,7 @@ export function slideTools(kit: ToolKit, embedded?: EmbeddedImageStore, aiDisclo
         },
       },
       output: { oneOf: [presentationView, { type: "string" }, paragraphs, secondVersion] },
-    }, async ({ id: given, change, slide: which, element, text, paragraphs: wording, to, expectedRevision, bullets, placement }, context) => {
-      const file = await kit.fileOf(context, given, "slide");
+    }, async ({ change, slide: which, element, text, paragraphs: wording, to, expectedRevision, bullets, placement }, context, file) => {
       if (wording === undefined && (bullets !== undefined || placement !== undefined)) throw new SlideError("bullets and placement belong to reviewed paragraphs.");
       if (wording !== undefined) {
         if (change !== "set_text" || typeof which !== "string" || !element || expectedRevision === undefined || text !== undefined) throw new SlideError("A reviewed text box needs set_text, the native slide and element IDs, paragraphs and the saved revision.");

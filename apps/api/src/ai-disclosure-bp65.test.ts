@@ -375,6 +375,11 @@ for (const engine of engines) {
       .find((f) => f.id === slideId);
     assert.ok(slideInList?.aiDisclosure?.containsAiGenerated, "Slide with placed AI illustration must carry aiDisclosure in drive.file.list");
 
+    // Exports read the live unit. Drive copies the persisted snapshot and rejects a concurrent mirror.
+    await t.waitFor(async () => {
+      const saved = await ws.database.files.content("default", slideId);
+      assert.ok(saved?.kind === "snapshot" && saved.body?.includes(placeImg.body.element.id));
+    }, { timeout: 20_000 });
     const copiedSlide = await ws.capability("drive.file.copy", { id: slideId, name: "Copy of AI Launch Deck" }, ada);
     assert.equal(copiedSlide.status, 200, JSON.stringify(copiedSlide.body));
     assert.equal(copiedSlide.body.aiDisclosure?.containsAiGenerated, true, "AI disclosure must survive drive.file.copy");

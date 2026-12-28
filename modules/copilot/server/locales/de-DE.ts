@@ -250,6 +250,7 @@ export default {
   "copilot.output.exists": "Bereits als Datei {id} gespeichert. Lesen und korrigieren Sie diese Datei direkt. Verwenden Sie nur für ein separates Ergebnis einen anderen Namen.",
   "copilot.output.newSite": "Eine neue Website wurde angefordert. Verwenden Sie sites_project_create und bearbeiten Sie nur die in diesem Durchlauf zurückgegebene ID.",
   "copilot.output.reviewRequired": "Diese Datei erfordert eine Prüfung, aber die Organisation hat Arbeitsbäume deaktiviert. Nichts wurde gespeichert. Beenden Sie die Bearbeitung. Verwenden Sie kein anderes Werkzeug, ändern Sie keine Einstellungen und erstellen Sie keine Kopie. Melden Sie die blockierte Bearbeitung getrennt von erfolgreichen Änderungen.",
+  "copilot.output.incompleteCall": "Die letzte Werkzeuganfrage war unvollständig und wurde nicht ausgeführt. Prüfen Sie vor dem Fortfahren die bisherigen Schritte.",
   "copilot.output.unverified": "Ein Entwurf wurde gespeichert. Ich habe das Limit erreicht, bevor ich alle gewünschten Änderungen prüfen konnte.",
   "copilot.policy.asks": "{effect, select, external {Das reicht über den Arbeitsbereich hinaus. } destructive {Das lässt sich nicht rückgängig machen. } other {}}Der Agent fragt zuerst. {basis}",
   "copilot.policy.basis": "„{rule}“ steht auf „{value}“. Festgelegt durch: {level}{locked, select, yes { (gesperrt)} other {}}.",

@@ -5,6 +5,7 @@ import type { ExternalRecordReference, ResourceRef } from "@open-workspace/core/
 import type { UsedSkill } from "@open-workspace/core/skills";
 import type { AdminSurfaceContext, ContentRef, ContextEnvelope } from "@open-workspace/core/surface";
 import type { AgentPersona } from "./agent.ts";
+import type { Delivery, ExpectedFile, StepIssue } from "./delivery.ts";
 import type { RunTime, TimeAsk, TimeFrame } from "./time.ts";
 
 /*
@@ -96,6 +97,10 @@ export interface RunStep {
   /** Whether the call named the run's target. */
   target: boolean;
   outcome: StepOutcome;
+  issue?: StepIssue;
+  retried?: boolean;
+  /** The previous invalid call for this same destination. Only a successful save completes the chain. */
+  corrects?: string;
   /** A confirmed Drive output of this call. Resolve its current metadata as the viewer. */
   outputFile?: string;
   /** A saved branch of outputFile. Do not substitute the main document while it is pending. */
@@ -137,7 +142,7 @@ export interface RunAttachment {
   state?: "ok" | "trashed" | "deleted" | "restricted";
 }
 
-export interface RunView {
+export interface RunView extends Partial<Delivery> {
   id: string;
   session: string;
   state: RunState;
@@ -196,13 +201,13 @@ export type RunEvent =
   | RunEventOf<"text.delta", { message: string; delta: string }>
   | RunEventOf<"text.done", { message: string; text: string }>
   | RunEventOf<"tool.started", { call: string; capability: string; title: string; effect: RunStep["effect"]; input: unknown; target: boolean }>
-  | RunEventOf<"tool.ended", { call: string; outcome: StepOutcome; reason?: string; summary?: string; outputFile?: string; outputWorktree?: string }>
+  | RunEventOf<"tool.ended", { call: string; outcome: StepOutcome; issue?: StepIssue; retried?: boolean; corrects?: string; reason?: string; summary?: string; outputFile?: string; outputWorktree?: string }>
   | RunEventOf<"ask", { ask: RunAsk }>
   | RunEventOf<"answered", { ask: string; allowed: boolean }>
   | RunEventOf<"steered", { text: string; input?: "voice" }>
   | RunEventOf<"state", { state: RunState }>
   | RunEventOf<"feedback.submitted", { feedbackId: string; outputId: string; verdict: "good" | "bad" | "problem"; reasons?: string[]; channel?: string }>
-  | RunEventOf<"run.finished", { searchSources?: true; state: "done" | "failed" | "cancelled"; error?: string; adminReview?: RunView["adminReview"]; flowDraft?: string; identityProposal?: IdentityProposal; slideParagraphs?: string[][] }>;
+  | RunEventOf<"run.finished", { modelCalls?: number; searchSources?: true; state: "done" | "failed" | "cancelled"; error?: string; adminReview?: RunView["adminReview"]; flowDraft?: string; identityProposal?: IdentityProposal; slideParagraphs?: string[][] }>;
 export type RunEventType = RunEvent["type"];
 
 /**
@@ -527,7 +532,7 @@ export interface StartRun {
 export interface CopilotRuns {
   supports(): AgentSupports;
   start(input: StartRun, context: ExecutionContext): Promise<RunView>;
-  read(run: string, context: ExecutionContext, checkReview?: boolean): Promise<RunView>;
+  read(run: string, context: ExecutionContext, checkReview?: boolean, expectedFiles?: ExpectedFile[]): Promise<RunView>;
   /** The events after `after`, and whether the run has ended. */
   events(run: string, after: number, context: ExecutionContext): Promise<{ events: RunEvent[]; ended: boolean }>;
   /** The events after `after` as they come, until the run ends or `signal` stops it. */

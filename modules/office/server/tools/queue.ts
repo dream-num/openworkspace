@@ -10,8 +10,9 @@ import { callerOf, type Documents } from "@open-workspace/server-core/documents"
 import { fingerprintOf } from "@open-workspace/server-core/idempotency";
 import type { Tasks } from "@open-workspace/server-core/tasks";
 import type { Collaboration } from "../collaboration.ts";
+import { checkCreationInput } from "./define.ts";
 import { privateDiagnostics, resumeTool, type Checkpoint } from "./recovery.ts";
-import { protectedEdit, visibleFile } from "./session.ts";
+import { protectedEdit, requireFileKind, visibleFile } from "./session.ts";
 
 interface Invocation {
   input: Record<string, unknown>;
@@ -25,6 +26,14 @@ function jobId(capability: string, input: Record<string, unknown>, context: Exec
   return context.idempotencyKey && fingerprintOf(capability, [context.workspace, context.actor.kind, context.actor.id, context.delegation?.grant ?? null, context.idempotencyKey, input]);
 }
 
+function taskGuidance(id: string) {
+  return {
+    detail: { task: id, writeState: "unknown" }, retryable: false,
+    hintCapabilities: ["workspace.task.get", "office.tool.result"],
+    hint: "Check the original task with `workspace.task.get` and read its result with `office.tool.result` before starting another change.",
+  };
+}
+
 export async function waitForTask(tasks: Tasks, id: string) {
   const deadline = Date.now() + 10 * 60_000;
   while (Date.now() < deadline) {
@@ -34,7 +43,7 @@ export async function waitForTask(tasks: Tasks, id: string) {
     if (task.state === "cancelled") throw new WorkspaceError("conflict", "The document task was cancelled.");
     await wait(100);
   }
-  throw new WorkspaceError("unavailable", `The document task is still pending. Check workspace.task.get for ${id}.`);
+  throw new WorkspaceError("unavailable", `The document task is still pending. Check workspace.task.get for ${id}.`, taskGuidance(id));
 }
 
 /** Legacy direct calls and explicit asynchronous callers use the same bounded task and the same authorized result. */
@@ -54,7 +63,12 @@ export function queuedTools(tools: Capability[], registry: CapabilityRegistry, t
       if (saved.file) await canRead(saved.file, context);
       throw new WorkspaceError(saved.error.code, saved.error.message, saved.error);
     }
-    if (saved?.stage !== "done") throw new WorkspaceError("unavailable", "The Office task has no completed result.");
+    if (saved?.stage !== "done") {
+      const reason = owned.state === "failed"
+        ? "The Office task failed without a confirmed result. Check the original file before attempting another change."
+        : "The Office task has no completed result.";
+      throw new WorkspaceError("unavailable", reason, taskGuidance(id));
+    }
     await canRead(saved.file, context);
     if (saved.receipt?.file === saved.file) recordDocumentSave(context, saved.receipt);
     return saved.output;
@@ -63,9 +77,11 @@ export function queuedTools(tools: Capability[], registry: CapabilityRegistry, t
     const tool = headless.get(capability);
     if (!tool) throw new WorkspaceError("invalid_input", "Choose an installed headless Office document tool.");
     const { refusal } = await registry.check(capability, input, caller);
-    if (refusal) throw new WorkspaceError(refusal.code, refusal.message);
+    if (refusal) throw new WorkspaceError(refusal.code, refusal.message, refusal);
+    if (capability === "office.document.create") checkCreationInput(input);
     if (typeof input.id === "string") {
       const file = await visibleFile(documents, caller, input.id);
+      if (tool.definition.targetKinds) requireFileKind(file, tool.definition.targetKinds);
       if (tool.definition.kind === "command" && !await documents.allowed(callerOf(caller), input.id, "edit")) {
         throw new WorkspaceError("forbidden", file.protected ? protectedEdit(file.name) : "Editing this document requires edit access.", file.protected ? { detail: { protected: true } } : {});
       }
@@ -100,7 +116,7 @@ export function queuedTools(tools: Capability[], registry: CapabilityRegistry, t
         const caller = observation?.context ?? initiating;
         await privateDiagnostics(run, typeof input.id === "string" ? input.id : undefined, async () => {
           const { refusal } = await registry.check(definition.id, input, caller);
-          if (refusal) throw new WorkspaceError(refusal.code, refusal.message);
+          if (refusal) throw new WorkspaceError(refusal.code, refusal.message, refusal);
           const output = await resumeTool({ ...run, context: caller }, documents, collaboration, async () => tool.run(input, caller));
           const file = definition.id === "office.document.create" ? (output as { id: string }).id : String(input.id);
           const receipt = observation?.result();

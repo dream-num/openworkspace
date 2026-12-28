@@ -1,6 +1,7 @@
 import { findParameters, pageBudget, readParameters, readPage, READ_CONTEXT, toolLimit, type ContextPage, type ToolSearch } from "@open-workspace/server-core/agent-access";
 import { answerBody, AUTONOMOUS_USE } from "@open-workspace/copilot-contracts";
 import { claimsSheetSave, namedCell, namedCellResult, totalRowTarget } from "../sheet-selection.ts";
+import { boardGuide, continuesPresentation } from "../authoring.ts";
 import { skillLookup, verifiedLink } from "../search-evidence.ts";
 import { copilotMessages } from "../run-messages.ts";
 import { fitConversation, pageResults } from "../context-pages.ts";
@@ -16,7 +17,7 @@ import {
 } from "@earendil-works/pi-ai";
 import type { GenerateResult, Message, MessagePart, ModelService, ToolDefinition } from "@open-workspace/server-core/models";
 import { isSourceSearch, searchCalls, searchPlan } from "../search-evidence.ts";
-import { FIND_TOOLS, matchingTools } from "../tool-discovery.ts";
+import { CONVERSATION_TOOLS, FIND_TOOLS, matchingTools } from "../tool-discovery.ts";
 import { hasMaterial, prepareReview } from "./answer-review.ts";
 import { completeSummaryText, writeConversationSummary } from "./conversation-summary.ts";
 import type { AgentHooks, AgentProvider, AgentRun, AgentTask, AgentTool } from "../agent.ts";
@@ -51,9 +52,9 @@ function toolArguments(name: string, input: unknown): JsonObject {
   const args = (input && typeof input === "object" ? input : {}) as JsonObject;
   // Some compatible models serialize file descriptors twice. Accept only a
   // complete array. The regular schema and permission checks still apply.
-  if (name !== "sites_project_create" && name !== "sites_draft_update") return args;
+  if (name !== "sites_project_create" && name !== "sites_draft_update" && name !== "office_board_add") return args;
   const normalized = { ...args };
-  for (const key of ["files", "put"]) {
+  for (const key of name === "office_board_add" ? ["items"] : ["files", "put"]) {
     const value = args[key];
     if (typeof value !== "string") continue;
     try {
@@ -142,6 +143,11 @@ function officeLinks(files: ReadonlyMap<string, string | null>, messages: Messag
     for (const link of content.match(driveLink) ?? []) known.add(link);
   }
   return { known, saved };
+}
+
+// Text from a tool-emulating provider is never executable, even when it looks like JSON.
+function toolEnvelope(text: string) {
+  return /^\s*(?:```(?:json)?\s*)?\{\s*"tool_call"\s*:/i.test(text);
 }
 
 /** Never stream a guessed Drive ID, even after a failed or pending export. */
@@ -251,7 +257,7 @@ function toolBatch(messages: readonly PiMessage[], end: number) {
 export function streamOver(models: Pick<ModelService, "generate">, task: Pick<AgentTask,
   "totalRow" | "use" | "context" | "siteDraft" | "sourceRead" | "authorizeSources" | "authorizeHistory" | "lookup" | "maxTurns" | "onModelSource" |
   "officeFiles" | "contextSources" | "searchReadback" | "linkedFlow" | "offerSearch" | "prepareSearch" | "selectedSheet" | "initialRead" |
-  "starter" | "answerReview" | "projectJudgment">, { visible, pending, required, inspectDocuments, chatTurnsLeft, actions }: {
+  "starter" | "answerReview" | "projectJudgment"> & Partial<Pick<AgentTask, "prompt">>, { visible, pending, required, inspectDocuments, chatTurnsLeft, actions }: {
     visible?: ReadonlySet<string>;
     pending?: ReadonlyMap<string, number>;
     required?: ReadonlySet<string>;
@@ -268,6 +274,7 @@ export function streamOver(models: Pick<ModelService, "generate">, task: Pick<Ag
   let requestedAttachments = false;
   let requestedDraft = false;
   let reconsidered = false;
+  let reconsideredEdit = false;
   let attemptedDispatch = false;
   let modelCalls = 0;
   let documentReads = 0;
@@ -309,6 +316,11 @@ export function streamOver(models: Pick<ModelService, "generate">, task: Pick<Ag
           if ("<think>".startsWith(start) || "</think>".startsWith(start)) return;
           const visible = answerBody(prefix);
           if (!visible) return;
+          // A provider can split a tool envelope across deltas. Hold the first JSON key
+          // until we know whether this is normal content or an undispatched call.
+          const candidate = visible.trimStart().replace(/^\x60{3}(?:json)?\s*/i, "");
+          if (!candidate || /^\x60{1,3}(?:j|js|jso|json)?$/i.test(candidate) ||
+              candidate.startsWith("{") && ('{"tool_call":'.startsWith(candidate.replace(/\s/g, "")) || toolEnvelope(candidate))) return;
           streaming = true;
           add(visible);
         });
@@ -371,18 +383,57 @@ export function streamOver(models: Pick<ModelService, "generate">, task: Pick<Ag
         if (repeated && !chatTurnsLeft) throw new Error((await copilotMessages(task.context))("copilot.chat.repeated"));
         const previousActions = batch?.steps.filter(step => !step.isError && actions?.has(step.name));
         if (task.contextSources) pageResults(messages, task.contextSources, required);
+        // A creation receipt is an empty container for these kinds. Give population tools the
+        // first share of the next request's schema budget, without adding a tool to the grant.
+        const nextTools = new Set<string>();
+        if (task.officeFiles && !task.sourceRead && !task.linkedFlow && last?.role === "toolResult" && !last.isError) {
+          if (last.toolName === "office_document_create") {
+            let file: { id?: string; kind?: string } | undefined;
+            try { file = JSON.parse(textOf(last.content)); } catch { /* No file receipt. */ }
+            if (file?.id && task.officeFiles.has(file.id)) {
+              if (file.kind === "board") nextTools.add("office_board_add");
+              if (file.kind === "slide") nextTools.add("office_slide_compile");
+            }
+          }
+          if (last.toolName === "office_slide_compile") nextTools.add("office_slide_compile");
+          if (last.toolName === "office_slide_read" || last.toolName === "office_version_current" &&
+              transcript.messages.some(m => m.role === "toolResult" && !m.isError && m.toolName === "office_slide_read")) {
+            nextTools.add("office_version_current");
+            nextTools.add("office_slide_change");
+            nextTools.add("office_slide_compile");
+          }
+          if (last.toolName === "office_board_read") {
+            nextTools.add("office_board_add");
+            nextTools.add("office_board_change");
+          }
+        }
+        if (task.officeFiles && !task.sourceRead && !task.linkedFlow && last?.role === "toolResult" &&
+            last.toolName === "office_slide_compile" && last.isError && /^invalid_input:/i.test(textOf(last.content))) {
+          nextTools.add("office_slide_compile");
+          if (messages[0]?.role === "system") {
+            messages[0].content += "\nThe page input was rejected. If the diagnostic is unambiguous, correct only that page on the same file. Use separately positioned labels instead of consecutive spaces. Never resend the same input or bypass revision checks.";
+          }
+        }
+        // A discovery page can contain only the creator. Keep its native editor available
+        // from the already authorized catalog, within the existing page and schema limits.
+        let slots = CONVERSATION_TOOLS - 1 - (task.contextSources ? 1 : 0);
+        const creatingBoard = !modelCalls && task.prompt && task.officeFiles && boardGuide(task.prompt);
+        const rank = (name: string) => nextTools.has(name) ? 2 :
+          creatingBoard && (name === "office_board_add" || name === "office_document_create") ? 1 : 0;
         let schemaRoom = materialBudget;
         const tools: ToolDefinition[] = getCurrentTools(transcript.messages)
           .filter(tool => {
             if (task.offerSearch && !task.offerSearch(tool.name)) return false;
             if (tool.name === READ_CONTEXT && task.contextSources) return Object.keys(task.contextSources).length > 0;
-            return !visible || visible.has(tool.name);
+            return !visible || visible.has(tool.name) || nextTools.has(tool.name);
           })
+          .sort((a, b) => rank(b.name) - rank(a.name))
           .map((tool) => ({ name: tool.name, description: tool.description, input: tool.parameters as ToolDefinition["input"] }))
           .filter(tool => {
             if (!visible || tool.name === FIND_TOOLS || tool.name === READ_CONTEXT) return true;
             const cost = textCost(JSON.stringify(tool));
-            if (cost > schemaRoom) return false;
+            if (cost > schemaRoom || slots < 1) return false;
+            slots--;
             schemaRoom -= cost;
             return true;
           });
@@ -390,7 +441,7 @@ export function streamOver(models: Pick<ModelService, "generate">, task: Pick<Ag
         // next bounded request. Prioritize only tools already offered in this turn.
         if (visible?.has("office_document_create") && transcript.messages.some(m => m.role === "toolResult" &&
           !m.isError && ["knowledge_search", "knowledge_graph_context", "drive_file_lookup"].includes(m.toolName))) {
-          const preferred = new Set(["office_document_create", "office_doc_read", "office_sheet_read", "knowledge_passage_get"]);
+          const preferred = new Set(["office_document_create", "office_doc_read", "office_sheet_read", "office_sheet_cell_get", "office_sheet_cell_set", "knowledge_passage_get"]);
           tools.sort((a, b) => Number(preferred.has(b.name)) - Number(preferred.has(a.name)));
         }
         // After a page read keep the edit schema ahead of creation and
@@ -402,12 +453,21 @@ export function streamOver(models: Pick<ModelService, "generate">, task: Pick<Ag
             if (at > 0) tools.unshift(...tools.splice(at, 1));
           }
         }
+        if (last?.role === "toolResult" && last.toolName === "office_document_create" &&
+            nextTools.size && messages[0]?.role === "system" && tools.some(tool => nextTools.has(tool.name))) {
+          messages[0].content += "\nOnly the empty file was saved. Unless a blank file was requested, use " +
+            [...nextTools][0] + " with the returned ID to add the requested content before reporting completion. Do not recreate the file.";
+        }
+        if (last?.role === "toolResult" && !last.isError && last.toolName === "office_slide_compile" &&
+            nextTools.size && messages[0]?.role === "system" && tools.some(tool => tool.name === last.toolName)) {
+          messages[0].content += "\nEach compile saved just one page. Compare the saved pages with the requested count. If more pages were requested, compile the next unsaved page on the same ID. A different page is a separate operation. Do not duplicate completed pages.";
+        }
         // Recheck after each tool result. Earlier messages and images still count, while
         // the least relevant schemas remain available through discovery.
         if (visible?.has(FIND_TOOLS) && !task.sourceRead && !task.linkedFlow) {
-          const keep = new Set([FIND_TOOLS, READ_CONTEXT]);
+          const keep = new Set([FIND_TOOLS, READ_CONTEXT, ...nextTools]);
           if (task.initialRead) keep.add(task.initialRead.name);
-          fitConversation(messages, tools, keep, required);
+          fitConversation(messages, tools, keep, required, task.contextSources);
         }
         const source = task.sourceRead;
         const reads = source ? transcript.messages.flatMap(entry => entry.role === "toolResult" && entry.toolName === source.name && !entry.isError ? [entry.toolCallId] : []) : [];
@@ -546,6 +606,10 @@ export function streamOver(models: Pick<ModelService, "generate">, task: Pick<Ag
           if (!unread && budget < 1) throw new Error("The model call limit was reached.");
           const office = task.officeFiles && officeLinks(task.officeFiles, messages);
           const checkFirstReply = office && !modelCalls;
+          const slideEdit = !reconsideredEdit && nextTools.has("office_slide_change") &&
+            task.prompt && continuesPresentation(task.prompt) &&
+            transcript.messages.every(m => m.role !== "toolResult" ||
+              !m.isError && (m.toolName === "office_slide_read" || m.toolName === "office_version_current"));
           const review = !modelCalls && task.answerReview && hasMaterial(task.answerReview.question) && task.maxTurns > 1 && task.use === "copilot.chat" && !task.authorizeSources &&
             !source && !office && !task.linkedFlow && !task.initialRead && !task.searchReadback ? task.answerReview : undefined;
           if (!unread) modelCalls += material && material.parts.length > 1 ? material.parts.length + 1 : 1;
@@ -556,10 +620,30 @@ export function streamOver(models: Pick<ModelService, "generate">, task: Pick<Ag
             ...(task.siteDraft && !finalAnswer && offered.some(tool => tool.name === "sites_project_create" || tool.name === "sites_draft_update") &&
               { maxOutputTokens: Math.min(model.maxTokens, Math.max(4096, 16_384 - requestCost({ messages, tools: offered }))) }),
             ...(proposal && { output: proposal === "slideTitle" ? slideTitle : proposal === "slideText" ? slideText : replyBody }),
-            ...(!judgment && !finalAnswer && !previousActions?.length && !lookup && !review && !office && !needsSource && !compose && !proposal && !conversationSummary && !documents && { onText: forward }),
+            ...(!judgment && !finalAnswer && !previousActions?.length && !lookup && !review && !office && !slideEdit && !needsSource && !compose && !proposal && !conversationSummary && !documents && { onText: forward }),
           }, task.context);
-          // Only the initial read has happened. Give the model one chance to correct a fictitious
-          // save before publishing text. Never retry an attempted write or add a tool to the catalog.
+          const malformedPage = office && last?.role === "toolResult" && !last.isError &&
+            last.toolName === "office_slide_compile" && toolEnvelope(answer.text);
+          // Offer a missing edit once before publishing text. Never retry an attempted write
+          // or add a tool to the catalog.
+          if (!finalAnswer && budget > 2 && answer.finish === "stop" && !answer.toolCalls.length &&
+              (malformedPage || slideEdit || last?.role === "toolResult" && last.toolName === "office_document_create" && nextTools.size &&
+              task.prompt && !/空白|空的|仅创建|只创建|\b(?:blank|empty)\b/iu.test(task.prompt))) {
+            const editors = offered.filter(tool => nextTools.has(tool.name) && tool.name !== "office_version_current");
+            if (editors.length) {
+              if (slideEdit) reconsideredEdit = true;
+              modelCalls++;
+              answer = await models.generate({ ...request, tools: editors, messages: [...messages, {
+                role: "system", content: malformedPage
+                  ? "No tool was dispatched for the next page. Use a complete structured call for the next requested unsaved page, closing all JSON objects. Never repeat a saved page. If unable, explain which pages remain without showing tool syntax."
+                  : slideEdit
+                  ? "Only the presentation read succeeded. For a clear edit, use the offered tools on the inspected pages of that file. If context is insufficient or the user only wants advice, explain without writing."
+                  : "The creation receipt is for an empty file. Recheck the original request. Use the offered editor on that ID for explicitly requested content only. If the user wanted an empty file or the content is ambiguous, explain or ask instead. Never create a second file.",
+              }] }, task.context);
+              if (text) block().text = answerBody(answer.text);
+            }
+          }
+          // After an initial worksheet read, check any claim that a save already happened.
           if (worksheet && modelCalls === 1 && budget > 2 && last?.role === "toolResult" && !last.isError &&
             last.toolName === worksheet.name && answer.finish === "stop" && !answer.toolCalls.length && claimsSheetSave(answer.text) &&
             offered.some(tool => tool.name === "office_sheet_write")) {
@@ -682,6 +766,18 @@ export function streamOver(models: Pick<ModelService, "generate">, task: Pick<Ag
               }, task.context);
             }
             if (!answer.toolCalls.length && unverified(answer.text)) throw new Error("No saved Drive file could be verified.");
+          }
+          const undispatched = () => task.use === "copilot.chat" && !answer.toolCalls.length &&
+            !/tool_call/i.test(task.prompt ?? "") && toolEnvelope(answerBody(answer.text));
+          if (undispatched() && modelCalls === 1 && budget > 2 && !source && !lookup && !proposal &&
+              !task.starter && !finalAnswer && !task.linkedFlow && !task.authorizeSources && offered.length) {
+            modelCalls++;
+            answer = await models.generate({ ...request, tools: offered, messages: [...messages, {
+              role: "system", content: "No operation was dispatched. Use an offered tool with a complete, valid argument object if the user requested an action. Do not output tool syntax as chat text.",
+            }] }, task.context);
+          }
+          if (undispatched()) {
+            throw new Error((await copilotMessages(task.context))("copilot.output.incompleteCall"));
           }
           if (office) answer.text = answer.toolCalls.length ? "" : withOfficeLinks(answer.text, office);
           if (answer.source) task.onModelSource?.(answer.source);
@@ -993,7 +1089,12 @@ export function piProvider(models: Pick<ModelService, "generate">): AgentProvide
       const inspectDocuments = byName.get("office_doc_read")?.effect === "none" && byName.get("office_doc_read")?.capability === "office.doc.read";
       const agent = new Agent({
         initialState: { systemPrompt: task.system, model, thinkingLevel: "off", tools: registered, messages: history },
-        streamFn: streamOver(models, task, { visible, pending, required, inspectDocuments, actions, chatTurnsLeft: ordinaryChat ? () => task.maxTurns - turns : undefined }),
+        streamFn: streamOver({
+          generate(...args) {
+            hooks.modelCall?.();
+            return models.generate(...args);
+          },
+        }, task, { visible, pending, required, inspectDocuments, actions, chatTurnsLeft: ordinaryChat ? () => task.maxTurns - turns : undefined }),
         toolExecution: task.searchReadback || task.lookup ? "parallel" : "sequential",
         identity: { attribution: null },
         async beforeToolCall({ toolCall, args }, signal) {

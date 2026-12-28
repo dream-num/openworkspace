@@ -246,12 +246,12 @@ for (const engine of ["sqlite", "postgres"] as const) {
     const delegationId = appointed.body.delegation.id as string;
 
     // Record a private MA6 answer for Bob (backed by a shared file both Ada and Bob can read, MUST NEVER leak into minutes or posted conversation!).
-    const bonusDoc = await w.as("ada")("office.document.create", { name: "Bob Bonus Memo", kind: "doc", content: "Bob's private bonus is CONFIDENTIAL_PRIVATE_BONUS_42000." });
+    const bonusDoc = await w.as("ada")("office.document.create", { name: "Bob Bonus Memo", kind: "doc", text: "Bob's private bonus is CONFIDENTIAL_PRIVATE_BONUS_42000." });
     assert.equal(bonusDoc.status, 200, JSON.stringify(bonusDoc.body));
     const bonusDocId = (bonusDoc.body as { id: string }).id;
     assert.equal((await w.as("ada")("drive.access.grant", { id: bonusDocId, subject: { kind: "user", id: "bob" }, role: "viewer" })).status, 200);
     await scriptChat("gpt-4.1", [
-      { promptIncludes: "What is my private bonus?", text: JSON.stringify({ status: "answered", answer: "CONFIDENTIAL_PRIVATE_BONUS_42000", citations: [{ kind: "file", id: bonusDocId, title: "Bob Bonus Memo", passage: "CONFIDENTIAL_PRIVATE_BONUS_42000" }] }) },
+      { promptIncludes: "What is my private bonus?", text: JSON.stringify({ status: "answered", answer: "CONFIDENTIAL_PRIVATE_BONUS_42000", used: [1] }) },
     ]);
     const privAsk = await w.as("bob")("meet.agent.ask", {
       call: ada.call,
@@ -260,6 +260,9 @@ for (const engine of ["sqlite", "postgres"] as const) {
       files: [bonusDocId],
     });
     assert.equal(privAsk.status, 200, JSON.stringify(privAsk.body));
+    const privateAnswer = (privAsk.body as { answer: { answer: string; visibility: string } }).answer;
+    assert.equal(privateAnswer.visibility, "private");
+    assert.equal(privateAnswer.answer, "CONFIDENTIAL_PRIVATE_BONUS_42000");
     await fetch(`http://127.0.0.1:${modelStub.port}/stub/reset`, { method: "POST" });
 
     // Set agenda decisions & actions (Bob accepted aloud, Dana has an assigned action, plus an unowned action).

@@ -2,7 +2,7 @@ import type { ExecutionContext } from "@open-workspace/core/context";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import { mentionsOf } from "../mentions.ts";
 import { addToBoard, boardChanges, cardinalities, changeBoard, classRelations, openBoard, previewOf, readBoard, shapes, stickyColors, type Board, type BoardChange, type NewItem } from "./boards.ts";
-import { capability, command, id, kinds, query } from "./define.ts";
+import { command, forFiles, id, kinds, query } from "./define.ts";
 import { layoutReview, type ToolKit } from "./kit.ts";
 import type { UnitKind } from "./session.ts";
 
@@ -36,21 +36,21 @@ const boardView = {
 };
 
 export function boardTools(kit: ToolKit, currentNames: (context: ExecutionContext, people: string[]) => Promise<ReadonlyMap<string, string>>): Capability[] {
+  const fileTool = forFiles(kit, "board");
   return [
-    capability<{ id: string }>({
+    fileTool<{ id: string }>({
       ...query, id: "office.board.read",
       acts: [{ act: "read", resource: "drive.file", target: "id" }],
       description: "Reads a whiteboard: everything on it from back to front, each with its id, its type (a shape, text, a connector, a container), its kind of shape (foldedCorner is a sticky note), its text, its place and size, and for a connector the elements it joins.",
       input: { type: "object", required: ["id"], properties: { id } },
       output: boardView,
-    }, async ({ id: given }, context) => {
-      const file = await kit.fileOf(context, given, "board");
+    }, async (_input, context, file) => {
       return kit.read(context, file, boards, async (_api, board) => {
         const people = mentionsOf("board", file.id, board.save()).map((mention) => mention.person);
         return readBoard(board, people.length ? await currentNames(context, people) : undefined);
       });
     }),
-    capability<{ id: string; items: NewItem[] }>({
+    fileTool<{ id: string; items: NewItem[] }>({
       ...command, id: "office.board.add", idempotent: false,
       acts: [{ act: "edit", resource: "drive.file", target: "id" }],
       description: `Adds to a whiteboard, in order: sticky notes (${Object.keys(stickyColors).join(", ")}), shapes (${shapes.slice(0, 6).join(", ")} and more), text, and connectors that join two elements. For native graph planning on an empty board, send keyed nodes then connectors in a single call. Omit coordinates and dimensions. Include feedback=true for retry paths. Otherwise an unplaced item goes to the right of what is there. A connector names the elements it joins by id, or by the key of an item added before it in the same call. Answers with the board afterwards and the ids of the items added.`,
@@ -89,12 +89,11 @@ export function boardTools(kit: ToolKit, currentNames: (context: ExecutionContex
         review: layoutReview,
         layout: { type: "object", properties: { method: { type: "string" }, diagnostics: { type: "array", items: { type: "string" } }, feedback: { type: "integer" } } },
         added: { type: "array", items: { type: "string" }, description: "The ids of the items added, in order." } } },
-    }, async ({ id: given, items }, context) => {
-      const file = await kit.fileOf(context, given, "board");
+    }, async ({ items }, context, file) => {
       const applied = await kit.change(context, "office.board.add", file, boards, (_api, board) => addToBoard(board, items));
       return { ...applied, review: await kit.inspect?.(context, file.id, "board", 1) };
     }),
-    capability<{ id: string; change: BoardChange; element: string; text?: string; left?: number; top?: number; width?: number; height?: number; color?: string }>({
+    fileTool<{ id: string; change: BoardChange; element: string; text?: string; left?: number; top?: number; width?: number; height?: number; color?: string }>({
       ...command, id: "office.board.change", idempotent: false,
       acts: [{ act: "edit", resource: "drive.file", target: "id" }],
       description: "Changes one element of a whiteboard: set_text puts text in a sticky note, shape, text or a connector's label; move puts it at left and top; resize gives it a width and height; set_color fills a shape or sticky note; delete removes it. Answers with the board afterwards.",
@@ -107,8 +106,7 @@ export function boardTools(kit: ToolKit, currentNames: (context: ExecutionContex
         },
       },
       output: boardView,
-    }, async ({ id: given, change, element, ...rest }, context) => {
-      const file = await kit.fileOf(context, given, "board");
+    }, async ({ id: _id, change, element, ...rest }, context, file) => {
       return kit.change(context, "office.board.change", file, boards, (_api, board) => changeBoard(board, change, { element, ...rest }));
     }),
   ];

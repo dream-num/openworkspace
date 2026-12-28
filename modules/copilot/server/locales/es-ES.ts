@@ -250,6 +250,7 @@ export default {
   "copilot.output.exists": "Ya se ha guardado como archivo {id}. Lee y corrige ese mismo archivo. Usa otro nombre solo para una entrega distinta.",
   "copilot.output.newSite": "Se ha solicitado un sitio nuevo. Usa sites_project_create y edita solo el ID devuelto en esta ejecución.",
   "copilot.output.reviewRequired": "Este archivo requiere revisión, pero la organización ha desactivado los árboles de trabajo. No se ha guardado ningún cambio. Deja de editarlo. No lo intentes con otra herramienta, no cambies ajustes ni crees una copia. Informa de la edición bloqueada por separado de los cambios realizados.",
+  "copilot.output.incompleteCall": "La última solicitud a la herramienta estaba incompleta y no se ejecutó. Revisa los pasos anteriores antes de continuar.",
   "copilot.output.unverified": "Se ha guardado un borrador. He alcanzado el límite antes de poder comprobar todos los cambios solicitados.",
   "copilot.policy.asks": "{effect, select, external {Esto sale del espacio de trabajo. } destructive {Esto no se puede deshacer. } other {}}El agente pregunta antes. {basis}",
   "copilot.policy.basis": "«{rule}» es «{value}». Origen: {level}{locked, select, yes { (bloqueado)} other {}}.",

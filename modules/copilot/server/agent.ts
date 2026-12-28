@@ -40,6 +40,8 @@ export interface AgentTool {
 export type GateAnswer = { allow: true } | { allow: false; outcome: Exclude<StepOutcome, "running" | "waiting" | "done" | "failed">; reason: string; rule?: RunStep["rule"] };
 
 export interface AgentHooks {
+  /** One invocation of the model service, including corrective requests. */
+  modelCall?(): void;
   /** Asked before every tool call, after its arguments were checked against its schema. */
   before(call: { id: string; tool: AgentTool; input: unknown }, signal?: AbortSignal): Promise<GateAnswer>;
   /** Told after every tool call that ran. */

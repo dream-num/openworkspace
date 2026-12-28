@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
 import { Ajv, type ErrorObject, type ValidateFunction } from "ajv";
-import { actConditionKey, actConditionProblems, actTargetProblems, capabilityActTargets, CAPABILITY_ID, capabilityActsSchema, selectCapabilityActs, type Availability, type CapabilityAct, type CapabilityDefinition, type CatalogEntry, type Channel } from "@open-workspace/core/capability";
+import { actConditionKey, actConditionProblems, actTargetProblems, capabilityActTargets, CAPABILITY_ID, capabilityActsSchema, selectCapabilityActs, type Availability, type CapabilityAct, type CapabilityDefinition, type CatalogEntry, type Channel, type JsonSchema } from "@open-workspace/core/capability";
 import { disabledSuiteForCapability, suiteDisabledReason, type FeatureSuiteId } from "@open-workspace/core/feature-suites";
 import { activityTaskOf } from "@open-workspace/core/agent-activity";
 import type { ExecutionContext } from "@open-workspace/core/context";
@@ -348,14 +348,52 @@ export function contextFor(principal: RequestPrincipal, channel: ExecutionContex
 }
 
 /** Says in words what is wrong with an input, the way a person would put it. */
-function described(errors: ErrorObject[] | null | undefined) {
+function described(errors: ErrorObject[] | null | undefined, schema?: JsonSchema) {
   return (errors ?? []).map((error) => {
-    const where = error.instancePath ? error.instancePath.slice(1).replaceAll("/", ".") : "the input";
+    const declared = schema && publicPath(error, schema);
+    const path = declared?.field ?? error.instancePath.slice(1).replaceAll("/", ".");
+    const where = declared?.dynamic ? "An entry in " + (path || "the input") : path || "the input";
     if (error.keyword === "required") return `${error.params.missingProperty} is needed.`;
     if (error.keyword === "enum") return `${where} must be one of ${(error.params.allowedValues as unknown[]).join(", ")}.`;
     if (error.keyword === "type") return `${where} must be ${[error.params.type].flat().join(" or ")}.`;
     return `${where} ${error.message}.`;
   }).join(" ");
+}
+
+/** Map keys are caller data. Stop at the nearest field declared in the schema. */
+function publicPath(issue: ErrorObject, schema: JsonSchema) {
+  const path = issue.instancePath.split("/").slice(1).map(part => part.replaceAll("~1", "/").replaceAll("~0", "~"));
+  if (issue.keyword === "required") path.push(issue.params.missingProperty as string);
+  const declared: string[] = [];
+  let property: JsonSchema | undefined = schema;
+  let description: string | undefined;
+  for (const part of path) {
+    if (!property) break;
+    const fields = property.properties as Record<string, JsonSchema> | undefined;
+    if (fields && Object.hasOwn(fields, part)) property = fields[part];
+    else if (property.type === "array" && /^\d+$/.test(part)) property = property.items as JsonSchema | undefined;
+    else break;
+    declared.push(part);
+    if (typeof property?.description === "string") description = property.description;
+  }
+  return { field: declared.join("."), description, dynamic: declared.length < path.length };
+}
+
+/** Only schema constraints are public. Never echo supplied values or unknown property names. */
+function inputRefusal(errors: ErrorObject[] | null | undefined, definition: CapabilityDefinition) {
+  const message = described(errors, definition.input);
+  const issue = errors?.[0];
+  if (!issue) return new WorkspaceError("invalid_input", message);
+  const { field, description } = publicPath(issue, definition.input);
+  const detail = {
+    ...(field && { fields: [field] }), constraint: issue.keyword,
+    ...(typeof issue.params.limit === "number" && { limit: issue.params.limit }),
+  };
+  const root = issue.keyword === "additionalProperties" && typeof definition.input.description === "string" ? definition.input.description : undefined;
+  return new WorkspaceError("invalid_input", message, {
+    detail, retryable: false,
+    hint: description ?? root ?? "Check the input schema and correct the reported field before retrying.",
+  });
 }
 
 const known = (state: Availability["state"]): ErrorCode => state === "ready" ? "internal" : state;
@@ -1238,7 +1276,7 @@ export function createRegistry(options: RegistryOptions = {}): CapabilityRegistr
       ? { rules: role!.rules, input: role!.input, delegation: appointment.delegation, deciders: decidersOf({ ...appointment, asks: appointment.asks ?? (appointment.delegation.role === "spaceAgent" ? "managers" : "appointer") }) } : undefined;
     let given = input ?? {};
     // A route checks its own request; of the capability's input it gives what names the resources.
-    if (!fromRoute && !validInput(given)) throw new WorkspaceError("invalid_input", described(validInput.errors));
+    if (!fromRoute && !validInput(given)) throw inputRefusal(validInput.errors, definition);
     // The address to tell when a task ends is the pipeline's, not the capability's.
     let callback: string | undefined;
     if (definition.execution === "task" && typeof (given as { callback?: unknown }).callback === "string") {
