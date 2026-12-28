@@ -19,7 +19,7 @@ use ows_api::{
 };
 use ows_calls::local::{Control, Held};
 use ows_ui::{
-    Calls as _, Named, Paints, Words, enter, open,
+    Calls as _, Named, News, Paints, Words, Workspace, enter, open,
     parts::{button, column, glyph, row, toast_problem},
     people::person,
     voice::cues::{Cue, Cues, ring},
@@ -45,6 +45,14 @@ pub fn ringing(window: &mut Window, cx: &mut App) -> AnyView {
     super::view::keys(cx);
     // The client may have gone to another workspace, or another person signed in. A call of the one before is over.
     super::leave_all(cx);
+    // One who leaves is out of their call at once, and the workspace can still be told.
+    let hub = Workspace::hub(cx);
+    cx.subscribe(&hub, |_, news, cx| {
+        if matches!(news, News::Left) {
+            super::leave_all(cx);
+        }
+    })
+    .detach();
     // Whoever calls first is heard as the organization wants it.
     Cues::of(cx);
     cx.new(|cx| Over::new(window, cx)).into()

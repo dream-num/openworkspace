@@ -76,6 +76,8 @@ pub enum News {
     Online(bool),
     /// The session ended.
     SignedOut,
+    /// The person leaves the workspace now. It is the last news, and the last moment to ask it for something.
+    Left,
 }
 
 /// Where the news is told. An app subscribes to it: `cx.subscribe(&Workspace::hub(cx), …)`.
@@ -138,7 +140,8 @@ pub struct Here {
     pub portraits: bool,
 }
 
-/// The workspace the client is connected to. There is one while the shell is open.
+/// The workspace the client is connected to. There is one while the shell is open, and what is still under way when the
+/// person leaves finds the last one and gets no answers from it.
 pub struct Workspace {
     pub api: Api,
     pub store: Store,
@@ -159,6 +162,8 @@ pub struct Workspace {
     pub(crate) missing: HashMap<SharedString, usize>,
     /// The name and the kind of the files that were opened from where both were on the screen.
     files: HashMap<String, (SharedString, SharedString)>,
+    /// The person left it.
+    over: bool,
 }
 impl Global for Workspace {}
 
@@ -247,6 +252,7 @@ impl Workspace {
             shown: HashSet::new(),
             missing: HashMap::new(),
             files: HashMap::new(),
+            over: false,
         });
     }
 
@@ -268,16 +274,33 @@ impl Workspace {
         // The color and the wording were the organization's.
         crate::look::wear(None, cx);
         crate::wording::wear(None, cx);
-        if cx.has_global::<Self>() {
-            cx.remove_global::<Self>();
+        if Self::try_of(cx).is_none() {
+            return;
         }
+        let hub = Self::hub(cx);
+        hub.update(cx, |_, cx| cx.emit(News::Left));
+        cx.defer(move |cx| {
+            let workspace = cx.global_mut::<Self>();
+            if workspace.hub != hub {
+                return;
+            }
+            workspace.over = true;
+            workspace.api = workspace.api.left();
+            workspace.left = None;
+            workspace.shown.clear();
+            workspace.missing.clear();
+            workspace.files.clear();
+            hub.update(cx, |hub, _| (hub.looks, hub._channel) = (None, None));
+        });
     }
 
+    /// The workspace, for whatever is drawn or read while the shell is open.
     pub fn of(cx: &App) -> &Self {
         cx.global::<Self>()
     }
+    /// The same, unless the person is in none.
     pub fn try_of(cx: &App) -> Option<&Self> {
-        cx.try_global::<Self>()
+        cx.try_global::<Self>().filter(|workspace| !workspace.over)
     }
     /// Said by the shell when another app is opened.
     pub fn leave(route: Route, cx: &mut App) {
@@ -732,7 +755,7 @@ fn heeds<V: 'static>(
         let concerns = match news {
             News::Event(event) => kinds.iter().any(|kind| event.kind.starts_with(kind)),
             News::Reread => true,
-            News::Online(_) | News::SignedOut => false,
+            News::Online(_) | News::SignedOut | News::Left => false,
         };
         if !concerns || soon.replace(true) {
             return;
@@ -866,7 +889,7 @@ impl<V: 'static> Calls<V> for Context<'_, V> {
 
 /// A call that finds nobody signed in tells the shell, whoever made it.
 fn heed<T>(answer: &Answer<T>, cx: &mut App) {
-    if matches!(answer, Err(CallError::SignedOut)) && cx.has_global::<Workspace>() {
+    if matches!(answer, Err(CallError::SignedOut)) && Workspace::try_of(cx).is_some() {
         Workspace::hub(cx).update(cx, |_, cx| cx.emit(News::SignedOut));
     }
 }

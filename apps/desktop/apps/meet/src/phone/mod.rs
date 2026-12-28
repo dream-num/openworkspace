@@ -145,6 +145,23 @@ impl Phone {
 
     /// Begins anew in a workspace that was opened. A call of the one before ends.
     fn begin(&mut self, cx: &mut Context<Self>) {
+        self.forget();
+        if Workspace::of(cx).has("rtc") {
+            self._followed = Some(cx.follow(&["rtc.phone."], Self::read));
+            self.read(cx);
+        }
+        cx.notify();
+    }
+
+    /// The person leaves the workspace: a call ends as by hand, and nobody is asked for one anymore.
+    fn leave(&mut self, cx: &mut Context<Self>) {
+        // Whoever asks need not wait for the answer.
+        drop(self.quit(cx));
+        self.forget();
+        cx.notify();
+    }
+
+    fn forget(&mut self) {
         self.release();
         *self = Self {
             turn: self.turn + 1,
@@ -152,11 +169,6 @@ impl Phone {
             shown: self.shown,
             ..Self::new()
         };
-        if Workspace::of(cx).has("rtc") {
-            self._followed = Some(cx.follow(&["rtc.phone."], Self::read));
-            self.read(cx);
-        }
-        cx.notify();
     }
 
     pub fn call(&self) -> Option<&Call> {

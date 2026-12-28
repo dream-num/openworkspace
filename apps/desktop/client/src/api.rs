@@ -98,6 +98,8 @@ struct Inner {
     cookie: Option<String>,
     language: String,
     kept: Option<Kept>,
+    /// The person left this workspace: it is asked nothing anymore.
+    left: bool,
 }
 
 impl fmt::Debug for Api {
@@ -120,6 +122,7 @@ impl Api {
             cookie: session.map(|session| session.cookie().to_owned()),
             language: language.into(),
             kept: None,
+            left: false,
         }))
     }
 
@@ -132,6 +135,7 @@ impl Api {
             cookie: Some(cookie.to_owned()),
             language: language.to_owned(),
             kept: None,
+            left: false,
         }))
     }
 
@@ -153,6 +157,16 @@ impl Api {
     pub fn fresh(&self) -> Self {
         Self(Arc::new(Inner {
             kept: None,
+            ..Inner::clone(&self.0)
+        }))
+    }
+    /// What stays of it once the person left: it knows no session, and answers whatever is still asked, without asking
+    /// anybody, that nobody is signed in.
+    pub fn left(&self) -> Self {
+        Self(Arc::new(Inner {
+            cookie: None,
+            kept: None,
+            left: true,
             ..Inner::clone(&self.0)
         }))
     }
@@ -398,6 +412,9 @@ impl Api {
         body: SendBody<'_>,
         patience: Option<Duration>,
     ) -> Result<Response<Body>, ()> {
+        if self.0.left {
+            return Err(());
+        }
         let asked = match self.cookie() {
             Some(cookie) => asked.header("Cookie", cookie),
             None => asked,
@@ -422,6 +439,9 @@ impl Api {
         body: SendBody<'_>,
         longest: Option<Duration>,
     ) -> Answer<Response<Body>> {
+        if self.0.left {
+            return Err(CallError::SignedOut);
+        }
         let request = request
             .body(body)
             .map_err(|error| CallError::Unreadable(error.to_string()))?;

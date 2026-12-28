@@ -19,7 +19,7 @@ use gpui::{
 };
 use gpui_component::Disableable;
 use ows_ui::{
-    Named, Paints, Route, Words,
+    Named, News, Paints, Route, Words, Workspace,
     fields::problem,
     open,
     parts::{button, column, glyph, large, row},
@@ -38,6 +38,13 @@ pub struct Over {
 pub fn ringing(window: &mut Window, cx: &mut App) -> AnyView {
     let phone = Phone::of(cx);
     phone.update(cx, Phone::begin);
+    let hub = Workspace::hub(cx);
+    cx.subscribe(&hub, |_, news, cx| {
+        if matches!(news, News::Left) {
+            Phone::of(cx).update(cx, Phone::leave);
+        }
+    })
+    .detach();
     let view = cx.new(|cx| {
         let names = cx.new(|_| Names::default());
         let (desk, handle) = (Desk::of(cx), window.window_handle());
