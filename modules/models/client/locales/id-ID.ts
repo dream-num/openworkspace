@@ -18,8 +18,6 @@ export default {
   "models.assets.activityTitle": "Penggunaan alur dan keterampilan",
   "models.assets.departmentScope": "Departemen dalam cakupan laporan Anda",
   "models.assets.idle": "Draf tidak aktif {count}",
-  "models.assets.flowInventory": "Draf {drafts} · Diaktifkan {enabled}",
-  "models.assets.reused": "Digunakan pada beberapa hari {count}",
   "models.assets.sustainedReuse": "Digunakan selama 4 minggu {count}/{total}",
   "models.assets.started": "Pernah dijalankan {count}/{total}",
   "models.assets.methodResults": "Hanya saat diminta. Selesai {count} kali, dengan {edited} perubahan.",

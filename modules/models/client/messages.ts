@@ -17,8 +17,6 @@ export default {
   "models.assets.activityTitle": "Flow and skill usage",
   "models.assets.departmentScope": "Departments in your reporting scope",
   "models.assets.idle": "Idle drafts {count}",
-  "models.assets.flowInventory": "Drafts {drafts} · Enabled {enabled}",
-  "models.assets.reused": "Reused on multiple days {count}",
   "models.assets.sustainedReuse": "Reused over 4 weeks {count}/{total}",
   "models.assets.started": "Run at least once {count}/{total}",
   "models.assets.methodResults":

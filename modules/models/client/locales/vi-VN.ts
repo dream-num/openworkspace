@@ -17,8 +17,6 @@ export default {
   "models.assets.activityTitle": "Mức sử dụng luồng và kỹ năng",
   "models.assets.departmentScope": "Các phòng ban thuộc phạm vi báo cáo",
   "models.assets.idle": "Bản nháp không hoạt động {count}",
-  "models.assets.flowInventory": "Bản nháp {drafts} · Đã bật {enabled}",
-  "models.assets.reused": "Dùng lại vào nhiều ngày {count}",
   "models.assets.sustainedReuse": "Dùng lại trong 4 tuần {count}/{total}",
   "models.assets.started": "Đã chạy ít nhất một lần {count}/{total}",
   "models.assets.methodResults": "Chỉ khi có yêu cầu. Đã hoàn thành {count} lần, trong đó có {edited} lần chỉnh sửa.",

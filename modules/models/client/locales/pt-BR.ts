@@ -17,8 +17,6 @@ export default {
   "models.assets.activityTitle": "Uso de fluxos e habilidades",
   "models.assets.departmentScope": "Departamentos incluídos nos seus relatórios",
   "models.assets.idle": "Rascunhos inativos {count}",
-  "models.assets.flowInventory": "Rascunhos {drafts} · Ativados {enabled}",
-  "models.assets.reused": "Reutilizados em dias diferentes {count}",
   "models.assets.sustainedReuse": "Reutilizados ao longo de 4 semanas {count}/{total}",
   "models.assets.started": "Executados ao menos uma vez {count}/{total}",
   "models.assets.methodResults": "Somente sob demanda. Execuções concluídas: {count}, com alterações: {edited}.",

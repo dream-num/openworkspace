@@ -18,8 +18,6 @@ export default {
   "models.assets.activityTitle": "Používanie postupov a zručností",
   "models.assets.departmentScope": "Oddelenia zahrnuté vo vašich prehľadoch",
   "models.assets.idle": "Neaktívne koncepty {count}",
-  "models.assets.flowInventory": "Koncepty {drafts} · Zapnuté {enabled}",
-  "models.assets.reused": "Opakovane použité vo viacerých dňoch {count}",
   "models.assets.sustainedReuse": "Používané počas 4 týždňov {count}/{total}",
   "models.assets.started": "Spustené aspoň raz {count}/{total}",
   "models.assets.methodResults": "Iba na požiadanie. Dokončené: {count}, z toho upravené: {edited}.",

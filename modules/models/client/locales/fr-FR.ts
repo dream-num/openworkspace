@@ -18,8 +18,6 @@ export default {
   "models.assets.activityTitle": "Utilisation des flux et compétences",
   "models.assets.departmentScope": "Services couverts par vos rapports",
   "models.assets.idle": "Brouillons inactifs {count}",
-  "models.assets.flowInventory": "Brouillons {drafts} · Activés {enabled}",
-  "models.assets.reused": "Réutilisés sur plusieurs jours {count}",
   "models.assets.sustainedReuse": "Réutilisés sur 4 semaines {count}/{total}",
   "models.assets.started": "Exécutés au moins une fois {count}/{total}",
   "models.assets.methodResults": "À la demande uniquement. Exécutions terminées : {count}, dont {edited} modifiées.",

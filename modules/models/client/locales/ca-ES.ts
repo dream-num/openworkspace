@@ -18,8 +18,6 @@ export default {
   "models.assets.activityTitle": "Ús de fluxos i habilitats",
   "models.assets.departmentScope": "Departaments inclosos als teus informes",
   "models.assets.idle": "Esborranys inactius {count}",
-  "models.assets.flowInventory": "Esborranys {drafts} · Activats {enabled}",
-  "models.assets.reused": "Reutilitzats en diversos dies {count}",
   "models.assets.sustainedReuse": "Reutilitzats durant 4 setmanes {count}/{total}",
   "models.assets.started": "Amb alguna execució {count}/{total}",
   "models.assets.methodResults": "Només a petició. Execucions completades: {count}, amb canvis: {edited}.",

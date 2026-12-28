@@ -19,8 +19,6 @@ export default {
   "models.assets.activityTitle": "Использование процессов и навыков",
   "models.assets.departmentScope": "Отделы в ваших отчётах",
   "models.assets.idle": "Неактивные черновики {count}",
-  "models.assets.flowInventory": "Черновики {drafts} · Включено {enabled}",
-  "models.assets.reused": "Использовано в разные дни {count}",
   "models.assets.sustainedReuse": "Использовано в течение 4 недель {count}/{total}",
   "models.assets.started": "Запускались хотя бы раз {count}/{total}",
   "models.assets.methodResults": "Только по запросу. Завершено: {count}, из них с правками: {edited}.",

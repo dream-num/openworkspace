@@ -17,8 +17,6 @@ export default {
   "models.assets.activityTitle": "Uso de flujos y habilidades",
   "models.assets.departmentScope": "Departamentos incluidos en tus informes",
   "models.assets.idle": "Borradores inactivos {count}",
-  "models.assets.flowInventory": "Borradores {drafts} · Activados {enabled}",
-  "models.assets.reused": "Reutilizados en varios días {count}",
   "models.assets.sustainedReuse": "Reutilizados durante 4 semanas {count}/{total}",
   "models.assets.started": "Con alguna ejecución {count}/{total}",
   "models.assets.methodResults": "Solo bajo demanda. Ejecuciones completadas: {count}, con cambios: {edited}.",

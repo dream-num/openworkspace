@@ -17,8 +17,6 @@ export default {
   "models.assets.activityTitle": "استفاده از جریان‌ها و مهارت‌ها",
   "models.assets.departmentScope": "بخش‌های تحت پوشش گزارش‌های شما",
   "models.assets.idle": "پیش‌نویس‌های غیرفعال {count}",
-  "models.assets.flowInventory": "پیش‌نویس‌ها {drafts} · فعال {enabled}",
-  "models.assets.reused": "استفادهٔ مجدد در چند روز {count}",
   "models.assets.sustainedReuse": "استفادهٔ مجدد طی ۴ هفته {count}/{total}",
   "models.assets.started": "حداقل یک بار اجرا شده {count}/{total}",
   "models.assets.methodResults": "فقط بنا به درخواست. تعداد اجراهای کامل {count}، با ویرایش {edited}.",

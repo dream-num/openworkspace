@@ -17,8 +17,6 @@ export default {
   "models.assets.activityTitle": "استخدام التدفقات والمهارات",
   "models.assets.departmentScope": "الأقسام ضمن نطاق تقاريرك",
   "models.assets.idle": "المسودات غير النشطة {count}",
-  "models.assets.flowInventory": "مسودات {drafts} · مفعّلة {enabled}",
-  "models.assets.reused": "أُعيد استخدامها في عدة أيام {count}",
   "models.assets.sustainedReuse": "أُعيد استخدامها على مدى 4 أسابيع {count}/{total}",
   "models.assets.started": "تم التشغيل مرة على الأقل {count}/{total}",
   "models.assets.methodResults": "عند الطلب فقط. عدد مرات الإكمال {count}، منها {edited} بعد التعديل.",

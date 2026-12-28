@@ -17,8 +17,6 @@ export default {
   "models.assets.activityTitle": "Utilizzo di flussi e competenze",
   "models.assets.departmentScope": "Reparti inclusi nei tuoi report",
   "models.assets.idle": "Bozze inattive {count}",
-  "models.assets.flowInventory": "Bozze {drafts} · Attivati {enabled}",
-  "models.assets.reused": "Riutilizzati in più giorni {count}",
   "models.assets.sustainedReuse": "Riutilizzati per 4 settimane {count}/{total}",
   "models.assets.started": "Eseguiti almeno una volta {count}/{total}",
   "models.assets.methodResults": "Solo su richiesta. Esecuzioni completate: {count}, di cui {edited} modificate.",

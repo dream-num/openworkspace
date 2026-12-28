@@ -17,8 +17,6 @@ export default {
   "models.assets.activityTitle": "Użycie przepływów i umiejętności",
   "models.assets.departmentScope": "Działy objęte raportami",
   "models.assets.idle": "Nieaktywne wersje robocze {count}",
-  "models.assets.flowInventory": "Wersje robocze {drafts} · Włączone {enabled}",
-  "models.assets.reused": "Używane w różnych dniach {count}",
   "models.assets.sustainedReuse": "Używane przez 4 tygodnie {count}/{total}",
   "models.assets.started": "Uruchomiono co najmniej raz {count}/{total}",
   "models.assets.methodResults": "Tylko na żądanie. Ukończone zadania: {count}, w tym zmienione: {edited}.",

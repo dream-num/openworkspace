@@ -18,8 +18,6 @@ export default {
   "models.assets.activityTitle": "Nutzung von Abläufen und Fähigkeiten",
   "models.assets.departmentScope": "Abteilungen in Ihrem Berichtsbereich",
   "models.assets.idle": "Inaktive Entwürfe {count}",
-  "models.assets.flowInventory": "Entwürfe {drafts} · Aktiviert {enabled}",
-  "models.assets.reused": "An mehreren Tagen genutzt {count}",
   "models.assets.sustainedReuse": "Über 4 Wochen genutzt {count}/{total}",
   "models.assets.started": "Mindestens einmal ausgeführt {count}/{total}",
   "models.assets.methodResults": "Nur auf Anfrage. Abgeschlossen: {count}, davon bearbeitet: {edited}.",
