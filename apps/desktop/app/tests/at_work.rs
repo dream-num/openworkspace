@@ -187,13 +187,15 @@ impl Walk {
     fn room(&mut self, name: &str, wrote: &str) -> String {
         let made = json!({ "kind": "space", "name": name, "people": [self.grace] });
         let room = ask(&self.me, "chat.conversation.create", made)["id"].clone();
-        let allow = json!({ "conversation": room, "settings": { "personalSecretaries": true } });
-        ask(&self.me, "chat.conversation.update", allow);
         let wrote = json!({ "conversation": room, "text": wrote });
         ask(&self.other, "chat.message.send", wrote);
-        let room = room.as_str().unwrap().to_owned();
-        self.opens(&room);
-        room
+        let id = room.as_str().unwrap().to_owned();
+        self.opens(&id);
+        // Their work is followed from the moment they may be asked, also in a conversation that is open already.
+        let allow = json!({ "conversation": room, "settings": { "personalSecretaries": true } });
+        ask(&self.me, "chat.conversation.update", allow);
+        self.tour.pass(Duration::from_millis(600));
+        id
     }
     fn opens(&mut self, room: &str) {
         let route = Route::of(["chat", "c", room]);
