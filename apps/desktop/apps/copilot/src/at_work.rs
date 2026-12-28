@@ -19,7 +19,9 @@ use ows_api::copilot::{
     device_work_list::{Ask, Step},
 };
 use ows_ui::{
-    Answer, Calls, MEDIUM, Named, Paints, Route, When, Words, beside,
+    Answer, Calls, MEDIUM, Named, Paints, Route, When, Words,
+    announce::InPlace,
+    beside,
     parts::{Worded, button, column, icon_button, row, symbol, tiny_button},
     program::{Host, Shown, Work},
     when::length,
@@ -39,6 +41,7 @@ pub fn draws(work: Work, host: Host, cx: &mut App) -> Shown {
             all: false,
             busy: None,
             settled: None,
+            asked: None,
             refused: None,
             focus: cx.focus_handle(),
             counts: None,
@@ -62,6 +65,8 @@ struct AtWork {
     busy: Option<&'static str>,
     /// The question that was answered here, which is over at once. The next reading says what became of it.
     settled: Option<String>,
+    /// The question that is asked here, so that nothing else tells of it meanwhile.
+    asked: Option<(String, InPlace)>,
     refused: Option<SharedString>,
     focus: FocusHandle,
     /// Counts the seconds while it goes on.
@@ -396,7 +401,16 @@ impl Render for AtWork {
                 .child(cx.text("copilot.device.work.onlyYou"))
                 .children(below)
         });
-        let question = ask.map(|ask| self.question(&ask, cx));
+        let before = self.asked.take();
+        self.asked = ask.as_ref().map(|ask| match before {
+            Some((id, place)) if id == ask.id => (id, place),
+            _ => (ask.id.clone(), InPlace::new(&ask.id)),
+        });
+        let question = ask.zip(self.asked.as_ref());
+        let question = question.map(|(ask, (_, place))| {
+            let question = self.question(&ask, cx);
+            place.watch(div().child(question))
+        });
         let refused = self.refused.clone().map(|refused| {
             div()
                 .id("work-refused")

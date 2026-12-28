@@ -19,7 +19,7 @@ use ows_client::{Api, Store};
 use ows_computer::notify::{self, Allowed, Answer, Center, Done, Note, Reply};
 use ows_ui::{
     Calls, News, Route, When, Words, Workspace,
-    announce::{Comes, Teller, Told, telling},
+    announce::{Comes, Teller, Told, is_in_place, telling},
     beside, open_link,
     said::{self, Kind, Said},
     workspace::overs,
@@ -759,6 +759,10 @@ fn is_open(link: &Route, at: &Route) -> bool {
         _ => link.path.len() > 1 && link.path == at.path,
     }
 }
+/// Whether a request is asked where the person sees it, as under their message.
+fn is_asked(link: &Route) -> bool {
+    matches!(&link.path[..], [requests, id] if requests == "requests" && is_in_place(id))
+}
 /// Whether a window of the client is in front, and whether it shows what `link` leads to. A file or a conversation may
 /// have a window of its own.
 fn in_front(link: &str, own: AnyWindowHandle, cx: &mut App) -> (bool, bool) {
@@ -772,8 +776,9 @@ fn in_front(link: &str, own: AnyWindowHandle, cx: &mut App) -> (bool, bool) {
         // Another window without a place of its own, as that of a call, says where the client's is.
         let knows = window == own || now != client;
         let at = now.read(cx).at.clone().filter(|_| knows);
+        let asked = link.as_ref().is_some_and(is_asked);
         let open = link.zip(at).is_some_and(|(link, at)| is_open(&link, &at));
-        return (true, open);
+        return (true, asked || open);
     }
     (false, false)
 }

@@ -645,7 +645,7 @@ When the question names an agent program on the asker's own computer, as in "@No
 
 The window grows without moving what the reader looks at. At the end of the conversation or thread the end stays in sight. Answering or stopping from the keyboard keeps the focus on the window. A screen reader hears its state and neither the steps nor the clock. It is read again when the program reports something, and every two seconds only while it works and the page is visible.
 
-`ProgramWork` in the Copilot manifest draws the window, so the question is the same component as in the assistant. Chat keeps only its place. See [the browser checks](../../tests/chat-program-work.spec.ts).
+`ProgramWork` in the Copilot manifest draws the window, so the question is the same component as in the assistant. Chat keeps only its place. While the question is in sight, the card of the notices leaves the same one out. The bell still counts it. See [the browser checks](../../tests/chat-program-work.spec.ts).
 
 ## Group & space collage avatars and custom covers
 

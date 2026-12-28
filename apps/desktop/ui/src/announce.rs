@@ -6,9 +6,13 @@
 //! knows more adds it with [`tells`], once, in its `entry`.
 
 use crate::Route;
-use gpui::{App, Entity, EventEmitter, Global, SharedString, Task, prelude::*};
+use gpui::{App, Div, Entity, EventEmitter, Global, SharedString, Task, canvas, prelude::*};
 use ows_client::CallError;
-use std::sync::{Mutex, PoisonError};
+use std::{
+    cell::{Cell, RefCell},
+    rc::{Rc, Weak},
+    sync::{Mutex, PoisonError},
+};
 
 /// How a notice reads in the system's notification.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -40,6 +44,42 @@ pub fn tells(app: Tells) {
 pub fn telling(app: &str) -> Option<Tells> {
     let all = TELLS.lock().unwrap_or_else(PoisonError::into_inner);
     all.iter().find(|known| known.app == app).copied()
+}
+
+/// A request that asks its person from a place of its own, as under a message, and is answered there. While it is in
+/// sight nothing else tells of it. It is over when this is dropped.
+pub struct InPlace(Rc<Cell<bool>>);
+
+type Placed = (String, Weak<Cell<bool>>);
+thread_local! { static PLACED: RefCell<Vec<Placed>> = const { RefCell::new(Vec::new()) } }
+
+impl InPlace {
+    pub fn new(request: &str) -> Self {
+        let seen = Rc::default();
+        PLACED.with_borrow_mut(|all| {
+            all.retain(|(_, seen)| seen.strong_count() > 0);
+            all.push((request.to_owned(), Rc::downgrade(&seen)));
+        });
+        Self(seen)
+    }
+    /// Watches whether `question`, which holds the request, is in sight.
+    pub fn watch(&self, question: Div) -> Div {
+        let seen = self.0.clone();
+        let look = canvas(
+            move |place, window, _| seen.set(window.content_mask().bounds.intersects(&place)),
+            |_, (), _, _| {},
+        );
+        question
+            .relative()
+            .child(look.absolute().inset_0().size_full())
+    }
+}
+/// Whether a request is asked in a place that is in sight.
+pub fn is_in_place(request: &str) -> bool {
+    PLACED.with_borrow(|all| {
+        let mut of = all.iter().filter(|(id, _)| id == request);
+        of.any(|(_, seen)| seen.upgrade().is_some_and(|seen| seen.get()))
+    })
 }
 
 /// An item of the person's list that waited, until a pause was over or for the time they chose, and comes now.
