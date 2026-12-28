@@ -1,7 +1,16 @@
 import { randomBytes } from "node:crypto";
 import { expect, test } from "@playwright/test";
 import type { Browser, Page } from "@playwright/test";
-import { api, call, closeAccounts, PAGE, prepareAccounts, setAccountLanguage, visit, workIn } from "./support/accounts";
+import {
+  api,
+  call,
+  closeAccounts,
+  PAGE,
+  prepareAccounts,
+  setAccountLanguage,
+  visit,
+  workIn,
+} from "../support/accounts";
 
 /*
  * The Admin console of a member who was given an admin role over the whole organization (BP57, ROL-BP-003): the pages

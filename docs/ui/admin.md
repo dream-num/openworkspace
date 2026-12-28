@@ -22,7 +22,7 @@ On small phones the Feature suites notice wraps above its action, and custom rol
 
 Organization and department heads share a search dialog. In Chrome at 1320 × 865 with the Google interface it measured 520 px wide, with 24 px side padding, a 40 px search field and 32 px portraits. Selected people stay visible when the search changes. Save requires a change. The department Chat panel separates the owner from additional managers and labels the one-time option to appoint current heads. Its candidate search is independent of the directory filter. [Department browser tests](../../tests/departments-policy.spec.ts) check these appointments, scoped grants, mailing list activation and removal, and revocation.
 
-The administrator role picker (ROL-BP-001 to ROL-BP-003) displays translated module headings, privilege names and descriptions. Search accepts the displayed terms, the English registry text and the stable privilege ID. Prebuilt roles use the reader's language. Custom roles keep their author's text. The [role page tests](../../tests/admin-role-pages.spec.ts) compare the picker with the registered privileges and exercise the pages each prebuilt role offers.
+The administrator role picker (ROL-BP-001 to ROL-BP-003) displays translated module headings, privilege names and descriptions. Search accepts the displayed terms, the English registry text and the stable privilege ID. Prebuilt roles use the reader's language. Custom roles keep their author's text. The [role page tests](../../tests/__tests__/admin-role-pages.spec.ts) compare the picker with the registered privileges and exercise the pages each prebuilt role offers.
 
 ## Navigation and search, 2026-12-12
 
@@ -157,7 +157,7 @@ Apps → Approvals uses the existing [category controls](../../modules/approvals
 
 The provider dialog groups proxy choices as radio buttons following [Firefox Connection Settings](https://support.mozilla.org/en-US/kb/connection-settings-firefox). It uses the Admin 12 px legend and 14 px labels, 36 px minimum rows and a 12 px column gap. The choices wrap into one column on a phone. The 40 px select appears only when choosing a saved proxy. Model-list timings use the table's 12 px secondary text with a 2 px top margin. Google Admin has no equivalent per-provider proxy setting.
 
-The [Business Plus comparison](#account-and-generative-ai) covers Google's organization settings for Gemini. The workspace's provider dialog and usage controls have no direct equivalent there. The [Admin setup scenario](../../tests/setup.spec.ts) starts after skipping AI. In Chrome at 1440×900 and 390×844, the Google light theme's role dialog measured 560 px and 358 px wide respectively, with 40 px selects. Both interface packs fit these viewports in light and dark themes.
+The [Business Plus comparison](#account-and-generative-ai) covers Google's organization settings for Gemini. The workspace's provider dialog and usage controls have no direct equivalent there. The [Admin setup scenario](../../tests/__tests__/setup.spec.ts) starts after skipping AI. In Chrome at 1440×900 and 390×844, the Google light theme's role dialog measured 560 px and 358 px wide respectively, with 40 px selects. Both interface packs fit these viewports in light and dark themes.
 
 | Part | Google Admin console | Here |
 | --- | --- | --- |

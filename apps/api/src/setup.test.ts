@@ -16,7 +16,7 @@ import type { Headers } from "./testing.ts";
 /*
  * The first set-up (FR1; docs/requirements-first-run.md, section 4): SUT-01 to SUT-04, SUT-06 and SUT-10 as the
  * server sees them, through its routes and capabilities over HTTP and MCP, on SQLite and on PostgreSQL. The page that
- * draws them is tests/setup.spec.ts; the terminal's choices and the set-up from a terminal are apps/cli's tests.
+ * draws them is tests/__tests__/setup.spec.ts; the terminal's choices and the set-up from a terminal are apps/cli's tests.
  *
  * The model is the stand-in of tests/support; no real provider is called and no real key is used. Every password and
  * link is made by the test or the server under test, in a database thrown away with it.
