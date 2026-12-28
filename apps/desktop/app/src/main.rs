@@ -91,14 +91,16 @@ fn texts() {
     );
 }
 
+/// What the person sees this computer as in their list of programs. On Linux the shell knows the name as a variable and
+/// tells it to no program that it starts.
 fn device() -> String {
-    let name = std::env::var(if cfg!(windows) {
-        "COMPUTERNAME"
+    let name = if cfg!(windows) {
+        std::env::var("COMPUTERNAME").ok()
     } else {
-        "HOSTNAME"
-    })
-    .ok()
-    .filter(|name| !name.is_empty());
+        std::fs::read_to_string("/proc/sys/kernel/hostname").ok()
+    };
+    let name = name.map(|name| name.trim().to_owned());
+    let name = name.filter(|name| !name.is_empty());
     name.unwrap_or_else(|| match ows_client::SYSTEM {
         "macos" => "Mac".into(),
         "windows" => "Windows".into(),
