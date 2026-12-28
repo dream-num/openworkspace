@@ -16,6 +16,7 @@ use ows_client::{
 use ows_ui::{
     Answer, Calls, Named, Words, Workspace,
     parts::{Ask, button, column, row, toast_problem},
+    small::Maker,
     work,
 };
 use serde_json::{Value, json};
@@ -35,20 +36,20 @@ const LEFT_OUT: [&str; 2] = ["Thumbs.db", "desktop.ini"];
 
 /// Files of the computer, with the folders they are in under the one that was chosen.
 #[derive(Debug, Default, PartialEq)]
-struct Local {
-    folders: Vec<Vec<String>>,
-    files: Vec<LocalFile>,
+pub struct Local {
+    pub folders: Vec<Vec<String>>,
+    pub files: Vec<LocalFile>,
 }
 #[derive(Clone, Debug, PartialEq)]
-struct LocalFile {
-    path: PathBuf,
-    within: Vec<String>,
-    name: String,
-    bytes: u64,
+pub struct LocalFile {
+    pub path: PathBuf,
+    pub within: Vec<String>,
+    pub name: String,
+    pub bytes: u64,
 }
 
 /// Looks through what was dropped or chosen. A link is not followed: it may lead in a circle, or out of the folder.
-fn local(paths: &[PathBuf]) -> Local {
+pub fn local(paths: &[PathBuf]) -> Local {
     fn look(path: &Path, within: &[String], out: &mut Local) {
         let Some(name) = path
             .file_name()
@@ -394,6 +395,7 @@ impl Drive {
             .retain(|file| !skipped.contains(file.within.first().unwrap_or(&file.name)));
         let transfers = self.transfers.clone();
         let converts = Workspace::of(cx).store.choice(CONVERTS).unwrap_or(false);
+        let maker = Maker::of(cx);
         cx.work_in(
             window,
             move |api| {
@@ -436,20 +438,29 @@ impl Drive {
                             (None, true) => folder.clone(),
                             (None, false) => ids.get(&file.within).cloned(),
                         },
-                        media_type: media_type(&file.name).map(str::to_owned),
+                        media_type: transfer::media_type(&file.name).map(str::to_owned),
                         file: replaced,
                         import_name: kind.map(|_| file.name.clone()),
                         kind: kind.map(str::to_owned),
                     };
+                    let maker = maker.clone();
                     Job {
                         way: Way::Up,
                         name,
                         bytes: file.bytes,
                         work: Arc::new(move |api, progress| {
-                            let id =
-                                transfer::upload(&api, &file.path, &destination, |had, all| {
-                                    progress.at(had, all)
-                                })?;
+                            // A document has its own, and one that is there keeps the one it has.
+                            let is_new = destination.file.is_none() && destination.kind.is_none();
+                            let picture = is_new.then(|| maker.picture(&file.path)).flatten();
+                            let progress = |had, all| progress.at(had, all);
+                            let picture = picture.as_deref();
+                            let id = transfer::upload_shown(
+                                &api,
+                                &file.path,
+                                &destination,
+                                picture,
+                                progress,
+                            )?;
                             Ok(id.map(|id| Made {
                                 file: Some(id),
                                 path: Some(file.path.clone()),
@@ -475,43 +486,6 @@ impl Drive {
             },
         );
     }
-}
-
-/// The media type of a file by its name, for those the workspace and its previews tell apart.
-fn media_type(name: &str) -> Option<&'static str> {
-    Some(match crate::file::extension(name).as_str() {
-        "png" => "image/png",
-        "jpg" | "jpeg" => "image/jpeg",
-        "gif" => "image/gif",
-        "webp" => "image/webp",
-        "avif" => "image/avif",
-        "bmp" => "image/bmp",
-        "svg" => "image/svg+xml",
-        "heic" => "image/heic",
-        "mp4" | "m4v" => "video/mp4",
-        "webm" => "video/webm",
-        "mov" => "video/quicktime",
-        "mp3" => "audio/mpeg",
-        "wav" => "audio/wav",
-        "ogg" | "oga" => "audio/ogg",
-        "m4a" => "audio/mp4",
-        "flac" => "audio/flac",
-        "pdf" => "application/pdf",
-        "zip" => "application/zip",
-        "json" => "application/json",
-        "csv" => "text/csv",
-        "tsv" => "text/tab-separated-values",
-        "md" => "text/markdown",
-        "html" | "htm" => "text/html",
-        "txt" | "log" => "text/plain",
-        "docx" => "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-        "xlsx" => "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-        "pptx" => "application/vnd.openxmlformats-officedocument.presentationml.presentation",
-        "doc" => "application/msword",
-        "xls" => "application/vnd.ms-excel",
-        "ppt" => "application/vnd.ms-powerpoint",
-        _ => return None,
-    })
 }
 
 #[cfg(test)]
