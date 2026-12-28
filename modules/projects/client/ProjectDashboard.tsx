@@ -304,7 +304,7 @@ export function ProjectDashboard({
   }
 
   if (loading && !goal) return <LoadingBar label={t("projects.workspace.loading")}/>;
-  if (!goal) return <PublishedProgress key={projectId} projectId={projectId} error={error || t("projects.workspace.notFound")}/>;
+  if (!goal) return <PublishedProgress key={projectId} projectId={projectId}/>;
 
   const watchFiles = new Map(goal.bindings.filter(item => item.resource.type === FILE_RESOURCE)
     .map(item => [item.resource.id, item.title ?? files.find(file => file.id === item.resource.id)?.name ?? t("projects.file")]));

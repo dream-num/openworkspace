@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { api, call, prepareAccounts, sessionUserId, visit } from "./support/accounts";
+import { api, call, prepareAccounts, sessionUserId, setAccountLanguage, visit } from "./support/accounts";
 import { finishProjects } from "./support/projects";
 import { expectReadableHover } from "./support/contrast";
 
@@ -184,6 +184,7 @@ test("the execution group grants reversible task access and publications have a 
     await shot(owner, "team-04-permissions");
     await call(owner, "projects.progress.change", { projectId, version: 2, action: "publish", text: "Ready for editorial review.",
       health: "onTrack", confirm: true, tasks: [task.id] });
+    await setAccountLanguage(observer, "zh-CN");
     await visit(observer, route + "overview");
     await expect(observer.locator(".pc-public")).toContainText("Ready for editorial review.");
     await expect(observer.locator("body")).not.toContainText("internal manuscript");
@@ -191,8 +192,9 @@ test("the execution group grants reversible task access and publications have a 
     expect(Object.keys(visible.updates[0]).sort()).toEqual(["at", "health", "id", "text"]);
     await shot(observer, "team-05-publication");
     await call(owner, "projects.project.share.revoke", grant);
-    await visit(observer, route + "overview");
-    await expect(observer.locator(".dc-error")).toBeVisible();
+    await observer.evaluate(() => window.dispatchEvent(new Event("focus")));
+    await expect(observer.locator(".dc-error")).toHaveText("内容已不可用或无权访问");
+    await expect(observer.locator(".pc-public")).toHaveCount(0);
     await shot(observer, "team-06-revoked");
     const group = { id: progress.teamId, kind: "user", member };
     const canRead = async () => (await editor.request.post(api("capabilities/projects.project.get"), { data: { projectId } })).ok();
@@ -214,6 +216,7 @@ test("the execution group grants reversible task access and publications have a 
     await expect.poll(canRead).toBe(true);
     expect((await update(newRole)).ok()).toBe(true);
   } finally {
+    await setAccountLanguage(observer, "en-US").catch(() => undefined);
     if (teamId) await call(owner, "organization.group.delete", { id: teamId }).catch(() => undefined);
     await finishProjects(accounts, owner, active);
   }

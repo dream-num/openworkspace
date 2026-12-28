@@ -1,7 +1,7 @@
 import { projectPeople } from "./project-groups";
 import { groupBusinessEvents } from "@open-workspace/core/groups";
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useFeatureSuite, useModelsConfigured } from "@open-workspace/client-core/account";
 import { conversationRoute } from "@open-workspace/core/navigation";
 import { FEATURE_SUITES } from "@open-workspace/core/feature-suites";
@@ -339,11 +339,16 @@ export function ProgressSummary({ goal, reload, risk, ready }: Props & { risk?: 
 }
 
 // A reader of publications never receives a ProjectRecord or any editable controls.
-export function PublishedProgress({ projectId, error }: { projectId: string; error: string }) {
+export function PublishedProgress({ projectId }: { projectId: string }) {
   const t = useT(), locale = useLocale();
   const [revision, refresh] = useState(0);
   const [result, setResult] = useState<{ title: string; updates: Omit<ProjectUpdate, "author">[] } | null>();
-  useLiveEvents(["authorization.access.changed", groupBusinessEvents.groupMemberChanged.type, "projects.project.*"], () => refresh(n => n + 1));
+  const revalidate = useCallback(() => refresh(n => n + 1), []);
+  useLiveEvents(["authorization.access.changed", groupBusinessEvents.groupMemberChanged.type, "projects.project.*"], revalidate, revalidate);
+  useEffect(() => {
+    window.addEventListener("focus", revalidate);
+    return () => window.removeEventListener("focus", revalidate);
+  }, [revalidate]);
   useEffect(() => {
     const controller = new AbortController();
     const { signal } = controller;
@@ -352,7 +357,7 @@ export function PublishedProgress({ projectId, error }: { projectId: string; err
     return () => controller.abort();
   }, [projectId, revision]);
   if (result === undefined) return null;
-  if (!result) return <p className="dc-error" role="alert">{error}</p>;
+  if (!result) return <p className="dc-error" role="alert">{t("projects.panel.unavailable")}</p>;
   return <section className="pc-public pd-card">
     <small>{t("projects.collab.only")}</small>
     <h1>{result.title}</h1>
