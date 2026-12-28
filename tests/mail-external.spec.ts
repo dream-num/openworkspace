@@ -9,7 +9,7 @@ import { call, closeAccounts, prepareAccounts, setAccountLanguage, visit } from 
  * BP40 — External mail accounts (MAT-EXT-02): Admin toggles `mail.externalAccounts.allowed` and provider allowlist;
  * Web Mail shows Gmail and Microsoft 365 disabled with exact reasons when unconfigured or forbidden by org policy,
  * connects both accounts via OAuth 2.0 + PKCE against deterministic local fakes, switches between unified All inboxes
- * and per-account inboxes, triggers Sync now updating sync status, verifies responsive layouts at 1440x900 and 390x844
+ * and per-account inboxes, syncs on refresh, verifies responsive layouts at 1440x900 and 390x844
  * with zero horizontal overflow, and disconnects cleanly.
  */
 
@@ -539,15 +539,46 @@ test("MAT-EXT-02: Admin toggles external mail accounts policy while Web Mail con
     await expect(ada).toHaveURL(/#\/mail\/ada%40gmail\.test\/inbox$/);
     await expect(ada.getByRole("list", { name: "Messages" })).toContainText("Gmail Launch Brief");
 
-    // Trigger manual Sync now and verify sync notice & Last synced metadata.
-    await ada.getByRole("button", { name: "Sync now" }).click();
-    await expect(ada.getByRole("status").filter({ hasText: /Synced \(1 messages, 1 unread\)\./ })).toBeVisible();
-    await expect(ada.locator(".ml-sync-meta")).toContainText("Last synced");
+    // Refresh syncs the current account. Connection details stay in settings, away from folder navigation.
+    const settings = ada.getByRole("button", { name: "Mail settings" });
+    const panel = ada.getByRole("dialog", { name: "Mail settings" });
+    const refresh = ada.getByRole("button", { name: "Refresh", exact: true });
+    const retry = Promise.withResolvers<void>();
+    await ada.route(
+      "**/capabilities/mail.external.sync",
+      async (route) => {
+        await retry.promise;
+        await route.fulfill({ status: 503, json: { code: "unavailable", message: "Sync failed temporarily." } });
+      },
+      { times: 1 },
+    );
+    await refresh.click();
+    await expect(refresh).toBeDisabled();
+    await expect(refresh).toHaveAttribute("aria-busy", "true");
+    await expect(ada.getByRole("list", { name: "Messages" })).toContainText("Gmail Launch Brief");
+    retry.resolve();
+    const failure = ada.getByRole("status").filter({ hasText: "Sync failed temporarily." });
+    await expect(failure).toBeVisible();
+    const synced = ada.waitForResponse((response) => response.url().endsWith("/mail.external.sync"));
+    await refresh.click();
+    const response = await synced;
+    expect(await response.json()).toMatchObject({ mailbox: "ada@gmail.test", inboxTotal: 1, inboxUnread: 1 });
+    await expect(refresh).toBeEnabled();
+    await expect(failure).toHaveCount(0);
+    await expect(ada.locator(".ml-nav")).not.toContainText(/Connected at|Last synced|Sync now|Disconnect mailbox/);
+    await settings.click();
+    await expect(panel).toContainText("ada@gmail.test");
+    await expect(panel).toContainText("Last synced");
+    await expect(panel.getByRole("button", { name: "Disconnect mailbox" })).toBeEnabled();
+    await ada.keyboard.press("Escape");
+    await expect(settings).toBeFocused();
 
-    // Connect Microsoft 365 via Accounts switcher.
-    await ada.getByRole("button", { name: "Mailbox: ada@gmail.test" }).click();
-    await ada.getByRole("menu", { name: "Mailboxes" }).getByRole("menuitem", { name: "Add another mailbox" }).click();
-    await ada.getByRole("dialog", { name: "Add a mailbox" }).getByRole("button", { name: "Microsoft 365" }).click();
+    // The gear opens the same provider picker as the mailbox switcher.
+    const addMailbox = panel.getByRole("button", { name: "Add another mailbox" });
+    await settings.click();
+    await addMailbox.click();
+    await expect(choices.getByRole("button", { name: "Research mail" })).toBeEnabled();
+    await choices.getByRole("button", { name: "Microsoft 365" }).click();
     await expect(ada).toHaveURL(/#\/mail\/ada%40contoso\.test\/inbox$/);
     await expect(ada.getByRole("list", { name: "Messages" })).toContainText("M365 Budget Sheet");
 
@@ -569,6 +600,10 @@ test("MAT-EXT-02: Admin toggles external mail accounts policy while Web Mail con
     await expect(unifiedList).toContainText("M365 Budget Sheet");
     await expect(unifiedList).toContainText("ada@gmail.test");
     await expect(unifiedList).toContainText("ada@contoso.test");
+    await settings.click();
+    await expect(addMailbox).toBeEnabled();
+    await expect(panel.getByRole("button", { name: "Disconnect mailbox" })).toHaveCount(0);
+    await ada.keyboard.press("Escape");
 
     await ada.getByRole("button", { name: "Compose", exact: true }).click();
     const composer = ada.locator(".ml-composer");
@@ -586,6 +621,10 @@ test("MAT-EXT-02: Admin toggles external mail accounts policy while Web Mail con
     const sender = ada.getByRole("region", { name: "Message from dave@example.com" }).locator(".ml-message-who");
     await expect(sender).toBeVisible();
     expect(await sender.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
+    await settings.click();
+    await expect(addMailbox).toBeInViewport();
+    await expect(panel.getByRole("button", { name: "Disconnect mailbox" })).toBeInViewport();
+    await ada.keyboard.press("Escape");
     expect(await ada.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await ada.setViewportSize({ width: 1440, height: 900 });
 
@@ -623,13 +662,31 @@ test("MAT-EXT-02: Admin toggles external mail accounts policy while Web Mail con
       .poll(arrivals, { timeout: 50_000, intervals: [1000, 2000] })
       .toEqual(["You have new mail.", ...before]);
 
-    // 7. Disconnect Gmail cleanly from Web Mail sidebar.
+    // 7. Disconnect the selected account from Mail settings, only after confirmation.
     await visit(ada, `#/mail/${encodeURIComponent("ada@gmail.test")}/inbox`);
+    await settings.click();
+    ada.once("dialog", (dialog) => dialog.dismiss());
+    await panel.getByRole("button", { name: "Disconnect mailbox" }).click();
+    await expect(ada.getByRole("button", { name: "Mailbox: ada@gmail.test" })).toBeVisible();
+    await settings.click();
     ada.once("dialog", (dialog) => dialog.accept());
-    await ada.getByRole("button", { name: "Disconnect mailbox" }).click();
+    await panel.getByRole("button", { name: "Disconnect mailbox" }).click();
     await expect(ada).toHaveURL(/#\/mail\/ada%40contoso\.test\/inbox$/);
     await ada.getByRole("button", { name: "Mailbox: ada@contoso.test" }).click();
     await expect(ada.getByRole("menu", { name: "Mailboxes" })).not.toContainText("ada@gmail.test");
+
+    // The selected provider can be blocked while another provider remains available.
+    await call(hedy, "mail.external.policy.set", { providers: ["gmail"] });
+    await ada.reload();
+    await settings.click();
+    await expect(panel).toContainText("The organization does not let people connect mailboxes here.");
+    await expect(addMailbox).toBeEnabled();
+    await call(hedy, "mail.external.policy.set", { allowed: false });
+    await ada.reload();
+    await settings.click();
+    await expect(panel).toContainText("External mail accounts are disabled by your organization administrator.");
+    await expect(addMailbox).toHaveCount(0);
+    await expect(panel.getByRole("button", { name: "Disconnect mailbox" })).toBeEnabled();
   } finally {
     const members = await call<{ userId: string; name: string }[]>(hedy, "organization.member.list").catch(() => []);
     const adaId = members.find((member) => member.name === "Ada Lovelace")?.userId;

@@ -252,6 +252,65 @@ function buildHarness(
 }
 
 describe("ProjectsService + Advisor + Project Reminders (ADR 0122)", () => {
+  it("resolves an earlier file field for Drive and for private views first opened after a team save", async () => {
+    const { goalsService, goalsRepository } = buildHarness(new Set(["ada"]));
+    const ada = ctx("ada");
+    const project = await goalsService.createGoal(ada, {
+      title: "Release files",
+      bindings: [
+        { resource: { workspace: ada.workspace, type: "drive.file", id: "terms" }, bindingRole: "supporting" },
+      ],
+    });
+    const stored = await goalsRepository.getGoal(ada.workspace, project.id);
+    assert.ok(stored);
+    const view = {
+      id: "mine",
+      name: "Files",
+      layout: "list" as const,
+      group: "",
+      query: "",
+      scope: "",
+      any: false,
+      hidden: [],
+      columns: [{ field: "children" }],
+      filters: [],
+      sorts: [],
+    };
+    await goalsRepository.savePersonal(ada.workspace, "ada", project.id, 0, JSON.stringify({ views: [view] }));
+    await goalsRepository.updateGoal(
+      {
+        ...stored,
+        plan: {
+          milestones: [],
+          dependencies: [],
+          work: {
+            fields: [{ id: "children", name: "Files", kind: "file", options: [] }],
+            views: [],
+            rows: [],
+            stages: [],
+          },
+        },
+      },
+      stored.version,
+    );
+    const projected = await goalsService.getGoal(ada, project.id, undefined, {
+      workFields: new Set(["custom:children"]),
+    });
+    assert.ok(projected.bindings.some((binding) => binding.resource.id === "terms"));
+    assert.ok(projected.plan?.work);
+    assert.ok(!("fieldAliases" in projected.plan.work));
+    await goalsService.updateGoal(ada, {
+      projectId: project.id,
+      expectedVersion: projected.version,
+      work: projected.plan.work,
+    });
+    const personal = await goalsService.preferences(ada, project.id);
+    assert.equal(personal.value.views?.[0].columns[0].field, "custom:children");
+    await goalsService.preferences(ada, project.id, { version: personal.version, value: { views: [view] } });
+    const fresh = await goalsService.preferences(ada, project.id);
+    assert.deepEqual(fresh.value, { views: [view] });
+  });
+
   it("requires a manager to confirm progress and publishes at most once per version", async () => {
     const { goalsService } = buildHarness(new Set(["ada"]));
     const owner = ctx("ada");

@@ -1,8 +1,10 @@
 import { useT } from "@open-workspace/client-core/i18n";
+import { useLiveEvents } from "@open-workspace/client-core/live";
 import type { WorkspaceFile } from "@open-workspace/client-core/model";
 import { Modal, ProductIcon } from "@open-workspace/client-core/shell";
 import { listFiles } from "@open-workspace/client-core/storage";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
+import { driveApprovalEvents } from "@open-workspace/core/drive-approvals";
 import { useEffect, useState } from "react";
 import FileReviewDialog from "./FileReviewDialog";
 import "./drive.css";
@@ -21,6 +23,16 @@ export default function InboxReview({
 }) {
   const t = useT();
   const [files, setFiles] = useState<WorkspaceFile[]>();
+  // Drive supplies a refresh token when it hosts the same review. The inbox has no Drive page.
+  const [revision, setRevision] = useState(0);
+  const refresh = () => setRevision((value) => value + 1);
+  useLiveEvents(
+    Object.values(driveApprovalEvents).map((event) => event.type),
+    (event) => {
+      if (event.subject === fileId) refresh();
+    },
+    refresh,
+  );
   useEffect(() => {
     let active = true;
     void listFiles()
@@ -51,6 +63,7 @@ export default function InboxReview({
       ownerLabel={file.owner?.name ?? t("drive.someoneElse")}
       initialReview
       focusApprovalId={approvalId}
+      refreshToken={revision}
       canEdit={false}
       guest={false}
       onClose={onClose}

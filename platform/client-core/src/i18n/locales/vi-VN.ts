@@ -1949,6 +1949,7 @@ export default {
   "workspace.attention.kindName.copilot.proposal": "Đề xuất của tác nhân",
   "workspace.attention.kindName.copilot.worktree.stale": "Không gian làm việc của tác nhân đã lỗi thời",
   "workspace.attention.kindName.projects.policy.updated": "Chính sách đã cập nhật",
+  "workspace.attention.kindName.files.approval.decided": "Kết quả phê duyệt tệp",
   "workspace.attention.kindName.drive.approval.pending": "Tệp chờ phê duyệt",
   "workspace.attention.kindName.exchange.comment.reply": "Phản hồi nhận xét",
   "workspace.attention.kindName.exchange.comment.created": "Nhận xét trong tệp đang theo dõi",

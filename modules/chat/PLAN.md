@@ -145,7 +145,7 @@ Needs: CA1, AX2's port (AUDIENCES, used where installed), the knowledge module's
 - [x] Copilot's run of the space's agent (`SPACE_AGENT_RUNS`)
 - [x] The page: file cards and feedback on an answer, Disputed, Resolve, who answers what, frequent questions
 
-Proves: HAT-75 to HAT-78 and HAT-18 in `server/answers.test.ts`, over HTTP and MCP on both databases in `apps/api/src/chat-space-answers.test.ts`, and HAT-75 and HAT-78 in the browser in `tests/chat-space-answers.spec.ts`.
+Proves: HAT-75 to HAT-78 and HAT-18 in `server/answers.test.ts`, over HTTP and MCP on both databases in `apps/api/src/chat-space-answers.test.ts`, and HAT-75 and HAT-78 in the browser in `tests/__tests__/chat-space-answers.spec.ts`.
 
 ## CA3: Managing the group
 
@@ -170,7 +170,7 @@ Needs: CA1, CA2, AX2's port (AUDIENCES, used where installed), the models module
 - [x] A thread's conclusion when it is resolved or goes quiet, or on request when mentioned
 - [x] The decision log: a document of the space appended to as the agent, posted as a card that grants the conversation, kept in a worktree where review is on; `share` on `chat.message.send` and the card with its cover
 
-Proves: HAT-88 in `server/catch-up.test.ts`, over HTTP and MCP on both databases in `apps/api/src/chat-space-summaries.test.ts`, and in the browser in `tests/chat-space-summaries.spec.ts`; HAT-89, HAT-90 and HAT-07 in `server/summaries.test.ts` and over HTTP and MCP on both databases in the same API test, HAT-89 in the browser in `tests/chat-space-digests.spec.ts`; HAT-91 in `server/decision-log.test.ts`, with Office over HTTP and MCP on both databases in `apps/api/src/chat-space-decisions.test.ts` and in the browser in `tests/chat-space-decisions.spec.ts`.
+Proves: HAT-88 in `server/catch-up.test.ts`, over HTTP and MCP on both databases in `apps/api/src/chat-space-summaries.test.ts`, and in the browser in `tests/__tests__/chat-space-summaries.spec.ts`; HAT-89, HAT-90 and HAT-07 in `server/summaries.test.ts` and over HTTP and MCP on both databases in the same API test, HAT-89 in the browser in `tests/__tests__/chat-space-digests.spec.ts`; HAT-91 in `server/decision-log.test.ts`, with Office over HTTP and MCP on both databases in `apps/api/src/chat-space-decisions.test.ts` and in the browser in `tests/__tests__/chat-space-decisions.spec.ts`.
 
 ## CA6: Arranging meetings from a space
 
@@ -182,7 +182,7 @@ Needs: CA1, L1, R2, AX1's keeper, AX2's `AUDIENCES`.
 - [x] Minutes posted back to the originating thread once as a shared Drive card (`viewer` or `editor`), automatically via `minutes.summary.ready` (`CALLS.originOf` + `MEETING_MINUTES_SOURCE.describe`) or explicitly via `chat.meeting.minutes.post`
 - [x] Chat UI (`SpaceMeeting.tsx`, `Message.tsx`, `Conversation.tsx`, EN + zh-CN messages) with Arrange meeting dialog, interactive time-slot poll, rich start-time meeting card, and shared minutes card on desktop and phone
 
-Proves: HAT-92 to HAT-95 in `modules/chat/server/meetings.test.ts`, over HTTP and MCP on SQLite and PostgreSQL in `apps/api/src/chat-space-meetings.test.ts`, and in desktop + phone Chrome in `tests/chat-space-meetings.spec.ts`.
+Proves: HAT-92 to HAT-95 in `modules/chat/server/meetings.test.ts`, over HTTP and MCP on SQLite and PostgreSQL in `apps/api/src/chat-space-meetings.test.ts`, and in desktop + phone Chrome in `tests/__tests__/chat-space-meetings.spec.ts`.
 
 ## MN1: mentions told after a delay
 

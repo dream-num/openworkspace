@@ -39,6 +39,105 @@ async function joinMember(
   return { ctx, page, id: session.principal.user.id as string };
 }
 
+test("one approval notification separates reading from deciding and updates the sender's open views", async ({
+  browser,
+  page,
+}) => {
+  test.setTimeout(90_000);
+  const server = await freshServer(`${CORE},files,drive,automation,notifications,approvals,chat`, "embedded");
+  const { origin } = server;
+  try {
+    await page.goto(server.link);
+    await makeAdministrator(page);
+    await skipStarterPack(page);
+    await page.getByRole("button", { name: "Open the workspace" }).click();
+    const invite = await postCap<{ link: string }>(page, origin, "organization.invitation.create", {
+      email: "reviewer@example.com",
+      role: "member",
+      link: true,
+    });
+    const reviewer = await joinMember(browser, origin, invite.link, "Reviewer");
+    try {
+      const template = await postCap<{ id: string }>(page, origin, "approvals.template.create", {
+        name: "Purchases",
+        category: "finance",
+        publish: true,
+        formSchema: { fields: [{ id: "amount", label: "Amount", type: "number", required: true }] },
+        chainSpec: {
+          nodes: [
+            {
+              id: "review",
+              kind: "step",
+              label: "Review",
+              mode: "any_one",
+              target: { kind: "users", userIds: [reviewer.id] },
+            },
+          ],
+        },
+      });
+      await postCap(reviewer.page, origin, "notifications.attention.preferences.update", {
+        pausedUntil: Date.now() + test.info().timeout,
+      });
+      await page.goto(origin + "/#/approvals");
+      await page.getByRole("button", { name: "Sent by me" }).click();
+      await expect(page.getByRole("heading", { name: "Sent by me" })).toBeVisible();
+      const title = "Workshop supplies";
+      const { id } = await postCap<{ id: string }>(page, origin, "approvals.request.create", {
+        templateId: template.id,
+        title,
+        formValues: { amount: 100 },
+      });
+      const sent = page.locator(".ap-card", { hasText: title });
+      await expect(sent.locator(".ap-pill-status-pending")).toBeVisible();
+      const detail = await page.context().newPage();
+      await detail.goto(origin + "/#/approvals/" + id);
+      const status = detail.locator(".ap-reading-pane .ap-panel-head .ap-chip-row");
+      await expect(status).toContainText("Pending");
+
+      const [direct] = await postCap<{ id: string }[]>(reviewer.page, origin, "chat.conversation.list");
+      const chat = await reviewer.ctx.newPage();
+      await chat.goto(origin + "/#/chat/c/" + direct.id);
+      const card = chat.locator(`[data-approval-card="${id}"]`);
+      await expect(card.getByRole("button", { name: "Approve", exact: true })).toBeVisible();
+      await reviewer.page.goto(origin + "/#/notifications");
+      const row = reviewer.page.locator(".nt-inbox .nt-item", { hasText: title });
+      await expect(row).toHaveCount(1);
+      await expect(reviewer.page.locator(".nt-inbox .nt-item")).toHaveCount(1);
+      await row.hover();
+      await expectContrast(row.getByRole("button", { name: "Mark as read" }), 3);
+      await expectContrast(row.getByRole("button", { name: "Dismiss", exact: true }), 3);
+      await captureApproval(reviewer.page, "approval-notification-actions", row);
+      await row.getByRole("button", { name: "Mark as read" }).click();
+      await expect(row.getByRole("button", { name: "Mark as unread" })).toBeVisible();
+      await row.getByRole("button", { name: "Dismiss", exact: true }).click();
+      await expect(row).toHaveCount(0);
+      await reviewer.page.getByTestId("attention-snackbar").getByRole("button", { name: "Undo" }).click();
+      await expect(row).toHaveAttribute("data-decision", "true");
+      expect(await postCap(page, origin, "approvals.request.get", { id })).toMatchObject({ status: "pending" });
+      await reviewer.page.locator(".nt-bell > .popover-trigger").click();
+      const notification = reviewer.page.locator(".nt-panel .nt-item", { hasText: title });
+      await expect(notification).toHaveCount(1);
+      await notification.getByRole("link").click();
+      await reviewer.page.getByTestId("attention-detail-action-approve").click();
+      await expect(sent.locator(".ap-pill-status-approved")).toBeVisible();
+      await expect(status).toContainText("Approved");
+      await expect(card).toHaveAttribute("data-state", "approved");
+      await expect(card.getByRole("button", { name: "Approve", exact: true })).toHaveCount(0);
+      await page.locator(".nt-bell > .popover-trigger").click();
+      const outcome = page.locator(".nt-panel .nt-item");
+      await expect(outcome).toHaveCount(1);
+      await expect(outcome).toHaveAttribute("data-decision", "false");
+      await expect(outcome).toContainText("Request approved: " + title);
+      await outcome.getByRole("link").click();
+      await expect(page).toHaveURL(detail.url());
+    } finally {
+      await reviewer.ctx.close();
+    }
+  } finally {
+    await server.stop();
+  }
+});
+
 test("Approvals Hub E2E: publish Discover starter template, live pre-submit route preview, return & resubmit, approve, and zh-CN parity", async ({
   browser,
   page,
@@ -324,6 +423,8 @@ test("Approvals Hub E2E: publish Discover starter template, live pre-submit rout
     const originalReview = await linus.ctx.newPage();
     await originalReview.goto(requestUrl);
     await expect(originalReview.locator(".ap-step-active")).toBeVisible();
+    await originalReview.locator(".ap-reading-pane").getByRole("button", { name: "Approve", exact: true }).click();
+    await expect(originalReview.getByRole("button", { name: "Confirm approval" })).toBeVisible();
     await pane.getByRole("button", { name: "More actions" }).click();
     await captureApproval(linus.page, "approval-more-desktop", pane);
     await linus.page.getByRole("button", { name: "Secretary summary" }).click();
@@ -335,8 +436,7 @@ test("Approvals Hub E2E: publish Discover starter template, live pre-submit rout
     await linus.page.getByRole("button", { name: "Send back to submitter" }).click();
     await expect(linus.page.getByText("Request returned to submitter for revision.")).toBeVisible();
 
-    // 5. Grace reloads, edits & resubmits, preserving returned history!
-    await grace.page.reload();
+    // 5. The open request receives the return. Grace edits and resubmits, preserving history.
     await expect(grace.page.getByRole("button", { name: "Edit and resubmit" })).toBeVisible();
     await grace.page.getByRole("button", { name: "Edit and resubmit" }).click();
     await grace.page.locator(".ap-line-row").first().getByLabel("Amount").fill("3800");
@@ -346,14 +446,13 @@ test("Approvals Hub E2E: publish Discover starter template, live pre-submit rout
     await expect(grace.page.getByText("Revision #1")).toBeVisible();
 
     // An open copy of the original must not sign off on a different amount after resubmission.
-    await originalReview.locator(".ap-reading-pane").getByRole("button", { name: "Approve", exact: true }).click();
     await originalReview.getByRole("button", { name: "Confirm approval" }).click();
     await expect(originalReview.getByRole("alert")).toContainText("Review the latest details");
     await expect(originalReview.getByText("Revision #1")).toBeVisible();
     await originalReview.close();
 
-    // 6. Linus reloads and approves the resubmitted request -> status becomes Approved!
-    await linus.page.reload();
+    // 6. Linus reviews the new revision before approving it.
+    await expect(pane.getByText("Revision #1")).toBeVisible();
     const references = pane.locator(".am-materials");
     for (const name of ["Airfare estimate", "Hotel reservation", "Visit itinerary", "Visit expenses"]) {
       await expect(references.getByRole("button", { name, exact: true })).toBeVisible();
@@ -408,8 +507,15 @@ test("Approvals Hub E2E: publish Discover starter template, live pre-submit rout
     await grace.page.setViewportSize({ width: 375, height: 812 });
     await draft.locator(".am-materials").evaluate((node) => node.scrollIntoView({ block: "center" }));
     await captureApproval(grace.page, "drive-materials-phone", draft.locator("form"));
+    const tracker = await grace.ctx.newPage();
+    await tracker.goto(server.origin + "/#/approvals");
+    await tracker.getByRole("button", { name: "Sent by me" }).click();
+    const fileRow = tracker.locator(".ap-card", { hasText: "Travel budget" });
     await draft.getByRole("button", { name: "Send request" }).click();
     await expect(draft).toBeHidden();
+    await expect(fileRow.locator(".ap-pill-status-pending")).toBeVisible();
+    await fileRow.getByRole("link", { name: /Travel budget/ }).click();
+    await expect(tracker.locator(".dr-approval-status-pending")).toBeVisible();
 
     await postCap(grace.page, server.origin, "office.doc.write", { id: attachments[0], text: "Replacement itinerary" });
     await linus.page.goto(server.origin + "/#/shared");
@@ -479,6 +585,9 @@ test("Approvals Hub E2E: publish Discover starter template, live pre-submit rout
     await captureApproval(linus.page, "approval-confirm-phone", linus.page.locator(".ow-confirm-action"));
     await linus.page.getByRole("button", { name: "Confirm approval" }).click();
     await expect(review.getByRole("button", { name: "Approve", exact: true })).toHaveCount(0);
+    await expect(tracker.locator(".dr-approval-status-approved")).toBeVisible();
+    await expect(fileRow.locator(".ap-pill-status-approved")).toHaveCount(1);
+    await tracker.close();
 
     // Recreate the mixed-language snapshot written by older Chinese starter packs.
     const { starters } = await postCap<{ starters: ApprovalStarterTemplate[] }>(

@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import { parseRecurrence } from "../../platform/intl/src/recurrence";
 import { addDays, calendarDays, createTimeService, dateOf } from "../../platform/intl/src/time";
 import { resetPreferences, setLanguage } from "../support/localization";
+import { chooseLayout } from "../support/project-work";
 import { SERVER, startEmpty } from "../support/workspace";
 
 test.beforeEach(startEmpty);
@@ -138,7 +139,7 @@ test("plan a release, move and resize real tasks and inspect authorized connecti
   expect((await read()).plan.dependencies).toHaveLength(4);
   await planButton.click();
   await expect(planButton).toHaveAttribute("aria-expanded", "false");
-  await button("Gantt").click();
+  await chooseLayout(page, "Gantt");
   const table = page.locator(".pt-table");
   await expect(table.locator(".pt-links path")).toHaveCount(4);
   await expect(table.locator(".pt-marker")).toHaveCount(3);
@@ -195,7 +196,7 @@ test("plan a release, move and resize real tasks and inspect authorized connecti
   expect(dated.due.date).toBe(date(25));
   expect(dated.planned).toBeUndefined();
   await page.reload();
-  await button("Gantt").click();
+  await chooseLayout(page, "Gantt");
   await expect(table.locator("[data-conflict=true]")).toHaveCount(1);
   await page.locator(".prj-overflow").click();
   await button("Relationship graph").click();
@@ -247,7 +248,7 @@ test("plan a release, move and resize real tasks and inspect authorized connecti
   expect(sourceRequests).toEqual([]);
   await page.setViewportSize({ width: 390, height: 844 });
   await button("Progress").click();
-  await button("Gantt").click();
+  await chooseLayout(page, "Gantt");
   await expect(table.locator(".pt-marker")).toHaveCount(3);
   await page.locator(".pt-schedule").evaluate((el) => el.scrollIntoView({ block: "start" }));
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
@@ -272,7 +273,7 @@ test("select dates on the timeline, create a planned task and schedule one Calen
   const dialog = page.locator(".pt-composer");
   const table = page.locator(".pt-table");
   await page.goto("/#/projects/p/" + project.id + "?section=progress");
-  await page.getByRole("button", { name: "Gantt", exact: true }).click();
+  await chooseLayout(page, "Gantt");
   const date = (value: string) => table.locator('[data-date="' + value + '"]');
   await date(from).scrollIntoViewIfNeeded();
   await date(to).scrollIntoViewIfNeeded();
@@ -362,7 +363,8 @@ test("select dates on the timeline, create a planned task and schedule one Calen
     title: "Updated release review",
     time: { kind: "instant", start: to + "T01:00:00.000Z", end: to + "T02:00:00.000Z" },
   });
-  await page.locator(".psect").getByRole("button", { name: "Refresh", exact: true }).first().click();
+  await page.locator(".pw-view").click();
+  await page.locator(".pw-view-menu").getByRole("button", { name: "Refresh", exact: true }).click();
   const row = table.locator(".pt-row[data-state=event]");
   await expect(row).toContainText("Updated release review");
   await expect(table.locator(".pt-meeting-pin")).toHaveAccessibleName("Updated release review");
@@ -379,7 +381,7 @@ test("select dates on the timeline, create a planned task and schedule one Calen
     await expect(table).toBeVisible();
   }
   await page.screenshot({ path: info.outputPath("calendar-sync.png") });
-  await page.locator(".pt-switch button").last().click();
+  await chooseLayout(page, "Calendar");
   await expect(page.locator(".cal-embedded .cal-time")).toBeVisible();
   await expect(page.locator(".cal-embedded .cal-nav a")).toHaveAttribute("target", "_blank");
   await expect(page).toHaveURL(projectRoute);
@@ -560,6 +562,8 @@ test("a task schedules a recurring discussion and opens a separate instant room 
   await page.getByRole("button", { name: "Schedule meeting", exact: true }).click();
   const form = page.locator(".cal-event-dialog");
   await expect(form.locator(".cal-title-field")).toHaveValue(task.title);
+  // Keep the resized meeting in one day. The grid clips the visible band at midnight.
+  await form.getByLabel("Start time", { exact: true }).fill("10:00");
   await form.getByRole("tab", { name: "Find a time" }).click();
   await expect(form.locator(".ml-person")).toHaveCount(1);
   const viewport = page.viewportSize()!;
@@ -642,7 +646,7 @@ test("a task schedules a recurring discussion and opens a separate instant room 
   expect(event.attachments).toHaveLength(1);
   const { meeting } = await call("meet.meeting.get", { meeting: event.attachments[0].id });
   expect(meeting.recurrence).toBe(event.recurrence);
-  await page.locator(".pt-switch button").last().click();
+  await chooseLayout(page, "Calendar");
   const calendar = page.locator(".cal-embedded");
   const overlay = calendar.locator('[data-event-id="' + personal.id + '"]');
   await expect(calendar.locator(".cal-time")).toBeVisible();
@@ -664,7 +668,7 @@ test("a task schedules a recurring discussion and opens a separate instant room 
   await page.bringToFront();
   await expect(page).toHaveURL(original);
   await expect(calendar.locator(".cal-time")).toBeVisible();
-  await page.locator(".pt-switch button").first().click();
+  await chooseLayout(page, "List");
   await entry.first().click();
   await page.locator(".pt-task-menu > summary").click();
   await page.getByRole("button", { name: "Meet now", exact: true }).click();

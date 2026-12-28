@@ -97,6 +97,7 @@ import { MEMBERSHIPS } from "@open-workspace/server-core/memberships";
 import { MODELS, translateFeatures } from "@open-workspace/server-core/models";
 import { WHOLE_FILE } from "@open-workspace/server-core/module";
 import type { ProgramRoute, ServerModule } from "@open-workspace/server-core/module";
+import { NOTIFICATIONS } from "@open-workspace/server-core/notifications";
 import { ORGANIZATION_ROLES } from "@open-workspace/server-core/org-roles";
 import { PROJECT_IDENTITY_PORT } from "@open-workspace/server-core/projects";
 import { REGION_POLICY } from "@open-workspace/server-core/region";
@@ -494,6 +495,7 @@ export const files: ServerModule = {
     optional: [
       { ...IMAGE_RESULT, lookup: "on-use" },
       BUS,
+      NOTIFICATIONS,
       ADDRESS_BOOK,
       ADDRESS_BOOK_DIRECTORY,
       EVENTS,
@@ -536,6 +538,15 @@ export const files: ServerModule = {
     resourceLinks: [driveResourceLinks],
     configuration: translateSettings(settings, settingsTranslations),
     events: [...fileEvents, ...draftEvents],
+    attentionKinds: [
+      {
+        id: "files.approval.decided",
+        defaultLevel: "P3",
+        decision: false,
+        p0Criteria: "Never P0. The file review has ended.",
+        description: "The final approval result for a file version submitted by the caller.",
+      },
+    ],
     // Who made a file, for the knowledge graph (KNO-020). Taken from the file, so only those who may read it are shown
     // it, and it leaves the graph with the file. Folders and shared drives are places, not documents.
     knowledge: {
@@ -718,7 +729,14 @@ export const files: ServerModule = {
       (file) => mountRefusal(file, sources.nameOf(file.source!.provider)),
       services.find(SERVICE_ACCOUNTS),
     );
+    const notifications = services.find(NOTIFICATIONS);
+    notifications?.catalog(
+      "drive",
+      { "en-US": english, "zh-CN": chinese },
+      (locale) => import(`./locales/${locale}.ts`),
+    );
     const approvals = createDriveApprovals({
+      notifications,
       categories: () => services.find(APPROVAL_CATEGORIES),
       awayDelegate: () => services.find(AWAY_DELEGATE_PORT),
       authorization,

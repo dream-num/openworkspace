@@ -6,12 +6,14 @@ import type { ApprovalHubItem } from "@open-workspace/core/approvals";
 import { requestPage } from "@open-workspace/core/request";
 import { useEffect, useState } from "react";
 import { approvalsApi } from "./api";
+import { useApprovalRevision } from "./useApprovalRevision";
 import "./materials.css";
 
 /** Never move past a decision automatically, or reuse a stale action from the previous queue. */
 export default function NextApproval({ excludeId }: { excludeId: string }) {
   const t = useT();
   const [next, setNext] = useState<ApprovalHubItem>();
+  const revision = useApprovalRevision(true);
   useEffect(
     () =>
       scheduleLoad(() => {
@@ -37,7 +39,7 @@ export default function NextApproval({ excludeId }: { excludeId: string }) {
           live = false;
         };
       }),
-    [excludeId],
+    [excludeId, revision],
   );
   if (!next) return null;
   const href = next.kind === "file" && next.ap3RequestId ? requestPage(next.ap3RequestId) : next.link;

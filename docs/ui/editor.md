@@ -6,7 +6,7 @@ The seven editors share one shell, [Editor.tsx](../../platform/client-core/src/e
 
 ## Title bar
 
-In Chrome at 1440×900 on 2026-12-26, the title field in both packs measured 24 px wide for “i” and about 48 px for “Plan”. The star starts 8 px after the field. The star, move and save icons share the title's vertical center, with 4 px between their containers. The [geometry tests](../../tests/interface-geometry.spec.ts) check the spacing during rename and the controls beside a long title at 768 px.
+In Chrome at 1440×900 on 2026-12-26, the title field in both packs measured 24 px wide for “i” and about 48 px for “Plan”. The star starts 8 px after the field. The star, move and save icons share the title's vertical center, with 4 px between their containers. The [geometry tests](../../tests/__tests__/interface-geometry.spec.ts) check the spacing during rename and the controls beside a long title at 768 px.
 
 Between 671 and 960 CSS pixels wide, the desktop editor keeps the file name and actions in a 48 px first row. The menu uses the width below both groups. Labels stay intact and the menu can grow by a full 24 px line when needed. At 768 px in the Chinese Slides editor, all nine menus fit in one line. The mobile SDK keeps its own controls.
 
@@ -14,7 +14,7 @@ Files linked to active projects show **Projects** in the upper-right header acti
 
 Desktop Whiteboard puts the project icon beside **Share** in the floating bar. At 768 px wide in Chrome, Univer's upper-right toolbar measured 389 px across. The floating bar shortens the file name and drops dividers and carets to leave at least 11 px between the bars in both packs. The available width excludes the docked shape picker. At 660 px and below the bar starts 8 px from the edge and the return link is in the Whiteboard menu. Below 600 px of available space it floats beneath the native toolbar, leaving the canvas at full height. Extra controls scroll horizontally within the bar.
 
-The project list and version actions open in a popover so choosing a project leaves the canvas in place. Each project name wraps before the 18 px arrow, which sits 12 px from the end of the row. On phones, **Slideshow**, **Create form** and **Open form** show only their icons and retain their accessible names. At 390×844 in Chrome, a linked smart table with **Create form** had 104 px for its file name in Google and 100 px in Slack. [Editor project tests](../../tests/projects.spec.ts) check the project menu and canvas position for every registered Office editor in both packs.
+The project list and version actions open in a popover so choosing a project leaves the canvas in place. Each project name wraps before the 18 px arrow, which sits 12 px from the end of the row. On phones, **Slideshow**, **Create form** and **Open form** show only their icons and retain their accessible names. At 390×844 in Chrome, a linked smart table with **Create form** had 104 px for its file name in Google and 100 px in Slack. [Editor project tests](../../tests/__tests__/projects.spec.ts) check the project menu and canvas position for every registered Office editor in both packs.
 
 | Part | Google | This application |
 | --- | --- | --- |
@@ -68,7 +68,7 @@ The toolbar keeps common actions such as undo, print and zoom in place. Selectin
 
 This follows the toolbar inside Google Drawings and Google Slides. Google Docs and Sheets open drawings in a separate editor. Here, users can select and edit a shape directly on the page or sheet. Clicking a blank area in Slides brings back **Background** and **Transition** and hides text tools.
 
-In Chrome at 1440 × 900 with Simplified Chinese menus, the Docs **Italic** button measured 30 × 30 px at y = 71 px. Its left edge moved from x = 709 px in the body to x = 735 px on a selected rectangle and stayed there when editing the rectangle's text. **Line weight** and **Line dash** each measured 39 × 30 px with a 2 px gap. The [browser tests](../../tests/office-context.spec.ts) compare the positions of the color buttons, font, size, italic and comment before and after entering shape text in each editor.
+In Chrome at 1440 × 900 with Simplified Chinese menus, the Docs **Italic** button measured 30 × 30 px at y = 71 px. Its left edge moved from x = 709 px in the body to x = 735 px on a selected rectangle and stayed there when editing the rectangle's text. **Line weight** and **Line dash** each measured 39 × 30 px with a 2 px gap. The [browser tests](../../tests/__tests__/office-context.spec.ts) compare the positions of the color buttons, font, size, italic and comment before and after entering shape text in each editor.
 
 Ctrl or ⌘ with B, I, U or Shift+X toggles bold, italic, underline or strikethrough. Shift+L, Shift+E and Shift+R with the same modifier align the text.
 
@@ -76,7 +76,7 @@ In Docs and Smart Docs, a table selection adds fill, line and table tools at the
 
 Clicking away restores the document, sheet or slide controls. In a paged document, the body, header and footer each use their own text selection. In Sheets, cell formatting applies to the selected range. Editing text inside a cell limits text formatting to the current text selection.
 
-The floating toolbar is off by default. To show it, select a shape and choose **Format › Shape › Floating toolbar**. The [selection tests](../../tests/office-context.spec.ts) check both the manual switch and the saved styles after reopening.
+The floating toolbar is off by default. To show it, select a shape and choose **Format › Shape › Floating toolbar**. The [selection tests](../../tests/__tests__/office-context.spec.ts) check both the manual switch and the saved styles after reopening.
 
 ### Live Univer theme synchronization and custom Office dialogs
 

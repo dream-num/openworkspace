@@ -12,5 +12,7 @@ export default {
   "drive.creation.kind.folder": "フォルダ",
   "drive.creation.kind.upload": "ファイルのアップロード",
   "drive.nearby.off": "組織により、近くのパソコンからのファイル取得は許可されていません。",
+  "drive.approvals.completed":
+    "「{name}」（バージョン {version}）{outcome, select, approved {が承認されました} declined {が却下されました} other {の審査が終了しました}}",
   "drive.approvals.categoryUnavailable": "業務カテゴリを利用できません。カテゴリをクリアしてもう一度お試しください。",
 };

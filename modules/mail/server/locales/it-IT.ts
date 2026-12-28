@@ -1,4 +1,38 @@
 export default {
+  "mail.ability.unsupported": "Questo servizio di posta non supporta questa funzione.",
+  "mail.ability.offline": "Il server di posta dell’organizzazione non è configurato o non risponde.",
+  "mail.ability.noHosting": "Questa installazione non consente di ospitare un server di posta proprio.",
+  "mail.ability.retained": "Questa casella conservata è in sola lettura.",
+  "mail.access.blocked": "L’amministratore dell’organizzazione ha disattivato l’accesso esterno tramite {protocol}.",
+  "mail.access.guidance":
+    "Usa {protocol} con TLS (porta {port}), il tuo indirizzo email completo e una password per l’app.",
+  "mail.ai.enableAssistant": "Installa i modelli di IA e attiva l’assistente IA di Posta.",
+  "mail.ai.enableWriting": "Installa i modelli di IA e attiva l’assistenza alla scrittura in Posta.",
+  "mail.gmail.sendAs": "Configura altri indirizzi mittente in Gmail.",
+  "mail.gmail.push":
+    "Quando Posta è aperta, controlla periodicamente i nuovi messaggi di Gmail senza usare Cloud Pub/Sub.",
+  "mail.gmail.manageAccounts": "Gestisci gli account Gmail su Google.",
+  "mail.gmail.body":
+    "Gmail non consente di cercare solo nel corpo del messaggio. Usa «Contiene le parole» per cercare in tutto il messaggio.",
+  "mail.imap.sharedMailboxes": "L’area di lavoro non può rilevare le caselle condivise tramite IMAP.",
+  "mail.imap.sendAs": "Il server SMTP stabilisce quali indirizzi mittente puoi usare.",
+  "mail.imap.threadHistory":
+    "IMAP legge i messaggi singolarmente e non può verificare se la conversazione ha già ricevuto una risposta.",
+  "mail.imap.push":
+    "Questo server non supporta IMAP IDLE. La presenza di nuovi messaggi viene verificata periodicamente.",
+  "mail.imap.manageAccounts": "Questi account sono gestiti dall’amministratore del server.",
+  "mail.imap.drafts": "Il server IMAP non ha una cartella Bozze.",
+  "mail.imap.labels": "IMAP organizza i messaggi in cartelle e non supporta le etichette.",
+  "mail.imap.archive": "Per archiviare servono IMAP MOVE e una cartella Archivio.",
+  "mail.imap.trash": "Per eliminare servono IMAP MOVE e una cartella Cestino.",
+  "mail.imap.hasAttachment": "IMAP non consente di filtrare i messaggi in base alla presenza di allegati.",
+  "mail.imap.reconnect":
+    "Seleziona «Aggiungi un’altra casella» e poi «Altra posta (IMAP)» per riconnetterti e verificare le funzioni del server.",
+  "mail.microsoft.push":
+    "Quando Posta è aperta, controlla periodicamente i nuovi messaggi senza usare le notifiche di Microsoft Graph.",
+  "mail.microsoft.manageAccounts": "Gestisci le caselle e la loro condivisione in Microsoft 365.",
+  "mail.microsoft.labels":
+    "Microsoft 365 usa cartelle e categorie. Qui le categorie non possono essere usate come etichette.",
   "mail.accounts.application":
     "L’organizzazione non ha configurato l’applicazione presso {provider}. Un amministratore può farlo in Amministrazione › App › Posta.",
   "mail.accounts.disabled": "L’amministratore dell’organizzazione ha disattivato gli account di posta esterni.",
@@ -13,10 +47,15 @@ export default {
   "mail.delivery.missingRecord":
     "L’area di lavoro non ha registri di consegna per questo messaggio. È stato inviato altrove o è trascorso il periodo di conservazione dei registri dell’organizzazione.",
   "mail.gateway.connected": "Connessione a {host}:{port} ({security}) riuscita.",
+  "mail.gateway.disabled": "Il gateway di posta in uscita è disattivato.",
   "mail.gateway.failed": "Impossibile stabilire una connessione SMTP al gateway configurato.",
+  "mail.gateway.host": "Imposta il nome host del gateway di posta in uscita.",
   "mail.gateway.hostedOnly": "Scegli un dominio ospitato sul server di posta di questa organizzazione.",
+  "mail.gateway.loopback":
+    "Il protocollo SMTP non crittografato è consentito solo per gli indirizzi di loopback in modalità di prova.",
   "mail.gateway.refused": "Il gateway ha rifiutato le credenziali SMTP configurate.",
   "mail.gateway.signedIn": "Connessione e accesso a {host}:{port} ({security}) riusciti.",
+  "mail.import.disabled": "L’amministratore dell’organizzazione ha disattivato l’importazione della posta personale.",
   "mail.import.notify.ended": "{actor} ha terminato la migrazione della tua casella di posta.",
   "mail.import.notify.started": "{actor} ha iniziato a copiare la tua casella di posta.",
   "mail.outbound.problem.credentials": "L’indirizzo del server di posta nativo non può contenere credenziali.",

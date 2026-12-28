@@ -44,7 +44,24 @@ export function projectProgressFacts(goal: Pick<ProjectRecord, "bindings" | "pro
   for (const edge of goal.plan?.dependencies ?? []) {
     if (unfinished.has(edge.before) && unfinished.has(edge.after)) waiting.add(edge.after);
   }
-  return { open, completed, overdue, finished, submitted, waiting: waiting.size, firstShare: !since };
+  const parents = new Set<string>();
+  let highPriorityOpen = 0;
+  for (const row of goal.plan?.work?.rows ?? []) {
+    if (!unfinished.has(row.taskId)) continue;
+    if (row.priority === "high") highPriorityOpen++;
+    if (row.parentTask && unfinished.has(row.parentTask)) parents.add(row.parentTask);
+  }
+  return {
+    open,
+    completed,
+    overdue,
+    finished,
+    submitted,
+    waiting: waiting.size,
+    highPriorityOpen,
+    parentsWithOpenChildren: parents.size,
+    firstShare: !since,
+  };
 }
 
 /** Edits to project views, rules and updates leave membership and personal schedules untouched. */

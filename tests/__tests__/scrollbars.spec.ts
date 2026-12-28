@@ -1,6 +1,6 @@
 import { expect, test as base } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
-import { offerMailbox, startEmpty } from "./support/workspace";
+import { offerMailbox, startEmpty } from "../support/workspace";
 
 const test = base.extend<{ threadRoute: string }>({
   threadRoute: async ({ request }, provide) => {
@@ -56,15 +56,9 @@ async function expectThumbColor(thumb: Locator, source: Locator, token: string) 
   await expect(thumb).toHaveCSS("background-color", color);
 }
 
+// Drive exercises the shared sidebar. Meet scrolls the main view beside its own rail.
 for (const [app, label] of [
   ["drive", "New"],
-  ["calendar", "Create"],
-  ["tasks", "Create"],
-  ["flows", "New flow"],
-  ["contacts", "Create contact"],
-  ["groups", "Create group"],
-  ["approvals", "New request"],
-  ["copilot", "New conversation"],
   ["meet", "New meeting"],
 ]) {
   test(`${app} keeps its primary action above the scrolling list in a short window`, async ({ page }) => {
@@ -103,7 +97,10 @@ test("collapsing task lists clears the thumb under a stationary pointer", async 
   await page.setViewportSize({ width: 1440, height: 480 });
   await page.goto("/?pack=google#/tasks");
   const list = page.locator(".cal-tasks-side .ow-sidebar-list");
-  const toggle = list.locator(".cal-list-collapse");
+  // The list and the rules below it load independently and both affect the scroll height.
+  await expect(list.getByRole("checkbox", { name: "My Tasks" })).toBeVisible();
+  await expect(list.getByText("My task rules", { exact: true })).toBeVisible();
+  const toggle = list.getByRole("button", { name: "Lists", exact: true });
   await expect(toggle).toHaveAttribute("aria-expanded", "true");
   const overflow = () => list.evaluate((el) => el.scrollHeight - el.clientHeight);
   // Leave just enough overflow for collapsing Lists to remove it, regardless of font metrics.
@@ -297,8 +294,11 @@ test("a multiline contact field keeps its own scrollbar, selection and keyboard 
   const text = Array.from({ length: 48 }, (_, i) => `Contact ${i}`).join("\n");
   await field.fill(text);
   await expect(field).not.toHaveCSS("scrollbar-width", "none");
-  await field.press("ControlOrMeta+Home");
-  await field.press("Shift+End");
+  // Select the first name without relying on platform-specific Home and End behavior.
+  await field.press("ControlOrMeta+a");
+  await field.press("ArrowLeft");
+  await field.press("Shift+ArrowDown");
+  await field.press("Shift+ArrowLeft");
   const box = await edge(field);
   const thumb = page.locator(".ow-scroll-thumb[data-state=visible]");
   await expect(thumb).toHaveCount(0);

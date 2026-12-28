@@ -37,6 +37,7 @@ import { parseIpv6Groups, privateAddress } from "./remote.ts";
 import type { MailImportItemRecord, MailImportJobRecord, MailRepository } from "./repository.ts";
 import { hostAllowed } from "./settings.ts";
 import type { MailSettings } from "./settings.ts";
+import { texts } from "./texts.ts";
 
 /*
  * BP23: Mail import jobs engine (MIG-001 to MIG-005).
@@ -1361,7 +1362,7 @@ export function createMailImportJobs(deps: MailImportJobsDeps) {
       );
       return {
         enabled,
-        ...(enabled ? {} : { disabledReason: "Personal mail import is disabled by your organization administrator." }),
+        ...(enabled ? {} : { disabledReason: (await texts(context))("mail.import.disabled") }),
         jobs: views,
       };
     },
@@ -1381,7 +1382,7 @@ export function createMailImportJobs(deps: MailImportJobsDeps) {
     async startPersonalJob(context: ExecutionContext, input: StartPersonalImportJobInput): Promise<MailImportJobView> {
       requirePerson(context, true);
       if (!(await deps.settings.personalImports(context.workspace))) {
-        throw new WorkspaceError("forbidden", "Personal mail import is disabled by your organization administrator.");
+        throw new WorkspaceError("forbidden", (await texts(context))("mail.import.disabled"));
       }
       await checkActiveLimit(context.workspace);
       const targetAddress = await verifyPersonalTarget(context, input.targetAddress);

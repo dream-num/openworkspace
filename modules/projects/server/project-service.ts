@@ -8,6 +8,7 @@ import type { FileVersionsAndApprovals } from "@open-workspace/core/drive-approv
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { contentRevision } from "@open-workspace/core/files";
 import {
+  computedField,
   PROGRESS_RESOURCE_TYPE,
   defaultProjectWork,
   projectScheduleId,
@@ -78,6 +79,7 @@ import type {
   StoredGoalParticipant,
   SuggestionCursor,
 } from "./project-repository.ts";
+import { resolveViewFields, resolveWorkFields } from "./project-work.ts";
 import type { ProjectRecordsRepository } from "./repository.ts";
 
 /*
@@ -873,7 +875,7 @@ export function createProjectsService(options: ProjectsServiceOptions) {
     projectId: string,
     bookings?: Set<string>,
     scheduleZone?: string,
-    selection?: "discussions" | "tasks",
+    selection?: "discussions" | "tasks" | "tasksAndFiles",
   ) {
     const result: (StoredGoalBinding & ScheduleFields & { communication?: PinnedAnchor })[] = [];
     // Keep source reads bounded. Preserve binding order for citations and reuse the
@@ -883,7 +885,11 @@ export function createProjectsService(options: ProjectsServiceOptions) {
     let bindings = all;
     if (selection === "discussions")
       bindings = all.filter((b) => b.resourceType === COMMUNICATION || b.resourceType === "chat.conversation");
-    if (selection === "tasks") bindings = all.filter((b) => b.resourceType === "todos.item");
+    if (selection === "tasks" || selection === "tasksAndFiles") {
+      bindings = all.filter(
+        (b) => b.resourceType === "todos.item" || (selection === "tasksAndFiles" && b.resourceType === "drive.file"),
+      );
+    }
     const batches = new Map<string, Map<string, ScheduleFields & { name?: string }>>();
     for (const type of ["todos.item", "chat.conversation", "calendar.event", "drive.file"] as const) {
       const ids = bindings.filter((b) => b.resourceType === type).map((b) => b.resourceId);
@@ -1035,14 +1041,14 @@ export function createProjectsService(options: ProjectsServiceOptions) {
     goal: StoredProject,
     preloadedParticipants?: StoredGoalParticipant[],
     scheduleZone?: string,
-    taskBindingsOnly = false,
+    selection?: "tasks" | "tasksAndFiles",
   ): Promise<ProjectRecord> {
     const workspaceId = context.workspace;
     const [participants, bindings, openFindings, activeWatches, reports, savedIds, progress] = await Promise.all([
       preloadedParticipants
         ? Promise.resolve(preloadedParticipants)
         : goalsRepository.listParticipants(workspaceId, goal.id),
-      visibleBindings(context, goal.id, undefined, scheduleZone, taskBindingsOnly ? "tasks" : undefined),
+      visibleBindings(context, goal.id, undefined, scheduleZone, selection),
       visibleFindings(context, goal.id, "open"),
       goalsRepository.listWatches(workspaceId, { projectId: goal.id, status: "watching" }),
       goalsRepository.listReports(workspaceId, goal.id),
@@ -1269,10 +1275,18 @@ export function createProjectsService(options: ProjectsServiceOptions) {
     context: ExecutionContext,
     projectId: string,
     scheduleZone?: string,
-    taskBindingsOnly = false,
+    selection?: "tasks" | { workFields: ReadonlySet<string> },
   ): Promise<ProjectRecord> {
     const { goal, participants } = await requireGoalAccess(context, projectId, "read");
-    return hydrateGoal(context, goal, participants, scheduleZone, taskBindingsOnly);
+    // Check Drive access only when a requested or filtered work field points to files.
+    const files =
+      selection &&
+      selection !== "tasks" &&
+      goal.plan?.work &&
+      resolveWorkFields(goal.plan.work).fields.some(
+        (field) => field.kind === "file" && selection.workFields.has(field.id),
+      );
+    return hydrateGoal(context, goal, participants, scheduleZone, selection && (files ? "tasksAndFiles" : "tasks"));
   }
 
   async function suggestionPage(
@@ -1719,16 +1733,21 @@ export function createProjectsService(options: ProjectsServiceOptions) {
     assertNonGuestMember(context);
     if (context.actor.kind !== "person") throw new WorkspaceError("forbidden", "Personal settings require a member.");
     const user = context.actor.id;
-    if (scope !== "home") await requireGoalAccess(context, scope, "read");
+    const project = scope === "home" ? undefined : await requireGoalAccess(context, scope, "read");
     if (!update) {
       const saved = await goalsRepository.personal(context.workspace, user, scope);
-      return { version: saved?.version ?? 0, value: saved ? (JSON.parse(saved.payload) as ProjectPreferences) : {} };
+      const { viewFormat, ...value }: ProjectPreferences & { viewFormat?: number } = saved
+        ? JSON.parse(saved.payload)
+        : {};
+      const work = project?.goal.plan?.work;
+      if (!viewFormat && work && value.views) value.views = resolveViewFields(value.views, work);
+      return { version: saved?.version ?? 0, value };
     }
     const { version, value } = update;
     if (value.pinnedTabs && (scope === "home" || new Set(value.pinnedTabs).size !== value.pinnedTabs.length)) {
       throw new WorkspaceError("invalid_input", "Pin each tab once within a project.");
     }
-    const payload = JSON.stringify(value);
+    const payload = JSON.stringify(value.views?.length ? { ...value, viewFormat: 2 } : value);
     if (payload.length > 500000 || (value.defaultView && !value.views?.some((v) => v.id === value.defaultView))) {
       throw new WorkspaceError("invalid_input", "Check the size and default of the saved views.");
     }
@@ -1854,7 +1873,7 @@ export function createProjectsService(options: ProjectsServiceOptions) {
           )) ||
         (rule.field && field?.kind !== "file") ||
         (rule.from && (rule.from === rule.stage || !work.stages.some((s) => s.id === rule.from))) ||
-        rule.required?.some((id) => !work.fields.some((f) => f.id === id))
+        rule.required?.some((id) => !work.fields.some((f) => f.id === id && !computedField(f.kind)))
       ) {
         throw new WorkspaceError("invalid_input", "Check the selected stage, fields and owner.");
       }
@@ -1920,7 +1939,8 @@ export function createProjectsService(options: ProjectsServiceOptions) {
         if (teamId) for (const member of await teamMembers(context, goal.id, teamId)) members.add(member);
       }
       plan = preparePlan(patch, visible, goal.plan, members);
-      if (JSON.stringify(plan.work?.gates ?? []) !== JSON.stringify(goal.plan?.work?.gates ?? [])) {
+      const previousGates = goal.plan?.work && resolveWorkFields(goal.plan.work).gates;
+      if (JSON.stringify(plan.work?.gates ?? []) !== JSON.stringify(previousGates ?? [])) {
         await requireGoalAccess(context, input.projectId, "manage");
         for (const gate of plan.work?.gates ?? []) {
           if (

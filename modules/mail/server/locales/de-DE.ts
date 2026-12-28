@@ -1,4 +1,37 @@
 export default {
+  "mail.ability.unsupported": "Dieser E-Mail-Anbieter unterstützt diese Funktion nicht.",
+  "mail.ability.offline": "Der Mailserver Ihrer Organisation ist nicht eingerichtet oder antwortet nicht.",
+  "mail.ability.noHosting": "Diese Installation unterstützt keinen eigenen Mailserver.",
+  "mail.ability.retained": "Dieses aufbewahrte Postfach ist schreibgeschützt.",
+  "mail.access.blocked": "Ihre Organisation hat den externen Zugriff über {protocol} deaktiviert.",
+  "mail.access.guidance":
+    "Verwenden Sie {protocol} über TLS (Port {port}) mit Ihrer vollständigen E-Mail-Adresse und einem App-Passwort.",
+  "mail.ai.enableAssistant": "Installieren Sie KI-Modelle und aktivieren Sie den KI-Assistenten in Mail.",
+  "mail.ai.enableWriting": "Installieren Sie KI-Modelle und aktivieren Sie die Schreibhilfe in Mail.",
+  "mail.gmail.sendAs": "Richten Sie weitere Absenderadressen in Gmail ein.",
+  "mail.gmail.push":
+    "Solange Mail geöffnet ist, ruft es neue Gmail-Nachrichten regelmäßig ab. Cloud Pub/Sub wird nicht verwendet.",
+  "mail.gmail.manageAccounts": "Verwalten Sie Gmail-Konten bei Google.",
+  "mail.gmail.body":
+    "Gmail kann nicht allein den Nachrichtentext durchsuchen. Mit „Enthält die Wörter“ durchsuchen Sie die gesamte Nachricht.",
+  "mail.imap.sharedMailboxes": "Über IMAP lassen sich keine freigegebenen Postfächer ermitteln.",
+  "mail.imap.sendAs": "Der SMTP-Server bestimmt, welche Absenderadressen Sie verwenden können.",
+  "mail.imap.threadHistory":
+    "IMAP liest einzelne Nachrichten und kann nicht feststellen, ob es schon eine Antwort in der Unterhaltung gibt.",
+  "mail.imap.push": "Dieser Server unterstützt IMAP IDLE nicht. Neue Nachrichten werden regelmäßig abgerufen.",
+  "mail.imap.manageAccounts": "Die Serververwaltung verwaltet diese Konten.",
+  "mail.imap.drafts": "Auf dem IMAP-Server fehlt der Ordner für Entwürfe.",
+  "mail.imap.labels": "IMAP verwendet Ordner und unterstützt keine Labels.",
+  "mail.imap.archive": "Zum Archivieren sind IMAP MOVE und ein Archivordner erforderlich.",
+  "mail.imap.trash": "Zum Löschen sind IMAP MOVE und ein Papierkorbordner erforderlich.",
+  "mail.imap.hasAttachment": "IMAP kann Nachrichten nicht nach dem Vorhandensein von Anhängen filtern.",
+  "mail.imap.reconnect":
+    "Wählen Sie „Weiteres Postfach hinzufügen“ und dann „Anderer E-Mail-Dienst (IMAP)“, um die Verbindung zu erneuern und die Serverfunktionen zu prüfen.",
+  "mail.microsoft.push":
+    "Solange Mail geöffnet ist, ruft es neue Nachrichten regelmäßig ab. Microsoft Graph-Benachrichtigungen werden nicht verwendet.",
+  "mail.microsoft.manageAccounts": "Verwalten Sie Postfächer und Freigaben in Microsoft 365.",
+  "mail.microsoft.labels":
+    "Microsoft 365 verwendet Ordner und Kategorien. Kategorien lassen sich hier nicht als Labels verwenden.",
   "mail.accounts.application":
     "Die Organisation hat ihre App bei {provider} noch nicht eingerichtet. Die Administration kann dies unter Verwaltung › Apps › E-Mail tun.",
   "mail.accounts.disabled": "Die Administration Ihrer Organisation hat externe E-Mail-Konten deaktiviert.",
@@ -12,10 +45,15 @@ export default {
   "mail.delivery.missingRecord":
     "Im Arbeitsbereich gibt es keinen Zustelleintrag für diese Nachricht. Sie wurde außerhalb gesendet oder die Aufbewahrungsfrist der Organisation für Zustelleinträge ist abgelaufen.",
   "mail.gateway.connected": "Verbindung zu {host}:{port} ({security}) hergestellt.",
+  "mail.gateway.disabled": "Das ausgehende E-Mail-Gateway ist deaktiviert.",
   "mail.gateway.failed": "Die SMTP-Verbindung zum konfigurierten Gateway konnte nicht hergestellt werden.",
+  "mail.gateway.host": "Geben Sie den Hostnamen des ausgehenden E-Mail-Gateways an.",
   "mail.gateway.hostedOnly": "Wählen Sie eine Domain aus, die auf dem Mailserver dieser Organisation gehostet wird.",
+  "mail.gateway.loopback":
+    "Unverschlüsseltes SMTP ist im Testmodus nur für Loopback-Adressen zulässig und sonst gesperrt.",
   "mail.gateway.refused": "Das Gateway hat die konfigurierten SMTP-Zugangsdaten abgelehnt.",
   "mail.gateway.signedIn": "Verbindung zu {host}:{port} ({security}) und Anmeldung erfolgreich.",
+  "mail.import.disabled": "Der Administrator Ihrer Organisation hat den Import persönlicher E-Mails deaktiviert.",
   "mail.import.notify.ended": "{actor} hat die Migration Ihres Postfachs beendet.",
   "mail.import.notify.started": "{actor} hat mit dem Kopieren Ihres Postfachs begonnen.",
   "mail.outbound.problem.credentials": "Die Adresse des integrierten Mailservers darf keine Zugangsdaten enthalten.",

@@ -1946,6 +1946,7 @@ export default {
   "workspace.attention.kindName.copilot.proposal": "Návrhy agenta",
   "workspace.attention.kindName.copilot.worktree.stale": "Zastarané pracovné priestory agentov",
   "workspace.attention.kindName.projects.policy.updated": "Aktualizované pravidlá",
+  "workspace.attention.kindName.files.approval.decided": "Výsledky schvaľovania súborov",
   "workspace.attention.kindName.drive.approval.pending": "Súbory čakajúce na schválenie",
   "workspace.attention.kindName.exchange.comment.reply": "Odpovede na komentáre",
   "workspace.attention.kindName.exchange.comment.created": "Komentáre v sledovaných súboroch",

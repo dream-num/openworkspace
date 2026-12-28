@@ -2,7 +2,7 @@ import { expect } from "@playwright/test";
 import type { APIRequestContext } from "@playwright/test";
 import { expectReadableHover } from "./support/contrast";
 import { resetPreferences, setLanguage } from "./support/localization";
-import { test } from "./support/project-work";
+import { chooseLayout, test } from "./support/project-work";
 import type { TestProjects } from "./support/project-work";
 import { startEmpty, tool } from "./support/workspace";
 
@@ -133,13 +133,13 @@ test("a rectangular paste is atomic and Space opens a board card", async ({ requ
   await page.screenshot({ path: info.outputPath("paste.png") });
   await page.reload();
   await expect(cell).toContainText("Press-ready");
-  await page.locator(".pt-switch").getByRole("button", { name: "Board" }).click();
+  await chooseLayout(page, "Board");
   await expect(page.locator(".pw-card")).toHaveCount(3);
   await page.screenshot({ path: info.outputPath("board.png") });
   await page.locator(".pw-title").first().press("Space");
   await expect(page.locator(".pw-drawer")).toBeVisible();
   await page.keyboard.press("Escape");
-  await page.locator(".pw-tools").getByRole("button", { name: "Filter & sort" }).click();
+  await page.locator(".pw-tools").getByRole("button", { name: "Filter", exact: true }).click();
   const dialog = page.locator(".pw-dialog");
   await dialog.getByRole("button", { name: "Add filter" }).click();
   await dialog.getByLabel("Field", { exact: true }).selectOption("due");

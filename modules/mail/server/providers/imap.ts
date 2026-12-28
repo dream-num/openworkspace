@@ -59,19 +59,19 @@ export const imapAbilities: MailAbilities = {
   stars: true,
   threadHistory: false,
 };
-export const imapReasons: Partial<Record<keyof MailAbilities, string>> = {
-  sharedMailboxes: "A server reached by IMAP has no shared mailboxes the workspace can find.",
-  sendAs: "The SMTP server decides which addresses a mailbox sends as.",
-  threadHistory: "This IMAP connection reads individual messages and cannot verify whether a reply already exists.",
-  deliveryStatus: english["mail.delivery.imap"],
-  push: "This server does not advertise IMAP IDLE. Web Mail checks periodically.",
-  manageAccounts: "The server's accounts are managed by whoever runs it.",
-  drafts: "The IMAP server has no Drafts folder.",
-  labels: "IMAP keeps a message in one folder at a time, so it has no labels a message carries beside its folder.",
-  archive: "The server must offer IMAP MOVE and an Archive folder.",
-  trash: "The server must offer IMAP MOVE and a Trash folder.",
-};
-export const imapUnsupported = { hasAttachment: "IMAP's SEARCH has no condition on attachments (RFC 3501)." };
+export const imapReasons = {
+  sharedMailboxes: "mail.imap.sharedMailboxes",
+  sendAs: "mail.imap.sendAs",
+  threadHistory: "mail.imap.threadHistory",
+  deliveryStatus: "mail.delivery.imap",
+  push: "mail.imap.push",
+  manageAccounts: "mail.imap.manageAccounts",
+  drafts: "mail.imap.drafts",
+  labels: "mail.imap.labels",
+  archive: "mail.imap.archive",
+  trash: "mail.imap.trash",
+  hasAttachment: "mail.imap.hasAttachment",
+} as const;
 
 const USUAL = {
   archive: /^(?:.*[/.])?archives?$/i,
@@ -440,7 +440,7 @@ export function imapProvider(credentials: MailCredentials) {
   }
 
   const unsupported = () => {
-    throw new WorkspaceError("unsupported", imapReasons.sharedMailboxes!);
+    throw new WorkspaceError("unsupported", english[imapReasons.sharedMailboxes]);
   };
 
   const provider: MailProvider & {
@@ -450,7 +450,7 @@ export function imapProvider(credentials: MailCredentials) {
     abilities: imapAbilities,
     // An IMAP server may be the organization's or an outside one; the workspace cannot tell, so it is declared outside.
     regional: { sentDate: "offset", receivedDate: true, contentLanguage: true, storage: "provider" },
-    unsupportedConditions: imapUnsupported,
+    unsupportedConditions: { hasAttachment: english[imapReasons.hasAttachment] },
     async state() {
       return { configured: true, ready: true, server: "IMAP" };
     },
@@ -630,7 +630,7 @@ export function imapProvider(credentials: MailCredentials) {
       return within(workspace, access, async (session) => {
         const roles = rolesOf(await session.list());
         const folder = roles.drafts;
-        if (!folder) throw new WorkspaceError("unsupported", "The IMAP server has no Drafts folder.");
+        if (!folder) throw new WorkspaceError("unsupported", english[imapReasons.drafts]);
         const capabilities = await session.capabilities();
         const files = await attachmentBytes(session, roles, draft.attachments);
         const raw = writeMessage(draft, files, { bcc: true });
@@ -675,7 +675,7 @@ export function imapProvider(credentials: MailCredentials) {
     async discardDraft(workspace, access, id) {
       return within(workspace, access, async (session) => {
         const { drafts } = rolesOf(await session.list());
-        if (!drafts) throw new WorkspaceError("unsupported", "The IMAP server has no Drafts folder.");
+        if (!drafts) throw new WorkspaceError("unsupported", english[imapReasons.drafts]);
         const capabilities = await session.capabilities();
         await removeDraft(session, await draftPlace(session, drafts, id), capabilities);
       });

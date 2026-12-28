@@ -12,5 +12,7 @@ export default {
   "drive.creation.kind.folder": "資料夾",
   "drive.creation.kind.upload": "上傳檔案",
   "drive.nearby.off": "您的組織不允許從附近的電腦取得檔案。",
+  "drive.approvals.completed":
+    "檔案簽核{outcome, select, approved {已核准} declined {已拒絕} other {已結束}}：「{name}」（版本 {version}）",
   "drive.approvals.categoryUnavailable": "目前無法使用業務類別。請清除類別後再試一次。",
 };

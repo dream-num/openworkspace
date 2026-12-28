@@ -47,13 +47,12 @@ export const microsoftAbilities: MailAbilities = {
   stars: true,
   threadHistory: true,
 };
-export const microsoftReasons: Partial<Record<keyof MailAbilities, string>> = {
-  deliveryStatus: english["mail.delivery.microsoft"],
-  push: "The workspace looks at the inbox for new mail every few seconds while Web Mail is open; Microsoft Graph's change notifications are not used.",
-  manageAccounts: "Microsoft 365's mailboxes and their sharing are managed at Microsoft.",
-  labels:
-    "Microsoft 365 files a message in one folder and marks it with categories; its categories are not offered as labels here.",
-};
+export const microsoftReasons = {
+  deliveryStatus: "mail.delivery.microsoft",
+  push: "mail.microsoft.push",
+  manageAccounts: "mail.microsoft.manageAccounts",
+  labels: "mail.microsoft.labels",
+} as const;
 
 /** The extended property a draft carries the send's id in: a named property of PS_PUBLIC_STRINGS. */
 export const SEND_PROPERTY = "String {00020329-0000-0000-C000-000000000046} Name OpenWorkspaceSend";
@@ -870,13 +869,13 @@ export function microsoftProvider(credentials: MailCredentials, options: { fetch
       );
     },
     async createShared() {
-      throw new WorkspaceError("unsupported", microsoftReasons.manageAccounts!);
+      throw new WorkspaceError("unsupported", english[microsoftReasons.manageAccounts]);
     },
     async setSharedMember() {
-      throw new WorkspaceError("unsupported", microsoftReasons.manageAccounts!);
+      throw new WorkspaceError("unsupported", english[microsoftReasons.manageAccounts]);
     },
     async removeShared() {
-      throw new WorkspaceError("unsupported", microsoftReasons.manageAccounts!);
+      throw new WorkspaceError("unsupported", english[microsoftReasons.manageAccounts]);
     },
     async hasMailbox() {
       return false;

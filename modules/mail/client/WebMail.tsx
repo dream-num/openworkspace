@@ -37,6 +37,7 @@ import {
   FileCode,
   FileText,
   Globe,
+  LogOut,
   Mail,
   MoveToInbox,
   Settings,
@@ -61,6 +62,7 @@ import {
 import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { Select } from "@open-workspace/client-core/ui/Select";
+import { usePendingAction } from "@open-workspace/client-core/ui/usePendingAction";
 import type { AnchorResolutionResult } from "@open-workspace/core/anchors";
 import type { Availability } from "@open-workspace/core/capability";
 import { DEFAULT_WORKSPACE } from "@open-workspace/core/context";
@@ -1372,7 +1374,7 @@ export default function WebMail({ app, route }: AppPageProps) {
     Omit<MailPageAnswer, "messages"> & { query: SearchQuery; messages: ListedMessage[] }
   >();
   const [listProblem, setListProblem] = useState("");
-  const [syncing, setSyncing] = useState(false);
+  const sync = usePendingAction();
   const [position, setPosition] = useState(0);
   const [thread, setThread] = useState<ThreadAnswer>();
   const [anchorResolution, setAnchorResolution] = useState<{ key: string; result?: AnchorResolutionResult }>();
@@ -1466,7 +1468,8 @@ export default function WebMail({ app, route }: AppPageProps) {
   }>();
   const settingsWereOpen = useRef(false);
   const readerZone = useReaderZone();
-  const [adding, setAdding] = useState<{ reconnect?: Mailbox }>();
+  const [adding, setAdding] = useState<{ reconnect?: Mailbox; fromSettings?: boolean }>();
+  const settingsOpen = Boolean(settingsDialog || adding?.fromSettings);
   const composeBlank = new URLSearchParams(splitRouteQuery(route)[1]).get("compose") === "1";
   const shared = new URLSearchParams(splitRouteQuery(route)[1]).get("shared");
   const composeTo = useMemo(
@@ -1480,17 +1483,22 @@ export default function WebMail({ app, route }: AppPageProps) {
   const [folders, setFolders] = useState<MailFolderList & { mailbox: string }>();
   const [naming, setNaming] = useState<{ label?: MailLabel; onCreated?: (label: MailLabel) => void }>();
 
+  const mailboxRequest = useRef(0);
   const loadMailboxes = useCallback(() => {
+    const request = ++mailboxRequest.current;
     setProblem("");
     void Promise.all([mailApi.status(), mailApi.mailboxes()]).then(
       ([state, found]) => {
+        if (request !== mailboxRequest.current) return;
         setStatus(state);
         setMailboxes(found);
       },
-      (failure) => setProblem(errorText(failure)),
+      (failure) => {
+        if (request === mailboxRequest.current) setProblem(errorText(failure));
+      },
     );
   }, []);
-  useEffect(() => scheduleLoad(loadMailboxes), [loadMailboxes]);
+  useEffect(() => scheduleLoad(loadMailboxes), [loadMailboxes, locale]);
 
   // The mailbox in use: the one the address names, else the last one used, else the first. One the person may not
   // use is still asked for, so that the server's refusal is what they see (MAT-02).
@@ -1506,6 +1514,7 @@ export default function WebMail({ app, route }: AppPageProps) {
       ? remembered
       : (primary?.address ?? mailboxes?.find((item) => item.rights.read)?.address ?? mailboxes?.[0]?.address));
   const current = unified ? undefined : mailboxes?.find((mailbox) => mailbox.address === address);
+  const external = current && !isSelfHostedProvider(current.provider) ? current : undefined;
   const returnedImport = ["ready", "denied", "failed"].includes(
     new URLSearchParams(splitRouteQuery(route)[1]).get("import") ?? "",
   );
@@ -1536,10 +1545,10 @@ export default function WebMail({ app, route }: AppPageProps) {
 
   useEffect(() => {
     // The native modal makes the settings button inert until React removes the dialog.
-    if (settingsWereOpen.current && !settingsDialog)
+    if (settingsWereOpen.current && !settingsOpen)
       document.querySelector<HTMLButtonElement>(".ml-settings .popover-trigger")?.focus();
-    settingsWereOpen.current = Boolean(settingsDialog);
-  }, [settingsDialog]);
+    settingsWereOpen.current = settingsOpen;
+  }, [settingsOpen]);
   useEffect(
     () => () => {
       openingDraft.current++;
@@ -1973,21 +1982,27 @@ export default function WebMail({ app, route }: AppPageProps) {
       (failure) => setNotice(errorText(failure)),
     );
   };
-  const syncCurrent = () => {
-    if (!current || isSelfHostedProvider(current.provider) || syncing) return;
-    setSyncing(true);
+  let syncBlocked: string | undefined;
+  if (external && (status?.externalAccountsAllowed === false || !external.rights.read)) {
+    syncBlocked =
+      status?.connect?.find((option) => option.provider === external.provider)?.reason ??
+      t("mail.web.syncDisabledPolicy");
+  } else if (external?.state === "reconnect") syncBlocked = t("mail.web.reconnectNeeded");
+
+  const syncCurrent = async () => {
+    if (!external || syncBlocked) return;
     setNotice("");
-    void mailApi
-      .syncExternal(current.address)
-      .then(
-        (result) => {
-          setNotice(t("mail.web.syncedNotice", { count: result.inboxTotal, unread: result.inboxUnread }));
-          loadMailboxes();
-          setFolderVersion((version) => version + 1);
-        },
-        (failure) => setNotice(errorText(failure)),
-      )
-      .finally(() => setSyncing(false));
+    try {
+      const result = await answers.ask("sync", external.address, () => mailApi.syncExternal(external.address));
+      // Sync returns only the first inbox messages. Reload the current folder or search at its own position.
+      if (result) loadMailboxes();
+    } catch (failure) {
+      if (failure instanceof CapabilityRefusal && (failure.detail as { reconnect?: boolean })?.reconnect) {
+        loadMailboxes();
+      } else {
+        setNotice(errorText(failure));
+      }
+    }
   };
   const canAdd = canAddMailbox(status);
   const hasConnectOptions = Boolean(status?.connect?.length);
@@ -2497,13 +2512,21 @@ export default function WebMail({ app, route }: AppPageProps) {
             <span>{t("mail.ai.panel.title")}</span>
           </button>
         )}
-        {current && (
+        {(current || (unified && canAdd)) && (
           <Popover className="ml-settings" icon={<Settings size={24} />} label={t("mail.web.settings")}>
-            <button type="button" onClick={() => setSettingsDialog({ type: "undo", mailbox: current.address })}>
-              <Undo2 size={18} />
-              {t("mail.undo.title")}
-            </button>
-            {current.personalSettings && (
+            {canAdd && (
+              <button type="button" onClick={() => setAdding({ fromSettings: true })}>
+                <Plus size={18} />
+                {t("mail.web.addMailbox")}
+              </button>
+            )}
+            {current && (
+              <button type="button" onClick={() => setSettingsDialog({ type: "undo", mailbox: current.address })}>
+                <Undo2 size={18} />
+                {t("mail.undo.title")}
+              </button>
+            )}
+            {current?.personalSettings && (
               <>
                 <button
                   type="button"
@@ -2522,11 +2545,13 @@ export default function WebMail({ app, route }: AppPageProps) {
                 </button>
               </>
             )}
-            <button type="button" onClick={() => setSettingsDialog({ type: "blocked", mailbox: current.address })}>
-              <UserMinus size={18} />
-              {t("mail.blocked.title")}
-            </button>
-            {isSelfHostedProvider(current.provider) && (
+            {current && (
+              <button type="button" onClick={() => setSettingsDialog({ type: "blocked", mailbox: current.address })}>
+                <UserMinus size={18} />
+                {t("mail.blocked.title")}
+              </button>
+            )}
+            {current && isSelfHostedProvider(current.provider) && (
               <>
                 <button type="button" onClick={() => setSettingsDialog({ type: "access", mailbox: current.address })}>
                   <Globe size={18} />
@@ -2535,6 +2560,27 @@ export default function WebMail({ app, route }: AppPageProps) {
                 <button type="button" onClick={() => setSettingsDialog({ type: "aliases", mailbox: current.address })}>
                   <AtSign size={18} />
                   {t("mail.aliases.title")}
+                </button>
+              </>
+            )}
+            {external && (
+              <>
+                <div className="ml-settings-mailbox">
+                  <bdi>{external.address}</bdi>
+                  <span>
+                    {syncBlocked ?? t("mail.web.connectedAt", { provider: t(`mail.provider.${external.provider}`) })}
+                  </span>
+                  {external.sync?.lastSyncedAt !== undefined && (
+                    <span>
+                      {t("mail.web.lastSyncedAt", {
+                        time: whenText(external.sync.lastSyncedAt, formatLocale, readerZone),
+                      })}
+                    </span>
+                  )}
+                </div>
+                <button type="button" className="destructive" onClick={removeCurrent}>
+                  <LogOut size={18} />
+                  {t("mail.web.disconnectMailbox")}
                 </button>
               </>
             )}
@@ -2874,9 +2920,9 @@ export default function WebMail({ app, route }: AppPageProps) {
             })}
             {current &&
               (() => {
-                const labelsWhy = current.abilities?.find(
-                  (entry) => entry.ability === "labels" && !entry.available,
-                )?.reason;
+                const labels = current.abilities?.find((entry) => entry.ability === "labels");
+                // Retained mailboxes can still have labels to browse.
+                if (!labels?.available && !counted?.labels.length) return null;
                 return (
                   <section className="ml-nav-labels" aria-label={t("mail.label.labels")}>
                     <header>
@@ -2884,10 +2930,10 @@ export default function WebMail({ app, route }: AppPageProps) {
                       <button
                         type="button"
                         className="ml-round small"
-                        disabled={Boolean(labelsWhy)}
+                        disabled={!labels?.available}
                         onClick={() => setNaming({})}
                         aria-label={t("mail.label.createNew")}
-                        title={labelsWhy ?? t("mail.label.createNew")}
+                        title={labels?.reason ?? t("mail.label.createNew")}
                       >
                         <Plus size={16} />
                       </button>
@@ -2916,7 +2962,7 @@ export default function WebMail({ app, route }: AppPageProps) {
                           <button
                             type="button"
                             className="ml-round small"
-                            disabled={Boolean(labelsWhy)}
+                            disabled={!labels?.available}
                             onClick={() => setNaming({ label })}
                             aria-label={t("mail.label.rename", { name: label.name })}
                             title={t("mail.label.rename", { name: label.name })}
@@ -2926,7 +2972,7 @@ export default function WebMail({ app, route }: AppPageProps) {
                           <button
                             type="button"
                             className="ml-round small"
-                            disabled={Boolean(labelsWhy)}
+                            disabled={!labels?.available}
                             onClick={() => deleteLabel(label)}
                             aria-label={t("mail.label.delete", { name: label.name })}
                             title={t("mail.label.delete", { name: label.name })}
@@ -2936,44 +2982,11 @@ export default function WebMail({ app, route }: AppPageProps) {
                         </div>
                       );
                     })}
-                    {labelsWhy && <p className="ml-why">{labelsWhy}</p>}
                   </section>
                 );
               })()}
             {current?.kind === "shared" && isSelfHostedProvider(current.provider) && (
               <p className="ml-nav-note">{t(current.rights.sendAs ? "mail.web.sharedSend" : "mail.web.sharedRead")}</p>
-            )}
-            {current && !isSelfHostedProvider(current.provider) && (
-              <div className="ml-nav-note">
-                <p>{t("mail.web.connectedAt", { provider: t(`mail.provider.${current.provider}`) })}</p>
-                <p className="ml-sync-meta">
-                  {current.sync?.lastSyncedAt
-                    ? t("mail.web.lastSyncedAt", {
-                        time: whenText(current.sync.lastSyncedAt, formatLocale, readerZone),
-                      })
-                    : t("mail.web.notSyncedYet")}
-                </p>
-                <div className="ml-nav-actions">
-                  <button
-                    type="button"
-                    className="ml-text-button"
-                    disabled={syncing || current.state === "reconnect" || status.externalAccountsAllowed === false}
-                    title={
-                      status.externalAccountsAllowed === false
-                        ? t("mail.web.syncDisabledPolicy")
-                        : current.state === "reconnect"
-                          ? t("mail.web.reconnectNeeded")
-                          : undefined
-                    }
-                    onClick={syncCurrent}
-                  >
-                    {t(syncing ? "mail.web.syncing" : "mail.web.syncNow")}
-                  </button>
-                  <button type="button" className="ml-text-button" onClick={removeCurrent}>
-                    {t("mail.web.disconnectMailbox")}
-                  </button>
-                </div>
-              </div>
             )}
           </SurfaceSidebar>
         </MailSidebar>
@@ -3240,8 +3253,9 @@ export default function WebMail({ app, route }: AppPageProps) {
                   type="button"
                   className="ml-round"
                   aria-label={t("mail.web.refresh")}
-                  title={t("mail.web.refresh")}
-                  onClick={loadList}
+                  title={syncBlocked ?? t("mail.web.refresh")}
+                  {...(external && sync.button(external.address, Boolean(syncBlocked), t("mail.web.syncing")))}
+                  onClick={external ? () => void sync.run(external.address, syncCurrent) : loadList}
                 >
                   <RefreshCw size={20} />
                 </button>

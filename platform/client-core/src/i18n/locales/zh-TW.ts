@@ -1943,6 +1943,7 @@ export default {
   "workspace.attention.kindName.copilot.proposal": "代理程式建議",
   "workspace.attention.kindName.copilot.worktree.stale": "過時的代理程式工作區",
   "workspace.attention.kindName.projects.policy.updated": "更新的政策",
+  "workspace.attention.kindName.files.approval.decided": "檔案簽核結果",
   "workspace.attention.kindName.drive.approval.pending": "待核准的檔案",
   "workspace.attention.kindName.exchange.comment.reply": "留言回覆",
   "workspace.attention.kindName.exchange.comment.created": "追蹤中檔案的留言",

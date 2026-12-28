@@ -12,6 +12,8 @@ export default {
   "drive.creation.kind.folder": "Carpeta",
   "drive.creation.kind.upload": "Penja un fitxer",
   "drive.nearby.off": "La teva organització no permet obtenir fitxers d'ordinadors propers.",
+  "drive.approvals.completed":
+    "{outcome, select, approved {Fitxer aprovat} declined {Fitxer rebutjat} other {Revisió del fitxer finalitzada}}: {name} (versió {version})",
   "drive.approvals.categoryUnavailable":
     "Les categories d’activitat no estan disponibles. Esborra la categoria i torna-ho a provar.",
 };

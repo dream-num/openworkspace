@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { api, call, prepareAccounts, sessionUserId, setAccountLanguage, visit } from "./support/accounts";
 import { expectReadableHover } from "./support/contrast";
+import { chooseLayout } from "./support/project-work";
 import { finishProjects } from "./support/projects";
 
 test("a project starts with one owner and only offers people who have not been picked", async ({ browser }, info) => {
@@ -101,7 +102,7 @@ test("an observer can browse a project calendar without starting a draft", async
     });
     active.push(project.id);
     await visit(observer, "#/projects/p/" + project.id + "?section=progress");
-    await observer.locator(".pt-switch").getByRole("button", { name: "Calendar" }).click();
+    await chooseLayout(observer, "Calendar");
     const calendar = observer.locator(".cal-embedded");
     await expect(calendar.getByText("View only", { exact: true })).toBeVisible();
     await calendar

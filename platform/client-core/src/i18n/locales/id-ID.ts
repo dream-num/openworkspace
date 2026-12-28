@@ -1948,6 +1948,7 @@ export default {
   "workspace.attention.kindName.copilot.proposal": "Usulan agen",
   "workspace.attention.kindName.copilot.worktree.stale": "Ruang kerja agen usang",
   "workspace.attention.kindName.projects.policy.updated": "Kebijakan diperbarui",
+  "workspace.attention.kindName.files.approval.decided": "Hasil persetujuan file",
   "workspace.attention.kindName.drive.approval.pending": "File menunggu persetujuan",
   "workspace.attention.kindName.exchange.comment.reply": "Balasan komentar",
   "workspace.attention.kindName.exchange.comment.created": "Komentar pada file yang diikuti",

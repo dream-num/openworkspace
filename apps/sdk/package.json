@@ -1,5 +1,5 @@
 {
-  "name": "@open-workspace/extension-sdk",
+  "name": "@openworkspace.io/extension-sdk",
   "version": "0.1.0",
   "license": "Apache-2.0",
   "description": "Declare a deployment extension for Open Workspace",

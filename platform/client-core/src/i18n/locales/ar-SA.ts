@@ -1946,6 +1946,7 @@ export default {
   "workspace.attention.kindName.copilot.proposal": "مقترحات الوكيل",
   "workspace.attention.kindName.copilot.worktree.stale": "مساحات عمل الوكلاء القديمة",
   "workspace.attention.kindName.projects.policy.updated": "السياسات المحدّثة",
+  "workspace.attention.kindName.files.approval.decided": "نتائج الموافقة على الملفات",
   "workspace.attention.kindName.drive.approval.pending": "ملفات بانتظار الموافقة",
   "workspace.attention.kindName.exchange.comment.reply": "الردود على التعليقات",
   "workspace.attention.kindName.exchange.comment.created": "تعليقات الملفات المتابَعة",

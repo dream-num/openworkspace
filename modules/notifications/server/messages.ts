@@ -42,6 +42,7 @@ export default {
   "notifications.mail.footer":
     "You get this mail because the workspace tells you about it. Change what you are told under Notifications in the workspace.",
   "notifications.request.review": "{who} requested a review of {name}",
+  "notifications.request.fileReview": "{who} requested your approval of {name} (version {version})",
   "notifications.request.asked":
     "{kind, select, confirmation {{who} asks you to confirm an act} access {{named, select, yes {{who} asks for access to {name}} other {{who} asks for access to a file}}} grant {{who} asks you for a permission} exception {{who} asks for an exception to a rule} other {{who} asks for your decision}}",
   "notifications.request.ended":

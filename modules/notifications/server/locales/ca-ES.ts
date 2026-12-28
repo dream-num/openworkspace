@@ -8,6 +8,7 @@ export default {
   "notifications.notice.delivery.cancelled": "S’ha cancel·lat l’enviament.",
   "notifications.notice.delivery.stopped":
     "Enviament aturat. Revisa els permisos i l’avís abans de tornar-ho a provar.",
+  "notifications.request.fileReview": "{who} et demana que aprovis «{name}» (versió {version})",
   "notifications.request.review": "{who} ha sol·licitat la revisió dels canvis a «{name}»",
   "notifications.attention.custom": "{text}",
   "notifications.attention.handover.title": "Transferit: {title}",

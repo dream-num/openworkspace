@@ -1970,6 +1970,7 @@ export default {
   "workspace.attention.kindName.copilot.proposal": "Proposte dell’agente",
   "workspace.attention.kindName.copilot.worktree.stale": "Aree di lavoro degli agenti obsolete",
   "workspace.attention.kindName.projects.policy.updated": "Criteri aggiornati",
+  "workspace.attention.kindName.files.approval.decided": "Esiti delle approvazioni dei file",
   "workspace.attention.kindName.drive.approval.pending": "File in attesa di approvazione",
   "workspace.attention.kindName.exchange.comment.reply": "Risposte ai commenti",
   "workspace.attention.kindName.exchange.comment.created": "Commenti ai file seguiti",

@@ -483,6 +483,34 @@ test("finishing a draft in Office resolves only the matching owner's open remind
   assert.equal((await engine.list(as("carol"), { status: "todo" })).items.length, 3);
 });
 
+test("a full-page decision settles even when dismissed, without revealing it or reopening it on restore", async () => {
+  const { service, engine } = await setup();
+  const kind = "approvals.request.pending";
+  const resource = { type: "approvals.request", id: "review" };
+  await service.notify(as("bob"), {
+    app: "approvals",
+    category: "approval",
+    recipients: ["ada", "carol", "dave"],
+    key: "review",
+    resource,
+    title: { id: "notifications.attention.custom", params: { text: "Review" } },
+    attention: { kind, decision: true, actions: [], requiresDetailReview: true },
+  });
+  for (const user of ["ada", "carol", "dave"]) {
+    const who = as(user);
+    const [item] = (await engine.list(who, { status: "todo" })).items;
+    const input = { id: item.id };
+    if (user !== "dave") await engine.dismiss(who, input);
+    await service.resolveDecision!(who, user, kind, resource, user === "ada" ? "approve" : "superseded");
+    if (user !== "dave") {
+      assert.equal((await engine.list(who, { status: "dismissed" })).items.length, 1);
+      const restored = await engine.restore(who, input);
+      assert.equal(restored.state, user === "ada" ? "decided" : "expired");
+    }
+    assert.deepEqual((await engine.list(who, { status: "todo" })).items, []);
+  }
+});
+
 test("dismissal is private, reversible and separate from completion and the card queue", async () => {
   const { engine, clock } = await setup();
   const ada = as("ada");

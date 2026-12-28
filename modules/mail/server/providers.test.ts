@@ -12,10 +12,14 @@ import type { ConfigValue } from "@open-workspace/core/configuration";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { isGrantAct, isGrantResourceKind } from "@open-workspace/core/grant";
+import { interfaceLanguages } from "@open-workspace/core/localization";
+import type { MailStatus } from "@open-workspace/mail-contracts";
 import { memoryAudit } from "@open-workspace/server-core/audit";
 import type { SecretStore } from "@open-workspace/server-core/config/secrets";
+import { productLocalization } from "@open-workspace/server-core/localization";
 import type { MailCredentials } from "./accounts.ts";
 import { createAccounts } from "./accounts.ts";
+import { createMailAi } from "./ai.ts";
 import { mailCapabilities } from "./capabilities.ts";
 import { memoryMail } from "./memory.ts";
 import { gmailProvider } from "./providers/gmail.ts";
@@ -498,6 +502,107 @@ test("IMAP drafts without the Draft flag can be reopened, replaced and sent (MAT
   await session.store(await session.search([]), true, "\\Deleted");
   await assert.rejects(mail.draftGet(grace, { mailbox: GRACE, draft: deleted.draft.id }), { code: "not_found" });
   await assert.rejects(mail.draftDiscard(grace, { mailbox: GRACE, draft: deleted.draft.id }), { code: "not_found" });
+});
+
+test("mailbox limits and refusals follow the reader's language without changing provider capabilities", async () => {
+  const { mail, repository } = setUp({ http: "http://127.0.0.1" });
+  const grace = as("grace");
+  const binding = { workspace: grace.workspace, user: grace.actor.id, state: "active", createdAt: 1 } as const;
+  for (const provider of ["gmail", "microsoft", "imap"] as const) {
+    await repository.putBinding({ ...binding, provider, address: `grace@${provider}.test` });
+  }
+  await repository.putBinding({
+    ...binding,
+    provider: "imap",
+    address: "other@imap.test",
+    server: {
+      ...imapServer({ imap: 993, smtp: 587 }),
+      user: "other@imap.test",
+      features: { push: false, drafts: false, archive: false, trash: false },
+    },
+  });
+  const limits = async (context: ExecutionContext) =>
+    (await mail.mailboxes(context)).flatMap((box) =>
+      [...(box.abilities ?? []), ...(box.conditions ?? [])].map((entry) => ({
+        mailbox: box.address,
+        key: "ability" in entry ? entry.ability : entry.condition,
+        available: entry.available,
+        reason: entry.reason,
+      })),
+    );
+  const english = await limits(grace);
+  for (const { tag } of interfaceLanguages) {
+    const reader = { ...grace, localization: { ...productLocalization, uiLocale: tag } };
+    const localized = await limits(reader);
+    assert.equal(localized.length, english.length);
+    for (const [index, { reason, ...state }] of localized.entries()) {
+      const { reason: original, ...expected } = english[index];
+      assert.deepEqual(state, expected);
+      if (state.available) assert.equal(reason, undefined);
+      else {
+        assert.ok(reason, `${tag}: ${state.mailbox} ${state.key}`);
+        if (tag !== "en-US") assert.notEqual(reason, original, `${tag}: ${state.mailbox} ${state.key}`);
+        if (tag === "zh-CN") assert.match(reason, /\p{Script=Han}/u);
+      }
+    }
+  }
+  const chinese = { ...grace, localization: { ...productLocalization, uiLocale: "zh-CN" } };
+  const noLabels = { code: "unsupported", message: /IMAP.*标签/ };
+  await assert.rejects(mail.labelCreate(chinese, { mailbox: GRACE, name: "Work" }), noLabels);
+  await assert.rejects(mail.search(chinese, { mailbox: GRACE, label: "Work" }), noLabels);
+  await assert.rejects(mail.labelCreate(chinese, { mailbox: "grace@microsoft.test", name: "Work" }), {
+    code: "unsupported",
+    message: /Microsoft 365.*类别.*标签/,
+  });
+  await assert.rejects(mail.search(chinese, { mailbox: GRACE, hasAttachment: true }), {
+    code: "unsupported",
+    message: /^IMAP.*附件/,
+  });
+  await assert.rejects(mail.search(chinese, { mailbox: "grace@gmail.test", body: "Work" }), {
+    code: "unsupported",
+    message: /^Gmail.*正文/,
+  });
+  assert.deepEqual(await limits(grace), english);
+});
+
+test("mail.status.get explains missing writing and assistant services in the reader's language", async () => {
+  const { mail, accounts } = setUp({ http: "http://127.0.0.1" });
+  const ai = createMailAi({ use: mail.use, thread: mail.thread, search: mail.search, draftSave: mail.draftSave });
+  const status = mailCapabilities(mail, accounts, undefined, undefined, ai).find(
+    (capability) => capability.definition.id === "mail.status.get",
+  );
+  assert.ok(status);
+  const grace = as("grace");
+  const chinese = { ...grace, localization: { ...productLocalization, uiLocale: "zh-CN" } };
+  const result = (await status.run({}, chinese)) as MailStatus;
+  assert.deepEqual(result.assistant, { state: "not_configured", reason: "请安装 AI 模型并启用邮件 AI 助手。" });
+  assert.deepEqual(result.writing, { state: "not_configured", reason: "请安装 AI 模型并启用邮件写作功能。" });
+  assert.deepEqual(await ai.writingAvailable(chinese), result.writing);
+  const english = (await status.run({}, grace)) as MailStatus;
+  assert.match(english.assistant?.reason ?? "", /Install AI models/);
+  assert.match(english.writing?.reason ?? "", /Install AI models/);
+});
+
+test("IMAP sign-in with a password or OAuth explains the same policy as the client settings", async () => {
+  const { mail, accounts } = setUp({ http: "http://127.0.0.1" }, { "mail.imapEnabled": false });
+  const grace = { ...as("grace"), localization: { ...productLocalization, uiLocale: "zh-CN" } };
+  const policy = await mail.accessPolicyGet(grace);
+  assert.match(policy.imap.guidance, /已禁用外部 IMAP/);
+  const blocked = (error: WorkspaceError) => {
+    assert.deepEqual(error.toBody(), {
+      code: "forbidden",
+      message: policy.imap.guidance,
+      detail: { reason: "IMAP_DISABLED" },
+    });
+    return true;
+  };
+  const input = { address: GRACE, ...imapServer({ imap: 993, smtp: 587 }) };
+  await assert.rejects(accounts.connectImap(grace, input), blocked);
+  await assert.rejects(accounts.addImap(grace, { ...input, password: PASSWORD }), blocked);
+  await assert.rejects(mail.appPasswordCreate(grace, { name: "Tablet" }), {
+    code: "forbidden",
+    message: /已禁用外部 IMAP\/POP/,
+  });
 });
 
 test("an existing IMAP binding polls until its server features have been discovered", async (t) => {

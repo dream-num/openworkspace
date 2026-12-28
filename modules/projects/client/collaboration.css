@@ -227,9 +227,16 @@
 .pc-stale {
   display: flex;
   align-items: center;
-  gap: 6px;
-  font-size: 13px;
-  color: var(--ow-color-on-surface-variant);
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.pc-stale > div {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+.pc-stale small {
+  display: block;
+  white-space: pre-line;
 }
 .pc-planning {
   display: grid;

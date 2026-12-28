@@ -1946,6 +1946,7 @@ export default {
   "workspace.attention.kindName.copilot.proposal": "پیشنهادهای عامل",
   "workspace.attention.kindName.copilot.worktree.stale": "فضاهای کاری قدیمی عامل‌ها",
   "workspace.attention.kindName.projects.policy.updated": "خط‌مشی‌های به‌روزشده",
+  "workspace.attention.kindName.files.approval.decided": "نتایج تأیید فایل‌ها",
   "workspace.attention.kindName.drive.approval.pending": "فایل‌های در انتظار تأیید",
   "workspace.attention.kindName.exchange.comment.reply": "پاسخ‌های نظرها",
   "workspace.attention.kindName.exchange.comment.created": "نظرهای فایل‌های دنبال‌شده",
