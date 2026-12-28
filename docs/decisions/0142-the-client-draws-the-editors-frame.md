@@ -45,6 +45,6 @@ Univer's converters for Office files and PDF are add-ons for Node. The client ha
 ## Consequences
 
 - An editor's new command appears in the client without a new client, as long as it is of a kind the protocol has. A new kind of control needs both.
-- On Windows and Linux the page lies over what the client draws. The page's own frame stays there until the client's menus have been tried in windows of their own.
+- On Linux the page lies over what the client draws, so the page's own frame stays there. On Windows it lies over it too, and leaves out the part where the client has something open, so the client draws the frame there as on macOS.
 - On macOS 13 a store of its own for each address does not exist. The files stay in memory there, as before.
 - Evidence: `tests/editor-outside.spec.ts` for the page, `apps/desktop/apps/files/tests/pages.rs` for the client.

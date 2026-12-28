@@ -85,6 +85,9 @@ impl Native {
             .with_incognito(true)
             .with_devtools(cfg!(debug_assertions))
             .with_general_autofill_enabled(false)
+            // A view is made before it is seen, and the person is somewhere else meanwhile. It is given the keyboard
+            // when it stands there.
+            .with_focused(false)
             .with_permission_handler(|_| PermissionResponse::Deny);
         // WebKitGTK asks only for what a person did. WebView2 asks for everything and says which it is, but not through
         // `wry`: `guard` hears it there.
@@ -276,12 +279,7 @@ impl Native {
     /// The page took the keyboard, by a press or otherwise.
     pub fn entered(&self, _window: &mut Window, _cx: &mut App) {
         #[cfg(windows)]
-        crate::windows::enters(
-            &self.view.focus_handle(_cx),
-            &self.handle.room,
-            _window,
-            _cx,
-        );
+        crate::windows::enters(&self.view, &self.handle.room, _window, _cx);
     }
 
     pub fn element(&self) -> AnyElement {

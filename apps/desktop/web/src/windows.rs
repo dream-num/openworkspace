@@ -10,9 +10,9 @@ use crate::{room, told::Told};
 use anyhow::{Context as _, Result, bail};
 use futures_channel::mpsc::UnboundedSender;
 use gpui::{
-    App, Bounds, Corners, Entity, FocusHandle, Focusable, Hitbox, HitboxBehavior, IntoElement,
-    Modifiers, MouseButton, MouseDownEvent, MouseUpEvent, Pixels, PlatformInput, Point,
-    RenderImage, Styled, Subscription, Window, canvas, point, px,
+    App, Bounds, Corners, Entity, Focusable, Hitbox, HitboxBehavior, IntoElement, Modifiers,
+    MouseButton, MouseDownEvent, MouseUpEvent, Pixels, PlatformInput, Point, RenderImage, Styled,
+    Subscription, Window, canvas, point, px,
 };
 use gpui_webview::{WebView, WebViewHandle};
 use ows_ui::capture::Picture;
@@ -328,7 +328,15 @@ pub(crate) fn keyboard_follows(
 
 /// The person went into the page, and GPUI heard nothing of it. It hears of a press there now: what is open over the page
 /// closes on it, as on any press beside it.
-pub(crate) fn enters(focus: &FocusHandle, room: &Room, window: &mut Window, cx: &mut App) {
+pub(crate) fn enters(view: &Entity<WebView>, room: &Room, window: &mut Window, cx: &mut App) {
+    // A page that nobody sees has taken it by its own script: every key would be lost there.
+    if !is_seen(view.read(cx)) {
+        if window.is_window_active() {
+            let _ = view.read(cx).focus_parent();
+        }
+        return;
+    }
+    let focus = &view.focus_handle(cx);
     if focus.contains_focused(window, cx) {
         return;
     }
@@ -356,6 +364,12 @@ pub(crate) fn enters(focus: &FocusHandle, room: &Room, window: &mut Window, cx: 
     if !focus.contains_focused(window, cx) {
         window.focus(focus, cx);
     }
+}
+
+fn is_seen(view: &WebView) -> bool {
+    let mut seen = windows::core::BOOL::default();
+    // SAFETY: On the thread of the view, which writes the answer where it is told to.
+    unsafe { view.controller().IsVisible(&mut seen) }.is_ok() && seen.as_bool()
 }
 
 /// Where the pointer is in the client's window. GPUI does not hear of it over a page.

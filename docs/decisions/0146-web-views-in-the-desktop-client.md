@@ -28,7 +28,7 @@ The crate `ows-web` holds every web view of the client. On macOS it is `WKWebVie
 ## Consequences
 
 - The package holds no browser. On Windows the client needs the WebView2 runtime, a part of Windows 11 that Microsoft also gives to Windows 10 through its updates. Where it is missing the client says that the page cannot be shown and offers the browser. On Linux it needs WebKitGTK 4.1, which the Debian package names among what it depends on.
-- On Windows and Linux the view covers what GPUI draws. It is hidden while something of the client lies over it.
+- On Windows and Linux the view covers what GPUI draws. On Windows it leaves out what the client lays over it, and a picture of the page stands in its place under a dialog. On Linux it is hidden meanwhile.
 - On Linux the view needs X11 or XWayland. Under Wayland alone the client says so and offers the browser.
 - Each page is a process of the system and takes 300 to 470 MB with a document open. A file that is not looked at is saved and put to sleep.
 - The page is the one of the workspace, so an editor in the client is as new as the server.
