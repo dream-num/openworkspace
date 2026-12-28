@@ -486,7 +486,7 @@ impl Picker {
                 quiet(said, cx)
                     .text_size(px(12.))
                     .line_height(px(16.))
-                    .when(ready, |line| line.line_clamp(3)),
+                    .when(ready, |line| line.line_clamp(3).text_ellipsis()),
             )
             .when(!of.is_empty(), |card| {
                 let line = div().text_size(px(12.)).line_height(px(16.));

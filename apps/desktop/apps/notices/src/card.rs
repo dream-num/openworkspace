@@ -507,11 +507,13 @@ impl Card {
                     .line_height(px(24.))
                     .font_weight(FontWeight::BOLD)
                     .line_clamp(3)
+                    .text_ellipsis()
                     .child(title),
             )
             .children(lines.into_iter().map(|line| {
                 div()
                     .line_clamp(4)
+                    .text_ellipsis()
                     .text_size(px(14.))
                     .line_height(px(20.))
                     .text_color(paint.on_surface_variant)

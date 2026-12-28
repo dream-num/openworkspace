@@ -417,6 +417,7 @@ impl Search {
                     .flex_1()
                     .min_w_0()
                     .line_clamp(2)
+                    .text_ellipsis()
                     .text_color(paint.on_surface_variant)
                     .child(cx.problem(error)),
             )

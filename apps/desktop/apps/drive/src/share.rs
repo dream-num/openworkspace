@@ -229,6 +229,7 @@ impl Sheet {
                     .line_height(px(28.))
                     .font_weight(FontWeight::BOLD)
                     .line_clamp(2)
+                    .text_ellipsis()
                     .child(title)
                     .named("share-title"),
             )

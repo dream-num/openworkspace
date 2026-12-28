@@ -97,6 +97,7 @@ impl Hit {
                 div()
                     .text_color(paint.on_surface_variant)
                     .line_clamp(2)
+                    .text_ellipsis()
                     .child(found_in(text, place.words))
             }));
         let line = row()

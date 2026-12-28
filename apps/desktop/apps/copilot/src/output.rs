@@ -333,6 +333,7 @@ impl Render for Output {
                         div()
                             .font_weight(MEDIUM)
                             .line_clamp(if self.among { 2 } else { 6 })
+                            .text_ellipsis()
                             .child(file.name.clone()),
                     )
                     .child(

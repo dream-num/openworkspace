@@ -1007,6 +1007,7 @@ impl Shell {
                                 .min_w_0()
                                 // A long name takes a second line.
                                 .line_clamp(2)
+                                .text_ellipsis()
                                 .font_weight(ows_ui::MEDIUM)
                                 .child(name),
                         )

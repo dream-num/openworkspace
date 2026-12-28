@@ -193,6 +193,7 @@ impl Panel {
                     div()
                         .text_size(px(13.))
                         .line_clamp(3)
+                        .text_ellipsis()
                         .child(source.excerpt.clone()),
                 )
                 .on_click(move |_, window, cx| open(route.clone(), window, cx))

@@ -126,6 +126,7 @@ impl Templates {
                     .children((!template.description.is_empty()).then(|| {
                         div()
                             .line_clamp(2)
+                            .text_ellipsis()
                             .child(quiet(template.description.clone(), cx))
                     }))
                     .children(refusal.clone().map(|reason| quiet(reason, cx))),

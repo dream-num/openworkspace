@@ -391,6 +391,7 @@ impl Todos {
                     .pt(px(4.))
                     .line_height(px(20.))
                     .line_clamp(LINES)
+                    .text_ellipsis()
                     .child(item.title.clone()),
                 false => title.truncate().child(ows_ui::cut::cut(item.title.clone())),
             });

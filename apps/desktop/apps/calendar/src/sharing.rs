@@ -480,6 +480,7 @@ impl Sharing {
             .line_height(px(28.))
             .font_weight(FontWeight::BOLD)
             .line_clamp(2)
+            .text_ellipsis()
             .child(cx.text_with("calendar.sharingOf", &name));
         row().gap(px(6.)).child(title).child(close.named("close"))
     }

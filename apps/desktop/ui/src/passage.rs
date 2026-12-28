@@ -343,6 +343,7 @@ pub fn source_line(
                     .text_size(px(13.))
                     .text_color(paint.on_surface_variant)
                     .line_clamp(3)
+                    .text_ellipsis()
                     .child(marked(shown, query, cx)),
             )
         })

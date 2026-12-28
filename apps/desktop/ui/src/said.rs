@@ -369,7 +369,7 @@ impl Render for Foot {
                     column()
                         .flex_1()
                         .min_w_0()
-                        .child(div().line_clamp(5).child(said.words()))
+                        .child(div().line_clamp(5).text_ellipsis().child(said.words()))
                         .when(!beside, |text| {
                             let under = row().relative().pt(px(4.)).ml(px(-8.)).gap(px(4.));
                             text.child(under.children(std::mem::take(&mut actions)))

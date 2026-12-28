@@ -79,6 +79,7 @@ impl Shell {
                     .flex_1()
                     .min_w_0()
                     .line_clamp(2)
+                    .text_ellipsis()
                     .font_weight(ows_ui::MEDIUM)
                     .child(label),
             )

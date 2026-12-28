@@ -282,6 +282,7 @@ impl Activity {
             .children(notice.body.clone().map(|body| {
                 div()
                     .line_clamp(3)
+                    .text_ellipsis()
                     .text_size(px(13.))
                     .text_color(paint.on_surface_variant)
                     .child(body)
