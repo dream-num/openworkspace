@@ -268,19 +268,22 @@ test("the names are in the person's language, and what cannot be done says why",
   for (const entry of off) expect(entry.off, entry.id).toMatch(/[\u4e00-\u9fff]/);
 });
 
-test("in the desktop client a language that nobody chose is the client's own", async ({ page, request }) => {
-  const { book } = await madeSheet(request);
-  const client = await around(page);
-  // What the client's script does before the page starts (apps/desktop/web/src/page.js).
-  await page.addInitScript(() => {
+/** What the client's script does before the page starts (apps/desktop/web/src/page.js). */
+const inTheClient = (page: Page, keeps: Record<string, string>) =>
+  page.addInitScript((keeps) => {
     if (window.top !== window) return;
-    localStorage.setItem("open-workspace:locale", "zh-CN");
+    for (const [key, value] of Object.entries(keeps)) localStorage.setItem(key, value);
     const mark = () => {
       document.documentElement.dataset.client = "desktop";
     };
     if (document.documentElement) mark();
     else new MutationObserver(() => document.documentElement && mark()).observe(document, { childList: true });
-  });
+  }, keeps);
+
+test("in the desktop client a language that nobody chose is the client's own", async ({ page, request }) => {
+  const { book } = await madeSheet(request);
+  const client = await around(page);
+  await inTheClient(page, { "open-workspace:locale": "zh-CN" });
   const opened = async () => {
     await page.goto(`/#/file/${book.id}`);
     await client.ready();
@@ -293,6 +296,24 @@ test("in the desktop client a language that nobody chose is the client's own", a
   await page.reload();
   await client.ready();
   await expect.poll(async () => (await client.heard()).head!.menus[0].label).toBe("File");
+});
+
+test("in the desktop client light or dark is the client's, not the account's", async ({ page, request }) => {
+  const { book } = await madeSheet(request);
+  const client = await around(page);
+  // The account follows the system, which is light here.
+  await page.emulateMedia({ colorScheme: "light" });
+  await inTheClient(page, { "ow.interface.theme": "dark" });
+  await page.goto(`/#/file/${book.id}`);
+  await client.ready();
+  const html = page.locator("html");
+  await expect(html).toHaveAttribute("data-theme", "dark");
+  await expect(html).toHaveClass(/univer-dark/);
+  await page.evaluate(() =>
+    window.dispatchEvent(new StorageEvent("storage", { key: "ow.interface.theme", newValue: "light" })),
+  );
+  await expect(html).toHaveAttribute("data-theme", "light");
+  await expect(html).not.toHaveClass(/univer-dark/);
 });
 
 test("only the page's own window is heard, and only a frame of this version is left out", async ({ page, request }) => {

@@ -867,6 +867,7 @@ impl WebPage {
                 native.set_dark(dark, cx);
                 native.set_background(cx.paint().surface, cx);
             }
+            let _ = self.run(&format!("openWorkspaceMode({dark}); 0"));
         }
         let accent = accent(cx);
         if self.accent != accent {

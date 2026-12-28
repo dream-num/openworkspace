@@ -15,12 +15,23 @@
   const say = (message) => post?.(`${given.word}${stringify(message)}`);
 
   // How the page starts, before the account's own choice arrives: without a flash of another language or mode.
-  try {
-    localStorage.setItem("open-workspace:locale", given.language);
-    localStorage.setItem("ow.interface.theme", given.dark ? "dark" : "light");
-  } catch {
-    /* A page without storage only starts in its defaults. */
-  }
+  const keep = (key, value) => {
+    try {
+      localStorage.setItem(key, value);
+    } catch {
+      /* A page without storage only starts in its defaults. */
+    }
+  };
+  const MODE = "ow.interface.theme";
+  const mode = (dark) => (dark ? "dark" : "light");
+  keep("open-workspace:locale", given.language);
+  keep(MODE, mode(given.dark));
+  // The client's own mode, whatever the system's is: a private WebView2 tells its pages the system's and no other. The
+  // page hears it as from another of its tabs.
+  globalThis.openWorkspaceMode = (dark) => {
+    keep(MODE, mode(dark));
+    window.dispatchEvent(new StorageEvent("storage", { key: MODE, newValue: mode(dark) }));
+  };
 
   // The page has one place in the client. What it opens beside its own places is the client's to open. A place that
   // ends with a slash is what lies under it, and not the place itself.

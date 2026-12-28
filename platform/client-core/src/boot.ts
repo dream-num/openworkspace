@@ -303,7 +303,8 @@ export function reconcileSessionInterface(
   if (!effective) return false;
   const target = packDescriptor(effective.pack)?.id;
   if (target) persistOrgPack(target, orgId);
-  if (effective.theme) {
+  // In the desktop client light or dark is the computer's choice, not the account's. The client has already said it.
+  if (effective.theme && !inDesktop()) {
     storageSet(CACHE_THEME, effective.theme);
     applyThemeMode(effective.theme);
   }

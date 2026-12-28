@@ -232,7 +232,7 @@ async fn writing(stages: &Stages) {
     let wide = f32::from(stage.page().await.place().size.width);
     page.wait(&format!("innerWidth === {wide}")).await;
     stage.update(|_, cx| Look::parse("google:dark").unwrap().apply(cx));
-    page.wait("matchMedia('(prefers-color-scheme: dark)').matches && document.documentElement.dataset.theme === 'dark'")
+    page.wait("document.documentElement.dataset.theme === 'dark' && document.documentElement.matches('.univer-dark')")
         .await;
     stage.shot("dark").await;
 
