@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import test from "node:test";
-import { checkSecretaryDelivery, discoverOperation, followSecretary, secretaryMetrics, verifySecretaryOutputs, type SecretaryStep, type SecretaryTransport } from "./secretary-harness.ts";
+import { test } from "@playwright/test";
+import { checkSecretaryDelivery, discoverOperation, followSecretary, secretaryMetrics, verifySecretaryOutputs, type SecretaryStep, type SecretaryTransport } from "./support/secretary-harness";
 
 const file = { call: "write", capability: "office.document.create", outcome: "done", outputFile: "saved" };
 const run = { id: "original", session: "current", state: "done", answer: "", steps: [file], startedAt: 0, endedAt: 3000 };
@@ -63,7 +63,6 @@ test("lost events, incomplete tasks and incorrect contents cannot pass delivery 
   assert.equal((await checkSecretaryDelivery(transport, result, [...check, { kind: "doc" }], async () => true)).passed, false);
   assert.equal((await checkSecretaryDelivery(transport, result, check, async () => true)).passed, true);
 });
-
 
 test("a selected editor must agree across discovery and the paged schema before a call", async () => {
   const name = "office_base_read";
