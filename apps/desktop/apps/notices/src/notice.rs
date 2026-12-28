@@ -1,6 +1,9 @@
 //! One attention item as it stands in the list, and the parts of it the card and the details show too.
 
-use crate::words::{text, title, told_by, waits};
+use crate::{
+    suggestion,
+    words::{text, title, told_by, waits},
+};
 use gpui::{AnyElement, App, Div, FontWeight, Role, SharedString, div, prelude::*, px};
 use ows_api::notifications::attention_list::{Item, PersonalAgent};
 use ows_ui::{
@@ -36,7 +39,7 @@ pub fn face(item: &Item, size: f32, cx: &App) -> AnyElement {
         let picture = actor.picture.clone();
         return person(&actor.id, actor.name.clone(), picture, size, cx).into_any_element();
     }
-    app_tile(&item.app, size, cx).into_any_element()
+    app_tile(suggestion::told_by(item), size, cx).into_any_element()
 }
 /// The same for a row, where a person stands in a square like everything else there.
 pub fn row_face(item: &Item, cx: &App) -> AnyElement {
@@ -101,7 +104,7 @@ pub fn words(item: &Item, when: &str, cx: &App) -> Div {
     let language = cx.language();
     let from: SharedString = match &item.personal_agent {
         Some(agent) => agent.name.clone().into(),
-        None => told_by(language, &item.app),
+        None => told_by(language, suggestion::told_by(item)),
     };
     let ended = !waits(&item.state) && item.state != "dismissed";
     let state = ended.then(|| {

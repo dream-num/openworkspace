@@ -5,15 +5,25 @@
 mod access;
 mod activity;
 mod agents;
+mod approval;
 mod connect;
 mod draw;
 mod learning;
 mod narrow;
 mod phrase;
+mod rows;
 mod shared;
+mod sources;
+mod suggestion;
+mod weekly;
 
-use gpui::AppContext;
-use ows_ui::{Entry, board::Board, page};
+use gpui::{AppContext, Context};
+use ows_ui::{
+    Entry,
+    board::Board,
+    inside::{self, Inside},
+    page,
+};
 
 fn texts() {
     // The page's own words, and those only this client says.
@@ -55,15 +65,24 @@ pub fn connect() -> Entry {
     }
 }
 
-/// What of the person's work was used for learning.
+/// What of the person's work was used for learning. What the assistant suggests from it stands in the notifications,
+/// which take it as a part of theirs.
 pub fn learning() -> Entry {
     texts();
+    inside::add(Inside {
+        app: "notifications",
+        id: "suggestion",
+        page: page!(suggestion::Suggestion),
+    });
     Entry {
         id: "my-learning",
         name: "agents.own.learning",
         module: "models",
         routes: &["my-learning"],
         pinned: false,
-        page: |window, cx| Box::new(cx.new(|cx| Board::new(window, cx, |_, _| learning::Learning))),
+        page: |window, cx| {
+            let make = |window: &mut _, cx: &mut Context<_>| learning::Learning::new(window, cx);
+            Box::new(cx.new(|cx| Board::new(window, cx, make)))
+        },
     }
 }

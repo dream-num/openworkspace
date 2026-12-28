@@ -16,7 +16,10 @@ use gpui::{
     div, point, prelude::*, px,
 };
 use gpui_component::scroll::ScrollableElement;
-use ows_ui::{Named, Paints, main_key, parts::measured};
+use ows_ui::{
+    Named, Paints, main_key,
+    parts::{measured, wheeled},
+};
 
 use self::{
     cursor::{Range, Writing},
@@ -663,7 +666,9 @@ impl Render for WorkTable {
                     cx.notify();
                 }
             }))
-            .child(
+            .child(wheeled(
+                "work-wheel",
+                &self.scroll,
                 div()
                     .id("work-scroll")
                     .w_full()
@@ -671,7 +676,7 @@ impl Render for WorkTable {
                     .overflow_scroll()
                     .track_scroll(&self.scroll)
                     .child(content),
-            )
+            ))
             .child(
                 div()
                     .absolute()

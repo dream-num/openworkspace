@@ -133,6 +133,8 @@ It follows Apple's guidelines for [asking in context](https://developer.apple.co
 
 A walk pretends the system: `ows_shell::testing::system::with_system`.
 - **What the agent follows up** is a part of `apps/copilot` that stands in the list, under the bell and on the card through `ows_ui::inside`. A mail leaves only when the person sends it themself, and can be taken back for a moment.
+- **What the assistant suggests** opens as a card of its own from the bell and the list, with what is true of it now. `apps/agents` reads and draws it through `ows_ui::inside`, and `apps/notices` has the head and the choices, which show only while something can be decided. One that is urgent or for somebody else keeps the full details.
+- **What became of an answer** that was put into an empty draft is remembered in `ows_ui::origin` by the draft's name. Both texts are compared on this computer, and the workspace learns the kind of change alone.
 
 ## The desk of the Workbench
 
@@ -219,7 +221,9 @@ The client differs from the page in these places, and nowhere else on purpose:
 
 | In the client | Why |
 | --- | --- |
-| The scopes of the list, My next steps, Portfolios and My policies stand in the column at the left, and there is no way "Back to projects" | Every app that opens things out of a list has [three columns](#windows-of-their-own) |
+| The scopes of the list, My next steps and Portfolios stand in the column at the left, and there is no way "Back to projects" | Every app that opens things out of a list has [three columns](#windows-of-their-own) |
+| A policy that is cited and has no file is read in a dialog over the projects | The page has nothing under it but its bar |
+| What a project kept of a PDF or a document, and two revisions of a document, are seen in the browser. Words and pictures are shown and compared here | The page has the viewers of the editors for them |
 | A project, a file or a record opens beside the list or in a window of its own, where the page opens a tab | A client has windows, no tabs |
 | The project's days have the client's Calendar look, with soft blocks | The same event looks the same in Calendar |
 | What was saved, and what went wrong, is said by the client's own message in the corner | All apps say it there |
@@ -228,6 +232,15 @@ The client differs from the page in these places, and nowhere else on purpose:
 | The column of a task's days is 12 wider unless a view says otherwise | The letters of the system are wider, and a day with its hours has to fit |
 | "Wide" gives a view the whole window, not the whole screen | The window can be made as large as the screen by the system |
 | Names in Chinese are sorted by their code points | The client has no collation by language yet |
+
+## Flows
+
+`apps/flows` draws the chart, the step panel and the runs itself, from the same definition as the page.
+
+- **A flow that ends in a choice** whose cases each jump to a last step of their own is shown as numbered paths. `model/ends.rs` follows the page's `terminal-paths.ts` rule for rule, with tests of the same cases: which switch counts, what of a condition is said in its name, which reviewers it asks for and the sample input.
+- **A sample is checked before it is shown.** The page evaluates the condition with the workspace's whole expression language. `model/guard.rs` reads the part of it that such conditions are written in: paths, comparisons, `and`, `or`, `not`, `//` and `length`. A condition that needs more stands there as it is, without a sample.
+- **Who would decide now** is asked for with one press, through `approvals.request.preview`, and nothing is sent. The answer goes with the step: another selection forgets it.
+- **A result somebody looked at** is told to the workspace once (`run/seen.rs`): the output of a run for real that is done, 1.5 seconds in sight, in a window that is in front. It says that the report was opened and nothing of what is in it.
 
 ## The frame of a window
 

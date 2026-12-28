@@ -18,7 +18,7 @@ use gpui::{
 use ows_ui::{
     MEDIUM, Named, Paints, Words,
     cut::cut,
-    parts::{Pressed, measured, row},
+    parts::{Pressed, measured, row, wheeled},
 };
 
 use super::{
@@ -745,7 +745,9 @@ impl Render for Board {
                 },
                 cx,
             ))
-            .child(
+            .child(wheeled(
+                "board-wheel",
+                &self.scroll,
                 div()
                     .id("board-scroll")
                     .w_full()
@@ -756,7 +758,7 @@ impl Render for Board {
                     .track_scroll(&self.scroll)
                     .children(rows)
                     .children(empty),
-            )
+            ))
             // A shadow here would fill what the columns leave free, so the ring is a line around it.
             .when(has_focus && self.at.is_none(), |board| {
                 let ring = div().absolute().inset(px(-2.)).rounded(px(10.));

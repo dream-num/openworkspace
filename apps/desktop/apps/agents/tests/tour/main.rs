@@ -3,10 +3,11 @@
 
 mod support;
 
-use ows_ui::Language;
-use serde_json::json;
+use ows_shell::testing::{Says, tour_at};
+use ows_ui::{Language, tour::Tour};
+use serde_json::{Value, json};
 use std::time::Duration;
-use support::{App, call, go, stamp, start};
+use support::{App, call, entries, go, stamp, start};
 
 /// Both looks and both languages, once each.
 macro_rules! both {
@@ -240,10 +241,6 @@ fn connects(look: &str, language: Language) {
     let Some(mut tour) = start("connect", look, language) else {
         return;
     };
-    // As the installed client has it.
-    if language == Language::Chinese {
-        tour.update(|_, cx| ows_ui::command::brings(cx));
-    }
     go(&mut tour, "connect");
     tour.wait("mcp");
     tour.shot("core");
@@ -260,81 +257,133 @@ fn connects(look: &str, language: Language) {
     tour.wait("pending-changes");
 }
 
-/// What of one's work was used for learning. The organization learns while the tour runs.
+/// What the pages say of somebody the organization learns from. A demo workspace learns nothing, so they are samples:
+/// those of the suggestions, which the notifications show.
+const SAMPLES: &str = include_str!("../../../notices/tests/tour/suggestions.json");
+
+/// The client beside a workspace that learns from the person, and has feedback of theirs.
+fn learned(name: &str, look: &str, language: Language, size: (f32, f32)) -> Option<(Says, Tour)> {
+    let (address, cookie) = Tour::at()?;
+    let says = Says::to(&address, &cookie);
+    let samples: Value = serde_json::from_str(SAMPLES).expect("the samples are JSON");
+    says.answer("models.learning.mine", samples["mine"].clone());
+    let hides = json!({ "preferences": { "hideBadgesOwnView": false } });
+    says.answer("models.disclosure.preferences.get", hides.clone());
+    says.answer("models.disclosure.preferences.set", hides);
+    let asks = json!({ "requestsEnabled": true });
+    says.answer("copilot.feedback.preferences.get", asks.clone());
+    says.answer("copilot.feedback.preferences.set", asks);
+    let given = |id: &str, kind: &str, verdict: &str, reasons: Value, note: &str| {
+        json!({
+            "id": id, "workspace": "default", "outputId": "run-1", "outputKind": kind, "level": 1, "channel": "web",
+            "verdict": verdict, "reasons": reasons, "note": note, "knowledgeSources": [],
+            "evalCandidateState": "none", "createdAt": 1_798_000_000_000_i64,
+        })
+    };
+    let far = "The budget is from March; the board approved a new one in June.";
+    let items = [
+        given(
+            "f-1",
+            "copilot_answer",
+            "bad",
+            json!(["out_of_date", "missing_sources"]),
+            far,
+        ),
+        given("f-2", "generated_doc", "good", json!([]), ""),
+    ];
+    says.answer("copilot.feedback.list", json!({ "items": items }));
+    for done in [
+        "models.learning.optout.set",
+        "models.learning.erasure.request",
+        "copilot.feedback.delete",
+    ] {
+        says.answer(done, json!({}));
+    }
+    let tour = tour_at(
+        &says.address,
+        &cookie,
+        name,
+        look,
+        language,
+        size,
+        entries(),
+    );
+    Some((says, tour))
+}
+
+/// What of one's work was used for learning, and what one leaves out of it. Nothing is suggested here.
 fn learns(look: &str, language: Language) {
-    let Some(mut tour) = start("my-learning", look, language) else {
+    let Some((says, mut tour)) = learned("my-learning", look, language, (1440., 900.)) else {
         return;
     };
-    let suite = |enabled: bool| {
-        let input = json!({ "suiteId": "ai.operations", "enabled": enabled });
-        call("admin.featureSuites.set", input);
-    };
-    suite(false);
     go(&mut tour, "my-learning");
-    tour.bring("hide-badges");
-    tour.shot("off");
-    tour.click("hide-badges");
+    tour.wait("switches");
     tour.pass(SOON);
-    tour.click("hide-badges");
-    tour.pass(SOON);
-    suite(true);
-    // It is read again when the person turns a choice, and now has what the organization learns.
-    tour.click("hide-badges");
-    tour.wait("leave-structure");
-    tour.bring("hide-badges");
-    tour.click("hide-badges");
-    tour.pass(SOON);
-    tour.bring("leave-structure");
     tour.shot("page");
-    let out = || call("models.learning.mine", json!({}))["optOut"]["structureOptOut"] == true;
-    let before = out();
+    // The choices are kept together, once the person says so.
+    let kept = || says.heard("models.learning.optout.set");
+    tour.bring("leave-structure");
     tour.click("leave-structure");
-    until("the choice", || out() != before);
     tour.pass(SOON);
-    tour.click("leave-structure");
-    until("the choice back", || out() == before);
-    tour.pass(SOON);
-    // What was done the same way three times is suggested among the notifications. Kept, it may be shared from here.
-    for _ in 0..3 {
-        let done = json!({
-            "kind": "trajectory",
-            "app": "todos",
-            "capabilityIds": ["todos.item.list", "todos.list.list"],
-            "objectTypes": ["Balance review"],
-            "outcome": "accepted",
-        });
-        call("models.learning.capture.record", done);
-    }
-    call(
-        "models.learning.proposals.scan",
-        json!({ "targetScope": "personal" }),
-    );
-    let offered = call("models.learning.mine", json!({ "includeOffers": true }));
-    let offered = offered["pendingProposals"].as_array().cloned();
-    let method = offered.unwrap_or_default().into_iter();
-    let method = method.filter(|one| one["kind"] == "skill").next_back();
-    if let Some(method) = method {
-        let input = json!({ "id": method["id"], "decision": "accept" });
-        call("models.learning.proposals.decide", input);
-        tour.bring("leave-structure");
-        tour.click("leave-structure");
-        until("the choice again", || out() != before);
-        tour.click("leave-structure");
-        until("the choice back again", || out() == before);
-    }
-    tour.wait("to-organization");
-    tour.bring("to-organization");
-    tour.shot("methods");
-    tour.click("to-organization");
+    assert!(kept().is_empty(), "nothing is kept yet");
+    tour.bring("save-choices");
+    tour.click("save-choices");
+    until("the choice", || kept().len() == 1);
+    assert_eq!(kept()[0]["structureOptOut"], true);
+    assert_eq!(kept()[0]["contentOptOut"], false);
     tour.pass(SOON);
     tour.bring("erase");
+    tour.click("reason");
+    tour.write("I change teams");
+    tour.shot("choices");
     tour.click("erase");
     tour.wait("confirm");
     tour.shot("erase");
+    // Thinking better of it leaves the words where they were.
     tour.keys("escape");
     tour.wait_gone("confirm");
-    tour.bring("ask-feedback");
+    let erased = || says.heard("models.learning.erasure.request");
+    assert!(erased().is_empty(), "nothing is erased yet");
+    tour.click("erase");
+    tour.wait("confirm");
+    tour.click("confirm");
+    until("the request", || erased().len() == 1);
+    assert_eq!(erased()[0]["reason"], "I change teams");
     tour.pass(SOON);
+    tour.bring("delete-feedback f-2");
     tour.shot("feedback");
-    suite(false);
+    tour.click("delete-feedback f-2");
+    let deleted = || says.heard("copilot.feedback.delete");
+    until("the feedback", || deleted().len() == 1);
+    assert_eq!(deleted()[0]["id"], "f-2");
+}
+
+/// The same beside a narrow window, and in a workspace that has no model to learn anything.
+#[test]
+#[ignore = "needs a workspace that runs"]
+fn learns_in_a_narrow_window() {
+    let narrow = (700., 900.);
+    let look = "google:light";
+    let Some((says, mut tour)) = learned("my-learning-narrow", look, Language::English, narrow)
+    else {
+        return;
+    };
+    go(&mut tour, "my-learning");
+    tour.wait("switches");
+    tour.shot("page");
+    tour.bring("delete-feedback f-2");
+    tour.shot("feedback");
+    let (address, cookie) = Tour::at().unwrap();
+    let session = ureq::get(format!("{address}/workspace-api/session"));
+    let mut session = session.header("cookie", cookie.trim()).call().unwrap();
+    let mut session: Value = session.body_mut().read_json().unwrap();
+    session["modelsConfigured"] = false.into();
+    says.say("/workspace-api/session", Some(session));
+    go(&mut tour, "connect");
+    tour.wait("mcp");
+    go(&mut tour, "my-learning");
+    tour.wait("no-model");
+    tour.wait_gone("switches");
+    tour.wait("hide-badges");
+    tour.shot("without-a-model");
 }

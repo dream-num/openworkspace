@@ -8,6 +8,7 @@ mod axis;
 mod bits;
 mod brief;
 mod checks;
+mod cited;
 mod communication;
 mod dashboard;
 mod days;
@@ -29,6 +30,7 @@ mod groups;
 mod handoff;
 mod history;
 mod intake;
+mod kept;
 mod link;
 mod links;
 mod list;
@@ -38,7 +40,6 @@ mod month;
 mod one;
 mod overview;
 mod plan;
-mod policies;
 mod portfolio;
 mod prefs;
 mod progress;
@@ -70,9 +71,9 @@ use gpui::{
 use gpui_component::scroll::ScrollableElement;
 use list::List;
 use one::One;
-use ows_api::{Value, projects::project_list::Card};
+use ows_api::projects::project_list::Card;
 use ows_ui::{
-    Calls, Entry, Named, News, Page, Paints, Route, Words, Workspace,
+    Entry, Named, News, Page, Paints, Route, Words, Workspace,
     apart::{self, Alone, Kind},
     desk::Widget,
     edge::Limits,
@@ -84,7 +85,6 @@ use ows_ui::{
     tile,
     workspace::Neighbor,
 };
-use policies::Policies;
 use portfolio::Portfolio;
 
 pub fn entry() -> Entry {
@@ -144,8 +144,9 @@ pub struct Projects {
     shown: Option<Shown>,
     /// A project is to be begun once it is known that the person may.
     begins: bool,
-    /// Whether the organization keeps its policies here, once the workspace said so.
-    policies: Option<bool>,
+    /// The link to a policy that is looked up, and where the last one led.
+    citing: Option<Route>,
+    led: Option<cited::Led>,
     _heard: [Subscription; 3],
 }
 
@@ -155,37 +156,21 @@ enum Shown {
     /// The tasks of all projects, or of one team's.
     Focus(Option<String>, Entity<Focus>),
     Portfolio(Entity<Portfolio>),
-    /// The organization's policies.
-    Policies(Entity<Policies>),
 }
 impl Shown {
     fn draw(&self) -> AnyElement {
         match self {
             Self::Focus(_, page) => page.clone().into_any_element(),
             Self::Portfolio(page) => page.clone().into_any_element(),
-            Self::Policies(page) => page.clone().into_any_element(),
         }
     }
 }
 
 impl Page for Projects {
     fn go(&mut self, route: &Route, window: &mut Window, cx: &mut Context<Self>) {
+        self.citing = None;
         let team = route.part(2).map(str::to_owned);
         match (route.part(1), team) {
-            (Some("policies"), _) if self.policies != Some(false) => {
-                let wanted = route.get("policy").map(str::to_owned);
-                match (&self.shown, wanted) {
-                    (Some(Shown::Policies(page)), Some(wanted)) => {
-                        page.update(cx, |page, cx| page.want(&wanted, cx));
-                    }
-                    (Some(Shown::Policies(_)), None) => {}
-                    (_, wanted) => {
-                        let page = cx.new(|cx| Policies::new(wanted, window, cx));
-                        self.shown = Some(Shown::Policies(page));
-                    }
-                }
-                return cx.notify();
-            }
             (Some("focus"), _) => return self.focus(None, window, cx),
             (Some("team"), Some(team)) => return self.focus(Some(team), window, cx),
             (Some("portfolio"), _) => {
@@ -198,6 +183,9 @@ impl Page for Projects {
             _ => {}
         }
         self.shown = None;
+        if route.part(1) == Some("policies") {
+            self.cite(route, window, cx);
+        }
         if let Some(scope) = route.get("scope")
             && let Some((scope, _)) = SCOPES.iter().find(|(one, _)| *one == scope)
         {
@@ -234,6 +222,11 @@ impl Page for Projects {
     fn keeps(&self, route: &Route) -> bool {
         route.path.len() == 1
     }
+    fn shown(&mut self, shown: bool, _: &mut Window, _: &mut Context<Self>) {
+        if !shown {
+            self.citing = None;
+        }
+    }
 }
 
 impl Projects {
@@ -251,41 +244,22 @@ impl Projects {
             }),
             // Who opened the app without a connection has not been told yet.
             cx.subscribe(&Workspace::hub(cx), |this, _, news, cx| {
-                if matches!(news, News::Online(true)) && this.policies.is_none() {
-                    this.ask_policies(cx);
+                if matches!(news, News::Online(true)) && this.list.read(cx).found().is_none() {
                     this.list.update(cx, |list, cx| list.read(cx));
                 }
             }),
         ];
-        let mut this = Self {
+        Self {
             list,
             lists: Lists::kept("projects", CONTENT, cx),
             open: None,
             unseen: false,
             shown: None,
             begins: false,
-            policies: None,
+            citing: None,
+            led: None,
             _heard: heard,
-        };
-        this.ask_policies(cx);
-        this
-    }
-    fn ask_policies(&mut self, cx: &mut Context<Self>) {
-        cx.work(
-            |api| api.get::<Value>("/workspace-api/session"),
-            |this: &mut Self, answer, cx| {
-                if let Ok(session) = answer {
-                    let on = session["enabledSuites"].as_array().into_iter().flatten();
-                    let on = on.into_iter().any(|suite| suite == "policies");
-                    this.policies = Some(on);
-                    // Whoever came for them before this was known sees the projects.
-                    if !on && matches!(this.shown, Some(Shown::Policies(_))) {
-                        this.shown = None;
-                    }
-                    cx.notify();
-                }
-            },
-        );
+        }
     }
     fn focus(&mut self, team: Option<String>, window: &mut Window, cx: &mut Context<Self>) {
         if !matches!(&self.shown, Some(Shown::Focus(known, _)) if *known == team) {
@@ -420,26 +394,19 @@ impl Projects {
         let own = matches!(shown, Some(Shown::Focus(None, _)));
         let several = matches!(shown, Some(Shown::Portfolio(_)));
         let more = [
-            Some(("focus", "checklist", "projects.pulse.focus", own)),
-            Some((
+            ("focus", "checklist", "projects.pulse.focus", own),
+            (
                 "portfolio",
                 "folder_copy",
                 "projects.updates.portfolio",
                 several,
-            )),
-            self.policies.unwrap_or(false).then_some((
-                "policies",
-                "admin_panel_settings",
-                "projects.nav.myPolicies",
-                matches!(shown, Some(Shown::Policies(_))),
-            )),
+            ),
         ];
-        let more = more.into_iter().flatten().map(|(id, icon, label, here)| {
+        let more = more.map(|(id, icon, label, here)| {
             let to = Route::of(["projects", id]);
             self.draw_entry((id, icon), cx.text(label), here, to, cx)
                 .named(format!("my-{id}"))
         });
-        let more = more.collect::<Vec<_>>();
         side(cx)
             .child(side_head(
                 cx.text("projects.nav.goals"),
@@ -491,6 +458,7 @@ mod tests {
                 include_str!("bits.rs"),
                 include_str!("brief.rs"),
                 include_str!("checks.rs"),
+                include_str!("cited.rs"),
                 include_str!("communication.rs"),
                 include_str!("dashboard.rs"),
                 include_str!("days.rs"),
@@ -524,6 +492,7 @@ mod tests {
                 include_str!("history.rs"),
                 include_str!("intake.rs"),
                 include_str!("intake/proposal.rs"),
+                include_str!("kept.rs"),
                 include_str!("link.rs"),
                 include_str!("links.rs"),
                 include_str!("list.rs"),
@@ -539,7 +508,6 @@ mod tests {
                 include_str!("plan.rs"),
                 include_str!("plan/links.rs"),
                 include_str!("plan/milestone.rs"),
-                include_str!("policies.rs"),
                 include_str!("portfolio.rs"),
                 include_str!("prefs.rs"),
                 include_str!("progress.rs"),

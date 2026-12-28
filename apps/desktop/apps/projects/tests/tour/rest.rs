@@ -21,6 +21,14 @@ fn steers_the_schedule() {
         actions(&mut tour);
         tour.shot("task");
         press(&mut tour, "details", "task-connections");
+        tour.wait_gone("details");
+        settle(&mut tour);
+        // Beside the list there is no room for the evidence, so it is asked for.
+        press(
+            &mut tour,
+            "project graph",
+            "connection Write the launch page",
+        );
         tour.wait("evidence");
         settle(&mut tour);
         tour.shot("connections");
@@ -115,6 +123,9 @@ fn follows_up() {
             return;
         };
         atlas(&mut tour);
+        // Where nothing was found, the check stands with the records.
+        press(&mut tour, "project overview", "records");
+        settle(&mut tour);
         press(&mut tour, "project overview", "check-now");
         settle(&mut tour);
         settle(&mut tour);

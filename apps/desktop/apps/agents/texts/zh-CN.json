@@ -11,7 +11,6 @@
   "agents.own.open": "打开",
   "agents.own.details": "详细信息",
   "agents.own.edit": "编辑",
-  "agents.own.saved": "已保存",
   "agents.own.narrowed": "已缩小权限",
   "agents.own.takenBack": "已收回权限",
   "agents.own.untrusted": "已停止信任该终端",
@@ -27,9 +26,5 @@
   "agents.own.paused": "已暂停你的智能体",
   "agents.own.resumed": "你的智能体已恢复工作",
   "agents.own.transferLead": "移交后，你将不再是此智能体的负责人。",
-  "agents.own.noLearning": "你的组织未启用基于工作内容的学习，因此没有采集任何数据。",
-  "agents.own.optOutStructure": "不再为学习目的记录你使用了哪些功能及其结果。",
-  "agents.own.optOutContent": "你撰写的内容不会为学习目的被保留。",
-  "agents.own.deleteFeedback": "删除这条反馈？",
-  "agents.own.deleteFeedback.lead": "它将从所有使用过它的数据中移除，且无法撤销。"
+  "agents.own.noLearning": "你的组织未启用基于工作内容的学习，因此没有采集任何数据。"
 }

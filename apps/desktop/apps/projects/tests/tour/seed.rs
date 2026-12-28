@@ -2,6 +2,8 @@
 //! what few projects do, and "Long road" waits for itself in sixty ways. Whoever walks first makes them. They stay, so
 //! the next walk finds them, and nothing is made twice.
 
+use std::collections::HashMap;
+
 use jiff::{ToSpan, civil::Date};
 use ows_client::transfer::{Destination, upload};
 use serde_json::{Value, json};
@@ -35,9 +37,13 @@ fn person(name: &str) -> Value {
 }
 /// The id of a project that is there already.
 fn known(title: &str) -> Option<String> {
-    let all = call("projects.project.list", &json!({ "limit": 100 }));
+    among("active", title)
+}
+fn among(state: &str, title: &str) -> Option<String> {
+    let input = json!({ "limit": 100, "state": state });
+    let all = call("projects.project.list", &input);
     let all = all["goals"].as_array().expect("the projects").iter();
-    let mut same = all.filter(|one| one["title"] == title && one["state"] == "active");
+    let mut same = all.filter(|one| one["title"] == title && one["state"] == state);
     Some(same.next()?["id"].as_str()?.to_owned())
 }
 /// A project with Grace in it, unless there is one of that name.
@@ -84,12 +90,13 @@ fn request(own: &Own, title: &str) {
     });
     call("projects.project.approval.start", &input);
 }
-/// Puts a file into Drive and says which it is.
-fn sent(name: &str, bytes: &[u8]) -> Value {
+/// Puts a file into Drive, or a new version of it, and says which it is.
+fn sent(name: &str, bytes: &[u8], over: Option<&str>) -> Value {
     let path = std::env::temp_dir().join(format!("walk {name}"));
     std::fs::write(&path, bytes).expect("a file to send");
     let to = Destination {
-        name: Some(name.to_owned()),
+        name: over.is_none().then(|| name.to_owned()),
+        file: over.map(str::to_owned),
         ..Default::default()
     };
     let sent = upload(&workspace(), &path, &to, |_, _| true);
@@ -98,8 +105,17 @@ fn sent(name: &str, bytes: &[u8]) -> Value {
 }
 /// A file of the project, as it is now.
 fn file(own: &Own, name: &str, bytes: &[u8]) {
-    let (id, role) = (sent(name, bytes), "primary_artifact");
+    let (id, role) = (sent(name, bytes, None), "primary_artifact");
     own.link("drive.file", &id, role, json!({}));
+}
+/// A file that was linked as it was, and went on since. The project keeps what was linked.
+fn kept(own: &Own, name: &str, bytes: &[u8], since: &[u8]) {
+    let id = sent(name, bytes, None);
+    let versions = call("drive.file.versions", &json!({ "id": id }));
+    let linked = &versions["versions"][0]["contentRevision"];
+    let pin = json!({ "pinnedRevision": linked.to_string() });
+    own.link("drive.file", &id, "primary_artifact", pin);
+    sent(name, since, id.as_str());
 }
 fn flow(name: &str, title: &str) -> Value {
     let document = json!({
@@ -124,6 +140,8 @@ pub fn atlas() {
     let Some(own) = begin("Atlas opening") else {
         return;
     };
+    let site = json!(known("Atlas site").expect("the project beside it"));
+    own.link("projects.project", &site, "supporting", json!({}));
     let grace = json!({ "due": day(6).to_string(), "projectAssignee": person("Grace Hopper") });
     let page = own.task("Write the launch page", due(4));
     let shop = own.task("Test the checkout", grace);
@@ -156,15 +174,19 @@ pub fn atlas() {
 /// An earlier project with a flow, a task that is talked about in three meetings, a day with more than a month shows,
 /// a chat whose message is quoted, and files with a preview and without one.
 pub fn quay() {
-    if let Some(pier) = begin("Pier opening") {
+    // Only what was put away can be learned from.
+    if among("archived", "Pier opening").is_none()
+        && let Some(pier) = begin("Pier opening")
+    {
         pier.task("Ask for the permits of the pier", due(-40));
         let flow = flow("remind-of-the-permits", "Remind of the permits");
         pier.link("automation.flow", &flow, "supporting", json!({}));
+        call("projects.project.archive", &json!({ "projectId": pier.id }));
     }
     let Some(mut own) = begin("Quay opening") else {
         return;
     };
-    let pier = known("Pier opening").expect("the earlier project");
+    let pier = among("archived", "Pier opening").expect("the earlier project");
     own.link("projects.project", &json!(pier), "policy", json!({}));
     let permits = own.task("Ask for the permits", due(3));
     for title in [
@@ -201,15 +223,18 @@ pub fn quay() {
         "kind": "message", "conversation": room, "quote": { "exact": PERMIT },
     } });
     own.link("chat.message", &said["id"], "supporting", quote);
-    file(
+    kept(
         &own,
         "Harbor rules.txt",
         b"No cranes on the quay after six in the evening.\n",
+        b"No cranes on the quay after eight in the evening.\n",
     );
-    file(
+    let empty = b"PK\x05\x06\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+    kept(
         &own,
         "Crane measures.zip",
-        b"PK\x05\x06\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
+        empty,
+        &[&empty[..], b"\0"].concat(),
     );
 }
 
@@ -253,11 +278,19 @@ pub fn road() {
     });
 }
 
-/// Two policies that hold, one of them with its file.
-pub fn policies() {
+/// Two policies that hold, one of them with its file, by their names.
+pub fn policies() -> HashMap<String, String> {
     let on = json!({ "suiteId": "policies", "enabled": true });
     call("admin.featureSuites.set", &on);
-    let there = call("projects.policy.mine", &json!({})).to_string();
+    let known = || -> HashMap<String, String> {
+        let there = call("projects.policy.mine", &json!({}));
+        let there = there["policies"].as_array().into_iter().flatten();
+        let words = |value: &Value| value.as_str().unwrap_or_default().to_owned();
+        there
+            .map(|policy| (words(&policy["title"]), words(&policy["id"])))
+            .collect()
+    };
+    let there = known();
     let policies = [
         (
             "Travel and expenses",
@@ -271,12 +304,12 @@ pub fn policies() {
         ),
     ];
     for (title, summary, rules) in policies {
-        if there.contains(title) {
+        if there.contains_key(title) {
             continue;
         }
         let mut input = json!({ "title": title, "summary": summary, "rulesText": rules });
         if title.starts_with("Quotes") {
-            input["driveFileId"] = sent(&format!("{title}.txt"), rules.as_bytes());
+            input["driveFileId"] = sent(&format!("{title}.txt"), rules.as_bytes(), None);
         }
         let made = call("projects.policy.createDraft", &input);
         let input = json!({
@@ -284,4 +317,5 @@ pub fn policies() {
         });
         call("projects.policy.approveAndLock", &input);
     }
+    known()
 }

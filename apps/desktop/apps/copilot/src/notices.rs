@@ -719,7 +719,10 @@ pub fn named(all: &[Notice], at: usize) -> Option<Vec<Project>> {
 
 impl Notices {
     pub fn take(&mut self, conversation: &AgentConversationGetOutput) {
-        self.all.clone_from(&conversation.notices);
+        let all = conversation.notices.iter();
+        // What belongs in the notifications alone is decided there, and is no part of what was said here.
+        let told = all.filter(|notice| notice.inbox_only != Some(true));
+        self.all = told.cloned().collect();
         self.all.sort_by_key(|notice| notice.at);
     }
 

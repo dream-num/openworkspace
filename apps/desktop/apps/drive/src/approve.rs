@@ -5,7 +5,7 @@ mod attached;
 mod who;
 
 use crate::{
-    Drive,
+    Drive, departments,
     file::File,
     lacking::{Check, Lacking},
 };

@@ -432,7 +432,13 @@ impl Render for Chart {
         let narrow = room > px(0.) && room <= px(660.);
         let zoom = self.zoom;
         let at = |length: f32| px(length * zoom);
-        let whole = self.whole(narrow, cx);
+        let around = if narrow { 16. } else { 24. };
+        // Before the first drawing nobody knows, and there is room.
+        let wide = match room > px(0.) {
+            true => room / px(1.) - 2. * around,
+            false => f32::MAX,
+        };
+        let whole = self.whole(narrow, wide, cx);
         let high = self.high.clone();
         let measured = canvas(
             move |bounds, _, _| *high.borrow_mut() = bounds.size.height,
@@ -469,7 +475,7 @@ impl Render for Chart {
                             } else {
                                 gpui::DefiniteLength::from(room * zoom)
                             })
-                            .px(at(if narrow { 16. } else { 24. }))
+                            .px(at(around))
                             .pt(at(12.))
                             .pb(at(32.))
                             .child(measured.absolute().size_full())

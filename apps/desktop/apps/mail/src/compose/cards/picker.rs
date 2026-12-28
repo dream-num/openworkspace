@@ -65,7 +65,7 @@ impl Picker {
                     let hits = answer.map(|found| {
                         let hits = Vec::<Hit>::deserialize(&found["files"]).unwrap_or_default();
                         hits.into_iter()
-                            .filter(|hit| hit.kind != "folder")
+                            .filter(|hit| !kind::is_container(&hit.kind))
                             .collect()
                     });
                     this.hits = match hits {

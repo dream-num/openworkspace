@@ -2,7 +2,6 @@
 //! workspace is back.
 
 use crate::common::*;
-use ows_ui::Route;
 
 #[test]
 #[ignore = "needs a workspace that runs"]
@@ -17,7 +16,6 @@ fn says_that_nothing_answers() {
         again(&mut tour, &relay, "list", "project Atlas opening");
         // What the app asks for as it opens comes by itself.
         tour.wait("new-project");
-        tour.wait("my-policies");
 
         cut(&mut tour, &relay);
         tour.click("project Atlas opening");
@@ -26,10 +24,11 @@ fn says_that_nothing_answers() {
         tour.shot("project");
         relay.mend();
         tour.click("retry");
-        // What stands around the project was asked for at the same time.
+        // What stands in the project is asked for once it is there, and comes with it.
         tour.wait("section progress");
-        reach(&mut tour, "project overview", "retry");
-        again(&mut tour, &relay, "parts", "section progress");
+        settle(&mut tour);
+        assert!(!tour.sees("retry"), "a part of the project did not come");
+        tour.shot("parts");
 
         cut(&mut tour, &relay);
         tour.click("share-project");
@@ -47,9 +46,9 @@ fn says_that_nothing_answers() {
         map(&mut tour);
         cut(&mut tour, &relay);
         tour.click("compare-projects");
-        again(&mut tour, &relay, "to-compare", "compare with Atlas site");
+        again(&mut tour, &relay, "to-compare", "offers");
         cut(&mut tour, &relay);
-        tour.click("compare with Atlas site");
+        press_in_short(&mut tour, "offers", "compare with Atlas site");
         tour.wait("graph-again");
         settle(&mut tour);
         tour.shot("compared");
@@ -60,9 +59,5 @@ fn says_that_nothing_answers() {
         tour.wait("graph-common");
         settle(&mut tour);
         tour.shot("compared-after-all");
-
-        cut(&mut tour, &relay);
-        go(&mut tour, Route::of(["projects", "policies"]));
-        again(&mut tour, &relay, "policies", "policy-question");
     }
 }

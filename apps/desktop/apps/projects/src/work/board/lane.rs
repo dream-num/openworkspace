@@ -15,6 +15,7 @@ use ows_ui::{
     look::over,
     parts::{
         Pressed, Worded, column, glyph, icon_button, menu_item, menu_words, row, small_button,
+        wheeled,
     },
     tip::Tip,
 };
@@ -413,6 +414,7 @@ impl Board {
         let Some(scroll) = self.slots.get(slot) else {
             return div().into_any_element();
         };
+        let wheel = SharedString::from(format!("wheel {} {}", slot.lane, slot.column));
         let cards = column()
             .id(SharedString::from(format!(
                 "cards {} {}",
@@ -440,7 +442,7 @@ impl Board {
             .flex_col()
             .flex_shrink(1.)
             .min_h_0()
-            .child(cards.flex_shrink(1.).min_h_0())
+            .child(wheeled(wheel, scroll, cards.flex_shrink(1.).min_h_0()))
             .child(div().absolute().inset_0().vertical_scrollbar(scroll))
             .into_any_element()
     }

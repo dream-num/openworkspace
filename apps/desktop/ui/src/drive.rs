@@ -2,7 +2,7 @@
 //! several.
 
 use crate::{
-    kind::{mark, of},
+    kind::{is_container, mark, of},
     look::Paints,
     parts::{Ask, Named, column, empty, failed, input, quiet, row, symbol, waiting_rows},
     when::When,
@@ -36,7 +36,7 @@ pub struct Shelf {
 }
 
 /// Asks for files of the Drive, the last ones that were changed first. `kinds` are the kinds it offers, every one but
-/// folders where it is empty; `without` are the files that are there already.
+/// folders and shared drives where it is empty; `without` are the files that are there already.
 pub fn ask_files<V: 'static>(
     title: impl Into<SharedString>,
     many: bool,
@@ -156,7 +156,7 @@ impl Shelf {
             let (kinds, without, named) = (this.kinds, &this.without, this.named);
             let fits = |file: &File| {
                 let kind = if kinds.is_empty() {
-                    file.kind != "folder"
+                    !is_container(&file.kind)
                 } else {
                     kinds.contains(&file.kind.as_str())
                 };

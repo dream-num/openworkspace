@@ -4,7 +4,9 @@ use gpui::{
     App, AppContext, Context, Entity, IntoElement, Render, SharedString, Window, div, prelude::*,
     px,
 };
-use gpui_component::{Disableable, WindowExt, button::ButtonVariants, input::InputState};
+use gpui_component::{
+    Disableable, WindowExt, button::ButtonVariants, input::InputState, scroll::ScrollableElement,
+};
 use ows_api::projects::project_get::Discussion;
 use ows_client::{Api, CallError};
 use ows_ui::{
@@ -117,9 +119,8 @@ fn draw_people(
             )
             .child(
                 column()
-                    .id("invited")
                     .max_h(px(180.))
-                    .overflow_y_scroll()
+                    .overflow_y_scrollbar()
                     .children(lines),
             ),
     )

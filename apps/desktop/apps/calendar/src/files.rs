@@ -81,7 +81,9 @@ impl Files {
             if this.turn == turn {
                 this.found.take(answer.map(|answer| {
                     let files = answer.files.into_iter();
-                    files.filter(|file| file.kind != "folder").collect()
+                    files
+                        .filter(|file| !kind::is_container(&file.kind))
+                        .collect()
                 }));
             }
         });

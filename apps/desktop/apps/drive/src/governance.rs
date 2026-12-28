@@ -1,7 +1,7 @@
 //! The rules of a shared drive: which department owns it, who has it without being asked, who decides about access, and
 //! how files are published into it. The page's form of the same in `TeamDrive.tsx`.
 
-use crate::{Drive, details::section, members::ROLES};
+use crate::{Drive, departments, details::section};
 use gpui::{
     AnyElement, App, AppContext, Context, Div, Entity, IntoElement, Render, SharedString,
     Subscription, Window, div, prelude::*, px,
@@ -35,7 +35,9 @@ const SOURCES: [(&str, &str); 4] = [
     ("designated", "drive.approver.designated"),
     ("org_admins", "drive.approver.administrators"),
 ];
-const AUDIENCES: [&str; 3] = ["none", "members", "departments"];
+/// Who has a drive without being invited, and what they can be given in it. Nobody manages one unasked.
+pub const AUDIENCES: [&str; 3] = ["none", "members", "departments"];
+pub const GIVEN: [&str; 3] = ["viewer", "commenter", "contributor"];
 /// The most approvals a drive can ask for: `MAX_REQUIRED_APPROVALS` of the page.
 const MOST_APPROVALS: i64 = 20;
 
@@ -229,12 +231,7 @@ impl Governance {
         })
     }
     fn departments(&self, none: &str, cx: &App) -> Vec<Offer> {
-        let mut offers = vec![Offer::new("", cx.text(none))];
-        offers.extend(self.departments.iter().map(|one| {
-            let name = one.display_path.clone().unwrap_or_else(|| one.name.clone());
-            Offer::new(&*one.id, name)
-        }));
-        offers
+        departments::offers(&self.departments, cx.text(none))
     }
 
     fn draw_audience(&self, rules: &Value, cx: &mut Context<Self>) -> Div {
@@ -259,9 +256,8 @@ impl Governance {
                 let (id, view) = (one.id.clone(), cx.entity());
                 let on = chosen.contains(&id);
                 let chosen = chosen.clone();
-                let name = one.display_path.clone().unwrap_or_else(|| one.name.clone());
                 ows_ui::checkbox::Checkbox::new(SharedString::from(id.clone()))
-                    .label(name)
+                    .label(departments::path(one))
                     .checked(on)
                     .disabled(self.busy)
                     .on_click(move |on, _, cx| {
@@ -276,11 +272,9 @@ impl Governance {
                     })
             }))
         });
-        // Whoever has the drive without being asked is never its manager.
-        let roles = ROLES[..4]
-            .iter()
-            .map(|role| Offer::new(*role, cx.text(&format!("drive.role.{role}"))))
-            .collect();
+        let roles = GIVEN
+            .map(|role| Offer::new(role, cx.text(&format!("drive.role.{role}"))))
+            .to_vec();
         let kind = self.menu(
             "audience".into(),
             "/defaultAudience".into(),

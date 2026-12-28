@@ -9,6 +9,7 @@ use gpui::{
 use gpui_component::{
     WindowExt,
     input::{InputEvent, InputState},
+    scroll::ScrollableElement,
 };
 use ows_api::projects::project_get::Project;
 use ows_ui::{
@@ -278,9 +279,8 @@ impl Render for Offers {
                     quiet(cx.text("projects.panel.noResults"), cx).into_any_element()
                 } else {
                     column()
-                        .id("offers")
                         .max_h(px(360.))
-                        .overflow_y_scroll()
+                        .overflow_y_scrollbar()
                         .children(
                             found
                                 .iter()

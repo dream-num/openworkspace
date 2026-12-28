@@ -11,7 +11,9 @@ use crate::{
     place::Place,
     query::{DAYS, LOCATIONS, Query, days_named, days_of},
 };
-use gpui::{AnyElement, App, Context, Div, IntoElement, SharedString, Window, div, prelude::*, px};
+use gpui::{
+    AnyElement, App, Context, Div, IntoElement, Pixels, SharedString, Window, div, prelude::*, px,
+};
 use gpui_component::{
     Disableable,
     button::{Button, ButtonVariants},
@@ -20,14 +22,18 @@ use gpui_component::{
 use ows_ui::{
     Named, Paints, When, Words, Workspace,
     parts::{
-        Worded, banner, column, heading, icon_button, main_head, menu_choice, menu_item, quiet,
-        row, small_button, symbol,
+        Worded, banner, column, glyph, heading, icon_button, main_head, menu_choice, menu_item,
+        quiet, row, small_button, symbol, tonal,
     },
     pieces::{segment, segments},
     share::{Size, split},
     tip::Tip,
 };
 
+/// A list with less room than this has the action of its head on a line of its own.
+const NARROW: Pixels = px(600.);
+/// What the name of a place keeps of the head before the field beside it.
+const NAMED: Pixels = px(140.);
 /// The types the filter offers: those that are made here, and those that are uploaded. Texts: `drive.kind.<type>`.
 pub const TYPES: [&str; 14] = [
     "folder", "doc", "smartdoc", "sheet", "slide", "base", "board", "pdf", "form", "site", "image",
@@ -93,15 +99,21 @@ impl Drive {
 
     pub fn draw_head(&self, window: &Window, cx: &mut Context<Self>) -> Div {
         let lists = self.place.lists_files() && self.asking.is_none();
+        // Where the list is narrow the button stands under its name, as on the page.
+        let narrow = self.width > px(0.) && self.width < NARROW;
+        let (under, beside): (Vec<_>, Vec<_>) =
+            self.draw_new_drive(cx).into_iter().partition(|_| narrow);
         let head = main_head(cx)
             .child(
-                div()
-                    .flex_1()
-                    .min_w_0()
-                    .child(row().gap(px(2.)).children(self.draw_path(cx))),
+                div().flex_1().min_w(NAMED).child(
+                    row()
+                        .gap(px(2.))
+                        .children(self.draw_path(cx))
+                        .children(beside.into_iter().map(|button| button.ml(px(8.)))),
+                ),
             )
-            .child(self.finder.clone())
-            .when(lists, |head| head.child(self.draw_layouts(cx)));
+            .child(div().w(px(260.)).min_w(px(120.)).child(self.finder.clone()))
+            .when(lists, |head| head.child(self.draw_layouts(cx).flex_none()));
         let tools = if !lists {
             None
         } else if self.choice.count() > 0 {
@@ -114,6 +126,11 @@ impl Drive {
         column()
             .flex_none()
             .child(head)
+            .children(
+                under
+                    .into_iter()
+                    .map(|button| row().px(px(16.)).pt(px(8.)).child(button)),
+            )
             .children(self.draw_notes(cx))
             .children(self.overview.clone())
             .children(tools.map(|tools| {
@@ -129,6 +146,18 @@ impl Drive {
                 lists && !self.grid && !self.listing.is_empty() && !self.rows.has_heads(),
                 |head| head.child(self.draw_columns(cx)),
             )
+    }
+
+    /// Makes another shared drive, beside the name of their list.
+    fn draw_new_drive(&self, cx: &mut Context<Self>) -> Option<Div> {
+        let offered = self.place == Place::Drives && Self::makes_drives(cx) && self.allows_drives();
+        offered.then(|| {
+            let button = tonal(small_button("create-drive"), cx)
+                .icon(glyph("add"))
+                .worded(cx.text("drive.newProject"))
+                .on_click(cx.listener(|this, _, window, cx| this.new_drive(window, cx)));
+            div().flex_none().child(button.named("create-drive"))
+        })
     }
 
     /// Whether files stand as cards or in lines. The one that is not shown is what a click changes to.

@@ -14,7 +14,7 @@ use gpui_component::{
     popover::Popover,
     scroll::ScrollableElement,
 };
-use ows_api::projects::project_get::Project;
+use ows_api::projects::project_get::{Binding, Project};
 use ows_ui::{
     Loaded, MEDIUM, Named, Paints, Route, Words, apart,
     cards::{self, Tone},
@@ -37,8 +37,8 @@ use crate::{
     days, details, form,
     goal::{self, Goal, Record, me, people_of, role_text, state_text},
     graph::Graph,
+    kept,
     links::{Links, Which},
-    materials::keep_shown,
     overview::Overview,
     prefs::{Own, Prefs},
     progress::Progressing,
@@ -264,8 +264,10 @@ impl Dashboard {
         let Some(id) = self.material.take() else {
             return;
         };
-        if let Some(binding) = goal.bindings.iter().find(|one| one.id == id).cloned() {
-            window.defer(cx, move |window, cx| keep_shown(&binding, window, cx));
+        // Only what the project kept is shown over it.
+        let kept = |one: &&Binding| one.id == id && one.retained.unwrap_or(false);
+        if let Some(binding) = goal.bindings.iter().find(kept).cloned() {
+            window.defer(cx, move |window, cx| kept::show(&binding, None, window, cx));
         }
     }
 

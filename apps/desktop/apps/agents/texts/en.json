@@ -11,7 +11,6 @@
   "agents.own.open": "Open",
   "agents.own.details": "Details",
   "agents.own.edit": "Edit",
-  "agents.own.saved": "Saved",
   "agents.own.narrowed": "Permission narrowed",
   "agents.own.takenBack": "Permission taken back",
   "agents.own.untrusted": "The terminal is no longer trusted",
@@ -27,9 +26,5 @@
   "agents.own.paused": "Your agent is paused",
   "agents.own.resumed": "Your agent works again",
   "agents.own.transferLead": "You answer for this agent no longer once someone else does.",
-  "agents.own.noLearning": "Your organization does not learn from your work here, so nothing was collected.",
-  "agents.own.optOutStructure": "Which functions you use and how it ended is no longer recorded for learning.",
-  "agents.own.optOutContent": "What you write is never kept for learning.",
-  "agents.own.deleteFeedback": "Delete this feedback?",
-  "agents.own.deleteFeedback.lead": "It is removed from everything that learned from it. This cannot be undone."
+  "agents.own.noLearning": "Your organization does not learn from your work here, so nothing was collected."
 }

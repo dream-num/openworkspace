@@ -102,6 +102,7 @@ const notice: JsonSchema = {
   required: ["id", "kind", "at", "title"],
   properties: {
     preference: { type: "string" },
+    inboxOnly: { type: "boolean" },
     highlightRevision: { type: "string" },
     highlightOutputs: {
       type: "array",

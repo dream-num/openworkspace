@@ -1,6 +1,6 @@
 //! The cards of the chart: what starts the flow and each of its steps, with what can be done to it.
 
-use super::{Act, Carried, Chart, Face, into_view, state_colors};
+use super::{Act, Carried, Chart, Face, into_view, sequence::Within, state_colors};
 use crate::{
     draw::{bare_mark, mark},
     model::tree::{self, Filter, Kind, Node, STARTER, Slot},
@@ -19,6 +19,35 @@ use ows_ui::{
 pub(super) const WIDE: f32 = 600.;
 /// Below this scale a card has no buttons: nobody could hit them.
 const SMALL: f32 = 0.55;
+/// Up to this width what a card says stands under its mark, and not between that and its buttons.
+const SLIM: f32 = 322.;
+
+/// What a card shows of its step.
+pub(super) struct Shown {
+    pub icon: &'static str,
+    pub title: SharedString,
+    pub app: Option<SharedString>,
+    /// In place of what the step says of itself.
+    pub line: Option<SharedString>,
+    /// Its paths follow under it.
+    pub leads: bool,
+    /// It can be moved and taken out here.
+    pub managed: bool,
+    pub wide: f32,
+}
+impl Shown {
+    pub fn of(node: &Node, managed: bool, within: Within, cx: &App) -> Self {
+        Self {
+            icon: words::node_icon(node),
+            title: words::node_title(node, cx),
+            app: words::node_app(node, cx),
+            line: None,
+            leads: matches!(node.kind, Kind::Branch(..)),
+            managed,
+            wide: within.wide,
+        }
+    }
+}
 
 impl Chart {
     fn menu(
@@ -52,38 +81,53 @@ impl Chart {
     }
 
     /// The card of a step. One that is not `managed` is the choice the chart shows alone.
-    pub(super) fn step(&self, node: &Node, managed: bool, cx: &mut Context<Self>) -> Div {
-        let act = Act::Select(node.pointer.clone());
-        let (icon, title) = (words::node_icon(node), words::node_title(node, cx));
-        let app = words::node_app(node, cx);
-        self.card(
-            &node.pointer,
-            Some(node),
-            (icon, title, app),
-            act,
-            managed,
-            cx,
-        )
+    pub(super) fn step(
+        &self,
+        node: &Node,
+        managed: bool,
+        within: Within,
+        cx: &mut Context<Self>,
+    ) -> Div {
+        let shown = Shown::of(node, managed, within, cx);
+        self.card(&node.pointer, Some(node), shown, cx)
     }
-    pub(super) fn start(&self, cx: &mut Context<Self>) -> Div {
+    pub(super) fn start(&self, within: Within, cx: &mut Context<Self>) -> Div {
         let (icon, title) = self.starter.clone();
-        let act = Act::Select(STARTER.to_owned());
-        self.card(STARTER, None, (icon, title, None), act, false, cx)
+        let shown = Shown {
+            icon,
+            title,
+            app: None,
+            line: None,
+            leads: false,
+            managed: false,
+            wide: within.wide,
+        };
+        self.card(STARTER, None, shown, cx)
     }
 
-    fn card(
+    pub(super) fn card(
         &self,
         pointer: &str,
         node: Option<&Node>,
-        (icon, title, app): (&'static str, SharedString, Option<SharedString>),
-        act: Act,
-        managed: bool,
+        shown: Shown,
         cx: &mut Context<Self>,
     ) -> Div {
+        let Shown {
+            icon,
+            title,
+            app,
+            line,
+            leads,
+            managed,
+            wide,
+        } = shown;
         let paint = cx.paint();
         let zoom = self.zoom;
         let at = |length: f32| px(length * zoom);
-        let face = self.faces.get(pointer).cloned().unwrap_or_default();
+        let mut face = self.faces.get(pointer).cloned().unwrap_or_default();
+        if let Some(line) = line {
+            face.line = line;
+        }
         let selected = self.selected.as_deref() == Some(pointer) && self.inserting.is_none();
         let wrong = face.problem.as_ref().is_some_and(|problem| problem.error);
         let kind = face.state.as_ref().map_or("", |state| &state.kind);
@@ -100,12 +144,14 @@ impl Chart {
         let name = node.map_or("starter", |node| &node.name).to_owned();
         let managed = managed && self.editable && node.is_some();
         let buttons = managed && zoom >= SMALL;
-        let is_choice = node.is_some_and(|node| matches!(node.kind, Kind::Branch(..)));
+        let folds = node.is_some_and(|node| matches!(node.kind, Kind::Branch(..)));
+        let small = self.editable && wide.min(WIDE) <= SLIM;
+        let slim = managed && small;
 
         let tile = row()
             .flex_none()
             .justify_center()
-            .size(at(40.))
+            .size(at(if small { 32. } else { 40. }))
             .rounded(at(8.))
             .bg(if selected {
                 paint.secondary_container
@@ -146,12 +192,7 @@ impl Chart {
                     .text_color(paint.on_surface_variant)
                     .child(cut(app))
             }));
-        let words = column()
-            .flex_1()
-            .min_w_0()
-            .gap(at(2.))
-            .child(heading)
-            .children(self.lines(&face, node, is_choice, cx));
+        let lines = self.lines(&face, node, leads, cx);
         let state = face.state.as_ref().map(|state| {
             let (ground, ink) = state_colors(&state.kind, &paint);
             row()
@@ -179,7 +220,10 @@ impl Chart {
                 .tip(said)
                 .child(symbol(icon).size(at(18.)).text_color(ink))
         });
+        let state = state.into_iter().map(IntoElement::into_any_element);
+        let signs = state.chain(sign.map(IntoElement::into_any_element));
         let said = SharedString::from(format!("{title}. {}", face.line));
+        let chosen = pointer.to_owned();
         let main = row()
             .id(SharedString::from(format!("card {pointer}")))
             .role(Role::Button)
@@ -188,21 +232,34 @@ impl Chart {
             .relative()
             .w_full()
             .min_h(at(64.))
-            .gap(at(12.))
             .py(at(12.))
-            .px(at(16.))
-            .when(managed, |main| main.pr(at(76.)))
             // The button that folds the paths lies over the lower edge.
-            .when(is_choice, |main| main.pb(at(18.)))
+            .when(folds, |main| main.pb(at(18.)))
             .cursor_pointer()
             .on_click(cx.listener(move |this, _, window, cx| {
                 window.focus(&this.focus, cx);
-                cx.emit(act.clone());
+                cx.emit(Act::Select(chosen.clone()));
             }))
-            .child(tile)
-            .child(words)
-            .children(state)
-            .children(sign);
+            .map(|main| match slim {
+                true => {
+                    let heading = div().flex_1().min_w_0().pr(at(60.)).child(heading);
+                    let top = row().w_full().gap(at(8.)).child(tile).child(heading);
+                    let signs = signs.collect::<Vec<_>>();
+                    let signs = (!signs.is_empty()).then(|| row().gap(at(8.)).children(signs));
+                    let whole = column().w_full().min_w_0().gap(at(8.)).child(top);
+                    main.px(at(12.))
+                        .child(whole.children(lines).children(signs))
+                }
+                false => {
+                    let words = column().flex_1().min_w_0().gap(at(2.));
+                    main.gap(at(12.))
+                        .px(at(16.))
+                        .when(managed, |main| main.pr(at(76.)))
+                        .child(tile)
+                        .child(words.child(heading).children(lines))
+                        .children(signs)
+                }
+            });
         let more = buttons.then(|| {
             let menu = self.menu(pointer, cx);
             let id = SharedString::from(format!("manage {pointer}"));
@@ -221,8 +278,11 @@ impl Chart {
                 .child(symbol("drag_indicator").size(at(16.)));
             row()
                 .absolute()
-                .top_0()
-                .bottom_0()
+                .top(at(if slim { 12. } else { 0. }))
+                .map(|buttons| match slim {
+                    true => buttons.h(at(32.)),
+                    false => buttons.bottom_0(),
+                })
                 .right(at(8.))
                 .gap(at(4.))
                 .child(grip)
@@ -292,19 +352,20 @@ impl Chart {
         &self,
         face: &Face,
         node: Option<&Node>,
-        is_choice: bool,
+        leads: bool,
         cx: &mut Context<Self>,
     ) -> Vec<AnyElement> {
         let ink = cx.paint().on_surface_variant;
         let at = |length: f32| px(length * self.zoom);
         let wraps = node.is_some_and(|node| match &node.kind {
-            Kind::Branch(..) | Kind::Listen(_) => true,
+            _ if leads => true,
+            Kind::Listen(_) => true,
             Kind::Set => Filter::of(&node.task).is_some(),
             _ => !face.note.is_empty(),
         });
         let line = |words: &SharedString, wraps: bool| {
             let line = div().w_full().text_color(ink);
-            let line = match is_choice {
+            let line = match leads {
                 true => line.text_size(at(14.)).line_height(at(20.)),
                 false => line.text_size(at(12.)).line_height(at(16.)),
             };

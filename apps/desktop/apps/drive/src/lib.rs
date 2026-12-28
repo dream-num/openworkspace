@@ -16,6 +16,7 @@ mod choosing;
 pub mod computer;
 mod content;
 mod convert;
+mod departments;
 mod desk;
 mod details;
 mod disk;
@@ -34,6 +35,7 @@ mod members;
 mod menus;
 mod moving;
 mod naming;
+mod new_drive;
 mod notify;
 mod overview;
 mod pages;
@@ -44,6 +46,7 @@ mod publish;
 mod query;
 mod refused;
 mod review;
+mod roster;
 mod settings;
 mod share;
 mod side;
@@ -85,6 +88,7 @@ use ows_ui::{
 use place::{Also, Place};
 use preview::Preview;
 use query::Query;
+use roster::Roster;
 use std::{collections::HashMap, sync::Arc};
 use transfers::{Over, State, Transfers, Way};
 use usage::Holding;
@@ -154,6 +158,7 @@ pub struct Drive {
     creation: Loaded<PolicyCreationGetOutput>,
     storage: Loaded<StorageSummaryOutput>,
     holding: Holding,
+    roster: Roster,
     /// What happened with the files, on the page of its own.
     activity: Option<Entity<Activity>>,
     /// The sync folder, where the client has one, what of the list is in it, and its own place.
@@ -199,6 +204,7 @@ impl Drive {
         let transfers = cx.new(|_| Transfers::default());
         let _subscriptions = vec![
             cx.follow(&["files.", "drive.", "authorization."], Self::read),
+            cx.follow(&roster::CHANGES, |this, cx| this.keep_roster(true, cx)),
             cx.observe(&transfers, |_, _, cx| cx.notify()),
             cx.subscribe_in(&transfers, window, Self::transferred),
         ];
@@ -227,6 +233,7 @@ impl Drive {
             creation: Loaded::Waiting,
             storage: Loaded::Waiting,
             holding: Holding::default(),
+            roster: Roster::default(),
             activity: None,
             synced: None,
             here: Here::default(),
@@ -377,6 +384,7 @@ impl Drive {
             };
             self.choice.keep(&self.listing);
             self.look_here(cx);
+            self.keep_roster(false, cx);
         }
         self.lay_out();
         if let Some(id) = &self.wanted
@@ -597,9 +605,9 @@ impl Page for Drive {
         }
         self.show(place, window, cx);
         match also {
-            Also::NewDrive => self.new_drive(window, cx),
+            Also::NewDrive if Self::makes_drives(cx) => self.new_drive(window, cx),
             Also::Members => self.managed = true,
-            Also::Share(_) | Also::Nothing => {}
+            Also::NewDrive | Also::Share(_) | Also::Nothing => {}
         }
     }
     fn beside(
@@ -696,6 +704,7 @@ mod tests {
                 include_str!("beside.rs"),
                 include_str!("content.rs"),
                 include_str!("convert.rs"),
+                include_str!("departments.rs"),
                 include_str!("desk.rs"),
                 include_str!("desk/layouts.rs"),
                 include_str!("desk/page.rs"),
@@ -717,6 +726,7 @@ mod tests {
                 include_str!("menus.rs"),
                 include_str!("moving.rs"),
                 include_str!("naming.rs"),
+                include_str!("new_drive.rs"),
                 include_str!("notify.rs"),
                 include_str!("overview.rs"),
                 include_str!("pages.rs"),
@@ -731,6 +741,7 @@ mod tests {
                 include_str!("review.rs"),
                 include_str!("review/approval.rs"),
                 include_str!("review/place.rs"),
+                include_str!("roster.rs"),
                 include_str!("settings.rs"),
                 include_str!("share.rs"),
                 include_str!("share/adding.rs"),

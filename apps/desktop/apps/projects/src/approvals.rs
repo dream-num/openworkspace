@@ -6,7 +6,7 @@ use gpui::{
     AnyElement, App, Context, Div, Entity, FontWeight, IntoElement, Render, SharedString,
     Subscription, Window, div, prelude::*, px, relative,
 };
-use gpui_component::{Disableable, WindowExt, button::ButtonVariants};
+use gpui_component::{Disableable, WindowExt, button::ButtonVariants, scroll::ScrollableElement};
 use ows_api::Value;
 use ows_ui::{
     Loaded, MEDIUM, Named, Paints, Route, When, Words, Workspace,
@@ -498,9 +498,8 @@ pub fn preview(goal: &Entity<Goal>, one: &Asked, window: &mut Window, cx: &mut A
                     }))
                     .child(
                         column()
-                            .id("steps")
                             .max_h(px(320.))
-                            .overflow_y_scroll()
+                            .overflow_y_scrollbar()
                             .children(steps),
                     )
                     .children(

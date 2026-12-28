@@ -5,7 +5,7 @@ use crate::{
     ago::ago,
     card,
     followups::{self, FollowUps},
-    notice,
+    notice, suggestion,
     told::{STATES, Told, kinds},
     words::{safe, title, waits},
 };
@@ -92,12 +92,12 @@ impl Bell {
         }
     }
 
-    /// What is to be decided opens over whatever the person looks at. Anything else was read by that, and leads to its
-    /// place, or to the page of all of them where that is gone.
+    /// What is to be decided or was suggested opens over whatever the person looks at. Anything else was read by that,
+    /// and leads to its place, or to the page of all of them where that is gone.
     fn enter(&mut self, item: &Item, window: &mut Window, cx: &mut Context<Self>) {
         leave(window, cx);
-        if item.decision {
-            return card::open(item.id.clone(), window, cx);
+        if item.decision || suggestion::is_one(item) {
+            return card::open(item, window, cx);
         }
         if item.read_at.is_none() {
             let ids = Some(vec![item.id.clone()]);

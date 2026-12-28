@@ -22,9 +22,10 @@ use ows_ui::{
     board::{Board, Body, Reading, Sheet, press, press_first, reading},
     cards::{Tone, note},
     open,
-    parts::{column, empty, glyph, row, symbol},
+    parts::{Worded, bare, button, column, empty, glyph, row, small_button, symbol, tonal},
     people::{Face, agent as face_of},
     tip::Tip,
+    workspace::Workspace,
 };
 use serde_json::{Value, json};
 use std::collections::HashMap;
@@ -59,6 +60,88 @@ pub fn face(agent: &Agent, state: &str, size: f32) -> impl IntoElement + use<> {
     // the words beside it say that it cannot.
     let state = if state == "working" { state } else { "idle" };
     face_of(&agent.id, agent.name.clone(), Some(face), state, size)
+}
+
+/// How long after an agent was made its page says what it does next.
+const NEW: f64 = 86_400_000.;
+
+/// Whether the agent can be told to look around now: it is on, has nothing in hand, and is neither stopped nor held.
+fn may_check(status: &AgentStatusOutput) -> bool {
+    status.proactive.on
+        && !is_running(status)
+        && !held(status)
+        && matches!(status.state.as_str(), "idle" | "outsideHours")
+}
+fn is_running(status: &AgentStatusOutput) -> bool {
+    !status.current.is_empty() && status.state != "stopped"
+}
+
+/// Under which name the client keeps that a person has read what their agent does next.
+fn read_of(agent: &Agent) -> String {
+    format!("copilot.first-check/{}", agent.id)
+}
+
+/// What a person with a new agent can expect of it, until they have read it or the first day is over.
+fn first_check(read: &Standing, cx: &mut Context<Board<Tasks>>) -> Option<AnyElement> {
+    let Standing { agent, status, .. } = read;
+    let now = cx.clock().now().timestamp().as_millisecond() as f64;
+    let expects = agent.state == "active"
+        && status.next_wake.is_some()
+        && status.proactive.on
+        && (may_check(status) || is_running(status))
+        && now - agent.created_at < NEW;
+    let name = read_of(agent);
+    if !expects || Workspace::of(cx).own::<bool>(&name) == Some(true) {
+        return None;
+    }
+    let paint = cx.paint();
+    let settings = small_button("first-check-settings");
+    let settings = bare(
+        settings.worded(cx.text("copilot.work.firstCheckSettings")),
+        cx,
+    )
+    .ml(px(-12.))
+    .on_click(|_, window, cx| open(Route::of(["agent", "background"]), window, cx))
+    .named("first-check-settings");
+    let words = column()
+        .flex_1()
+        .min_w(px(280.))
+        .items_start()
+        .child(title("copilot.work.firstCheck", 0, cx))
+        .child(
+            div()
+                .my(px(4.))
+                .line_height(px(20.))
+                .text_color(paint.on_surface_variant)
+                .child(cx.text("copilot.work.firstCheckBody")),
+        )
+        .child(settings);
+    let got_it = tonal(button("got-it").label(cx.text("copilot.work.gotIt")), cx)
+        .on_click(cx.listener(move |_, _, _, cx| {
+            Workspace::of(cx).keep_own(&name, &true);
+            cx.notify();
+        }))
+        .named("got-it");
+    let card = row()
+        .relative()
+        .w_full()
+        .flex_wrap()
+        .gap(px(12.))
+        .px(px(24.))
+        .py(px(16.))
+        .rounded(px(16.))
+        .border_1()
+        .border_color(paint.outline_variant)
+        .child(
+            symbol("auto_awesome-fill")
+                .size(px(24.))
+                .flex_none()
+                .self_start()
+                .text_color(paint.primary),
+        )
+        .child(words)
+        .child(div().relative().flex_none().ml_auto().child(got_it));
+    Some(card.named("first-check").into_any_element())
 }
 
 /// Whether the budget of the month holds the work: the workspace says so by a failure, and calls the agent idle.
@@ -191,7 +274,10 @@ impl Sheet for Tasks {
             .border_1()
             .border_color(paint.card_outline)
             .children(parts.collect::<Vec<_>>());
-        Body::Parts(vec![head(board, read, cx), overview.into_any_element()])
+        let head = head(board, read, cx);
+        let parts = [Some(head), first_check(read, cx)];
+        let parts = parts.into_iter().flatten();
+        Body::Parts(parts.chain([overview.into_any_element()]).collect())
     }
 }
 
@@ -261,11 +347,6 @@ fn head(board: &Board<Tasks>, read: &Standing, cx: &mut Context<Board<Tasks>>) -
     let Standing { agent, status, .. } = read;
     let paint = cx.paint();
     let name = [("name", (&agent.name).into())];
-    let running = !status.current.is_empty() && status.state != "stopped";
-    let may_check = status.proactive.on
-        && !running
-        && !held(status)
-        && matches!(status.state.as_str(), "idle" | "outsideHours");
     let stopped_here = match status.stop_source.as_deref() {
         Some(source) => source == "work",
         None => status.stopped_at.is_some(),
@@ -294,7 +375,7 @@ fn head(board: &Board<Tasks>, read: &Standing, cx: &mut Context<Board<Tasks>>) -
         detail(cx.text_with("copilot.work.nextCheck", &given), cx).mt(px(6.))
     });
     let mut actions: Vec<AnyElement> = vec![];
-    if running {
+    if is_running(status) {
         let stop = press("stop-work", "copilot.work.stop", cx)
             .icon(glyph("stop_circle"))
             .tip(cx.text("copilot.work.stopEffect"))
@@ -306,7 +387,7 @@ fn head(board: &Board<Tasks>, read: &Standing, cx: &mut Context<Board<Tasks>>) -
             }));
         actions.push(stop.into_any_element());
     }
-    if may_check {
+    if may_check(status) {
         let check = press("check-now", "copilot.work.checkNow", cx)
             .disabled(board.busy)
             .on_click(cx.listener(|board, _, window, cx| {
@@ -353,7 +434,11 @@ fn head(board: &Board<Tasks>, read: &Standing, cx: &mut Context<Board<Tasks>>) -
         .line_height(px(20.))
         .text_color(paint.on_surface_variant)
         .child(chip)
-        .child(cx.text_with(&reason(status), &name));
+        .child(
+            div()
+                .max_w_full()
+                .child(cx.text_with(&reason(status), &name)),
+        );
     row()
         .w_full()
         .flex_wrap()

@@ -213,7 +213,11 @@ impl List {
     /// The list measures what is there now, with the line after the last one.
     fn lay(&self) {
         let lines = self.cards.ready().map_or(0, Vec::len) + usize::from(self.next.is_some());
-        self.lines.splice(0..self.lines.item_count(), lines);
+        match self.lines.item_count() {
+            // An empty list that stood at its beginning would keep its place at the end of what came.
+            0 => self.lines.reset(lines),
+            before => self.lines.splice(0..before, lines),
+        }
     }
     pub fn read_on(&mut self, cx: &mut Context<Self>) {
         let Some(next) = self.next.clone().filter(|_| !self.more) else {

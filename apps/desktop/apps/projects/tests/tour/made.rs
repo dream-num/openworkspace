@@ -1,7 +1,7 @@
-//! What is made of a project: its graph, its approvals, reports and a review, and the policies that hold.
+//! What is made of a project: its graph, its approvals, reports and a review, and a policy that is cited.
 
 use crate::common::*;
-use ows_ui::tour::Tour;
+use ows_ui::{Route, tour::Tour};
 use std::time::Duration;
 
 #[test]
@@ -49,7 +49,7 @@ fn follows_connections() {
         tour.click("compare-projects");
         settle(&mut tour);
         tour.shot("offers");
-        tour.click("compare with Atlas site");
+        press_in_short(&mut tour, "offers", "compare with Atlas site");
         settle(&mut tour);
         settle(&mut tour);
         tour.click("graph-map");
@@ -146,33 +146,26 @@ fn writes_a_report_and_a_review() {
 
 #[test]
 #[ignore = "needs a workspace that runs"]
-fn reads_the_policies() {
-    crate::seed::policies();
+fn reads_a_policy_that_has_no_file() {
+    let policies = crate::seed::policies();
     for (look, language) in LOOKS {
-        let Some(mut tour) = begin("projects-policies", look, language) else {
+        let Some(mut tour) = begin("projects-policy", look, language) else {
             return;
         };
-        tour.wait("my-policies");
-        tour.click("my-policies");
-        tour.wait("policy Travel and expenses");
-        settle(&mut tour);
-        tour.shot("policies");
-        tour.click("policy Travel and expenses");
+        tour.wait("begin-project");
+        assert!(!tour.sees("my-policies"));
+        let link = crate::leads::cited(&policies["Travel and expenses"]);
+        go(&mut tour, link);
+        tour.wait("policy-text");
         settle(&mut tour);
         tour.shot("policy");
-        tour.click("policy-question");
-        tour.write("What may a hotel cost?");
-        tour.click("ask-policy");
-        settle(&mut tour);
-        settle(&mut tour);
-        tour.shot("answer");
-        tour.some_day("policy-day");
-        tour.wait("reset-policy-day");
-        settle(&mut tour);
-        tour.shot("on-a-day");
-        tour.click("reset-policy-day");
-        tour.wait_gone("reset-policy-day");
-        tour.wait_gone("answer");
-        tour.wait("policy Travel and expenses");
+        // Closing it leads to where the documents are, and so do a policy that is not there and the old list.
+        tour.keys("escape");
+        tour.wait_gone("policy-text");
+        led(&mut tour, "#/shared-drives");
+        go(&mut tour, crate::leads::cited("nowhere"));
+        led(&mut tour, "#/shared-drives");
+        go(&mut tour, Route::of(["projects", "policies"]));
+        led(&mut tour, "#/shared-drives");
     }
 }

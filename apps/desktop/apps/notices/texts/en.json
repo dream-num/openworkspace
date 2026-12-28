@@ -328,6 +328,7 @@
   "notices.detail.kindName.copilot.agent.failure": "Agent failures",
   "notices.detail.kindName.copilot.feedback.resolved": "Resolved feedback",
   "notices.detail.kindName.copilot.feedback.spike": "Feedback spikes",
+  "notices.detail.kindName.copilot.learning": "Learning suggestions",
   "notices.detail.kindName.copilot.pending_change": "Changes awaiting confirmation",
   "notices.detail.kindName.copilot.proposal": "Agent proposals",
   "notices.detail.kindName.copilot.worktree.stale": "Stale agent workspaces",

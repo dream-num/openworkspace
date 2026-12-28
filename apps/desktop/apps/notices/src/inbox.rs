@@ -3,9 +3,10 @@
 
 use crate::{
     ago::ago,
+    card,
     detail::{Closed, Detail},
     followups::{self, FollowUps},
-    notice,
+    notice, suggestion,
     told::{Counted, STATES, Told, kinds},
     words::{self, safe, title, waits},
 };
@@ -100,11 +101,18 @@ impl Inbox {
         });
     }
 
-    /// What is to be decided opens beside the list. Anything else was read by that, and leads to its place.
+    /// What is to be decided opens beside the list, and a suggestion as the card it is everywhere. Anything else was
+    /// read by that, and leads to its place.
     fn enter(&mut self, item: &Item, window: &mut Window, cx: &mut Context<Self>) {
         self.at = Some(item.id.clone());
+        if suggestion::is_private(item) {
+            self.detail = None;
+            card::open(item, window, cx);
+            return cx.notify();
+        }
         let link = safe(item.link.as_deref()).map(str::to_owned);
         if !item.decision
+            && !suggestion::is_one(item)
             && let Some(link) = link
         {
             if item.read_at.is_none() {
@@ -117,7 +125,7 @@ impl Inbox {
         self.show(item.id.clone(), window, cx);
     }
     fn show(&mut self, id: String, window: &mut Window, cx: &mut Context<Self>) {
-        let detail = cx.new(|cx| Detail::new(id, window, cx));
+        let detail = cx.new(|cx| Detail::new(id, false, window, cx));
         let closed = cx.subscribe_in(&detail, window, |this, _, _: &Closed, window, cx| {
             this.detail = None;
             this.focus.focus(window, cx);

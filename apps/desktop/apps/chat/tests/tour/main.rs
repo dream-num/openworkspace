@@ -33,6 +33,7 @@ mod manage;
 mod marked;
 mod more;
 mod panes;
+mod quoted;
 mod readers;
 mod replies;
 mod secretary;

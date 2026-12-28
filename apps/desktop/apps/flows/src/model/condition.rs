@@ -265,13 +265,15 @@ pub struct Rules {
     pub always: bool,
 }
 
-struct Parts {
-    parts: Vec<String>,
-    join: Option<Join>,
+pub(super) struct Parts {
+    pub parts: Vec<String>,
+    /// None where there is only one part.
+    pub join: Option<Join>,
     wrapped: bool,
 }
 
-fn parts(source: &str) -> Option<Parts> {
+/// What is joined on the outside by one and the same word.
+pub(super) fn parts(source: &str) -> Option<Parts> {
     let tokens = tokens(source)?;
     let (mut parts, mut join, mut depth, mut start) = (vec![], None, 0, 0);
     let mut wrapped = source.starts_with('(') && source.ends_with(')');

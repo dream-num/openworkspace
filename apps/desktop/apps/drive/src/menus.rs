@@ -11,7 +11,7 @@ use crate::{
 use gpui::{App, Context, Entity, Hsla, SharedString, Window, prelude::*, px};
 use gpui_component::menu::{PopupMenu, PopupMenuItem};
 use ows_ui::{
-    Words,
+    Words, Workspace,
     kind::look,
     parts::{long_menu, menu_item, menu_words, symbol},
     share::{Action as Way, entries},
@@ -286,7 +286,7 @@ fn actions(drive: &Drive, files: &[File], cx: &App) -> Vec<Action> {
         .under(Under::Organize),
     );
     if let Some(file) = one {
-        out.extend(about(&file, cx));
+        out.extend(about(&file, drive.can_publish(), cx));
     }
     out.extend(drive.acts_here(files, cx));
     out.push(
@@ -304,11 +304,12 @@ fn actions(drive: &Drive, files: &[File], cx: &App) -> Vec<Action> {
 }
 
 /// Publishing, which stands with where a file is, and then what is known about it, its versions and its approvals. Only
-/// what Drive keeps itself has versions that can be approved.
-fn about(file: &File, cx: &App) -> Vec<Action> {
+/// what Drive keeps itself has versions that can be approved, and there is something to publish into only where a shared
+/// drive takes files so.
+fn about(file: &File, can_publish: bool, cx: &App) -> Vec<Action> {
     let mut out = vec![];
     let is_ours = !file.is_folder() && file.source.is_none();
-    if is_ours {
+    if is_ours && can_publish {
         let published = file.clone();
         out.push(
             action(
@@ -467,6 +468,17 @@ pub fn on_files(
 }
 
 impl Drive {
+    /// Whether the person can make shared drives at all: a guest of the organization cannot.
+    pub fn makes_drives(cx: &App) -> bool {
+        let me = &Workspace::of(cx).me;
+        let role = me.workspace.as_ref().map(|here| &*here.role);
+        role.is_some_and(|role| role != "guest") && me.scopes.iter().any(|scope| scope == "write")
+    }
+    /// Whether the organization lets its people make shared drives.
+    pub fn allows_drives(&self) -> bool {
+        let policy = self.creation.ready();
+        policy.is_none_or(|policy| policy.allow_shared_drive_creation)
+    }
     /// Why the organization lets nobody make files of a kind, where it does not.
     pub fn refusal(&self, kind: &str) -> Option<String> {
         let policy = self.creation.ready()?;
@@ -487,10 +499,8 @@ pub fn new_files(
     let drive = view.read(cx);
     let creation = drive.creation.ready().cloned();
     let may_add = drive.may_add();
-    let may_make_drives = creation
-        .as_ref()
-        .is_none_or(|policy| policy.allow_shared_drive_creation);
-    let modules = &ows_ui::Workspace::of(cx).modules;
+    let allows_drives = drive.allows_drives();
+    let modules = &Workspace::of(cx).modules;
     let kinds: Vec<&'static str> = MADE
         .into_iter()
         .filter(|kind| match *kind {
@@ -568,11 +578,13 @@ pub fn new_files(
             }),
         );
     }
-    menu = menu.separator().item(
-        menu_item("new-drive", "folder_special", cx.text("drive.newProject"))
-            .disabled(!may_make_drives)
-            .on_click(act(Drive::new_drive)),
-    );
+    if Drive::makes_drives(cx) {
+        menu = menu.separator().item(
+            menu_item("new-drive", "folder_special", cx.text("drive.newProject"))
+                .disabled(!allows_drives)
+                .on_click(act(Drive::new_drive)),
+        );
+    }
     let reasons: std::collections::BTreeSet<String> = kinds
         .iter()
         .filter_map(|kind| drive.refusal(kind))

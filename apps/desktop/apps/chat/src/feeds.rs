@@ -28,6 +28,7 @@ use ows_ui::{
     },
     people::{Owner, agent},
     pieces::app_tile,
+    workspace::show_details,
 };
 use std::{
     collections::{HashMap, HashSet},
@@ -40,6 +41,8 @@ const PAGE: i64 = 30;
 const LATEST: i64 = 60;
 /// How long something is in sight until it counts as read.
 const GLANCE: Duration = Duration::from_millis(600);
+/// The kinds of notices that suggest something learned: `LEARNING_ATTENTION_KINDS` of `platform/core/src/attention.ts`.
+const SUGGESTED: [&str; 2] = ["models.learning.proposal", "copilot.learning"];
 
 /// An app that tells people things, and under which names the workspace keeps what it told.
 pub struct Teller {
@@ -342,8 +345,13 @@ pub fn card(
         .child(div().flex_1())
         .child(mark);
     let id = notice.id.clone();
-    // What waits for a decision is decided behind the bell, where all of it can be read.
-    let decides = notice.decision == Some(true) && Workspace::of(cx).has("notifications");
+    // What waits for a decision is decided where all of it can be read, and so is what the assistant suggests.
+    let is_open = notice.decision == Some(true)
+        || notice
+            .kind
+            .as_deref()
+            .is_some_and(|kind| SUGGESTED.contains(&kind));
+    let decides = is_open && Workspace::of(cx).has("notifications");
     let link = notice.link.clone().filter(|_| !decides);
     let card = column()
         .id(SharedString::from(format!("notice {id}")))
@@ -369,7 +377,7 @@ pub fn card(
             if new {
                 marks(id.clone(), true, window, cx);
             }
-            if decides {
+            if decides && !show_details(&id, window, cx) {
                 open(Route::of(["notifications"]), window, cx);
             } else if let Some(link) = &link {
                 open_link(link, window, cx);

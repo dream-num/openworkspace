@@ -72,11 +72,8 @@ impl Approving {
                 )
             }
             "department_head" => {
-                let mut offers = vec![Offer::new("", cx.text("drive.approvals.deptHeadOwn"))];
-                offers.extend(self.departments.iter().map(|one| {
-                    let name = one.display_path.clone().unwrap_or(one.name.clone());
-                    Offer::new(&*one.id, name)
-                }));
+                let own = cx.text("drive.approvals.deptHeadOwn");
+                let offers = departments::offers(&self.departments, own);
                 let view = view.clone();
                 Some(
                     select(

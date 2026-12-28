@@ -5,6 +5,7 @@ use crate::{
     catalog::{AGENT_STEP, ASK, WAIT_UNTIL},
     model::{
         condition::{Condition, Join, Operator, Row, Rules, rules},
+        ends::{End, Stage},
         expression::{Part, Piece, Reference, pieces},
         schedule::{Length, Start, event},
         tree::{Filter, Kind, Node},
@@ -579,6 +580,15 @@ pub fn node_icon(node: &Node) -> &'static str {
     }
 }
 
+/// The same where a step stands among others, and at the head of its panel: a switch without a chart of its own is a
+/// choice there too.
+pub fn node_mark(node: &Node) -> &'static str {
+    match node.kind {
+        Kind::Unknown("switch") => "call_split",
+        _ => node_icon(node),
+    }
+}
+
 /// Whether a mark is that of an app, and no sign of what a step does.
 pub fn is_app(icon: &str) -> bool {
     icon.starts_with("app-") || icon == "description-fill"
@@ -616,10 +626,7 @@ pub fn starter_app(definition: &Value, cx: &App) -> Option<SharedString> {
 pub fn node_title(node: &Node, cx: &App) -> SharedString {
     cx.text(match &node.kind {
         Kind::Call(function) => return step(function, cx),
-        Kind::Group(_) => return node.name.clone().into(),
-        Kind::Unknown(what) => {
-            return cx.text_with("flows.chart.unknown", &[("kind", (*what).into())]);
-        }
+        Kind::Group(_) | Kind::Unknown(_) => return node.name.clone().into(),
         Kind::Branch(..) => "flows.step.checkIf",
         Kind::Loop(_) => "flows.step.forEach",
         Kind::Wait => "flows.step.wait",
@@ -631,11 +638,37 @@ pub fn node_title(node: &Node, cx: &App) -> SharedString {
     })
 }
 
+/// What a path of the choice a flow ends with is taken for: in short where that is known, or as it is written.
+pub fn end_title(end: &End, cx: &App) -> SharedString {
+    match (&end.approval, end.when) {
+        (Some(approval), _) => approval.conditions.join(" \u{2227} ").into(),
+        (None, Some(when)) => when.to_owned().into(),
+        (None, None) => cx.text("flows.condition.fallback"),
+    }
+}
+/// What becomes of it: who approves, one stage after the other, or the step it leads to.
+pub fn end_summary(end: &End, cx: &App) -> SharedString {
+    if end.review {
+        return cx.text("flows.paths.review");
+    }
+    let Some(approval) = &end.approval else {
+        return end.target.name.clone().into();
+    };
+    let stages = approval.stages.iter().map(|stage| match stage {
+        Stage::Any => cx.text("flows.paths.any"),
+        Stage::All(None) => cx.text("flows.paths.all"),
+        Stage::All(Some(count)) => {
+            cx.text_with("flows.paths.parallel", &[("count", (*count).into())])
+        }
+    });
+    stages.collect::<Vec<_>>().join(" \u{2192} ").into()
+}
+
 /// The icons of a flow: what starts it, and its steps in their order.
 pub fn marks(definition: &Value) -> Vec<&'static str> {
     let nodes = crate::model::tree::read(definition);
     let mut marks = vec![starter_icon(definition)];
-    marks.extend(crate::model::tree::walk(&nodes).into_iter().map(node_icon));
+    marks.extend(crate::model::tree::walk(&nodes).into_iter().map(node_mark));
     marks
 }
 

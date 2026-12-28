@@ -2,16 +2,13 @@
 
 use crate::{Drive, file::File, go, place::Place};
 use gpui::{AnyElement, Context, IntoElement, SharedString, div, prelude::*, px};
-use gpui_component::{
-    Sizable,
-    button::{Button, ButtonVariants},
-};
+use gpui_component::button::ButtonVariants;
 use ows_api::drive::{
     DriveStorageGet, DriveStorageGetInput, DriveStorageGetOutput, StorageSummaryOutput,
 };
 use ows_ui::{
     Calls, Named, Paints, Words,
-    parts::{Worded, banner, column, heading, quiet, row, small_button, symbol},
+    parts::{Worded, banner, bare, column, heading, quiet, row, small_button, symbol},
     pieces::{app_color, ink_of},
     when,
 };
@@ -82,32 +79,34 @@ impl Drive {
                 &[("used", used.into()), ("items", items.into())],
             ),
         };
-        let people = cx.text_with(
-            "drive.teamDrives.peopleCount",
-            &[("count", known.member_count.into())],
-        );
+        let people = self.members_of(&drive, cx);
         let may_manage = drive.capabilities.can_manage_access;
         let (seen, managed) = (drive.clone(), drive);
         Some(
+            // What finds no room beside the rest goes on under it.
             row()
                 .flex_none()
-                .gap(px(12.))
+                .flex_wrap()
+                .gap_x(px(12.))
+                .gap_y(px(4.))
                 .px(px(16.))
                 .py(px(8.))
                 .child(symbol("folder_special").size(px(20.)))
-                .child(
-                    Button::new("drive-people")
-                        .link()
-                        .small()
-                        .label(people)
+                .children(people.map(|people| {
+                    bare(small_button("drive-people"), cx)
+                        .px(px(6.))
+                        .mx(px(-6.))
+                        .min_w_0()
+                        .worded(people)
                         .on_click(cx.listener(move |this, _, window, cx| {
                             this.manage(&seen, window, cx);
                         }))
-                        .named("drive-people"),
-                )
-                .child(quiet(held, cx).flex_1())
+                        .named("drive-people")
+                }))
+                .child(quiet(held, cx).flex_grow(1.))
                 .children(may_manage.then(|| {
                     small_button("manage-members")
+                        .flex_none()
                         .worded(cx.text("drive.teamDrives.manageMembers"))
                         .on_click(cx.listener(move |this, _, window, cx| {
                             this.manage(&managed, window, cx);

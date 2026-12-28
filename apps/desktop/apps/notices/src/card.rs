@@ -11,6 +11,7 @@ use crate::{
     followups::{FollowUps, in_place},
     notice,
     pacing::Resume,
+    suggestion,
     words::{comparison, facts, safe, sentence, source, text, title},
 };
 use gpui::{
@@ -44,6 +45,11 @@ use std::{collections::HashSet, time::Duration};
 
 /// How often it is asked again: a meeting ends and a "later" is over without a word.
 const AGAIN: Duration = Duration::from_secs(30);
+
+/// Where the card of a suggestion stands, and how wide it is. The page has it 8 pixels under its bar as well.
+const UNDER_BAR: f32 = 52.;
+const MARGIN: f32 = 16.;
+const PRIVATE: f32 = 420.;
 
 struct Card {
     next: AttentionNextcardOutput,
@@ -80,12 +86,19 @@ pub fn view(window: &mut Window, cx: &mut App) -> AnyView {
     card.into()
 }
 /// Shows everything about an item over whatever is open, as a card of it does.
-pub fn open(id: String, window: &mut Window, cx: &mut App) {
+pub fn open(item: &Item, window: &mut Window, cx: &mut App) {
+    show(item.id.clone(), suggestion::is_private(item), window, cx);
+}
+/// The same where no more than its id is known. What it is, it says when it was read.
+pub fn open_by_id(id: String, window: &mut Window, cx: &mut App) {
+    show(id, false, window, cx);
+}
+fn show(id: String, private: bool, window: &mut Window, cx: &mut App) {
     let here = window.window_handle();
     let cards = cx.try_global::<Cards>();
     let card = cards.and_then(|cards| cards.0.iter().find(|(of, _)| *of == here));
     if let Some(card) = card.and_then(|(_, card)| card.upgrade()) {
-        card.update(cx, |card, cx| card.show(id, window, cx));
+        card.update(cx, |card, cx| card.show(id, private, window, cx));
     }
 }
 
@@ -358,8 +371,8 @@ impl Card {
         let said = cx.text("notices.attention.mutedKind");
         self.send::<AttentionMutekind>(input, |_, window, cx| toast(said, window, cx), window, cx);
     }
-    fn show(&mut self, id: String, window: &mut Window, cx: &mut Context<Self>) {
-        let detail = cx.new(|cx| Detail::new(id, window, cx));
+    fn show(&mut self, id: String, private: bool, window: &mut Window, cx: &mut Context<Self>) {
+        let detail = cx.new(|cx| Detail::new(id, private, window, cx));
         let closed = cx.subscribe(&detail, |this, _, _: &Closed, cx| {
             this.detail = None;
             this.read(cx);
@@ -513,7 +526,7 @@ impl Card {
         let primary = main_action(item).cloned();
         let unread = item.requires_detail_review && item.opened_at.is_none();
         let direct = primary.filter(|_| !unread && compare.is_none());
-        let id = item.id.clone();
+        let (id, private) = (item.id.clone(), suggestion::is_private(item));
         let muted = item.clone();
         let plain = |name: &'static str, label: SharedString, main: bool, cx: &App| {
             let button = small_button(name).worded(label).disabled(self.busy);
@@ -564,7 +577,9 @@ impl Card {
                     main,
                     cx,
                 )
-                .on_click(cx.listener(move |this, _, window, cx| this.show(id.clone(), window, cx)))
+                .on_click(cx.listener(move |this, _, window, cx| {
+                    this.show(id.clone(), private, window, cx);
+                }))
             }
         };
         let changes = compare.map(|link| {
@@ -784,18 +799,33 @@ impl Render for Card {
             .inset_0()
             .children(clear::over(card, window, cx))
             .children(detail.map(|detail| {
-                div()
+                let private = detail.read(cx).is_private();
+                let over = div()
                     .id("over-details")
                     .occlude()
                     .absolute()
-                    .top(px(44.))
-                    .bottom_0()
-                    .right_0()
-                    .w(px(460.))
-                    .border_l_1()
                     .border_color(cx.paint().outline_variant)
-                    .shadow(lifted())
-                    .child(detail)
+                    .shadow(lifted());
+                let over = if private {
+                    // A suggestion is as high as it needs to be, under the bar where the bell is.
+                    let room = window.viewport_size();
+                    let top = px(UNDER_BAR).min(room.height * 0.12);
+                    over.flex()
+                        .flex_col()
+                        .top(top)
+                        .right(px(MARGIN))
+                        .w(px(PRIVATE).min(room.width - px(2. * MARGIN)))
+                        .max_h(room.height - top - px(MARGIN))
+                        .border_1()
+                        .rounded(px(20.))
+                } else {
+                    over.top(px(44.))
+                        .bottom_0()
+                        .right_0()
+                        .w(px(460.))
+                        .border_l_1()
+                };
+                over.child(detail)
             }))
     }
 }

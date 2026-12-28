@@ -60,6 +60,11 @@ const UPLOADS: [(&str, &str, &[&str]); 16] = [
 /// What was uploaded, and is of no format the page knows.
 const UNKNOWN: &str = "file-unknown";
 
+/// A folder or a shared drive. Where a file is chosen, neither is offered.
+pub fn is_container(kind: &str) -> bool {
+    matches!(kind, "folder" | "project")
+}
+
 /// The kind of a file: the workspace's own, and for one that was uploaded the mark of its format.
 pub fn of<'a>(kind: &'a str, name: &str) -> &'a str {
     if !matches!(kind, "" | "upload" | "file") {
@@ -81,6 +86,37 @@ pub fn of_media(media: &str, name: &str) -> &'static str {
         (UNKNOWN, Some("audio")) => "file-audio",
         (UNKNOWN, Some("text")) => "file-txt",
         (kind, _) => kind,
+    }
+}
+/// How the bytes of an uploaded file are seen: `viewerFor` of `platform/client-core/src/uploads.ts`.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Viewer {
+    /// Markdown is text too.
+    Text,
+    Image,
+    Pdf,
+    Video,
+    Audio,
+    /// An editor converts it, or nothing shows it.
+    None,
+}
+/// The name says it first: whoever sends a file often gives no type.
+pub fn viewer(media: &str, name: &str) -> Viewer {
+    match of_media(media, name) {
+        "file-md" | "file-txt" | "file-code" | "file-data" => Viewer::Text,
+        "file-image" | "file-svg" => Viewer::Image,
+        "file-pdf" => Viewer::Pdf,
+        "file-video" => Viewer::Video,
+        "file-audio" => Viewer::Audio,
+        _ => {
+            let name = name.to_lowercase();
+            let is_table = [".csv", ".tsv"].iter().any(|end| name.ends_with(end));
+            let is_text = media.starts_with("text/") || media == "application/json";
+            match is_table || is_text {
+                true => Viewer::Text,
+                false => Viewer::None,
+            }
+        }
     }
 }
 /// The kind of the workspace an uploaded file is most like, for its name in words and for how it is shown.
@@ -151,6 +187,25 @@ mod tests {
             "file-doc"
         );
         assert_eq!(of_media("application/octet-stream", "plan"), UNKNOWN);
+    }
+    #[test]
+    fn a_file_is_seen_as_on_the_page() {
+        let plain = "application/octet-stream";
+        for (media, name, seen) in [
+            (plain, "Rules.txt", Viewer::Text),
+            (plain, "budget.csv", Viewer::Text),
+            ("application/json", "answer", Viewer::Text),
+            ("text/markdown", "notes", Viewer::Text),
+            ("text/plain", "photo.png", Viewer::Image),
+            (plain, "plan.svg", Viewer::Image),
+            ("application/pdf", "invoice", Viewer::Pdf),
+            (plain, "talk.mp4", Viewer::Video),
+            (plain, "memo.mp3", Viewer::Audio),
+            (plain, "budget.xlsx", Viewer::None),
+            (plain, "measures.zip", Viewer::None),
+        ] {
+            assert_eq!(viewer(media, name), seen, "{media} {name}");
+        }
     }
     #[test]
     fn every_format_has_its_mark() {

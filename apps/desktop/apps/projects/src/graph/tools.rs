@@ -5,7 +5,7 @@ use crate::{
     relations::CATEGORIES,
 };
 use gpui::{AnyElement, App, Context, Div, FontWeight, SharedString, div, prelude::*, px};
-use gpui_component::Selectable;
+use gpui_component::{Selectable, scroll::ScrollableElement};
 use ows_ui::{
     Loaded, MEDIUM, Named, Paints, Words,
     cut::cut,
@@ -361,11 +361,15 @@ impl Graph {
         });
         Some(
             tonal(cx)
-                .id("compared")
-                .max_h(px(200.))
-                .overflow_y_scroll()
-                .children(full)
-                .children(lines.collect::<Vec<_>>())
+                .relative()
+                .child(
+                    column()
+                        .max_h(px(184.))
+                        .overflow_y_scrollbar()
+                        .children(full)
+                        .children(lines.collect::<Vec<_>>()),
+                )
+                .named("offers")
                 .into_any_element(),
         )
     }

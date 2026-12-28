@@ -7,6 +7,7 @@ use gpui::{
 use gpui_component::{
     Disableable, WindowExt,
     input::{InputEvent, InputState},
+    scroll::ScrollableElement,
 };
 use ows_api::projects::project_get::{Dependency, Plan};
 use ows_ui::{
@@ -256,9 +257,8 @@ impl Render for Links {
         });
         let list = (!lines.is_empty()).then(|| {
             column()
-                .id("links")
                 .max_h(px(240.))
-                .overflow_y_scroll()
+                .overflow_y_scrollbar()
                 .children(lines)
                 .children(rest)
         });

@@ -1,7 +1,7 @@
 //! The timeline and the month of a project: what they show, and what is moved, joined and made on them.
 
 use jiff::{ToSpan, civil::Date};
-use ows_ui::{Language, tour::Tour};
+use ows_ui::Language;
 use serde_json::{Value, json};
 
 use crate::{common::*, own::Own};

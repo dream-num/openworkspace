@@ -2,6 +2,7 @@
 //! --test tour -- --ignored`.
 
 mod asks;
+mod begins;
 mod beside;
 mod calls;
 mod computers;

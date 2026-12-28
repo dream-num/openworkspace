@@ -119,7 +119,7 @@ impl Search {
                             let hits = Vec::<Hit>::deserialize(&found["files"]).unwrap_or_default();
                             Loaded::Ready(
                                 hits.into_iter()
-                                    .filter(|hit| this.folders || hit.kind != "folder")
+                                    .filter(|hit| this.folders || !kind::is_container(&hit.kind))
                                     .collect(),
                             )
                         }

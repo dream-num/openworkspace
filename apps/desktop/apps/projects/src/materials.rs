@@ -1,20 +1,18 @@
 //! The files of the project: what was linked, at which version, and what became of it.
 
-use std::sync::Arc;
-
 use gpui::{
-    AnyElement, App, AppContext, Context, Div, Entity, FontWeight, Image, ImageFormat, IntoElement,
-    Render, SharedString, Subscription, Window, div, img, prelude::*, px,
+    AnyElement, App, AppContext, Context, Entity, FontWeight, IntoElement, Render, SharedString,
+    Subscription, Window, div, prelude::*, px,
 };
-use gpui_component::{Disableable, WindowExt};
+use gpui_component::{Disableable, WindowExt, scroll::ScrollableElement};
 use ows_api::{Value, projects::project_get::Binding};
 use ows_ui::{
     Calls, Loaded, MEDIUM, Named, Paints, Route, When, Words,
     drive::ask_files,
     kind, open,
     parts::{
-        Ask, Pressed, Worded, bare, button, column, confirm, empty, field, glyph, measured, quiet,
-        row, small_button, symbol, tiny_button, waiting,
+        Ask, Pressed, Worded, bare, column, confirm, field, glyph, measured, quiet, row,
+        small_button, tiny_button, waiting,
     },
     pick::choice_button,
     picture,
@@ -28,6 +26,7 @@ use crate::{
     bits::{exactly, place, small},
     files::{self, Source, Standing, pin, pinned, standing},
     goal::{Bind, Goal, Record, bound},
+    kept,
     sources::{FILE, ms},
 };
 
@@ -125,7 +124,6 @@ impl Materials {
         let of = source.as_ref().map_or("upload", |source| &source.kind);
         let kind = kind::of(of, &name).to_owned();
         let like = kind::like(&kind).to_owned();
-        let look = kind::look(&kind, cx);
         let picture = source.as_ref().filter(|_| how == Some(Standing::Same));
         let picture = picture.and_then(|source| cover_of(&id, &like, source));
         let picture = picture.and_then(|path| picture::picture(&path, window, cx));
@@ -136,7 +134,7 @@ impl Materials {
                 .flex()
                 .items_center()
                 .justify_center()
-                .child(symbol(look.0).size(px(40.)).text_color(look.1)),
+                .child(kind::mark(&kind, 40., cx)),
         };
         let act = |label: &str, what: &str, cx: &App| {
             bare(
@@ -194,10 +192,19 @@ impl Materials {
             if how != Some(Standing::Same) {
                 acts.push(latest(cx));
             }
-            // Only what both sides of a comparison can be drawn of is compared.
-            let drawn = matches!(like.as_str(), "image" | "pdf") || is_text(&name);
-            if matches!(how, Some(Standing::Behind(_)))
-                || (how == Some(Standing::Kept) && is_kept && !source.native && drawn)
+            // Only what both sides of a comparison can be drawn of is compared, and what is not drawn here is
+            // compared in the browser.
+            let compares = how == Some(Standing::Kept) && is_kept && !source.native;
+            if compares && kept::is_drawn(&name) {
+                let (of, source) = (binding.clone(), source.clone());
+                acts.push(
+                    act("projects.compare", "compare", cx)
+                        .on_click(move |_, window, cx| kept::show(&of, Some(&source), window, cx))
+                        .named(format!("compare {name}"))
+                        .into_any_element(),
+                );
+            } else if matches!(how, Some(Standing::Behind(_)))
+                || (compares && kind::viewer("", &name) == kind::Viewer::Pdf)
             {
                 let at = Route::of(["projects", "p", &binding.project_id]);
                 let at = at.with("material", &binding.id);
@@ -304,13 +311,9 @@ impl View {
                 let at = file.with("viewSnapshot", "1");
                 open(at.with("nativeRevision", number.to_string()), window, cx);
             }
-            Self::Kept => keep_shown(binding, window, cx),
+            Self::Kept => kept::show(binding, None, window, cx),
         }
     }
-}
-fn is_text(name: &str) -> bool {
-    let end = name.rsplit_once('.').map(|(_, end)| end.to_lowercase());
-    end.is_some_and(|end| matches!(end.as_str(), "txt" | "md" | "markdown" | "log" | "json"))
 }
 /// Where the workspace has the picture of a file: its first page, or what it is itself.
 fn cover_of(id: &str, like: &str, source: &Source) -> Option<String> {
@@ -364,9 +367,8 @@ impl Render for Materials {
                 .map(|file| self.draw_card(file, held, wide, window, cx));
             column().child(
                 row()
-                    .id("files")
                     .max_h(px(560.))
-                    .overflow_y_scroll()
+                    .overflow_y_scrollbar()
                     .items_start()
                     .flex_wrap()
                     .gap(px(APART))
@@ -484,122 +486,5 @@ impl Render for Versions {
             .child(div().font_weight(MEDIUM).child(self.name.clone()))
             .child(choice)
             .child(quiet(cx.text("projects.accessNote"), cx))
-    }
-}
-
-/// How much of a long text is shown.
-const MOST: usize = 200_000;
-/// Shows what the project kept of a file: words and pictures here, and everything else in the browser.
-pub fn keep_shown(binding: &Binding, window: &mut Window, cx: &mut App) {
-    let kept = cx.new(|cx| Kept::new(binding.clone(), cx));
-    let shown = kept.clone();
-    Ask::new(
-        cx.text("projects.pinned"),
-        cx.text("projects.workspace.done"),
-    )
-    .width(760.)
-    .closes()
-    .open(
-        move |_, _| shown.clone().into_any_element(),
-        |_, _| true,
-        window,
-        cx,
-    );
-}
-enum Inside {
-    Words(SharedString, bool),
-    Picture(Arc<Image>),
-    Nothing,
-}
-struct Kept {
-    of: Binding,
-    name: SharedString,
-    inside: Loaded<Inside>,
-}
-impl Kept {
-    fn new(of: Binding, cx: &mut Context<Self>) -> Self {
-        let input = serde_json::json!({ "projectId": of.project_id, "bindingId": of.id });
-        cx.work(
-            move |api| {
-                api.call_value(
-                    &format!("{}.read", concat!("projects", ".material")),
-                    &input,
-                )
-            },
-            |this: &mut Self, answer, _| match answer {
-                Ok(kept) => {
-                    this.name = kept["name"].as_str().unwrap_or_default().to_owned().into();
-                    this.inside = Loaded::Ready(inside(&kept));
-                }
-                Err(error) => this.inside = Loaded::Failed(error),
-            },
-        );
-        Self {
-            of,
-            name: SharedString::default(),
-            inside: Loaded::Waiting,
-        }
-    }
-}
-fn inside(kept: &Value) -> Inside {
-    use base64::Engine;
-    let kind = kept["mediaType"].as_str().unwrap_or_default();
-    let bytes = kept["dataBase64"]
-        .as_str()
-        .and_then(|data| base64::engine::general_purpose::STANDARD.decode(data).ok());
-    let Some(bytes) = bytes else {
-        return Inside::Nothing;
-    };
-    if let Some(format) = ImageFormat::from_mime_type(kind) {
-        return Inside::Picture(Arc::new(Image::from_bytes(format, bytes)));
-    }
-    if kind.starts_with("text/") {
-        let short = &bytes[..bytes.len().min(MOST)];
-        let words = String::from_utf8_lossy(short).into_owned();
-        return Inside::Words(words.into(), bytes.len() > MOST);
-    }
-    Inside::Nothing
-}
-impl Render for Kept {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let body: Div = match &self.inside {
-            Loaded::Waiting => waiting(cx).h(px(120.)),
-            Loaded::Failed(error) => div().text_color(cx.paint().error).child(cx.problem(error)),
-            Loaded::Ready(Inside::Words(words, cut)) => column()
-                .gap(px(8.))
-                .child(
-                    div()
-                        .id("kept words")
-                        .max_h(px(440.))
-                        .overflow_y_scroll()
-                        .child(words.clone()),
-                )
-                .children(cut.then(|| quiet(cx.text("projects.previewLimited"), cx))),
-            Loaded::Ready(Inside::Picture(picture)) => row()
-                .justify_center()
-                .child(img(picture.clone()).max_h(px(440.)).max_w_full()),
-            Loaded::Ready(Inside::Nothing) => {
-                let at =
-                    Route::of(["projects", "p", &self.of.project_id]).with("material", &self.of.id);
-                column()
-                    .gap(px(12.))
-                    .child(
-                        empty("description", cx.text("projects.noPreview"), None, cx).h(px(140.)),
-                    )
-                    .child(
-                        row().justify_center().child(
-                            button("kept-in-browser")
-                                .icon(glyph("open_in_new").size(px(16.)))
-                                .label(cx.text("projects.openInBrowser"))
-                                .on_click(move |_, _, cx| open_in_browser(&at, cx))
-                                .named("kept-in-browser"),
-                        ),
-                    )
-            }
-        };
-        column()
-            .gap(px(8.))
-            .child(div().font_weight(FontWeight::BOLD).child(self.name.clone()))
-            .child(body)
     }
 }

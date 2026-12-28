@@ -555,7 +555,7 @@ impl Render for Finder {
         let list = self.open.then(|| self.draw_list(cx));
         div()
             .relative()
-            .w(px(260.))
+            .w_full()
             .on_key_down(cx.listener(|this, event: &gpui::KeyDownEvent, window, cx| {
                 match event.keystroke.key.as_str() {
                     "down" => this.step(1, cx),
@@ -570,7 +570,7 @@ impl Render for Finder {
                     _ => {}
                 }
             }))
-            .child(finder(&self.field, cx).cleanable(true))
+            .child(finder(&self.field, cx).w_full().cleanable(true))
             .children(list)
             .named("find-files")
     }

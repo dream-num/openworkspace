@@ -9,6 +9,7 @@ use gpui_component::{
     calendar::Date as Chosen,
     date_picker::{DatePickerEvent, DatePickerState},
     input::{InputEvent, InputState},
+    scroll::ScrollableElement,
 };
 use jiff::civil::Date;
 use ows_api::projects::project_get::{Baseline, Dependency, Milestone, Plan, Project};
@@ -305,11 +306,15 @@ impl Extras {
             .gap(px(4.))
             .child(div().relative().child(field).named(name))
             .child(
-                column()
+                // The scroller finds its place again by the name of what it is in.
+                div()
                     .id(SharedString::from(format!("{name} offered")))
-                    .max_h(px(160.))
-                    .overflow_y_scroll()
-                    .children(offers),
+                    .child(
+                        column()
+                            .max_h(px(160.))
+                            .overflow_y_scrollbar()
+                            .children(offers),
+                    ),
             )
     }
     fn draw_plan(&self, cx: &mut Context<Self>) -> gpui::Div {

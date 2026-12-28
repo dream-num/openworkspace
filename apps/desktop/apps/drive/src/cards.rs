@@ -1,11 +1,13 @@
 //! Files as cards: a picture of what is in each, its name, and when one had to do with it. A folder is a low card with
-//! its name alone.
+//! its name alone, and a shared drive one that says who has it.
 
-use crate::{Drive, file::File, place::Place};
-use gpui::{Context, Div, IntoElement, Role, SharedString, Stateful, Window, div, prelude::*, px};
+use crate::{Drive, file::File, files::WHO_HAS_IT, place::Place};
+use gpui::{
+    App, Context, Div, IntoElement, Role, SharedString, Stateful, Window, div, prelude::*, px,
+};
 use ows_ui::{
     Named, Paints, Workspace,
-    parts::{column, lifted, quiet, row},
+    parts::{column, lifted, quiet, row, symbol},
     people::person,
     picture::picture,
     start::cover,
@@ -70,8 +72,26 @@ impl Drive {
                 )
                 .child(self.more_button(file, cx)),
         );
+        let card = card.children((self.place == Place::Drives).then(|| {
+            let foot = row().h(px(WHO_HAS_IT)).px(px(12.)).pb(px(8.)).gap(px(8.));
+            let words = self.members_of(file, cx);
+            foot.children(words.map(|words| self.draw_members(words, file, cx)))
+        }));
         self.active(card, file, cx)
             .named(format!("file {}", file.name))
+    }
+    fn draw_members(&self, words: SharedString, file: &File, cx: &App) -> Div {
+        let told = format!("members of {}: {words}", file.name);
+        row()
+            .relative()
+            .min_w_0()
+            .gap(px(8.))
+            .text_size(px(12.))
+            .line_height(px(16.))
+            .text_color(cx.paint().on_surface_variant)
+            .child(symbol("group").size(px(16.)))
+            .child(div().min_w_0().truncate().child(ows_ui::cut::cut(words)))
+            .named(told)
     }
 
     pub(crate) fn draw_card(

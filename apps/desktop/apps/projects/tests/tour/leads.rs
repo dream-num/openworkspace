@@ -3,6 +3,7 @@
 
 use crate::{common::*, seed::policies};
 use gpui::{App, ClipboardItem};
+use ows_ui::Route;
 
 fn copied(cx: &mut App) -> Option<String> {
     cx.read_from_clipboard()
@@ -119,19 +120,17 @@ fn copies_the_link() {
 #[test]
 #[ignore = "needs a workspace that runs"]
 fn opens_the_file_of_a_policy() {
-    policies();
+    let policies = policies();
     for (look, language) in LOOKS {
         let Some(mut tour) = begin("projects-policy-file", look, language) else {
             return;
         };
-        tour.wait("my-policies");
-        tour.click("my-policies");
-        tour.wait("policy Quotes and discounts");
-        tour.click("policy Quotes and discounts");
-        tour.wait("open-policy-file");
-        settle(&mut tour);
-        tour.shot("policy");
-        tour.click("open-policy-file");
+        tour.wait("begin-project");
+        go(&mut tour, cited(&policies["Quotes and discounts"]));
         led(&mut tour, "#/file/");
     }
+}
+/// The address with which an answer names a policy.
+pub fn cited(id: &str) -> Route {
+    Route::of(["projects", "policies"]).with("policy", id)
 }

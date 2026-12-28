@@ -1,6 +1,7 @@
 //! What is linked to a project: people, chats, files, approvals, and what is made of them.
 
 use crate::common::*;
+use serde_json::json;
 
 #[test]
 #[ignore = "needs a workspace that runs"]
@@ -55,7 +56,15 @@ fn brings_people_and_files() {
         section(&mut tour, "overview");
         press(&mut tour, "project overview", "add-file");
         opens(&mut tour, "find-file");
-        let file = first(&mut tour, "file ");
+        first(&mut tour, "file ");
+        // What was uploaded has its latest version only. What is written here has several to choose from.
+        let written = json!({ "type": "doc", "sort": "modifiedAt", "order": "desc", "limit": 1 });
+        let written = call("drive.file.search", &written);
+        let written = written["files"][0]["name"].as_str().expect("a document");
+        let file = format!("file {written}");
+        tour.click("find-file");
+        tour.write(written);
+        settle(&mut tour);
         tour.click(&file);
         settle(&mut tour);
         tour.click("confirm");

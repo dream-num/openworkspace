@@ -11,7 +11,7 @@ use gpui::{
     AnyElement, App, Context, Div, Entity, FontWeight, IntoElement, Render, SharedString,
     Subscription, Window, div, prelude::*, px,
 };
-use gpui_component::WindowExt;
+use gpui_component::{WindowExt, scroll::ScrollableElement};
 use ows_ui::{
     MEDIUM, Named, Paints, When, Words, Workspace,
     beside::ask,
@@ -166,9 +166,8 @@ impl Graph {
             );
         }
         let list = column()
-            .id("ties")
             .max_h(px(220.))
-            .overflow_y_scroll()
+            .overflow_y_scrollbar()
             .children(parts);
         vec![title(head).into_any_element(), list.into_any_element()]
     }
@@ -362,9 +361,8 @@ pub(super) fn show(graph: Entity<Graph>, window: &mut Window, cx: &mut App) {
                         .relative()
                         .child(
                             div()
-                                .id("known")
                                 .max_h(px(room * 0.8))
-                                .overflow_y_scroll()
+                                .overflow_y_scrollbar()
                                 .child(known.clone()),
                         )
                         .named("evidence-over"),

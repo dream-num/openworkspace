@@ -1,9 +1,15 @@
 //! How the steps of a chart follow each other: the line between them with the places where one is put in, the paths of
 //! a choice, and the frames around what repeats or may fail.
 
-use super::{Act, Carried, Chart, cards::WIDE};
+use super::{
+    Act, Carried, Chart,
+    cards::{Shown, WIDE},
+};
 use crate::{
-    model::tree::{Kind, Node, Path, ROOT, Slot},
+    model::{
+        ends::{End, last},
+        tree::{Kind, Node, Path, ROOT, Slot},
+    },
     words,
 };
 use gpui::{
@@ -20,17 +26,32 @@ use ows_ui::{
 
 /// Where a part of the chart stands.
 #[derive(Clone, Copy)]
-struct Within {
+pub(super) struct Within {
     /// How many choices it stands in, of those that are drawn.
     depth: usize,
     /// There is little room: what stands in a box has less around it.
     narrow: bool,
+    /// How wide it is, measured as on the page.
+    pub(super) wide: f32,
 }
 impl Within {
     fn inset(self) -> f32 {
         if self.narrow { 12. } else { 16. }
     }
+    /// Inside the frame around steps.
+    fn framed(self) -> Self {
+        self.boxed(FRAME, self.inset(), 2.)
+    }
+    /// Inside a box as wide as this or as `most`, with this much around it and its line.
+    fn boxed(self, most: f32, around: f32, line: f32) -> Self {
+        let wide = self.wide.min(most) - 2. * (around + line);
+        Self { wide, ..self }
+    }
 }
+/// How wide the frame around steps gets.
+const FRAME: f32 = 636.;
+/// From how much room on the last steps of a flow stand two beside each other.
+const BESIDE: f32 = 660.;
 
 impl Chart {
     fn ink(&self, cx: &Context<Self>) -> Hsla {
@@ -57,16 +78,21 @@ impl Chart {
     }
 
     /// All of the chart, or the choice that is shown alone with the way that leads to it.
-    pub(super) fn whole(&self, narrow: bool, cx: &mut Context<Self>) -> Div {
-        let root = column().w_full().max_w(self.at(800.)).items_center();
-        let within = Within { depth: 0, narrow };
+    pub(super) fn whole(&self, narrow: bool, wide: f32, cx: &mut Context<Self>) -> Div {
+        const MOST: f32 = 800.;
+        let root = column().w_full().max_w(self.at(MOST)).items_center();
+        let within = Within {
+            depth: 0,
+            narrow,
+            wide: wide.min(MOST),
+        };
         if let Some(alone) = self.shown_alone().cloned() {
             let way = self.way(&alone, cx);
             return root.child(way).child(self.choice(&alone, true, within, cx));
         }
         let root = root
             .child(self.named_part("flows.chart.starter", cx).my(self.at(8.)))
-            .child(self.start(cx))
+            .child(self.start(within, cx))
             .child(self.named_part("flows.chart.actions", cx).mt(self.at(16.)));
         if self.nodes.is_empty() {
             return root.child(self.empty(cx));
@@ -119,13 +145,23 @@ impl Chart {
     /// Steps one under the other, with a place before, between and after them.
     fn sequence(&self, nodes: &[Node], at: &str, within: Within, cx: &mut Context<Self>) -> Div {
         let mut steps = column().w_full().min_w_0().items_center();
-        for (index, node) in nodes.iter().enumerate() {
-            steps = if self.editable {
-                steps.child(self.place(at, index, false, cx))
-            } else {
-                steps.child(self.line(24., cx))
-            };
+        let before = |index: usize, cx: &mut Context<Self>| match self.editable {
+            true => self.place(at, index, false, cx),
+            false => self.line(24., cx),
+        };
+        let ends = last(nodes).filter(|_| at == ROOT);
+        let own = ends.as_ref().map_or(nodes.len(), |(index, _)| *index);
+        for (index, node) in nodes[..own].iter().enumerate() {
+            steps = steps.child(before(index, cx));
             steps = steps.child(self.part(node, within, cx));
+        }
+        if let Some((index, ends)) = ends {
+            return steps.child(before(index, cx)).child(self.last_steps(
+                &nodes[index],
+                &ends,
+                within,
+                cx,
+            ));
         }
         steps.when(self.editable, |steps| {
             steps.child(self.place(at, nodes.len(), true, cx))
@@ -138,16 +174,18 @@ impl Chart {
             Kind::Branch(..) => self.choice(node, false, within, cx),
             Kind::Loop(steps) => {
                 let at = format!("{}/do", node.pointer);
-                let steps = self.sequence(steps, &at, within, cx);
                 let frame = self.frame(within, cx);
-                part.child(frame.child(self.step(node, true, cx)).child(steps))
+                let within = within.framed();
+                let steps = self.sequence(steps, &at, within, cx);
+                part.child(frame.child(self.step(node, true, within, cx)).child(steps))
                     .child(self.join("flows.step.afterLoop", 8., cx))
             }
             Kind::Group(steps) => {
                 let at = format!("{}/do", node.pointer);
-                let steps = self.sequence(steps, &at, within, cx);
                 let frame = self.frame(within, cx);
-                part.child(frame.child(self.step(node, true, cx)).child(steps))
+                let within = within.framed();
+                let steps = self.sequence(steps, &at, within, cx);
+                part.child(frame.child(self.step(node, true, within, cx)).child(steps))
             }
             Kind::Try(steps, rescue) => {
                 let paint = cx.paint();
@@ -162,6 +200,8 @@ impl Chart {
                     paint.error_container,
                     paint.on_error_container,
                 );
+                let frame = self.frame(within, cx);
+                let within = within.framed();
                 let body = self.sequence(steps, &format!("{}/try", node.pointer), within, cx);
                 let at = format!("{}/catch/do", node.pointer);
                 let rescue = self.sequence(rescue, &at, within, cx);
@@ -174,13 +214,13 @@ impl Chart {
                     .child(caught)
                     .child(rescue);
                 part.child(
-                    self.frame(within, cx)
-                        .child(self.step(node, true, cx))
+                    frame
+                        .child(self.step(node, true, within, cx))
                         .child(side().child(tried).child(body))
                         .child(caught),
                 )
             }
-            _ => part.child(self.step(node, true, cx)),
+            _ => part.child(self.step(node, true, within, cx)),
         }
     }
 
@@ -190,7 +230,7 @@ impl Chart {
         let Kind::Branch(_, paths) = &node.kind else {
             return part;
         };
-        let head = self.step(node, !alone, cx);
+        let head = self.step(node, !alone, within, cx);
         if self.editable && within.depth >= 2 {
             let pointer = node.pointer.clone();
             let count = [("count", paths.len().into())];
@@ -229,9 +269,18 @@ impl Chart {
         let nested = paths.iter().any(|path| path.steps.iter().any(is_deep));
         let room = self.scroll.bounds().size.width;
         let beside = within.depth == 0 && !many && !nested && room >= px(580.);
+        let gap = if within.depth > 0 || within.narrow {
+            16.
+        } else {
+            20.
+        };
+        let most = match beside {
+            true => (within.wide - gap) / 2.,
+            false => WIDE,
+        };
         let inner = Within {
             depth: within.depth + 1,
-            ..within
+            ..within.boxed(most, within.inset(), 1.)
         };
         let taken = self.faces.get(&node.pointer);
         let taken = taken.map(|face| face.taken.clone()).unwrap_or_default();
@@ -240,11 +289,7 @@ impl Chart {
             .enumerate()
             .map(|(at, path)| self.path(node, path, many.then_some(at), &taken, inner, cx))
             .collect();
-        let gap = self.at(if within.depth > 0 || within.narrow {
-            16.
-        } else {
-            20.
-        });
+        let gap = self.at(gap);
         let (above, below) = match beside {
             true => (self.bracket(true, cx), self.bracket(false, cx)),
             false => (self.line(36., cx), self.line(20., cx)),
@@ -357,24 +402,54 @@ impl Chart {
             true => (paint.primary, paint.on_primary),
             false => (paint.secondary_container, paint.on_secondary_container),
         };
-        let small = |words: SharedString| {
-            div()
-                .max_w_full()
-                .px(self.at(8.))
-                .text_center()
-                .text_size(self.at(12.))
-                .line_height(self.at(16.))
-                .text_color(paint.on_surface_variant)
-                .child(words)
-        };
         let pointer = node.pointer.clone();
         let label = self
             .label(words, ground, ink)
             .id(SharedString::from(format!("path {}", path.sequence)))
             .on_click(cx.listener(move |_, _, _, cx| cx.emit(Act::Select(pointer.clone()))))
             .named(format!("path {}", path.label));
-        let heading = row()
-            .max_w_full()
+        let rule = number.map(|_| {
+            let rule = path.when.as_ref().map_or_else(
+                || cx.text("flows.condition.fallback"),
+                |when| words::condition(when, &self.asked, cx).into(),
+            );
+            self.small(rule, cx).py(self.at(4.))
+        });
+        let none = path.steps.is_empty();
+        let skip = cx.text("flows.condition.skip");
+        let none = none.then(|| self.small(skip, cx).py(self.at(12.)));
+        self.way_box(is_taken || is_filled, !taken.is_empty() && !is_taken, cx)
+            .p(self.at(within.inset()))
+            .when(self.editable, |path| path.pb(self.at(8.)))
+            .when(within.depth > 1, |path| path.bg(paint.surface_container))
+            .child(self.way_head(label, is_taken, cx))
+            .children(rule)
+            .children(none)
+            .child(self.sequence(&path.steps, &path.sequence, within, cx))
+            .into_any_element()
+    }
+
+    /// The box around a path. One that a run did not take is pale beside the one it did.
+    fn way_box(&self, is_lit: bool, is_pale: bool, cx: &Context<Self>) -> Div {
+        let paint = cx.paint();
+        column()
+            .w_full()
+            .min_w_0()
+            .items_center()
+            .border_1()
+            .border_color(match is_lit {
+                true => paint.primary,
+                false => paint.outline_variant,
+            })
+            .rounded(self.at(16.))
+            .bg(paint.surface_container_low)
+            .when(is_pale, |path| path.opacity(0.65))
+    }
+    /// What a path is called, and whether a run took it.
+    fn way_head(&self, label: impl IntoElement, is_taken: bool, cx: &Context<Self>) -> Div {
+        // As wide as the box: only then is a name on two lines as high as it is.
+        row()
+            .w_full()
             .flex_wrap()
             .justify_center()
             .gap(self.at(6.))
@@ -385,43 +460,106 @@ impl Chart {
                         .text_size(self.at(12.))
                         .line_height(self.at(16.))
                         .font_weight(ows_ui::MEDIUM)
-                        .text_color(paint.primary)
+                        .text_color(cx.paint().primary)
                         .child(cx.text("flows.condition.matched")),
                 )
-            });
-        let rule = number.map(|_| {
-            let rule = path.when.as_ref().map_or_else(
-                || cx.text("flows.condition.fallback"),
-                |when| words::condition(when, &self.asked, cx).into(),
-            );
-            small(rule).py(self.at(4.))
+            })
+    }
+    /// What a path says of itself under its name.
+    fn small(&self, words: SharedString, cx: &Context<Self>) -> Div {
+        div()
+            .max_w_full()
+            .px(self.at(8.))
+            .text_center()
+            .text_size(self.at(12.))
+            .line_height(self.at(16.))
+            .text_color(cx.paint().on_surface_variant)
+            .child(words)
+    }
+
+    /// The choice the flow ends with, and under it the last step of each of its paths. Nothing comes after them and
+    /// nothing is put in, since every path ends the flow.
+    fn last_steps(
+        &self,
+        choice: &Node,
+        ends: &[End],
+        within: Within,
+        cx: &mut Context<Self>,
+    ) -> Div {
+        const GAP: f32 = 12.;
+        const AROUND: f32 = 14.;
+        let beside = self.scroll.bounds().size.width >= px(BESIDE);
+        let taken = self.faces.get(&choice.pointer);
+        let taken = taken.map(|face| face.taken.clone()).unwrap_or_default();
+        let paint = cx.paint();
+        let mut shown = Shown::of(choice, true, within, cx);
+        let count = [("count", ends.len().into())];
+        shown.icon = "call_split";
+        shown.title = cx.text("flows.step.checkIf");
+        shown.line = Some(cx.text_with("flows.condition.first", &count));
+        shown.leads = true;
+        let head = self.card(&choice.pointer, Some(choice), shown, cx);
+        let boxes = ends.iter().enumerate().map(|(at, end)| {
+            let is_taken = taken.iter().any(|name| name == end.name);
+            let alone = !beside || at + 1 == ends.len() && at % 2 == 0;
+            let wide = match alone {
+                true => within.wide,
+                false => (within.wide - GAP) / 2.,
+            };
+            let (ground, ink) = match is_taken {
+                true => (paint.primary, paint.on_primary),
+                false => (paint.secondary_container, paint.on_secondary_container),
+            };
+            let words = format!("{}. {}", at + 1, words::end_title(end, cx));
+            let label = self.label(words.into(), ground, ink).text_center();
+            let node = end.target;
+            let mut shown = Shown::of(node, true, within.boxed(wide, AROUND, 1.), cx);
+            let said = if end.approval.is_some() {
+                let line = cx.text("flows.paths.human");
+                Some(("admin_panel_settings", "flows.paths.submit", line))
+            } else if end.review {
+                let line = node.name.clone().into();
+                Some(("back_hand", "flows.paths.stop", line))
+            } else {
+                None
+            };
+            if let Some((icon, title, line)) = said {
+                (shown.icon, shown.title) = (icon, cx.text(title));
+                (shown.app, shown.line) = (None, Some(line));
+            }
+            let rule = self.small(words::end_summary(end, cx), cx);
+            let whole = self
+                .way_box(is_taken, !taken.is_empty() && !is_taken, cx)
+                .p(self.at(AROUND))
+                .gap(self.at(6.))
+                .child(self.way_head(label, is_taken, cx))
+                .child(rule.py(self.at(4.)))
+                .child(self.card(&node.pointer, Some(node), shown, cx).mt_auto())
+                .named(format!("end {}", end.name));
+            div()
+                .flex()
+                .min_w_0()
+                .map(|place| match alone {
+                    true => place.w_full(),
+                    false => place.flex_1(),
+                })
+                .child(whole)
         });
-        let none = path.steps.is_empty();
-        let none = none.then(|| small(cx.text("flows.condition.skip")).py(self.at(12.)));
+        let mut boxes = boxes.collect::<Vec<_>>().into_iter();
+        let mut lines = vec![];
+        while let Some(first) = boxes.next() {
+            let second = beside.then(|| boxes.next()).flatten();
+            let line = row().items_stretch().w_full().gap(self.at(GAP));
+            lines.push(line.child(first).children(second));
+        }
+        let gap = if within.narrow { 16. } else { GAP };
         column()
             .w_full()
             .min_w_0()
             .items_center()
-            .p(self.at(within.inset()))
-            .when(self.editable, |path| path.pb(self.at(8.)))
-            .border_1()
-            .border_color(if is_taken || is_filled {
-                paint.primary
-            } else {
-                paint.outline_variant
-            })
-            .rounded(self.at(16.))
-            .bg(if within.depth > 1 {
-                paint.surface_container
-            } else {
-                paint.surface_container_low
-            })
-            .when(!taken.is_empty() && !is_taken, |path| path.opacity(0.65))
-            .child(heading)
-            .children(rule)
-            .children(none)
-            .child(self.sequence(&path.steps, &path.sequence, within, cx))
-            .into_any_element()
+            .child(head)
+            .child(self.line(36., cx))
+            .child(column().w_full().gap(self.at(gap)).children(lines))
     }
 
     fn label(&self, words: SharedString, ground: Hsla, ink: Hsla) -> Div {
@@ -442,7 +580,7 @@ impl Chart {
     fn frame(&self, within: Within, cx: &Context<Self>) -> Div {
         column()
             .w_full()
-            .max_w(self.at(636.))
+            .max_w(self.at(FRAME))
             .items_center()
             .p(self.at(within.inset()))
             .when(self.editable, |frame| frame.pb(self.at(8.)))
