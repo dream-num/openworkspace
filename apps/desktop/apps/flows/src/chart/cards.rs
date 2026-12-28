@@ -145,12 +145,13 @@ impl Chart {
         let managed = managed && self.editable && node.is_some();
         let buttons = managed && zoom >= SMALL;
         let folds = node.is_some_and(|node| matches!(node.kind, Kind::Branch(..)));
-        let slim = managed && wide.min(WIDE) <= SLIM;
+        let small = self.editable && wide.min(WIDE) <= SLIM;
+        let slim = managed && small;
 
         let tile = row()
             .flex_none()
             .justify_center()
-            .size(at(if slim { 32. } else { 40. }))
+            .size(at(if small { 32. } else { 40. }))
             .rounded(at(8.))
             .bg(if selected {
                 paint.secondary_container
