@@ -9,7 +9,7 @@ import { UserText } from "@open-workspace/client-core/text";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { IconButton } from "@open-workspace/client-core/ui/IconButton";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
-import { Bell, Check, Mail } from "@open-workspace/client-core/ui/icons";
+import { Bell, Check, MarkChatUnread } from "@open-workspace/client-core/ui/icons";
 import { matchesNotification, type NotificationView } from "@open-workspace/core/notification";
 import { addressOf, documentTarget, mark, readPage, refresh, useVersion } from "./data";
 import "./notifications.css";
@@ -66,7 +66,7 @@ function Card({ entry, app, visible, onRead }: {
     <div className="nt-stream-meta">
       <ProductIcon kind={app.id} size={24}/><strong>{appName(app, locale)}</strong>
       <time dateTime={new Date(entry.at).toISOString()}>{formatWhen(entry.at, locale)}</time>
-      <IconButton size="sm" icon={unread ? Check : Mail} label={t(unread ? "notifications.markRead" : "notifications.markUnread")}
+      <IconButton size="sm" icon={unread ? Check : MarkChatUnread} label={t(unread ? "notifications.markRead" : "notifications.markUnread")}
         onClick={() => onRead([entry.id], unread)}/>
     </div>
     <a className="nt-stream-link" href={entry.decision ? `#attention-${entry.id}` : href} {...(!entry.decision && documentTarget(entry.link))}

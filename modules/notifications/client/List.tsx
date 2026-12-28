@@ -11,7 +11,7 @@ import { ProductIcon } from "@open-workspace/client-core/shell";
 import { UserText } from "@open-workspace/client-core/text";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { Menu, type MenuEntry } from "@open-workspace/client-core/ui/Menu";
-import { Bell, Check, ChevronDown, Ellipsis, Mail, Undo2, X } from "@open-workspace/client-core/ui/icons";
+import { Bell, Check, ChevronDown, Ellipsis, MarkChatUnread, Undo2, X } from "@open-workspace/client-core/ui/icons";
 import type { AgentOwnerBadge } from "@open-workspace/core/agent-face";
 import { isAttentionTodo } from "@open-workspace/core/attention";
 import type { AttentionItemView } from "@open-workspace/core/attention";
@@ -176,7 +176,7 @@ function Rows({ status, kind, app, limit, variant, identity }: ListProps & { ide
         if (review) {
           const unread = entry.readAt === undefined;
           groupActions.push({
-            id: "read", icon: unread ? Check : Mail, label: t(unread ? "notifications.markRead" : "notifications.markUnread"),
+            id: "read", icon: unread ? Check : MarkChatUnread, label: t(unread ? "notifications.markRead" : "notifications.markUnread"),
             onSelect: () => run(() => mark({ ids: [entry.id], read: unread })),
           });
           if (active) groupActions.push({
@@ -240,7 +240,7 @@ function Rows({ status, kind, app, limit, variant, identity }: ListProps & { ide
           </button> : !review && <span className="nt-actions">
             {entry.readAt === undefined
               ? <button type="button" aria-label={t("notifications.markRead")} title={t("notifications.markRead")} onClick={(event) => act(event, () => mark({ ids: [entry.id] }))}><Check size={20}/></button>
-              : <button type="button" aria-label={t("notifications.markUnread")} title={t("notifications.markUnread")} onClick={(event) => act(event, () => mark({ ids: [entry.id], read: false }))}><Mail size={20}/></button>}
+              : <button type="button" aria-label={t("notifications.markUnread")} title={t("notifications.markUnread")} onClick={(event) => act(event, () => mark({ ids: [entry.id], read: false }))}><MarkChatUnread size={20}/></button>}
             {active && <button type="button" aria-label={t("notifications.attention.dismiss")} title={t("notifications.attention.dismiss")} onClick={(event) => act(event, () => dismissAttention(entry.id))}><X size={20}/></button>}
           </span>}
         </li>;
