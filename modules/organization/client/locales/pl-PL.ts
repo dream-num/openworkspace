@@ -765,6 +765,7 @@ export default {
   "organization.csv.stepInput": "1. Prześlij lub wklej CSV",
   "organization.csv.title": "Zbiorczy import CSV",
   "organization.csv.uploadFile": "Wybierz plik CSV",
+  "organization.demo.allProjects": "Wszystkie projekty",
   "organization.demo.audit": "Oznacz do audytu",
   "organization.demo.booth": "Stoisko na konferencji",
   "organization.demo.boothReason":
@@ -784,6 +785,7 @@ export default {
   "organization.demo.docHint": "Dowody, osoby odpowiedzialne i odpowiedź klienta",
   "organization.demo.evidence":
     "Dział sprzedaży zakłada październik. W podpisanym aneksie jest listopad. Jaka będzie różnica w IV kwartale przy cenie 55 USD miesięcznie za stanowisko?",
+  "organization.demo.explore": "Poznaj przykład",
   "organization.demo.finance": "Zatwierdzenie przez dział finansowy",
   "organization.demo.heading": "Northstar Meridian · Skrzynka decyzji",
   "organization.demo.hide": "Ukryj scenariusze",
@@ -810,6 +812,7 @@ export default {
   "organization.demo.outage": "Awaria logowania",
   "organization.demo.outageReason":
     "Cały zespół klienta nie może się zalogować. Natychmiast wezwij dyżurnego inżyniera i podaj czas rozpoczęcia awarii oraz liczbę użytkowników, których dotyczy.",
+  "organization.demo.overview": "Przegląd projektu",
   "organization.demo.page": "Wezwij dyżurnego inżyniera · P0",
   "organization.demo.preview": "Podgląd pakietu Northstar",
   "organization.demo.previewMaterials": "Podgląd plików scenariusza",

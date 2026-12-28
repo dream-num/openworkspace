@@ -743,6 +743,7 @@ export default {
   "organization.csv.stepInput": "١. تحميل CSV أو لصقه",
   "organization.csv.title": "الاستيراد المجمّع باستخدام CSV",
   "organization.csv.uploadFile": "اختيار ملف CSV",
+  "organization.demo.allProjects": "كل المشاريع",
   "organization.demo.audit": "وضع علامة للتدقيق",
   "organization.demo.booth": "جناح في مؤتمر",
   "organization.demo.boothReason":
@@ -761,6 +762,7 @@ export default {
   "organization.demo.docHint": "الأدلة والمسؤولون وردّ العميل",
   "organization.demo.evidence":
     "يتوقع فريق المبيعات البدء في أكتوبر، لكن الملحق الموقّع ينص على نوفمبر. ما الفرق في الربع الرابع إذا كان سعر المقعد 55 دولارًا شهريًا؟",
+  "organization.demo.explore": "استكشاف المثال",
   "organization.demo.finance": "موافقة الإدارة المالية",
   "organization.demo.heading": "Northstar Meridian · صندوق القرارات الواردة",
   "organization.demo.hide": "إخفاء الحالات",
@@ -787,6 +789,7 @@ export default {
   "organization.demo.outage": "تعطّل تسجيل الدخول",
   "organization.demo.outageReason":
     "يتعذّر على فريق العميل بأكمله تسجيل الدخول. نبّه المهندس المناوب فورًا وأرفق وقت بدء العطل وعدد المستخدمين المتأثرين.",
+  "organization.demo.overview": "نظرة عامة على المشروع",
   "organization.demo.page": "تنبيه المهندس المناوب · P0",
   "organization.demo.preview": "معاينة حزمة Northstar",
   "organization.demo.previewMaterials": "معاينة ملفات الحالة",

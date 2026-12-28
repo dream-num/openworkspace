@@ -747,6 +747,7 @@ export default {
   "organization.csv.stepInput": "1. CSV 업로드 또는 붙여넣기",
   "organization.csv.title": "CSV 일괄 가져오기",
   "organization.csv.uploadFile": "CSV 파일 선택",
+  "organization.demo.allProjects": "모든 프로젝트",
   "organization.demo.audit": "감사 대상으로 표시",
   "organization.demo.booth": "콘퍼런스 부스 비용",
   "organization.demo.boothReason":
@@ -765,6 +766,7 @@ export default {
   "organization.demo.docHint": "근거, 담당자 및 고객 답변",
   "organization.demo.evidence":
     "영업팀은 10월 시작으로 예상하지만 서명된 추가 계약서에는 11월로 명시되어 있습니다. 좌석당 월 55달러라면 4분기 금액이 얼마나 달라질까요?",
+  "organization.demo.explore": "예시 둘러보기",
   "organization.demo.finance": "재무팀 승인",
   "organization.demo.heading": "Northstar Meridian · 의사결정 수신함",
   "organization.demo.hide": "사례 숨기기",
@@ -791,6 +793,7 @@ export default {
   "organization.demo.outage": "로그인 장애",
   "organization.demo.outageReason":
     "고객사 팀 전체가 로그인할 수 없습니다. 즉시 당직 엔지니어를 호출하고 장애 시작 시각과 영향을 받는 사용자 수를 알려 주세요.",
+  "organization.demo.overview": "프로젝트 개요",
   "organization.demo.page": "당직 엔지니어 긴급 호출 · P0",
   "organization.demo.preview": "Northstar 패키지 미리보기",
   "organization.demo.previewMaterials": "사례 파일 미리보기",

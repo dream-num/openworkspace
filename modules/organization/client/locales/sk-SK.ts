@@ -764,6 +764,7 @@ export default {
   "organization.csv.stepInput": "1. Nahrajte alebo prilepte CSV",
   "organization.csv.title": "Hromadný import CSV",
   "organization.csv.uploadFile": "Vybrať súbor CSV",
+  "organization.demo.allProjects": "Všetky projekty",
   "organization.demo.audit": "Označiť na audit",
   "organization.demo.booth": "Stánok na konferencii",
   "organization.demo.boothReason":
@@ -783,6 +784,7 @@ export default {
   "organization.demo.docHint": "Podklady, zodpovedné osoby a odpoveď zákazníka",
   "organization.demo.evidence":
     "Predaj počíta s októbrom. V podpísanom dodatku sa uvádza november. Aký bude rozdiel za štvrtý štvrťrok pri cene 55 USD za miesto mesačne?",
+  "organization.demo.explore": "Preskúmať ukážku",
   "organization.demo.finance": "Schválenie finančným oddelením",
   "organization.demo.heading": "Northstar Meridian · Doručené rozhodnutia",
   "organization.demo.hide": "Skryť prípady",
@@ -809,6 +811,7 @@ export default {
   "organization.demo.outage": "Výpadok prihlasovania",
   "organization.demo.outageReason":
     "Nikto z tímu zákazníka sa nemôže prihlásiť. Ihneď privolajte službukonajúceho technika a uveďte čas začiatku výpadku a počet dotknutých používateľov.",
+  "organization.demo.overview": "Prehľad projektu",
   "organization.demo.page": "Privolať službukonajúceho technika · P0",
   "organization.demo.preview": "Ukážka balíka Northstar",
   "organization.demo.previewMaterials": "Ukážka súborov prípadu",
