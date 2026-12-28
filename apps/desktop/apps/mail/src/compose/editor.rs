@@ -19,6 +19,7 @@ use gpui_component::input::{
 use ows_ui::{
     Named, Paints, Words, Workspace, main_key,
     parts::{column, glyph, icon_button, quiet_cut, row, symbol},
+    picture,
 };
 use std::{
     ops::Range,
@@ -476,11 +477,6 @@ impl Render for Editor {
                 InputToken::new(token).icon(glyph(if is_layout { "table" } else { "image" }))
             })
             .on_paste(move |item, _, cx| {
-                let pictures = item.entries().iter().filter_map(|entry| match entry {
-                    ClipboardEntry::Image(image) => Some(image.clone()),
-                    _ => None,
-                });
-                let pictures: Vec<_> = pictures.collect();
                 let files = item.entries().iter().filter_map(|entry| match entry {
                     ClipboardEntry::ExternalPaths(paths) => Some(paths.paths().to_vec()),
                     _ => None,
@@ -488,10 +484,12 @@ impl Render for Editor {
                 let files: Vec<_> = files.flatten().collect();
                 let happened = if !files.is_empty() {
                     Happened::Files(files)
-                } else if !pictures.is_empty() {
-                    Happened::Pictures(pictures)
                 } else {
-                    return false;
+                    let pictures = picture::pasted(item);
+                    if pictures.is_empty() {
+                        return false;
+                    }
+                    Happened::Pictures(pictures)
                 };
                 pasted.update(cx, |_, cx| cx.emit(happened)).is_ok()
             });

@@ -33,6 +33,7 @@ use ows_api::chat;
 use ows_ui::{
     Calls, Named, Paints, Words, Workspace, drafts,
     parts::{column, hinted_button, icon_button, menu_item, quiet, row, signed, symbol},
+    picture,
 };
 use std::{
     cell::{Cell, RefCell},
@@ -540,12 +541,7 @@ impl Composer {
             self.paste_words(words, window, cx);
             return true;
         }
-        let pictures = item.entries.iter().filter_map(|entry| match entry {
-            ClipboardEntry::Image(image) => Some(image),
-            _ => None,
-        });
-        let pictures: Vec<_> = pictures.cloned().collect();
-        self.attach_pictures(&pictures, window, cx) > 0
+        self.attach_pictures(&picture::pasted(item), window, cx) > 0
     }
 
     /// The message that is answered, or the word that one is written anew.

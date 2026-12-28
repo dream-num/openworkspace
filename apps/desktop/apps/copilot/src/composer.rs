@@ -36,6 +36,7 @@ use ows_ui::{
     look::over,
     palette::Paint,
     parts::{column, glyph, row, shade, symbol},
+    picture,
     tip::Tip,
     voice::{Clip, Recorded, Recorder},
 };
@@ -486,12 +487,7 @@ impl Composer {
         if item.text().is_some_and(|text| !text.trim().is_empty()) {
             return false;
         }
-        let pictures = item.entries.iter().filter_map(|entry| match entry {
-            ClipboardEntry::Image(image) => Some(image.clone()),
-            _ => None,
-        });
-        let pictures: Vec<_> = pictures.collect();
-        self.attach_pictures(&pictures, window, cx) > 0
+        self.attach_pictures(&picture::pasted(item), window, cx) > 0
     }
 
     fn buttons(&self, cx: &mut Context<Self>) -> AnyElement {

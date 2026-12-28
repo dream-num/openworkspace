@@ -7,8 +7,14 @@ use crate::{
     work,
 };
 use base64::Engine;
-use gpui::{App, Asset, Image, ImageFormat, ImageSource, Img, SharedString, Window, img};
-use image::{DynamicImage, ImageDecoder, ImageReader};
+use gpui::{
+    App, Asset, ClipboardEntry, ClipboardItem, Image, ImageFormat, ImageSource, Img, SharedString,
+    Window, img,
+};
+use image::{
+    DynamicImage, ImageDecoder, ImageReader,
+    codecs::png::{CompressionType, FilterType, PngEncoder},
+};
 use std::{fs, future::Future, io::Cursor, path::Path, sync::Arc};
 
 const MOST: u64 = 32 * 1024 * 1024;
@@ -92,6 +98,32 @@ pub fn drawn(kind: &str, bytes: Vec<u8>, system: Option<&dyn Capture>) -> Option
     }
     let file = system?.decode(&bytes)?.bmp()?;
     Some(Image::from_bytes(ImageFormat::Bmp, file))
+}
+
+/// The pictures of what was copied, as they are sent. Windows keeps a copied picture as it stands on the screen, so
+/// that one of the whole screen has 30 MB: it becomes a PNG, as a browser makes it.
+pub fn pasted(item: &ClipboardItem) -> Vec<Image> {
+    let pictures = item.entries.iter().filter_map(|entry| match entry {
+        ClipboardEntry::Image(image) => Some(packed(image).unwrap_or_else(|| image.clone())),
+        _ => None,
+    });
+    pictures.collect()
+}
+fn packed(image: &Image) -> Option<Image> {
+    if image.format() != ImageFormat::Bmp {
+        return None;
+    }
+    let kind = image::ImageFormat::Bmp;
+    let mut picture = image::load_from_memory_with_format(image.bytes(), kind).ok()?;
+    // Some programs leave the fourth byte of a pixel empty, which would say that nothing is to be seen.
+    if picture.color().has_alpha() && picture.to_rgba8().pixels().all(|one| one[3] == 0) {
+        picture = picture.to_rgb8().into();
+    }
+    let mut content = vec![];
+    let to =
+        PngEncoder::new_with_quality(&mut content, CompressionType::Fast, FilterType::Adaptive);
+    picture.write_with_encoder(to).ok()?;
+    Some(Image::from_bytes(ImageFormat::Png, content))
 }
 
 /// A picture that is there, or none while it is fetched and where it cannot be had. `path` is a path of the workspace,
@@ -221,5 +253,31 @@ mod tests {
         let picture = image::load_from_memory(&bytes).unwrap();
         assert_eq!(picture.width(), picture.height() * 2);
         assert_eq!(carry(b"no picture"), None);
+    }
+    #[test]
+    fn a_picture_from_the_clipboard_of_windows_is_packed() {
+        let copied = |alpha: u8, kind: ImageFormat| {
+            let one = |x: u32, _| image::Rgba([(x / 40) as u8, 90, 200, alpha]);
+            let mut content = Cursor::new(vec![]);
+            let to = match kind {
+                ImageFormat::Bmp => image::ImageFormat::Bmp,
+                _ => image::ImageFormat::Png,
+            };
+            let picture = image::RgbaImage::from_fn(1200, 700, one);
+            picture.write_to(&mut content, to).unwrap();
+            Image::from_bytes(kind, content.into_inner())
+        };
+        for alpha in [0, 255] {
+            let screen = copied(alpha, ImageFormat::Bmp);
+            let sent = pasted(&ClipboardItem::new_image(&screen));
+            assert_eq!(sent[0].format(), ImageFormat::Png);
+            assert!(sent[0].bytes().len() * 20 < screen.bytes().len());
+            let sent = image::load_from_memory(sent[0].bytes()).unwrap().to_rgba8();
+            assert_eq!(*sent.get_pixel(1199, 0), image::Rgba([29, 90, 200, 255]));
+        }
+        // What is packed already goes as it is.
+        let packed = copied(255, ImageFormat::Png);
+        let sent = pasted(&ClipboardItem::new_image(&packed));
+        assert_eq!(sent[0].bytes(), packed.bytes());
     }
 }

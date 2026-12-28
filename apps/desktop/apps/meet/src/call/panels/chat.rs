@@ -18,6 +18,7 @@ use ows_ui::{
     Calls as _, Loaded, Named, Paints, Route, When, Words, Workspace, open,
     parts::{column, failed, icon_button, quiet, row, toast_problem, waiting_rows},
     people::person,
+    picture,
 };
 
 pub struct Chat {
@@ -129,12 +130,7 @@ impl Chat {
         if item.text().is_some_and(|text| !text.trim().is_empty()) {
             return false;
         }
-        let pictures = item.entries.iter().filter_map(|entry| match entry {
-            ClipboardEntry::Image(image) => Some(image.clone()),
-            _ => None,
-        });
-        let pictures: Vec<_> = pictures.collect();
-        self.attach_pictures(&pictures, window, cx) > 0
+        self.attach_pictures(&picture::pasted(item), window, cx) > 0
     }
 
     /// Whether everything that belongs to the message is there.
