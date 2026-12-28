@@ -1368,11 +1368,9 @@ export default {
     "Genehmigungen, Formulare, Abläufe, Externe Verbindungen und systemübergreifende Ablaufverfolgung.",
   "admin.featureSuites.suite.policies.include.0":
     "Genehmigte, gesperrte Richtlinien mit Gültigkeitsbeginn und Nachverfolgung von Ablösungen",
-  "admin.featureSuites.suite.policies.include.1":
-    "Persönliche Ansicht „Meine Richtlinien“ und datumsbezogene Antworten des Assistenten",
+  "admin.featureSuites.suite.policies.include.1": "Datumsbezogene Antworten aus zugänglichen Quellen",
   "admin.featureSuites.suite.policies.name": "Geltende Richtlinien",
-  "admin.featureSuites.suite.policies.summary":
-    "Genehmigte, gesperrte Richtlinien mit Gültigkeitsbeginn, „Meine Richtlinien“ und datumsbezogene Antworten des Assistenten.",
+  "admin.featureSuites.suite.policies.summary": "Die an einem bestimmten Tag geltende Richtlinie nachschlagen.",
   "admin.featureSuites.suite.projects.core.include.0":
     "Projekterstellungsrechte, gemeinsame Dashboards, Teilnehmerrollen, Genehmigungsanträge und frühere Referenzen",
   "admin.featureSuites.suite.projects.core.include.1": "Verknüpfte Nachrichten, Besprechungen und Dateiversionen",

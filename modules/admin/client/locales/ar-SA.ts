@@ -1293,10 +1293,9 @@ export default {
   "admin.featureSuites.suite.automation.flows.summary":
     "الموافقات والنماذج ومسارات العمل والاتصالات الخارجية والتتبّع عبر الأنظمة.",
   "admin.featureSuites.suite.policies.include.0": "سياسات معتمدة ومقفلة مع تواريخ سريانها وتتبع استبدالها",
-  "admin.featureSuites.suite.policies.include.1": "عرض شخصي لقسم «سياساتي» وإجابات المساعد التي تراعي التاريخ",
+  "admin.featureSuites.suite.policies.include.1": "إجابات حسب التاريخ من المصادر المسموح بها",
   "admin.featureSuites.suite.policies.name": "السياسات السارية",
-  "admin.featureSuites.suite.policies.summary":
-    "سياسات معتمدة ومقفلة مع تواريخ سريانها، و«سياساتي» وإجابات المساعد التي تراعي التاريخ.",
+  "admin.featureSuites.suite.policies.summary": "تحقق من نسخة السياسة السارية في تاريخ محدد.",
   "admin.featureSuites.suite.projects.core.include.0":
     "أذونات إنشاء المشاريع ولوحات المعلومات المشتركة وأدوار المشاركين وطلبات الموافقة والمراجع السابقة",
   "admin.featureSuites.suite.projects.core.include.1": "الرسائل والاجتماعات وإصدارات الملفات المرتبطة",

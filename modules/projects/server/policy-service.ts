@@ -887,7 +887,7 @@ export function createPoliciesService(options: PolicyServiceOptions) {
         key: `projects.policy.updated:${policy.id}`,
         title: { id: "projects.notify.policyUpdated", params: { title: policy.title, version: policy.versionNumber } },
         body,
-        link: "/#/projects/policies",
+        link: `/#/projects/policies?policy=${encodeURIComponent(policy.id)}`,
         resource: { type: POLICY_RESOURCE, id: policy.id },
         actor: context.actor.id,
         attention: {

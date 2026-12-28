@@ -1336,11 +1336,9 @@ export default {
     "Persetujuan, Formulir, Alur, Koneksi eksternal dan pelacakan lintas sistem.",
   "admin.featureSuites.suite.policies.include.0":
     "Kebijakan yang disetujui dan dikunci beserta tanggal berlaku dan riwayat penggantian",
-  "admin.featureSuites.suite.policies.include.1":
-    "Tampilan pribadi “Kebijakan saya” dan jawaban asisten berdasarkan tanggal",
+  "admin.featureSuites.suite.policies.include.1": "Jawaban per tanggal dari sumber yang diizinkan",
   "admin.featureSuites.suite.policies.name": "Kebijakan yang berlaku",
-  "admin.featureSuites.suite.policies.summary":
-    "Kebijakan yang disetujui dan dikunci beserta tanggal berlaku, “Kebijakan saya” dan jawaban asisten berdasarkan tanggal.",
+  "admin.featureSuites.suite.policies.summary": "Periksa versi kebijakan yang berlaku pada tanggal tertentu.",
   "admin.featureSuites.suite.projects.core.include.0":
     "Izin pembuatan proyek, dasbor bersama, peran peserta, permintaan persetujuan, dan referensi historis",
   "admin.featureSuites.suite.projects.core.include.1": "Pesan, rapat, dan versi file tertaut",

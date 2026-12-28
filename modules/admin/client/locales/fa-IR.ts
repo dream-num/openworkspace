@@ -1317,10 +1317,9 @@ export default {
   "admin.featureSuites.suite.automation.flows.summary":
     "تأییدها، فرم‌ها، گردش‌کارها، اتصال‌های خارجی و ردیابی بین سامانه‌ها.",
   "admin.featureSuites.suite.policies.include.0": "خط‌مشی‌های تأیید و قفل‌شده همراه با تاریخ اجرا و پیگیری جایگزینی‌ها",
-  "admin.featureSuites.suite.policies.include.1": "نمای شخصی «خط‌مشی‌های من» و پاسخ‌های دستیار با توجه به تاریخ",
+  "admin.featureSuites.suite.policies.include.1": "پاسخ بر اساس تاریخ و منابع مجاز",
   "admin.featureSuites.suite.policies.name": "خط‌مشی‌های جاری",
-  "admin.featureSuites.suite.policies.summary":
-    "خط‌مشی‌های تأیید و قفل‌شده همراه با تاریخ اجرا، «خط‌مشی‌های من» و پاسخ‌های دستیار با توجه به تاریخ.",
+  "admin.featureSuites.suite.policies.summary": "نسخه معتبر خط‌مشی را در یک تاریخ مشخص بررسی کنید.",
   "admin.featureSuites.suite.projects.core.include.0":
     "مجوزهای ایجاد پروژه، داشبوردهای مشترک، نقش‌های شرکت‌کنندگان، درخواست‌های تأیید و ارجاع به سوابق",
   "admin.featureSuites.suite.projects.core.include.1": "پیام‌ها، جلسه‌ها و نسخه‌های فایل مرتبط",

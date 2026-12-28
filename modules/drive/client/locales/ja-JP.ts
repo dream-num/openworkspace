@@ -1,4 +1,6 @@
 export default {
+  "drive.teamDrives.departmentPermissions": "作成者の権限は所属部門に従います。個別に付与した権限は引き続き有効です。",
+  "drive.teamDrives.departmentTree": "{name}と下位部門",
   "drive.uploadExpired": "アップロードの期限が切れたか、中止されました。ファイルをもう一度アップロードしてください。",
   "drive.uploadResponse": "ワークスペース サーバーから {status} が返されました。",
   "drive.approvals.category": "業務カテゴリ",

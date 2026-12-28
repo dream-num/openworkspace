@@ -1335,11 +1335,9 @@ export default {
     "Phê duyệt, Biểu mẫu, Luồng, Kết nối bên ngoài và theo dõi liên hệ thống.",
   "admin.featureSuites.suite.policies.include.0":
     "Chính sách đã duyệt và khóa kèm ngày có hiệu lực và lịch sử thay thế",
-  "admin.featureSuites.suite.policies.include.1":
-    "Chế độ xem riêng “Chính sách của tôi” và câu trả lời của trợ lý theo ngày",
+  "admin.featureSuites.suite.policies.include.1": "Trả lời theo ngày từ các nguồn được phép",
   "admin.featureSuites.suite.policies.name": "Chính sách có hiệu lực",
-  "admin.featureSuites.suite.policies.summary":
-    "Chính sách đã duyệt và khóa kèm ngày có hiệu lực, “Chính sách của tôi” và câu trả lời của trợ lý theo ngày.",
+  "admin.featureSuites.suite.policies.summary": "Tra cứu phiên bản có hiệu lực vào ngày đã chọn.",
   "admin.featureSuites.suite.projects.core.include.0":
     "Quyền tạo dự án, trang tổng quan chung, vai trò người tham gia, yêu cầu phê duyệt và tài liệu tham khảo trước đây",
   "admin.featureSuites.suite.projects.core.include.1": "Tin nhắn, cuộc họp và phiên bản tệp được liên kết",

@@ -2316,11 +2316,10 @@ export default {
   "admin.featureSuites.suite.projects.core.include.1": "Linked messages, meetings and file revisions",
   "admin.featureSuites.suite.projects.core.include.2": "Progress, reminders, reports and retrospectives",
   "admin.featureSuites.suite.policies.name": "Policies in Force",
-  "admin.featureSuites.suite.policies.summary":
-    "Approved locked policies with effective dates, 'My policies' and date-aware assistant answers.",
+  "admin.featureSuites.suite.policies.summary": "Check which archived policy version applied on a given date.",
   "admin.featureSuites.suite.policies.include.0":
     "Approved locked policies with effective dates and supersession tracking",
-  "admin.featureSuites.suite.policies.include.1": "Personal 'My policies' view and date-aware assistant answers",
+  "admin.featureSuites.suite.policies.include.1": "Dated answers limited to sources the caller can read",
   "admin.featureSuites.suite.ai.assistant.name": "Everyday AI Assistant",
   "admin.featureSuites.suite.ai.assistant.summary":
     "Copilot, meeting minutes, project summaries and reports. Automatically hidden when no AI model is configured.",

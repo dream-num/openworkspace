@@ -1,4 +1,7 @@
 export default {
+  "drive.teamDrives.departmentPermissions":
+    "Twórcy plików mają uprawnienia swojego działu. Osobne uprawnienia pozostają ważne.",
+  "drive.teamDrives.departmentTree": "{name} i podległe działy",
   "drive.uploadExpired": "Przesyłanie wygasło lub zostało anulowane. Prześlij plik ponownie.",
   "drive.uploadResponse": "Odpowiedź serwera obszaru roboczego: {status}.",
   "drive.approvals.category": "Kategoria biznesowa",
