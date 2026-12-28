@@ -1,11 +1,11 @@
 //! The dialog that begins a project or changes what it says: its name, what it is for, when it is due, who takes part,
-//! and an earlier one to learn from.
+//! whose layout it begins with and an earlier one to learn from. The page's side is `ProjectForm.tsx`.
 
 use std::{rc::Rc, sync::Arc};
 
 use gpui::{
-    App, AppContext, Context, Entity, IntoElement, Render, SharedString, Subscription, Window, div,
-    prelude::*, px,
+    App, AppContext, Context, Div, Entity, IntoElement, Render, SharedString, Subscription, Window,
+    div, prelude::*, px,
 };
 use gpui_component::{
     Disableable, WindowExt,
@@ -19,19 +19,21 @@ use ows_api::{
 };
 use ows_client::CallError;
 use ows_ui::{
-    Calls, Named, Off, Paints, Route, When, Words, Workspace,
+    Calls, MEDIUM, Named, Off, Paints, Route, When, Words, Workspace,
     checkbox::Checkbox,
     open,
     parts::{Ask, Pressed, column, field, input, pointed, quiet, row, toast, toast_problem},
-    pick::{Day, People, date_field, time_button},
+    pick::{Chosen, Day, People, date_field, time_button},
 };
 use serde_json::json;
 
 use crate::{
+    focus::fold,
     goal::{self, Create, Record, Update},
     groups,
-    reference::{Counts, checklist},
+    reference::checklist,
     sources::{Kind, stamp},
+    template::{self, Template},
 };
 
 /// The way from the main thread's idea of a new project to what is made of it.
@@ -51,14 +53,24 @@ pub struct Form {
     criteria: Entity<TextareaState>,
     day: Entity<DatePickerState>,
     time: Time,
+    /// Whose layout a new one begins with.
+    template: Option<Entity<Template>>,
+    /// The projects that are over, and the one to learn from by its id.
     past: Vec<Project>,
-    learns: Option<usize>,
+    learning: bool,
+    find: Entity<InputState>,
+    learns: Option<String>,
     people: Entity<People>,
-    group: bool,
+    /// Whether the person may make a group, and whether they want one. Until they say so, one is made for others.
+    groups: bool,
+    group: Option<bool>,
     chat: bool,
     mail: bool,
     notify: bool,
     busy: bool,
+    /// Someone else changed it since. What was written stays, to be taken over by hand.
+    stale: bool,
+    error: Option<SharedString>,
     /// What the fields said when the dialog opened.
     before: Said,
     _heard: Vec<Subscription>,
@@ -78,13 +90,15 @@ pub fn edit(
         ("projects.edit", "projects.save")
     };
     let form = cx.new(|cx| Form::new(of, window, cx));
-    let (shown, kept) = (form.clone(), form.clone());
+    let (shown, kept, ready) = (form.clone(), form.clone(), form.clone());
     let changed = Rc::new(changed);
-    let ask = Ask::new(cx.text(title), cx.text(action)).width(620.);
-    let ask = ask.guard(move |cx| {
-        let form = kept.read(cx);
-        form.said(cx) != form.before
-    });
+    let ask = Ask::new(cx.text(title), cx.text(action)).width(520.);
+    let ask = ask
+        .guard(move |cx| {
+            let form = kept.read(cx);
+            form.said(cx) != form.before
+        })
+        .ready(move |cx| ready.read(cx).is_ready(cx));
     ask.open(
         move |_, _| shown.clone().into_any_element(),
         move |window, cx| {
@@ -100,8 +114,12 @@ pub fn edit(
 impl Form {
     fn new(of: Option<Arc<Project>>, window: &mut Window, cx: &mut Context<Self>) -> Self {
         let plan = of.as_ref().map(|goal| goal.plan()).unwrap_or_default();
-        let line = |value: String, window: &mut Window, cx: &mut Context<Self>| {
-            cx.new(|cx| InputState::new(window, cx).default_value(value))
+        let line = |value: String, most: usize, window: &mut Window, cx: &mut Context<Self>| {
+            cx.new(|cx| {
+                InputState::new(window, cx)
+                    .validate(move |words, _| words.chars().count() <= most)
+                    .default_value(value)
+            })
         };
         let lines = |value: String, rows: usize, window: &mut Window, cx: &mut Context<Self>| {
             cx.new(|cx| {
@@ -113,12 +131,13 @@ impl Form {
         let said = of.as_ref();
         let title = line(
             said.map(|goal| goal.title.clone()).unwrap_or_default(),
+            240,
             window,
             cx,
         );
         let about = said.and_then(|goal| goal.summary.clone());
         let summary = lines(about.unwrap_or_default(), 3, window, cx);
-        let objective = line(plan.objective.unwrap_or_default(), window, cx);
+        let objective = line(plan.objective.unwrap_or_default(), 1000, window, cx);
         let criteria = lines(plan.criteria.unwrap_or_default(), 2, window, cx);
         let due = said
             .and_then(|goal| goal.deadline())
@@ -128,23 +147,54 @@ impl Form {
         let me = goal::me(cx);
         let hint = cx.text("projects.team.add");
         let people = cx.new(|cx| People::new(hint, window, cx).patient().without([me]));
+        let hint = cx.text("projects.search");
+        let find = cx.new(|cx| InputState::new(window, cx).placeholder(hint));
+        let template = of.is_none().then(|| cx.new(|cx| Template::new(window, cx)));
         title.update(cx, |title, cx| title.focus(window, cx));
-        let heard = vec![
+        let mut heard = vec![
             cx.subscribe(&day, |_, _, _: &DatePickerEvent, cx| cx.notify()),
-            cx.subscribe(&title, |_, _, event: &InputEvent, cx| {
+            cx.subscribe(&people, |this: &mut Self, _, _: &Chosen, cx| this.meet(cx)),
+        ];
+        // Whether it can be saved follows from what is written.
+        for line in [&title, &objective, &find] {
+            heard.push(cx.subscribe(line, |_, _, event: &InputEvent, cx| {
                 if matches!(event, InputEvent::Change) {
                     cx.notify();
                 }
-            }),
-        ];
+            }));
+        }
+        for lines in [&summary, &criteria] {
+            heard.push(cx.observe(lines, |_, _, cx| cx.notify()));
+        }
+        if let Some(template) = &template {
+            heard.push(cx.subscribe(template, |_, _, _: &template::Chosen, cx| cx.notify()));
+        }
         if of.is_none() {
             let input = api::ProjectListInput {
                 state: Some("archived".into()),
                 limit: Some(200),
                 ..Default::default()
             };
-            cx.call::<api::ProjectList>(input, |this, answer, _| {
-                this.past = answer.map(|answer| answer.goals).unwrap_or_default();
+            cx.call::<api::ProjectList>(input, |this, answer, cx| {
+                match answer {
+                    Ok(answer) => this.past = answer.goals,
+                    Err(error) => this.error = Some(cx.problem(&error)),
+                }
+                cx.notify();
+            });
+            // Groups are a service of the organization, which it may have turned off for this person.
+            let ask = |api: ows_client::Api| -> Result<bool, CallError> {
+                let session = api.get::<Value>("/workspace-api/session")?;
+                let off = session["servicesOff"].as_array();
+                if off.is_some_and(|off| off.iter().any(|one| one == "groups")) {
+                    return Ok(false);
+                }
+                let may = api.call_value("organization.group.creation", &json!({}))?;
+                Ok(may["allowed"] == true)
+            };
+            cx.work(ask, |this, answer, cx| {
+                this.groups = answer.unwrap_or_default();
+                cx.notify();
             });
         }
         let chat = Workspace::of(cx).has("chat");
@@ -156,14 +206,20 @@ impl Form {
             criteria,
             day,
             time,
+            template,
             past: vec![],
+            learning: false,
+            find,
             learns: None,
             people,
-            group: false,
+            groups: false,
+            group: None,
             chat,
-            mail: true,
+            mail: false,
             notify: false,
             busy: false,
+            stale: false,
+            error: None,
             before: Said::default(),
             _heard: heard,
         };
@@ -180,6 +236,31 @@ impl Form {
         (words, self.due(cx), self.people.read(cx).ids())
     }
 
+    /// Whether there is something to save, and nothing in the way of it.
+    fn is_ready(&self, cx: &App) -> bool {
+        let named = !self.title.read(cx).value().trim().is_empty();
+        let template = self.template.as_ref();
+        let waits = template.is_some_and(|template| template.read(cx).waits());
+        let changed = self.of.is_none() || self.said(cx) != self.before;
+        named && changed && !self.busy && !self.stale && !waits
+    }
+    /// Only members take part in a project.
+    fn meet(&mut self, cx: &mut Context<Self>) {
+        self.error = None;
+        let chosen = self.people.read(cx).chosen().to_vec();
+        if chosen.iter().any(|one| one.guest) {
+            self.error = Some(cx.text("projects.team.guest"));
+            let members = chosen.into_iter().filter(|one| !one.guest);
+            let members = members.collect();
+            self.people.update(cx, |people, cx| people.set(members, cx));
+        }
+        cx.notify();
+    }
+    fn makes_group(&self, cx: &App) -> bool {
+        let others = !self.people.read(cx).chosen().is_empty();
+        self.groups && self.group.unwrap_or(others)
+    }
+
     fn due(&self, cx: &App) -> Option<i64> {
         let day = self.day.read(cx).date().start()?;
         let at = day.to_datetime(self.time);
@@ -191,11 +272,8 @@ impl Form {
         let read =
             |words: SharedString, most: usize| words.trim().chars().take(most).collect::<String>();
         let title = read(self.title.read(cx).value(), 240);
-        if self.busy {
+        if !self.is_ready(cx) {
             return;
-        }
-        if title.is_empty() {
-            return self.title.update(cx, |title, cx| title.focus(window, cx));
         }
         let (objective, criteria) = (
             read(self.objective.read(cx).value(), 1000),
@@ -203,14 +281,18 @@ impl Form {
         );
         let mut input =
             json!({ "title": title, "summary": read(self.summary.read(cx).value(), 4000) });
-        let known = self.of.as_ref().and_then(|goal| goal.plan.clone());
+        let known = match (&self.of, &self.template) {
+            (Some(goal), _) => goal.plan.clone(),
+            (None, Some(template)) => template.read(cx).plan(cx),
+            (None, None) => None,
+        };
         if known.is_some() || !objective.is_empty() || !criteria.is_empty() {
             let mut plan = known.unwrap_or_default();
             (plan.objective, plan.criteria) = (Some(objective), Some(criteria));
             input["plan"] = json!(plan);
         }
         let due = self.due(cx);
-        self.busy = true;
+        (self.busy, self.error) = (true, None);
         cx.notify();
         let Some(goal) = &self.of else {
             if let Some(due) = due {
@@ -230,19 +312,19 @@ impl Form {
                     window.close_dialog(cx);
                     changed(window, cx);
                 }
-                // Someone else has changed it since. What was written stays, to be taken over by hand.
-                Err(CallError::Refused(refused)) if refused.status == 409 => {
-                    toast(cx.text("projects.head.changed"), window, cx);
-                }
-                Err(error) => toast_problem(&error, window, cx),
+                Err(CallError::Refused(refused)) if refused.status == 409 => this.stale = true,
+                Err(error) => this.error = Some(cx.problem(&error)),
             }
+            cx.notify();
         });
     }
 
     fn create(&mut self, mut input: Value, window: &mut Window, cx: &mut Context<Self>) {
         let people = self.people.read(cx).ids();
-        input["participants"] = people
-            .iter()
+        let makes_group = self.makes_group(cx);
+        // Those of a group take part through it, and are not named besides.
+        let named = people.iter().filter(|_| !makes_group);
+        input["participants"] = named
             .map(|id| json!({ "userId": id, "role": "contributor" }))
             .collect();
         let workspace = Workspace::of(cx)
@@ -251,15 +333,15 @@ impl Form {
             .clone()
             .unwrap_or_default()
             .id;
-        if let Some(earlier) = self.learns.and_then(|at| self.past.get(at)) {
+        if let Some(earlier) = &self.learns {
             let (kind, role) = Kind::Reference.resource();
             input["bindings"] = json!([{
-                "resource": { "workspace": workspace, "type": kind, "id": earlier.id },
+                "resource": { "workspace": workspace, "type": kind, "id": earlier },
                 "bindingRole": role,
             }]);
         }
         let name = input["title"].as_str().unwrap_or_default().to_owned();
-        let group = self.group.then(|| groups::Options {
+        let group = makes_group.then(|| groups::Options {
             name: name.chars().take(160).collect::<String>().trim().to_owned(),
             chat: self.chat,
             mail: self.mail,
@@ -272,8 +354,8 @@ impl Form {
         });
         let work = move |api: ows_client::Api| -> Made {
             let goal = api.call::<Create>(&input)?;
-            let missed = group.and_then(|group| groups::create(&api, &goal, &group).err());
-            Ok((goal, missed))
+            let missed = group.map(|group| groups::create_of(&api, &goal, &group, people));
+            Ok((goal, missed.and_then(Result::err)))
         };
         cx.work_in(window, work, |this, made: Made, window, cx| {
             this.busy = false;
@@ -282,11 +364,12 @@ impl Form {
                     window.close_dialog(cx);
                     open(Route::of(["projects", "p", &goal.id]), window, cx);
                     if let Some(missed) = missed {
-                        say(&missed, &goal.title, window, cx);
+                        after(&missed, &goal.title, window, cx);
                     }
                 }
-                Err(error) => toast_problem(&error, window, cx),
+                Err(error) => this.error = Some(cx.problem(&error)),
             }
+            cx.notify();
         });
     }
 
@@ -308,16 +391,19 @@ impl Form {
             }));
         pointed(tick, id)
     }
-    fn draw_group(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
-        let chat = Workspace::of(cx).has("chat");
+    fn draw_group(&self, cx: &mut Context<Self>) -> Option<Div> {
+        if !self.groups {
+            return None;
+        }
+        let makes_group = self.makes_group(cx);
         let group = self.tick(
             "make-group",
             "projects.form.group",
-            self.group,
-            |this, on| this.group = on,
+            makes_group,
+            |this, on| this.group = Some(on),
             cx,
         );
-        let chat = chat.then(|| {
+        let chat = Workspace::of(cx).has("chat").then(|| {
             self.tick(
                 "group-chat",
                 "projects.team.chat",
@@ -342,38 +428,61 @@ impl Form {
                 cx,
             )
         });
-        let more = self.group.then(|| {
+        let more = makes_group.then(|| {
             column()
-                .pl(px(24.))
-                .gap(px(8.))
+                .pl(px(26.))
+                .gap(px(16.))
+                .child(muted(cx.text("projects.collab.teamHint"), cx))
                 .children(chat)
                 .child(mail)
                 .children(notify)
         });
-        column().gap(px(8.)).child(group).children(more)
+        Some(column().gap(px(16.)).child(group).children(more))
     }
-    fn draw_past(&self, cx: &mut Context<Self>) -> Option<impl IntoElement + use<>> {
+    /// The projects that are over, behind a line that opens them, and what the chosen one had.
+    fn draw_past(&self, cx: &mut Context<Self>) -> Option<Div> {
         if self.past.is_empty() {
             return None;
         }
         let paint = cx.paint();
-        let lines = self.past.iter().enumerate().map(|(at, goal)| {
-            let chosen = self.learns == Some(at);
+        let turn = fold(
+            "reference-fold",
+            cx.text("projects.form.reference"),
+            self.learning,
+            cx,
+        )
+        .text_color(paint.on_surface)
+        .on_click(cx.listener(|this, _, _, cx| {
+            this.learning = !this.learning;
+            cx.notify();
+        }))
+        .named("reference-fold");
+        let turn = row().child(turn);
+        if !self.learning {
+            return Some(turn);
+        }
+        let wanted = self.find.read(cx).value().trim().to_lowercase();
+        let found = self.past.iter();
+        let found = found.filter(|goal| goal.title.to_lowercase().contains(&wanted));
+        let lines = found.map(|goal| {
+            let (id, chosen) = (goal.id.clone(), self.learns.as_ref() == Some(&goal.id));
             row()
-                .id(("past", at))
+                .id(SharedString::from(format!("past {id}")))
+                .role(gpui::Role::Button)
+                .aria_toggled(chosen.into())
                 .relative()
                 .flex_none()
-                .h(px(32.))
-                .px(px(10.))
-                .rounded(px(6.))
+                .justify_center()
+                .min_h(px(36.))
+                .px(px(14.))
+                .rounded_full()
+                .font_weight(MEDIUM)
+                .text_color(paint.primary)
                 .pressed(paint.focus_ring)
-                .when(chosen, |line| {
-                    line.bg(paint.primary_container)
-                        .text_color(paint.on_primary_container)
-                })
-                .hover(|line| line.bg(paint.surface_container_high))
+                .when(chosen, |line| line.bg(paint.secondary_container))
+                .hover(|line| line.bg(paint.surface_tonal))
                 .on_click(cx.listener(move |this, _, _, cx| {
-                    this.learns = (this.learns != Some(at)).then_some(at);
+                    this.learns = (this.learns.as_ref() != Some(&id)).then(|| id.clone());
                     cx.notify();
                 }))
                 .child(
@@ -383,23 +492,59 @@ impl Form {
                         .child(ows_ui::cut::cut(goal.title.clone())),
                 )
                 .named(format!("learn from {}", goal.title))
-                .into_any_element()
         });
         let list = column()
             .id("past")
-            .max_h(px(140.))
+            .max_h(px(144.))
             .overflow_y_scroll()
-            .children(lines);
-        let plan = self
-            .learns
-            .and_then(|at| self.past.get(at))
-            .map(|goal| checklist(&Counts::of(goal), cx));
-        Some(field(
-            cx.text("projects.form.reference"),
-            column().gap(px(8.)).child(list).children(plan),
-            cx,
-        ))
+            .children(lines.collect::<Vec<_>>());
+        let learns = self.learns.as_ref();
+        let learns = learns.and_then(|id| self.past.iter().find(|goal| goal.id == *id));
+        let plan = learns.map(|goal| checklist(goal, cx));
+        let find = div()
+            .relative()
+            .child(input(&self.find, cx))
+            .named("find-past");
+        Some(
+            column()
+                .gap(px(8.))
+                .child(turn)
+                .child(find)
+                .child(list)
+                .children(plan),
+        )
     }
+}
+
+fn muted(words: SharedString, cx: &App) -> Div {
+    quiet(words, cx).text_size(px(13.)).line_height(px(21.))
+}
+
+/// The project is there, and a step after it is not done. It is opened behind this, where that can be mended.
+fn after(missed: &groups::Failure, name: &str, window: &mut Window, cx: &mut App) {
+    let missed = match missed {
+        groups::Failure::Taken => cx.text("projects.team.duplicate"),
+        groups::Failure::Refused(error) => cx.problem(error),
+        groups::Failure::After(text) => cx.text_with(text, &[("name", name.to_owned().into())]),
+    };
+    let title = cx.text("projects.create");
+    Ask::new(title, cx.text("projects.form.open"))
+        .width(520.)
+        .closes()
+        .open(
+            move |_, cx| {
+                column()
+                    .relative()
+                    .gap(px(14.))
+                    .child(cx.text("projects.form.setup"))
+                    .child(div().text_color(cx.paint().error).child(missed.clone()))
+                    .named("project-setup")
+                    .into_any_element()
+            },
+            |_, _| true,
+            window,
+            cx,
+        );
 }
 
 /// Says which step after a group is not done.
@@ -441,7 +586,7 @@ pub fn long(
 }
 
 impl Render for Form {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let this = cx.entity().downgrade();
         let day = self.day.read(cx).date().start().is_some();
         let time = day.then(|| {
@@ -462,50 +607,70 @@ impl Render for Form {
             .child(
                 div()
                     .relative()
-                    .w(px(220.))
+                    .flex_1()
+                    .min_w_0()
                     .child(Day::new(&self.day).cleanable(true).disabled(self.busy))
                     .named("deadline"),
             )
             .children(time);
+        let problem = if self.stale {
+            Some(cx.text("projects.head.changed"))
+        } else {
+            self.error.clone()
+        };
+        let problem = problem.map(|problem| {
+            div()
+                .relative()
+                .text_color(cx.paint().error)
+                .child(problem)
+                .named("project-problem")
+        });
         let more = self.of.is_none().then(|| {
             let me = Workspace::of(cx).me.user.clone();
             let picture = me.picture.clone();
             let owner = crate::bits::whose("owner", (&me.id, &me.name), picture, 24., cx);
-            let owner = row().child(owner);
+            let owner = row()
+                .gap(px(12.))
+                .child(cx.text("projects.team.owner"))
+                .child(owner);
+            let calendar = Workspace::of(cx).has("calendar");
+            let calendar = calendar.then(|| muted(cx.text("projects.form.calendar"), cx));
             column()
                 .gap(px(16.))
                 .children(self.draw_past(cx))
-                .child(field(cx.text("projects.team.owner"), owner, cx))
-                .child(field(
-                    cx.text("projects.nav.people"),
+                .child(owner)
+                .child(
                     div()
                         .relative()
                         .child(self.people.clone())
                         .named("project-people"),
-                    cx,
-                ))
-                .child(quiet(cx.text("projects.form.calendar"), cx))
-                .child(self.draw_group(cx))
+                )
+                .children(calendar)
+                .children(self.draw_group(cx))
         });
         let name = written(&self.title, "project-name", self.busy, cx);
         let summary = long(&self.summary, "project-summary", self.busy, cx);
         let objective = written(&self.objective, "project-objective", self.busy, cx);
         let criteria = long(&self.criteria, "project-criteria", self.busy, cx);
+        let title = field(cx.text("projects.name"), name, cx);
         let lines = [
-            field(cx.text("projects.name"), name, cx),
             field(cx.text("projects.summary"), summary, cx),
             field(cx.text("projects.plan.objective"), objective, cx),
             field(cx.text("projects.plan.criteria"), criteria, cx),
         ];
+        let room = window.viewport_size().height - px(300.);
         let form = column()
             .id("project-form")
-            .max_h(px(560.))
+            .max_h(room.max(px(280.)))
             .overflow_y_scroll()
             .pr(px(6.))
             .gap(px(16.))
+            .child(title)
+            .children(self.template.clone())
             .children(lines)
             .child(field(cx.text("projects.plan.deadline"), deadline, cx))
-            .children(more);
+            .children(more)
+            .children(problem);
         div().relative().child(form).named("project-form")
     }
 }

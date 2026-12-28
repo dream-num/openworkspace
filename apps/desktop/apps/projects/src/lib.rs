@@ -48,6 +48,7 @@ mod span;
 mod talk;
 mod task;
 mod team;
+mod template;
 mod work;
 
 use focus::Focus;
@@ -522,6 +523,7 @@ mod tests {
                 include_str!("task/timing.rs"),
                 include_str!("team.rs"),
                 include_str!("team/joining.rs"),
+                include_str!("template.rs"),
                 include_str!("work.rs"),
                 include_str!("work/cells.rs"),
                 include_str!("work/changes.rs"),

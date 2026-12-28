@@ -67,7 +67,19 @@ pub fn fresh() -> String {
     format!("{:x}", now.as_nanos())
 }
 
+/// Makes the group out of those who take part in the project.
 pub fn create(api: &Api, goal: &Project, options: &Options) -> Result<(), Failure> {
+    let members = goal.participants.iter();
+    let members = members.map(|person| person.user_id.clone()).collect();
+    create_of(api, goal, options, members)
+}
+/// The same for these people. Those of a group take part through it, and are not named in the project besides.
+pub fn create_of(
+    api: &Api,
+    goal: &Project,
+    options: &Options,
+    members: Vec<String>,
+) -> Result<(), Failure> {
     let name = options.name.trim();
     let address = options.address.trim();
     let taken = browse(api).map_err(Failure::Refused)?.iter().any(|group| {
@@ -82,10 +94,9 @@ pub fn create(api: &Api, goal: &Project, options: &Options) -> Result<(), Failur
     if taken {
         return Err(Failure::Taken);
     }
-    let members = goal
-        .participants
+    let members = members
         .iter()
-        .map(|person| json!({ "id": person.user_id, "role": "member" }))
+        .map(|id| json!({ "id": id, "role": "member" }))
         .collect::<Vec<_>>();
     let mut input = json!({
         "name": name,
@@ -110,9 +121,14 @@ pub fn create(api: &Api, goal: &Project, options: &Options) -> Result<(), Failur
         let input = bound(&goal.id, &goal.workspace_id, resource, id);
         api.call_value(&format!("{PROJECT}.bind"), &input)
     };
-    link((GROUP, "chat_space"), &id).map_err(|_| Failure::After("projects.team.linkFailed"))?;
+    let subject = json!({ "kind": "group", "id": id });
+    let share = json!({ "projectId": goal.id, "subject": subject, "role": "editor" });
+    link((GROUP, "chat_space"), &id)
+        .and_then(|_| api.call_value(&format!("{PROJECT}.share.grant"), &share))
+        .map_err(|_| Failure::After("projects.team.linkFailed"))?;
+    let mut room = Value::Null;
     if options.chat {
-        let space = || -> Option<()> {
+        let space = || -> Option<Value> {
             let short = name.chars().take(128).collect::<String>();
             let mut plan = json!({
                 "groupId": id, "name": short, "mode": "incremental", "add": true, "remove": true,
@@ -127,15 +143,22 @@ pub fn create(api: &Api, goal: &Project, options: &Options) -> Result<(), Failur
             }
             plan["token"] = preview["token"].clone();
             let room = api.call_value("chat.spacegroup.apply", &plan).ok()?;
-            link(
-                Kind::Conversation.resource(),
-                room["conversation"].as_str()?,
-            )
-            .ok()?;
-            Some(())
+            let id = room["conversation"].as_str()?;
+            link(Kind::Conversation.resource(), id).ok()?;
+            Some(id.into())
         };
-        space().ok_or(Failure::After("projects.team.chatFailed"))?;
+        room = space().ok_or(Failure::After("projects.team.chatFailed"))?;
     }
+    // From now on this is the group, and the chat, that the project works in.
+    let version = goal.progress.as_ref().map_or(0, |now| now.version);
+    let mut team = json!({
+        "projectId": goal.id, "version": version, "action": "team", "teamId": id,
+    });
+    if !room.is_null() {
+        team["roomId"] = room;
+    }
+    api.call_value(concat!("projects", ".progress.change"), &team)
+        .map_err(Failure::Refused)?;
     if options.mail && options.notify {
         let input = json!({
             "groupId": id, "subject": name, "distribute": true, "body": options.welcome,
