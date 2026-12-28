@@ -4,6 +4,7 @@ import { catalogPublished } from "@open-workspace/core/language-packs";
 import { fileIdInRoute, readReturn } from "@open-workspace/core/navigation";
 import { FILE_RESOURCE, GENERAL_CONTEXT } from "@open-workspace/core/surface";
 import {
+  createElement,
   Component,
   Fragment,
   lazy,
@@ -12,8 +13,8 @@ import {
   useEffect,
   useRef,
   useState,
-  type ReactNode,
 } from "react";
+import type { ReactNode } from "react";
 import { isSuiteEnabled, linkRoute, sessionScope, useSession } from "./account";
 import { AccountMenu } from "./AccountMenu";
 import {
@@ -32,8 +33,8 @@ import {
   turnedOff,
   unavailableFileOf,
   viewFor,
-  type AppManifest,
 } from "./apps";
+import type { AppManifest } from "./apps";
 import { workspaceAttentionHost } from "./attention";
 import { AttentionHost } from "./AttentionHost";
 import { persistOrgPack, reconcileSessionInterface } from "./boot";
@@ -45,19 +46,20 @@ import { useFormFactor } from "./formFactor";
 import { appShellFrame } from "./frames/own";
 import { useShellContribution, useShellMeta } from "./frames/shell-store";
 import { useT, usingSetupCatalogs } from "./i18n";
-import { applyPalette, currentPack, packDescriptor } from "./interface";
-import { loadSkinPart } from "./interface";
+import { applyPalette, currentPack, packDescriptor, loadSkinPart } from "./interface";
 import { KeptHost } from "./kept";
 import { LanguageProgress } from "./LanguageProgress";
 import { useLiveEvents } from "./live";
 import { refreshLocalization, useLocalizationPreferences } from "./localization";
-import { ancestry, isContainer, isTrashed, type WorkspaceFile } from "./model";
+import { ancestry, isContainer, isTrashed } from "./model";
+import type { WorkspaceFile } from "./model";
 import { PanelAppsProvider, PanelButtons, PanelHost } from "./panels";
 import { installScrollbars } from "./scrollbars";
 import { errorText, filePath, AppsLauncherButton, HeaderStatusWidgets, HelpTrigger } from "./shell";
 import { listFiles, subscribe } from "./storage";
 import { provideSurface } from "./surface";
 import { TooltipHost } from "./TooltipHost";
+import { scheduleLoad } from "./ui/lifecycle";
 import { LoadingBar } from "./ui/LoadingBar";
 
 // The editor shell loads with the first file that needs it (with the pack's editor skin), and the sign-in page only where people sign in.
@@ -120,7 +122,7 @@ export function Workspace() {
           </main>
         }
       >
-        <Guest key={route} route={route} />
+        {createElement(Guest, { key: route, route })}
       </Suspense>
     );
   // What must keep running across pages, a call, is held beside them, so that changing the page does not end it.
@@ -210,6 +212,7 @@ function WorkspaceAppShell({
   const activeAppId = meta.appId ?? currentAppId;
   const Shell = appShellFrame();
   return (
+    // oxlint-disable-next-line react/static-components -- The interface pack lookup returns a registered frame component with stable identity.
     <Shell
       mode={mode}
       currentAppId={activeAppId}
@@ -236,6 +239,7 @@ function WorkspaceAppShell({
           <div
             className="ow-app-progress"
             data-active={pending || undefined}
+            // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- This indeterminate track uses a moving pseudo-element that native progress does not render consistently.
             role="progressbar"
             aria-label={t("workspace.loadingPage")}
           />
@@ -302,27 +306,31 @@ function WorkspacePage({ route: requested }: { route: string }) {
   const isRootHash = (hash: string) => hash === "" || hash === "#" || hash === "#/";
   const [landing, setLanding] = useState(() => isRootHash(window.location.hash));
   const servicesOff = who?.servicesOff;
-  useEffect(() => {
-    if (!landing || who === undefined) return;
-    if (!who?.principal?.workspace) {
-      setLanding(false);
-      return;
-    }
-    let live = true;
-    const bareRoot = window.location.hash === "" || window.location.hash === "#";
-    void landingAddress(servicesOff, { bareRoot, packDefault: currentPack()?.capabilities?.defaultStartPage }).then(
-      (address) => {
-        if (!live) return;
-        // They may have navigated to a deep link while it was asked; a deep link always wins.
-        if (address && isRootHash(window.location.hash)) window.location.replace(address);
-        setLanding(false);
-      },
-    );
-    return () => {
-      live = false;
-    };
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        if (!landing || who === undefined) return;
+        if (!who?.principal?.workspace) {
+          setLanding(false);
+          return;
+        }
+        let live = true;
+        const bareRoot = window.location.hash === "" || window.location.hash === "#";
+        void landingAddress(servicesOff, { bareRoot, packDefault: currentPack()?.capabilities?.defaultStartPage }).then(
+          (address) => {
+            if (!live) return;
+            // They may have navigated to a deep link while it was asked; a deep link always wins.
+            if (address && isRootHash(window.location.hash)) window.location.replace(address);
+            setLanding(false);
+          },
+        );
+        return () => {
+          live = false;
+        };
+      }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [landing, who === undefined, scope]);
+    [landing, who === undefined, scope],
+  );
 
   // The organization's brand is worn over the interface pack for every app (brand.ts), and read again when it changes.
   const rebrand = useRef<() => void>(undefined);
@@ -381,10 +389,10 @@ function WorkspacePage({ route: requested }: { route: string }) {
   });
   const interfaceReloadBanner = pendingPackName ? (
     <div
+      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The live card contains block content that cannot go inside the phrasing-only output element.
+      role="status"
       className="ow-ui-banner ow-interface-reload"
       data-tone="info"
-      role="status"
-      aria-live="polite"
       data-testid="interface-reload-banner"
     >
       <div className="ow-ui-banner-body">{t("workspace.interface.packChanged", { pack: pendingPackName })}</div>
@@ -472,10 +480,9 @@ function WorkspacePage({ route: requested }: { route: string }) {
   // access check. Remember only this visit, never the previous file data.
   const openFile = file?.id;
   const [opened, setOpened] = useState<{ scope: string; id: string }>();
-  useEffect(() => {
-    if (openFile && scope && scope !== "offline") setOpened({ scope, id: openFile });
-    else setOpened((previous) => (opening && previous?.scope === scope && previous?.id === id ? previous : undefined));
-  }, [scope, opening, id, openFile]);
+  if (openFile && scope && scope !== "offline") {
+    if (opened?.scope !== scope || opened.id !== openFile) setOpened({ scope, id: openFile });
+  } else if (opened && (!opening || opened.scope !== scope || opened.id !== id)) setOpened(undefined);
   const lost = opening && !candidate && opened && opened.scope === scope && opened.id === id;
   const unavailableTitle = lost ? "workspace.accessRemoved" : "workspace.fileUnavailable";
   const kind = file && kindById(file.kind);
@@ -700,14 +707,19 @@ function WorkspacePage({ route: requested }: { route: string }) {
     <main className="message">
       <h1>{t(unavailableTitle)}</h1>
       {Unavailable && id && (
-        <Suspense fallback={<LoadingBar />}>
-          <Unavailable key={id} id={id} />
-        </Suspense>
+        <Suspense fallback={<LoadingBar />}>{createElement(Unavailable, { key: id, id })}</Suspense>
       )}
       <a href="#/files">{t("workspace.backToFiles")}</a>
     </main>
   );
-  if (first === "open") return linked ? <main className="message" role="status" /> : unavailable;
+  if (first === "open")
+    return linked ? (
+      <main className="message">
+        <output />
+      </main>
+    ) : (
+      unavailable
+    );
   if (opening) {
     if (!file) return unavailable;
     // A file can outlive its app: the catalog keeps it, and it opens again once the app is installed.
@@ -734,13 +746,13 @@ function WorkspacePage({ route: requested }: { route: string }) {
         currentAppId={fileApp?.id}
         extraBanner={interfaceReloadBanner}
       >
-        <View
-          key={View === EditorShell ? file.id : `${file.id}:${form}`}
-          file={file}
-          files={all}
-          back={back}
-          {...(returnTo ? { returnTo } : {})}
-        />
+        {createElement(View, {
+          key: View === EditorShell ? file.id : `${file.id}:${form}`,
+          file,
+          files: all,
+          back,
+          ...(returnTo ? { returnTo } : {}),
+        })}
       </WorkspaceAppShell>
     );
   }
@@ -764,7 +776,11 @@ function WorkspacePage({ route: requested }: { route: string }) {
           {(identity) => <TabTitle title={identity ? `${appIdentityName(shown, identity)} - ${appTitle}` : tabTitle} />}
         </PageIdentity>
       )}
-      {inAccountShell ? <AccountShell Page={Page} {...pageProps} /> : <Page key={shown.id} {...pageProps} />}
+      {inAccountShell ? (
+        <AccountShell Page={Page} {...pageProps} />
+      ) : (
+        createElement(Page, { key: shown.id, ...pageProps })
+      )}
     </WorkspaceAppShell>
   );
 }

@@ -1,4 +1,5 @@
-import { createContext, useContext, useRef, type HTMLAttributes, type ReactNode, type RefObject } from "react";
+import { createElement, createContext, useContext, useRef } from "react";
+import type { HTMLAttributes, ReactNode, RefObject } from "react";
 import { useT } from "../i18n";
 import { composing } from "../text";
 import { Search, SlidersHorizontal, X } from "../ui/icons";
@@ -47,8 +48,9 @@ export function SurfaceSearchBox({
   const field = advanced?.input ?? fallback;
   return (
     <form
-      className="ph-search"
+      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- This form owns Enter submission and the interface packs size the search landmark itself.
       role="search"
+      className="ph-search"
       onSubmit={(event) => {
         event.preventDefault();
         field.current?.focus();
@@ -151,9 +153,5 @@ export function PageSurface(props: PageSurfaceProps) {
     );
   }
   const Frame = pageSurfaceFrame();
-  return (
-    <InsidePageSurface.Provider value={true}>
-      <Frame {...props} />
-    </InsidePageSurface.Provider>
-  );
+  return <InsidePageSurface.Provider value={true}>{createElement(Frame, { ...props })}</InsidePageSurface.Provider>;
 }

@@ -5,20 +5,22 @@ import {
   EXPORT_IMPORT_MAX_UNCOMPRESSED_BYTES,
   exportImportCapabilities,
   exportImportSources,
-  type ExportImportFileInput,
-  type ExportImportItem,
-  type ExportImportItemStatus,
-  type ExportImportJob,
-  type ExportImportSource,
-  type ExportImportStatus,
+} from "@open-workspace/core/export-import";
+import type {
+  ExportImportFileInput,
+  ExportImportItem,
+  ExportImportItemStatus,
+  ExportImportJob,
+  ExportImportSource,
+  ExportImportStatus,
 } from "@open-workspace/core/export-import";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { callCapability } from "../capabilities";
 import { useLocale, useT } from "../i18n";
-import { displayDate } from "../model";
-import { displayStorageBytes } from "../model";
+import { displayDate, displayStorageBytes } from "../model";
 import { PeopleSelect } from "../people/PeoplePicker";
 import { errorText } from "../shell";
+import { scheduleLoad } from "../ui/lifecycle";
 import { SelectControl } from "../ui/Select";
 import "./import-wizard.css";
 
@@ -88,11 +90,9 @@ export default function ImportWizard({ mode, members, defaultTargetUserId, onCom
   const [error, setError] = useState<string>("");
   const [notice, setNotice] = useState<string>("");
 
-  useEffect(() => {
-    if (defaultTargetUserId && !targetUserId) {
-      setTargetUserId(defaultTargetUserId);
-    }
-  }, [defaultTargetUserId, targetUserId]);
+  if (defaultTargetUserId && !targetUserId) {
+    setTargetUserId(defaultTargetUserId);
+  }
 
   const formatDate = useCallback(
     (time: number | undefined) => (time ? displayDate(time, locale, { dateStyle: "medium", timeStyle: "short" }) : "—"),
@@ -108,9 +108,13 @@ export default function ImportWizard({ mode, members, defaultTargetUserId, onCom
     }
   }, []);
 
-  useEffect(() => {
-    void loadHistory();
-  }, [loadHistory]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        void loadHistory();
+      }),
+    [loadHistory],
+  );
 
   // Poll active queued/running jobs until completion.
   useEffect(() => {
@@ -399,8 +403,8 @@ export default function ImportWizard({ mode, members, defaultTargetUserId, onCom
         </p>
       )}
       {notice && !error && (
-        <p className="ow-iw-alert ow-iw-info" role="status">
-          {notice}
+        <p className="ow-iw-alert ow-iw-info">
+          <output>{notice}</output>
         </p>
       )}
 
@@ -467,8 +471,8 @@ export default function ImportWizard({ mode, members, defaultTargetUserId, onCom
           )}
 
           {activeJob.warnings.length > 0 && (
-            <div className="ow-iw-alert ow-iw-warn" role="status">
-              {activeJob.warnings.join(" • ")}
+            <div className="ow-iw-alert ow-iw-warn">
+              <output>{activeJob.warnings.join(" • ")}</output>
             </div>
           )}
 
@@ -500,7 +504,7 @@ export default function ImportWizard({ mode, members, defaultTargetUserId, onCom
             )}
           </div>
 
-          <div className="ow-iw-tabs" role="group" aria-label={t("workspace.import.filterItems")}>
+          <fieldset className="ow-group ow-iw-tabs" aria-label={t("workspace.import.filterItems")}>
             {(["all", "importable", "skipped", "failed"] as const).map((key) => (
               <button
                 key={key}
@@ -512,7 +516,7 @@ export default function ImportWizard({ mode, members, defaultTargetUserId, onCom
                 {t(`workspace.import.filter.${key}`)}
               </button>
             ))}
-          </div>
+          </fieldset>
 
           <div className="ow-iw-table-wrap">
             <table className="ow-iw-table" aria-label={t("workspace.import.itemsTable")}>

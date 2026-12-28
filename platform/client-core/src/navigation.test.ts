@@ -1,14 +1,15 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { INTERFACE_CONTRACT, installPack, type InterfacePack } from "./interface.ts";
+import { INTERFACE_CONTRACT, installPack } from "./interface.ts";
+import type { InterfacePack } from "./interface.ts";
 import {
   arrangeNavigation,
   NAVIGATION_SEPARATOR,
   navigationGroups,
   ownNavigation,
   placeNavigation,
-  type NavigationEntry,
 } from "./navigation.ts";
+import type { NavigationEntry } from "./navigation.ts";
 
 /*
  * The navigation apart from its arrangement (U2): a place offers its entries, the pack says where they stand and in

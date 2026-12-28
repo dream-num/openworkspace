@@ -13,12 +13,13 @@ export const stillness = () =>
  */
 export function Typed({ text, className }: { text: string; className?: string }) {
   const [shown, setShown] = useState(() => (stillness() ? text.length : 0));
+  const [source, setSource] = useState(text);
+  if (text !== source) {
+    setSource(text);
+    setShown(stillness() ? text.length : 0);
+  }
   useEffect(() => {
-    if (stillness()) {
-      setShown(text.length);
-      return;
-    }
-    setShown(0);
+    if (stillness()) return;
     let frame = 0;
     let started: number | undefined;
     const step = (time: number) => {

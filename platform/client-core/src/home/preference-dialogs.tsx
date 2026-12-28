@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { localeNames, useLocale, useT } from "../i18n";
 import { chooseInterfaceLocale, interfaceLocales, useLanguageChange } from "../localization";
-import { serverStatus, type ServerStatus } from "../server";
+import { serverStatus } from "../server";
+import type { ServerStatus } from "../server";
 import { filesPlace } from "../storage";
 import { Button } from "../ui/Button";
 import { ExternalLink } from "../ui/icons";

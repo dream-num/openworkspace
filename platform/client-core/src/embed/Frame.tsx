@@ -1,10 +1,12 @@
-import { EMBED_PROTOCOL, embedRoutes, type EmbedEntry, type EmbedSessionView } from "@open-workspace/core/embedding";
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { EMBED_PROTOCOL, embedRoutes } from "@open-workspace/core/embedding";
+import type { EmbedEntry, EmbedSessionView } from "@open-workspace/core/embedding";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { useT } from "../i18n";
 import { loadSkinPart } from "../interface";
 import { installScrollbars } from "../scrollbars";
 import { LoadingBar } from "../ui/LoadingBar";
-import { listenForApp, listenForPortal, type EmbedConnection } from "./connection";
+import { listenForApp, listenForPortal } from "./connection";
+import type { EmbedConnection } from "./connection";
 import { Picker } from "./Picker";
 
 void loadSkinPart("embed");
@@ -21,21 +23,22 @@ export function EmbeddedFrame({ entry }: { entry: EmbedEntry }) {
   const [connection, setConnection] = useState<EmbedConnection>();
   const [unsupported, setUnsupported] = useState(false);
   const [renewals, setRenewals] = useState(0);
-  const serial = useRef(0);
+  const [serial, setSerial] = useState(0);
   useEffect(() => {
     // A portal's frame, or else a native app's WebView (K5); a page opened anywhere else waits for nobody.
     const close =
       listenForPortal(entry, (next) => {
-        serial.current++;
+        setSerial((value) => value + 1);
         setConnection(next);
       }) ??
       listenForApp(entry, (next, renewed) => {
         if (renewed) setRenewals((count) => count + 1);
         else {
-          serial.current++;
+          setSerial((value) => value + 1);
           setConnection(next);
         }
       });
+    // oxlint-disable-next-line react/set-state-in-effect -- The unsupported state depends on both host listener registrations failing.
     if (!close) setUnsupported(true);
     return close;
   }, [entry]);
@@ -45,7 +48,7 @@ export function EmbeddedFrame({ entry }: { entry: EmbedEntry }) {
         {t(unsupported ? "workspace.embedHostRequired" : "workspace.embedWaiting")}
       </main>
     );
-  return <Session key={serial.current} connection={connection} entry={entry} renewals={renewals} />;
+  return <Session key={serial} connection={connection} entry={entry} renewals={renewals} />;
 }
 
 function Session({

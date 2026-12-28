@@ -1,5 +1,6 @@
 import type { ComponentType, ReactNode } from "react";
-import { translate, translateText, type Locale } from "../i18n";
+import { translate, translateText } from "../i18n";
+import type { Locale } from "../i18n";
 import { filesPlace } from "../storage";
 import type { IconComponent } from "./symbol";
 

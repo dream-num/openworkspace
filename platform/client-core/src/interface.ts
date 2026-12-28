@@ -4,7 +4,8 @@ import type {
   InterfacePaletteMeta,
   InterfaceThemeMode,
 } from "@open-workspace/core/interface";
-import { createContext, useContext, useSyncExternalStore, type ComponentType } from "react";
+import { createContext, useContext, useSyncExternalStore } from "react";
+import type { ComponentType } from "react";
 import type {
   AppShellProps,
   EditorFrameProps,
@@ -159,10 +160,8 @@ interface PresentationDeclaration {
 
 const presentationOptions = new Map<string, PresentationDeclaration>();
 const packListeners = new Set<() => void>();
-let packVersion = 0;
 
 function notifyPackChange() {
-  packVersion += 1;
   for (const listener of packListeners) listener();
 }
 

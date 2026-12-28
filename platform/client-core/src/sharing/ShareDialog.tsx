@@ -1,30 +1,25 @@
-import {
-  DEPARTMENT_SUBJECT,
-  ORGANIZATION_ROLE_SUBJECT,
-  outputSettings,
-  type AccessSetting,
-  type Role,
-  type SettingInEffect,
-  type Subject,
-} from "@open-workspace/core/access";
+import { DEPARTMENT_SUBJECT, ORGANIZATION_ROLE_SUBJECT, outputSettings } from "@open-workspace/core/access";
+import type { AccessSetting, Role, SettingInEffect, Subject } from "@open-workspace/core/access";
 import type { AddressBookEntry } from "@open-workspace/core/address-book";
 import type { Department } from "@open-workspace/core/departments";
 import { fileRef, FILE_RESOURCE_TYPE } from "@open-workspace/core/files";
-import { TARGET_AUDIENCE_SUBJECT, type TargetAudience } from "@open-workspace/core/groups";
+import { TARGET_AUDIENCE_SUBJECT } from "@open-workspace/core/groups";
+import type { TargetAudience } from "@open-workspace/core/groups";
 import type { OrganizationRole } from "@open-workspace/core/org-roles";
 import { administers } from "@open-workspace/core/organization";
-import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import type { KeyboardEvent } from "react";
 import { useSession } from "../account";
-import { appById, kindById, turnedOff, type DeliveryItem } from "../apps";
-import { notificationStream } from "../apps";
+import { appById, kindById, turnedOff, notificationStream } from "../apps";
+import type { DeliveryItem } from "../apps";
 import { callCapability, capabilityCatalog, CapabilityRefusal } from "../capabilities";
 import { useT } from "../i18n";
 import { loadSkinPart } from "../interface";
 import type { WorkspaceFile } from "../model";
-import { DepartmentScope, type PickerEntry, useDirectoryEntries, usePeopleSearch } from "../people/PeoplePicker";
+import { DepartmentScope, useDirectoryEntries, usePeopleSearch } from "../people/PeoplePicker";
+import type { PickerEntry } from "../people/PeoplePicker";
 import { inspectPerson, PersonName } from "../people/PersonCard";
 import { Avatar } from "../PersonAvatar";
-import { workspaceOrigin } from "../server";
 import { errorText, Modal } from "../shell";
 import { filesChanged } from "../storage";
 import { askSecretary } from "../surface";
@@ -42,6 +37,7 @@ import {
   Users,
   X,
 } from "../ui/icons";
+import { scheduleLoad } from "../ui/lifecycle";
 import { LoadingBar } from "../ui/LoadingBar";
 import { SelectControl } from "../ui/Select";
 import { useConversationNames } from "./conversationNames";
@@ -152,8 +148,8 @@ function CopyLink({ file, publication }: { file: WorkspaceFile; publication: boo
         {t(publication ? "workspace.send.copyTable" : "workspace.share.copyLink")}
       </button>
       {result && (
-        <span className="sh-toast" role="status">
-          {t(result === "copied" ? "workspace.share.linkCopied" : "workspace.send.copyFailed")}
+        <span className="sh-toast">
+          <output>{t(result === "copied" ? "workspace.share.linkCopied" : "workspace.send.copyFailed")}</output>
         </span>
       )}
     </>
@@ -229,6 +225,7 @@ export function DeliveryDialog({
           <X size={20} />
         </button>
       </div>
+      {/* oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- The wrapper intercepts Escape from nested selects before it reaches the modal. */}
       <div
         onKeyDown={(event) => {
           // A customizable select sends Escape through the modal before closing its own picker.
@@ -311,14 +308,16 @@ function AccessPanel({
   const [notifyPeople, setNotifyPeople] = useState(true);
   const [role, setRole] = useState<Role>(initialRole);
   const conversations = useConversationNames(access?.grants, me);
-  useEffect(() => {
+  const [selectionSource, setSelectionSource] = useState({ view, initialRole });
+  if (selectionSource.view !== view || selectionSource.initialRole !== initialRole) {
+    setSelectionSource({ view, initialRole });
     if (view === "people") {
       setPicked([]);
       setQuery("");
       setGuidance("");
       setRole(initialRole);
     }
-  }, [view, initialRole]);
+  }
   const field = useRef<HTMLInputElement>(null);
   const offered = useMemo(() => sharingRoles(file.role, policy), [file.role, policy]);
   const canShare = !!file.capabilities?.canShare && offered.length > 0;
@@ -334,9 +333,13 @@ function AccessPanel({
       else setFailure(errorText(error));
     }
   }, [file.id]);
-  useEffect(() => {
-    void load();
-  }, [load]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        void load();
+      }),
+    [load],
+  );
   useEffect(() => {
     // Guests do not see the directory: they add people by what the server already knows, which is nothing here.
     void callCapability<{ departments: Department[] }>("organization.department.list").then(
@@ -366,9 +369,7 @@ function AccessPanel({
       }
     });
   }, [isAdmin]);
-  useEffect(() => {
-    if (offered.length && !offered.includes(role)) setRole(offered.at(-1)!);
-  }, [offered, role]);
+  if (offered.length && !offered.includes(role)) setRole(offered.at(-1)!);
 
   const directory = useDirectoryEntries(
     access
@@ -648,7 +649,11 @@ function AccessPanel({
     loading || failed
       ? []
       : [...[...addressMapped, ...matchingOrgRoles].slice(0, 10 - matchingDepartments.length), ...matchingDepartments];
-  useEffect(() => setActive(0), [addressSuggestions, departments]);
+  const [activeChoices, setActiveChoices] = useState([addressSuggestions, departments] as const);
+  if (!Object.is(activeChoices[0], addressSuggestions) || !Object.is(activeChoices[1], departments)) {
+    setActiveChoices([addressSuggestions, departments] as const);
+    setActive(0);
+  }
   const add = (entry: ShareSuggestion) => {
     if (entry.externalContact) {
       const email = entry.email ?? "";
@@ -783,30 +788,34 @@ function AccessPanel({
     copilot?.sidePanel &&
     !turnedOff(copilot, who.servicesOff),
   );
-  useEffect(() => {
-    setCanAsk(undefined);
-    setShowHelp(false);
-    if (!checkAssistant) return;
-    let live = true;
-    // A configured model can still be unavailable to this person or disabled for this feature.
-    void capabilityCatalog().then(
-      (entries) => {
-        if (live)
-          setCanAsk(
-            entries.some(
-              ({ id: capability, availability }) =>
-                capability === "copilot.run.start" && availability.state === "ready",
-            ),
-          );
-      },
-      () => {
-        if (live) setCanAsk(false);
-      },
-    );
-    return () => {
-      live = false;
-    };
-  }, [checkAssistant, workspace, me, view]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        setCanAsk(undefined);
+        setShowHelp(false);
+        if (!checkAssistant) return;
+        let live = true;
+        // A configured model can still be unavailable to this person or disabled for this feature.
+        void capabilityCatalog().then(
+          (entries) => {
+            if (live)
+              setCanAsk(
+                entries.some(
+                  ({ id: capability, availability }) =>
+                    capability === "copilot.run.start" && availability.state === "ready",
+                ),
+              );
+          },
+          () => {
+            if (live) setCanAsk(false);
+          },
+        );
+        return () => {
+          live = false;
+        };
+      }),
+    [checkAssistant, workspace, me, view],
+  );
   const roleName = (value: Role) => t(roleMessage(value, policy));
   const roleSelect = (value: Role, onChange: (next: string) => void, label: string, extra = false) => (
     <SelectControl
@@ -844,8 +853,8 @@ function AccessPanel({
         </p>
       )}
       {guidance && (
-        <p className="sh-note" role="status">
-          {guidance}
+        <p className="sh-note">
+          <output>{guidance}</output>
         </p>
       )}
 
@@ -878,6 +887,7 @@ function AccessPanel({
               ref={field}
               value={query}
               title={t("workspace.share.directoryHint")}
+              // oxlint-disable-next-line jsx-a11y/role-supports-aria-props -- aria-description is a global ARIA attribute and supplies extra context without changing the accessible name.
               aria-description={t("workspace.share.directoryHint")}
               onChange={(event) => {
                 setQuery(event.target.value);
@@ -896,22 +906,26 @@ function AccessPanel({
           </div>
           {view === "adding" && roleSelect(role, (next) => setRole(next as Role), t("workspace.share.roleForNew"))}
           {needle && !suggestions.length && (
-            <div className="sh-suggestions pp-end" role="status">
-              {loading ? (
-                <LoadingBar label={t("workspace.people.searching")} />
-              ) : failed ? (
-                t("workspace.people.failed")
-              ) : (
-                t("workspace.people.none")
-              )}
+            <div className="sh-suggestions pp-end">
+              <output>
+                {loading ? (
+                  <LoadingBar label={t("workspace.people.searching")} />
+                ) : failed ? (
+                  t("workspace.people.failed")
+                ) : (
+                  t("workspace.people.none")
+                )}
+              </output>
             </div>
           )}
           {suggestions.length > 0 && (
+            // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-to-interactive-role, jsx-a11y/prefer-tag-over-role -- The address field retains focus while navigating rich directory suggestions.
             <ul id={listId} className="sh-suggestions" role="listbox">
               {suggestions.map((entry, index) => (
                 <li
                   id={`${listId}-${index}`}
                   key={`${entry.source ?? entry.kind}:${entry.id}`}
+                  // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-to-interactive-role, jsx-a11y/prefer-tag-over-role -- The address field retains focus while navigating rich directory suggestions.
                   role="option"
                   aria-selected={active === index}
                   onMouseMove={() => {
@@ -1037,8 +1051,8 @@ function AccessPanel({
             </>
           )}
           {showHelp && (
-            <p className="sh-impact" role="status">
-              {t("workspace.share.helpText")}
+            <p className="sh-impact">
+              <output>{t("workspace.share.helpText")}</output>
             </p>
           )}
           <div className="sh-foot">
@@ -1114,6 +1128,7 @@ function AccessPanel({
                     </li>
                   );
                 })()}
+              {/* oxlint-disable-next-line react/refs -- Row actions consult the active dialog ref only when invoked. */}
               {people.map((entry) => {
                 const shown = person(entry.subject);
                 const self = entry.subject.kind === "user" && entry.subject.id === me;

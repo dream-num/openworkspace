@@ -1,9 +1,11 @@
 import type { OrgTemplateSummary, TemplateCover } from "@open-workspace/core/document-management";
-import { Suspense, useEffect, useRef, useState, type ReactNode } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
+import type { ReactNode } from "react";
 import { kindById } from "./apps";
 import { callCapability } from "./capabilities";
 import { Miniature } from "./Miniature";
-import { contentRevision, isDocument, type Kind, type WorkspaceFile } from "./model";
+import { contentRevision, isDocument } from "./model";
+import type { Kind, WorkspaceFile } from "./model";
 import { COVER_CROP, coverTargetFor, routes, serverStatus } from "./server";
 import { listFiles, readContent, readCover, readFile, saveCover } from "./storage";
 import { Lock } from "./ui/icons";

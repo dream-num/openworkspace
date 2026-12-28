@@ -13,6 +13,7 @@ export function LoadingBar({ label, placement }: LoadingBarProps) {
   const bar = (
     <span
       className={placement === "overlay" ? "ow-loading-bar ow-loading-overlay" : "ow-loading-bar"}
+      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- This indeterminate track uses a moving pseudo-element that native progress does not render consistently.
       role="progressbar"
       aria-label={label ?? t("workspace.loadingContent")}
     />

@@ -1,13 +1,5 @@
-import {
-  useEffect,
-  useId,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-  type KeyboardEvent,
-  type PointerEvent as ReactPointerEvent,
-} from "react";
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import type { KeyboardEvent, PointerEvent as ReactPointerEvent } from "react";
 import { createPortal } from "react-dom";
 import { useT } from "../i18n";
 import { ArrowOutward, BlurOn, Crop, Pencil, Rectangle, Redo2, Type, Undo2 } from "../ui/icons";
@@ -23,12 +15,8 @@ import {
   startHistory,
   tooSmall,
   undo,
-  type AnnotatorTool,
-  type Point,
-  type Rect,
-  type Shape,
-  type Size,
 } from "./model.ts";
+import type { AnnotatorTool, Point, Rect, Shape, Size } from "./model.ts";
 import { exportPng, paintAnnotation, paintShape } from "./render.ts";
 import "./annotator.css";
 
@@ -239,11 +227,23 @@ export default function ImageAnnotator({ image, confirmLabel, onDone, onCancel }
   }
 
   const kept = keptRect(present, picture);
-  const shownScale = scale();
+  const [shownScale, setShownScale] = useState(1);
+  useLayoutEffect(() => {
+    const target = canvas.current;
+    if (!target) return;
+    const observer = new ResizeObserver(() => {
+      const width = target.getBoundingClientRect().width;
+      setShownScale(width ? picture.width / width : 1);
+    });
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, [picture.width]);
   return createPortal(
+    // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- The editor delegates keyboard shortcuts from its drawing tools and text field.
     <div
       ref={dialog}
       className="ow-annot"
+      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The portal hosts an editor with its own focus management and nested Escape handling.
       role="dialog"
       aria-modal="true"
       aria-labelledby={titleId}
@@ -274,7 +274,7 @@ export default function ImageAnnotator({ image, confirmLabel, onDone, onCancel }
             );
           })}
         </div>
-        <div className="ow-annot-group" role="group" aria-label={t("workspace.annotator.color")}>
+        <fieldset className="ow-group ow-annot-group" aria-label={t("workspace.annotator.color")}>
           {ANNOTATOR_COLORS.map((value, index) => {
             const name = t(`workspace.annotator.color.${COLOR_NAMES[index]!}`);
             return (
@@ -292,8 +292,8 @@ export default function ImageAnnotator({ image, confirmLabel, onDone, onCancel }
               </button>
             );
           })}
-        </div>
-        <div className="ow-annot-group" role="group" aria-label={t("workspace.annotator.width")}>
+        </fieldset>
+        <fieldset className="ow-group ow-annot-group" aria-label={t("workspace.annotator.width")}>
           {[false, true].map((value) => {
             const name = t(value ? "workspace.annotator.thick" : "workspace.annotator.thin");
             return (
@@ -310,7 +310,7 @@ export default function ImageAnnotator({ image, confirmLabel, onDone, onCancel }
               </button>
             );
           })}
-        </div>
+        </fieldset>
         <div className="ow-annot-group">
           <button
             type="button"
@@ -339,11 +339,13 @@ export default function ImageAnnotator({ image, confirmLabel, onDone, onCancel }
           {confirmLabel ?? t("workspace.annotator.done")}
         </button>
       </header>
-      <p className="ow-annot-hint" role="status">
-        {t(`workspace.annotator.hint.${tool}`)}{" "}
-        <span data-testid="image-annotator-size">
-          {kept.width} × {kept.height}
-        </span>
+      <p className="ow-annot-hint">
+        <output>
+          {t(`workspace.annotator.hint.${tool}`)}{" "}
+          <span data-testid="image-annotator-size">
+            {kept.width} × {kept.height}
+          </span>
+        </output>
       </p>
       <div className="ow-annot-stage">
         <div className="ow-annot-holder" data-tool={tool}>
@@ -351,6 +353,7 @@ export default function ImageAnnotator({ image, confirmLabel, onDone, onCancel }
             ref={canvas}
             width={picture.width}
             height={picture.height}
+            // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The annotated bitmap is drawn and edited directly on this canvas.
             role="img"
             aria-label={t("workspace.annotator.picture")}
             onPointerDown={down}

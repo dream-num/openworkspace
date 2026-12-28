@@ -12,8 +12,8 @@ import {
   startHistory,
   tooSmall,
   undo,
-  type Shape,
 } from "./model.ts";
+import type { Shape } from "./model.ts";
 
 const line: Shape = {
   kind: "pen",
@@ -58,8 +58,8 @@ test("a mosaic leaves one colour for each block and nothing of what it covered",
     255, 0, 0, 255,
   ]);
   pixelate(data, 4, 2, 2);
-  for (const pixel of [0, 1, 4, 5]) assert.deepEqual([...data.slice(pixel * 4, pixel * 4 + 4)], [128, 128, 128, 255]);
-  for (const pixel of [2, 3, 6, 7]) assert.deepEqual([...data.slice(pixel * 4, pixel * 4 + 4)], [255, 0, 0, 255]);
+  for (const pixel of [0, 1, 4, 5]) assert.deepEqual(data.slice(pixel * 4, pixel * 4 + 4), [128, 128, 128, 255]);
+  for (const pixel of [2, 3, 6, 7]) assert.deepEqual(data.slice(pixel * 4, pixel * 4 + 4), [255, 0, 0, 255]);
 });
 
 test("a mosaic's blocks grow with the picture and never get fine enough to read through", () => {

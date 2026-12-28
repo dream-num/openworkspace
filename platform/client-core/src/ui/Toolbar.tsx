@@ -1,10 +1,13 @@
-import { Menu, type MenuRootActions } from "@base-ui/react/menu";
+import { Menu } from "@base-ui/react/menu";
+import type { MenuRootActions } from "@base-ui/react/menu";
 import { NumberField } from "@base-ui/react/number-field";
 import { Popover } from "@base-ui/react/popover";
 import { Select } from "@base-ui/react/select";
 import { text } from "@open-workspace/intl/text";
-import { Fragment, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { translate, translateText, useLocale, type Locale } from "../i18n";
+import { createElement, Fragment, useEffect, useRef, useState } from "react";
+import type { CSSProperties, ReactNode } from "react";
+import { translate, translateText, useLocale } from "../i18n";
+import type { Locale } from "../i18n";
 import { composing } from "../text";
 import { consumeEditorFocusClaim, useEditorFocus } from "./focus";
 import {
@@ -21,17 +24,8 @@ import {
   Plus,
   Search,
 } from "./icons";
-import {
-  entryLabel,
-  groupLabel,
-  isAvailable,
-  reasonFor,
-  reasonText,
-  shortcutText,
-  type MenuAction,
-  type MenuGroup,
-  type UnavailableReason,
-} from "./menu";
+import { entryLabel, groupLabel, isAvailable, reasonFor, reasonText, shortcutText } from "./menu";
+import type { MenuAction, MenuGroup, UnavailableReason } from "./menu";
 import { Entries, PresetPreview } from "./MenuBar";
 import { menuIcon } from "./menuIcons";
 import { palette } from "./palette";
@@ -243,7 +237,7 @@ export function Toolbar<C>({
       <div className="ow-toolbar" role="toolbar" aria-label={label}>
         {groups.map((group, index) => (
           <Fragment key={group[0].id}>
-            {index > 0 && <span className="ow-toolbar-separator" role="separator" />}
+            {index > 0 && <hr className="ow-toolbar-separator" />}
             {group.map((entry) =>
               entry.type === "button" ? (
                 <Button key={entry.id} entry={entry} {...shared} />
@@ -264,7 +258,7 @@ export function Toolbar<C>({
         {modes && (
           <>
             <Modes {...shared} />
-            <span className="ow-toolbar-separator" role="separator" />
+            <hr className="ow-toolbar-separator" />
           </>
         )}
         <button
@@ -366,9 +360,7 @@ function MenuSearch<C>({ menus, locale, messages, context, run, t, back }: Share
         action.id === selection.id && target === selection.target && action.panel && isAvailable(action, context),
     );
   const visible = Boolean(opened);
-  useEffect(() => {
-    if (selection && !visible) setOpened(undefined);
-  }, [selection, visible]);
+  if (selection && !visible) setOpened(undefined);
   // Let the popup finish its own focus management before handing off to a picker.
   function focusPicker(open: boolean) {
     if (!open || !selection?.keyboard) return;
@@ -505,7 +497,9 @@ function MenuSearch<C>({ menus, locale, messages, context, run, t, back }: Share
       {/* The list must not take focus from the field: a blur would close it before the click lands. */}
       {results.length > 0 && (
         <div
+          tabIndex={-1}
           id="ow-search-results"
+          // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The search input handles arrow keys and Enter for these rich command suggestions.
           role="listbox"
           className="ow-popup ow-list ow-search-results"
           onMouseDown={(event) => event.preventDefault()}
@@ -514,9 +508,12 @@ function MenuSearch<C>({ menus, locale, messages, context, run, t, back }: Share
             const available = isAvailable(entry.action, context);
             const Icon = entry.target ? menuIcon(entry.target) : (entry.action.icon ?? menuIcon(entry.action.id));
             return (
+              // oxlint-disable-next-line jsx-a11y/click-events-have-key-events -- The search field handles Enter for the active command and retains focus.
               <div
+                tabIndex={-1}
                 key={entry.action.id + "/" + (entry.target ?? "")}
                 id={`ow-search-option-${index}`}
+                // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The search input handles arrow keys and Enter for these rich command suggestions.
                 role="option"
                 aria-selected={index === active}
                 aria-disabled={!available}
@@ -678,7 +675,11 @@ function Stepper<C>({ entry, context, run, tl, back }: Shared<C> & { entry: Of<C
   const current = entry.value(context) ?? null;
   // The field holds what is being typed; the editor gets the number once it is committed.
   const [draft, setDraft] = useState(current);
-  useEffect(() => setDraft(current), [current]);
+  const [draftSource, setDraftSource] = useState(current);
+  if (!Object.is(draftSource, current)) {
+    setDraftSource(current);
+    setDraft(current);
+  }
   const commit = (value: number | null) => {
     if (value === null) setDraft(current);
     else if (value !== current) run(() => entry.run(context, value));
@@ -837,7 +838,7 @@ function Actions<C>({ entry, context, run, t, tl, back, locale }: Shared<C> & { 
           onMouseDown={(event) => event.preventDefault()}
           onClick={() => !disabled && run(() => entry.primary!(context))}
         >
-          {Icon && <Icon size={20} />}
+          {Icon && createElement(Icon, { size: 20 })}
         </button>
       )}
       <Menu.Trigger
@@ -853,14 +854,15 @@ function Actions<C>({ entry, context, run, t, tl, back, locale }: Shared<C> & { 
         aria-pressed={!entry.primary ? active : undefined}
         onMouseDown={(event) => event.preventDefault()}
       >
-        {!entry.primary && (entry.text ?? (Icon && <Icon size={20} />))}
+        {!entry.primary && (entry.text ?? (Icon && createElement(Icon, { size: 20 })))}
         {(entry.arrow || entry.primary) && <Caret />}
       </Menu.Trigger>
       <Menu.Portal>
         <Menu.Positioner className="ow-layer" side="bottom" align="start" sideOffset={2}>
           <Menu.Popup className={popupClass} aria-label={name} finalFocus={back}>
             {entry.panel
-              ? entry.panel(context, close)
+              ? // oxlint-disable-next-line react/refs -- The panel receives a dismissal callback that restores focus after interaction.
+                entry.panel(context, close)
               : (entry.entries ?? []).map((item, index) => {
                   if (item === "separator")
                     return <Menu.Separator key={`separator-${index}`} className="ow-menu-separator" />;

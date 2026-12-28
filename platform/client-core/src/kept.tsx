@@ -1,4 +1,5 @@
-import { Suspense, useLayoutEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
+import { Suspense, useLayoutEffect, useRef, useSyncExternalStore } from "react";
+import type { ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { LoadingBar } from "./ui/LoadingBar";
 

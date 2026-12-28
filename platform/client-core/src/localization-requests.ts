@@ -1,4 +1,5 @@
-import { revisionPack, type PackTexts } from "@open-workspace/core/language-packs";
+import { revisionPack } from "@open-workspace/core/language-packs";
+import type { PackTexts } from "@open-workspace/core/language-packs";
 import type { LocalizationPreferencesView } from "@open-workspace/core/localization-settings";
 import { formatters } from "@open-workspace/intl/format";
 import { negotiate } from "@open-workspace/intl/negotiate";

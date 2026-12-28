@@ -25,8 +25,10 @@ export function PreviewMedia({ kind, src, name, autoPlay, onError }: PreviewMedi
       {kind === "image" && <img src={src} alt={name} onLoad={ready} onError={failed} />}
       {kind === "pdf" && <iframe src={src} title={name} onLoad={ready} onError={failed} />}
       {kind === "video" && (
+        // oxlint-disable-next-line jsx-a11y/media-has-caption -- A file preview receives a single media URL and no timed caption asset.
         <video src={src} controls playsInline autoPlay={autoPlay} onLoadedMetadata={ready} onError={failed} />
       )}
+      {/* oxlint-disable-next-line jsx-a11y/media-has-caption -- A file preview receives a single media URL and no timed caption asset. */}
       {kind === "audio" && <audio src={src} controls autoPlay={autoPlay} onLoadedMetadata={ready} onError={failed} />}
     </>
   );

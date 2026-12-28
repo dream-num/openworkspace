@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { arrange, arrangementOf, commandCatalog, type EditorArrangement } from "./arrange.ts";
+import { arrange, arrangementOf, commandCatalog } from "./arrange.ts";
+import type { EditorArrangement } from "./arrange.ts";
 import type { MenuGroup } from "./menu";
 import type { ToolEntry } from "./Toolbar";
 

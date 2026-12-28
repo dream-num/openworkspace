@@ -144,7 +144,7 @@ function Editor({
   const sizeLabel = t(expanded ? "workspace.prose.collapse" : "workspace.prose.expand");
   return (
     <div className="ow-prose-editor">
-      <div className="ow-prose-tools" role="group" aria-label={t("workspace.prose.format")}>
+      <fieldset className="ow-group ow-prose-tools" aria-label={t("workspace.prose.format")}>
         {tools.map(([cmd, Icon, key]) => (
           <button
             type="button"
@@ -171,9 +171,11 @@ function Editor({
         <button type="button" aria-label={sizeLabel} title={sizeLabel} onClick={toggle}>
           <Size size={18} />
         </button>
-      </div>
+      </fieldset>
       <div
+        tabIndex={disabled ? -1 : 0}
         className="ow-prose"
+        // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- Inline formatting and selection ranges need a contenteditable host with textbox semantics.
         role="textbox"
         ref={ref}
         contentEditable={!disabled}

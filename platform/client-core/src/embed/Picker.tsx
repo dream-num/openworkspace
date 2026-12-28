@@ -1,4 +1,5 @@
-import { EMBED_PROTOCOL, type EmbedResource, type EmbedSessionView } from "@open-workspace/core/embedding";
+import { EMBED_PROTOCOL } from "@open-workspace/core/embedding";
+import type { EmbedResource, EmbedSessionView } from "@open-workspace/core/embedding";
 import { fileRef } from "@open-workspace/core/files";
 import { useState } from "react";
 import { useLocale, useT } from "../i18n";
@@ -6,7 +7,7 @@ import { nameFilter } from "../names";
 import { ProductIcon } from "../shell";
 import { UserText } from "../text";
 import { Search } from "../ui/icons";
-import { type EmbedConnection } from "./connection";
+import type { EmbedConnection } from "./connection";
 
 export function Picker({ session, connection }: { session: EmbedSessionView; connection: EmbedConnection }) {
   const t = useT();
@@ -35,13 +36,14 @@ export function Picker({ session, connection }: { session: EmbedSessionView; con
         <strong>{t("workspace.embedFiles")}</strong>
         <button
           disabled
+          // oxlint-disable-next-line jsx-a11y/role-supports-aria-props -- aria-description is a global ARIA attribute and supplies extra context without changing the accessible name.
           aria-description={t("workspace.embedUploadUnavailable")}
           title={t("workspace.embedUploadUnavailable")}
         >
           {t("workspace.embedUpload")}
         </button>
       </div>
-      <div className="emb-files" role="group" aria-label={t("workspace.embedFiles")}>
+      <fieldset className="ow-group emb-files" aria-label={t("workspace.embedFiles")}>
         {files.length ? (
           files.map((file) => (
             <button
@@ -56,9 +58,11 @@ export function Picker({ session, connection }: { session: EmbedSessionView; con
             </button>
           ))
         ) : (
-          <p role="status">{t(query ? "workspace.embedNoMatches" : "workspace.embedNoFiles")}</p>
+          <p>
+            <output>{t(query ? "workspace.embedNoMatches" : "workspace.embedNoFiles")}</output>
+          </p>
         )}
-      </div>
+      </fieldset>
       <footer>
         <button onClick={() => connection.send({ protocol: EMBED_PROTOCOL, type: "cancelled" })}>
           {t("workspace.cancel")}

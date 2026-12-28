@@ -1,10 +1,10 @@
-import {
-  accountRoutes,
-  type AccountStep,
-  type PasskeyCreation,
-  type SecondStepSetup,
-  type SignInOwed as Owed,
-  type WaysIn,
+import { accountRoutes } from "@open-workspace/core/accounts";
+import type {
+  AccountStep,
+  PasskeyCreation,
+  SecondStepSetup,
+  SignInOwed as Owed,
+  WaysIn,
 } from "@open-workspace/core/accounts";
 import { routes } from "@open-workspace/core/api";
 import { useState } from "react";
@@ -110,7 +110,7 @@ export default function SignInOwed({ owed }: { owed: Owed }) {
             label={t("workspace.owed.currentPassword")}
             type={shown ? "text" : "password"}
             autoComplete="current-password"
-            autoFocus
+            initialFocus
             value={current}
             onChange={setCurrent}
           />
@@ -119,7 +119,7 @@ export default function SignInOwed({ owed }: { owed: Owed }) {
           label={t("workspace.owed.newPassword")}
           type={shown ? "text" : "password"}
           autoComplete="new-password"
-          autoFocus={Boolean(reset)}
+          initialFocus={Boolean(reset)}
           value={next}
           onChange={setNext}
           hint={t("workspace.account.passwordHint")}
@@ -174,7 +174,7 @@ export default function SignInOwed({ owed }: { owed: Owed }) {
           label={t("workspace.account.enterCode")}
           autoComplete="one-time-code"
           inputMode="numeric"
-          autoFocus
+          initialFocus
           value={code}
           onChange={setCode}
         />
@@ -239,7 +239,7 @@ export default function SignInOwed({ owed }: { owed: Owed }) {
           label={t("workspace.account.enterCode")}
           autoComplete="one-time-code"
           inputMode="numeric"
-          autoFocus
+          initialFocus
           value={code}
           onChange={setCode}
         />

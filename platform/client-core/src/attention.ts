@@ -1,13 +1,15 @@
-import { isAttentionTodo, safeAttentionHref, type AttentionItemView } from "@open-workspace/core/attention";
+import { isAttentionTodo, safeAttentionHref } from "@open-workspace/core/attention";
+import type { AttentionItemView } from "@open-workspace/core/attention";
 import {
   documentCount,
   PENDING_CHANGE_RESOURCE,
   pendingComparisonHref,
   requestFact,
-  type PendingChangeComputedFacts,
 } from "@open-workspace/core/pending-changes";
+import type { PendingChangeComputedFacts } from "@open-workspace/core/pending-changes";
 import type { MessageParams } from "@open-workspace/intl/messages";
-import { useSyncExternalStore, type ReactNode } from "react";
+import { useSyncExternalStore } from "react";
+import type { ReactNode } from "react";
 import { capabilityLabel, capabilityText } from "./capabilities";
 import { displayInputNumber } from "./localization";
 

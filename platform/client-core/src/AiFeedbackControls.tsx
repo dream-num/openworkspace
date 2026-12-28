@@ -1,10 +1,5 @@
-import {
-  FEEDBACK_NOTE_MAX_LENGTH,
-  feedbackReasons,
-  type FeedbackOutputKind,
-  type FeedbackReason,
-  type FeedbackRecord,
-} from "@open-workspace/core/ai-feedback";
+import { FEEDBACK_NOTE_MAX_LENGTH, feedbackReasons } from "@open-workspace/core/ai-feedback";
+import type { FeedbackOutputKind, FeedbackReason, FeedbackRecord } from "@open-workspace/core/ai-feedback";
 import { useEffect, useRef, useState } from "react";
 import { capability, notifyFeedbackSubmitted, useFeedbackCapabilityReady } from "./ai-feedback";
 import { callCapability } from "./capabilities";
@@ -48,13 +43,9 @@ export function AiFeedbackControls({ outputId, outputKind, className }: AiFeedba
   const recordedIdRef = useRef<string | undefined>(undefined);
   const fadeTimerRef = useRef<number | undefined>(undefined);
 
-  useEffect(() => {
-    generationRef.current += 1;
-    busyRef.current = false;
-    if (fadeTimerRef.current !== undefined) {
-      window.clearTimeout(fadeTimerRef.current);
-      fadeTimerRef.current = undefined;
-    }
+  const [feedbackOutput, setFeedbackOutput] = useState(outputId);
+  if (feedbackOutput !== outputId) {
+    setFeedbackOutput(outputId);
     setBusy(false);
     setVerdict(undefined);
     setShowBadStrip(false);
@@ -62,6 +53,15 @@ export function AiFeedbackControls({ outputId, outputKind, className }: AiFeedba
     setNote("");
     setAck(undefined);
     setFailure(undefined);
+  }
+  useEffect(() => {
+    generationRef.current += 1;
+    busyRef.current = false;
+    if (fadeTimerRef.current !== undefined) {
+      window.clearTimeout(fadeTimerRef.current);
+      fadeTimerRef.current = undefined;
+    }
+
     recordedIdRef.current = undefined;
   }, [outputId]);
 
@@ -225,9 +225,8 @@ export function AiFeedbackControls({ outputId, outputKind, className }: AiFeedba
   const active = Boolean(verdict || showBadStrip || ack);
 
   return (
-    <div
-      className={`ow-fb-controls${active ? " ow-fb-active" : ""}${className ? ` ${className}` : ""}`}
-      role="group"
+    <fieldset
+      className={`ow-group ow-fb-controls${active ? " ow-fb-active" : ""}${className ? ` ${className}` : ""}`}
       aria-label={t("workspace.feedback.controlsLabel")}
       data-testid="ai-feedback-controls"
       data-output-id={outputId}
@@ -256,15 +255,14 @@ export function AiFeedbackControls({ outputId, outputKind, className }: AiFeedba
           <ThumbDown size={16} filled={verdict === "bad"} aria-hidden="true" />
           <span>{t("workspace.feedback.bad")}</span>
         </button>
-        <span className="ow-fb-ack" role="status" aria-live="polite" data-testid="ai-feedback-ack">
-          {ack ?? ""}
+        <span className="ow-fb-ack" data-testid="ai-feedback-ack">
+          <output aria-live="polite">{ack ?? ""}</output>
         </span>
       </div>
 
       {showBadStrip && (
-        <div
-          className="ow-fb-panel"
-          role="group"
+        <fieldset
+          className="ow-group ow-fb-panel"
           aria-label={t("workspace.feedback.reasonsTitle")}
           data-testid="ai-feedback-bad-panel"
         >
@@ -324,7 +322,7 @@ export function AiFeedbackControls({ outputId, outputKind, className }: AiFeedba
               {t("workspace.feedback.skip")}
             </button>
           </div>
-        </div>
+        </fieldset>
       )}
 
       {failure && (
@@ -332,6 +330,6 @@ export function AiFeedbackControls({ outputId, outputKind, className }: AiFeedba
           {failure}
         </p>
       )}
-    </div>
+    </fieldset>
   );
 }

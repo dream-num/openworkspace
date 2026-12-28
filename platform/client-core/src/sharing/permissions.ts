@@ -1,4 +1,5 @@
-import { atLeast, roles, type Role } from "@open-workspace/core/access";
+import { atLeast, roles } from "@open-workspace/core/access";
+import type { Role } from "@open-workspace/core/access";
 import { grantableBy } from "@open-workspace/core/file-sending";
 import type { DeliveryItem } from "../apps";
 

@@ -7,16 +7,20 @@ import {
   VOICE_SESSIONS_ROUTE,
   VOICE_VERSION,
   voiceSessionEndRoute,
-  type VoiceEnding,
-  type VoiceEngine,
-  type VoiceOutcome,
-  type VoiceServerMessage,
-  type VoiceSessionEnd,
-  type VoiceSessionRequest,
-  type VoiceSessionStart,
 } from "@open-workspace/core/voice";
-import { openMicrophone, type AudioFrame, type Microphone } from "./capture.ts";
-import { recognizeOnDevice, type DeviceRecognition } from "./device.ts";
+import type {
+  VoiceEnding,
+  VoiceEngine,
+  VoiceOutcome,
+  VoiceServerMessage,
+  VoiceSessionEnd,
+  VoiceSessionRequest,
+  VoiceSessionStart,
+} from "@open-workspace/core/voice";
+import { openMicrophone } from "./capture.ts";
+import type { AudioFrame, Microphone } from "./capture.ts";
+import { recognizeOnDevice } from "./device.ts";
+import type { DeviceRecognition } from "./device.ts";
 
 export type VoicePhase = "starting" | "listening" | "transcribing";
 /** `device`: the recognizer on this device could not run for the session it was granted. */

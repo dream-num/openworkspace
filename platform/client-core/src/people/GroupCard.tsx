@@ -1,5 +1,6 @@
 import type { DirectoryCard, GroupCardMember } from "@open-workspace/core/people";
-import { useState, type ReactNode } from "react";
+import { createElement, useState } from "react";
+import type { ReactNode } from "react";
 import { useSession } from "../account";
 import { useT } from "../i18n";
 import { loadSkinPart } from "../interface";
@@ -45,18 +46,16 @@ export function GroupAvatar({
   }
   if (!group.picture && group.members) collect(group.members);
   if (Collage && (group.picture || people.size))
-    return (
-      <Collage
-        size={size}
-        conversation={{
-          id: group.id,
-          name: group.name,
-          kind: "group",
-          avatarUrl: group.picture,
-          avatarPeople: [...people.values()],
-        }}
-      />
-    );
+    return createElement(Collage, {
+      size,
+      conversation: {
+        id: group.id,
+        name: group.name,
+        kind: "group",
+        avatarUrl: group.picture,
+        avatarPeople: [...people.values()],
+      },
+    });
   // Chat is optional. Keep a small collage in installations without its renderer.
   if (Collage === null && people.size) {
     const tile = people.size === 1 ? size : Math.floor(size / 2);

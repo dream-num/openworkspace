@@ -1,9 +1,6 @@
 import { routes } from "@open-workspace/core/api";
-import {
-  FILE_PART_FILE_NAME_PARAMETER,
-  FILE_PART_TYPE_PARAMETER,
-  type FilePart,
-} from "@open-workspace/core/file-parts";
+import { FILE_PART_FILE_NAME_PARAMETER, FILE_PART_TYPE_PARAMETER } from "@open-workspace/core/file-parts";
+import type { FilePart } from "@open-workspace/core/file-parts";
 
 /*
  * The parts of a file, for the page (OD1, decision 0093; the contract is platform/core/src/file-parts.ts): named

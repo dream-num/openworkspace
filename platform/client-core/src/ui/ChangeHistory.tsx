@@ -1,4 +1,5 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import type { ReactNode } from "react";
 import { useLocale, useT } from "../i18n";
 import { displayDate } from "../model";
 import { ChevronDown } from "./icons";

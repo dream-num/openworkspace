@@ -180,9 +180,11 @@ function RangeCalendar({
   const lastMonth = dual ? addMonths(month, 1) : month;
   const visible = (day: string) => monthOf(day) >= month && monthOf(day) <= lastMonth;
   // A resize can remove the second month. Keep the active day reachable by keyboard.
-  useEffect(() => {
+  const [cursorMonth, setCursorMonth] = useState([dual, cursor] as const);
+  if (!Object.is(cursorMonth[0], dual) || !Object.is(cursorMonth[1], cursor)) {
+    setCursorMonth([dual, cursor] as const);
     if (!dual) setMonth(monthOf(cursor));
-  }, [dual, cursor]);
+  }
   useEffect(() => {
     current.current?.focus({ preventScroll: true });
   }, [cursor, dual]);
@@ -255,15 +257,17 @@ function RangeCalendar({
   return (
     <div className="ow-range-calendar" data-dual={dual}>
       <div className="ow-range-toolbar">
-        <div role="group" aria-label={t("workspace.range.mode")}>
+        <fieldset className="ow-group" aria-label={t("workspace.range.mode")}>
           <Button size="sm" aria-pressed={mode === "single"} onClick={() => changeMode("single")}>
             {t("workspace.range.single")}
           </Button>
           <Button size="sm" aria-pressed={mode === "range"} onClick={() => changeMode("range")}>
             {t("workspace.range.interval")}
           </Button>
-        </div>
-        <span role="status">{status}</span>
+        </fieldset>
+        <span>
+          <output>{status}</output>
+        </span>
       </div>
       <div className="ow-range-month" aria-live="polite">
         <IconButton
@@ -284,6 +288,7 @@ function RangeCalendar({
           onClick={() => navigate(1)}
         />
       </div>
+      {/* oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- Arrow key navigation across day buttons is delegated to their shared container. */}
       <div
         className="ow-range-months"
         onPointerLeave={() => setPreview("")}
@@ -301,7 +306,7 @@ function RangeCalendar({
         }}
       >
         {grids.map((grid) => (
-          <div key={grid.title} className="ow-range-days" role="group" aria-label={grid.title}>
+          <fieldset key={grid.title} className="ow-group ow-range-days" aria-label={grid.title}>
             {grid.headings.map((name, index) => (
               <span key={index}>{name}</span>
             ))}
@@ -341,7 +346,7 @@ function RangeCalendar({
                 </button>
               );
             })}
-          </div>
+          </fieldset>
         ))}
       </div>
       <div className="ow-range-footer">

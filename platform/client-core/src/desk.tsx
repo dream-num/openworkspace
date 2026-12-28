@@ -1,18 +1,10 @@
 import type { WidgetDeclaration, WidgetSize } from "@open-workspace/core/desk";
-import {
-  Component,
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
+import { Component, createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import type { ReactNode } from "react";
 import { apps, messagesOf } from "./apps";
 import { CapabilityRefusal } from "./capabilities";
-import { translateText, useLocale, useT, type Locale } from "./i18n";
+import { translateText, useLocale, useT } from "./i18n";
+import type { Locale } from "./i18n";
 import { useLiveEvents } from "./live";
 import { Button } from "./ui/Button";
 import { LoadingBar } from "./ui/LoadingBar";
@@ -162,15 +154,14 @@ export function useWidgetData<T>(
     const controller = new AbortController();
     read.current = Date.now();
     const answer = known.current ? load(controller.signal) : inTurn(() => load(controller.signal), controller.signal);
-    answer.then(
-      (data) => {
+    answer
+      .then((data) => {
         known.current = true;
         if (!controller.signal.aborted) setState({ data });
-      },
-      () => {
+      })
+      .catch(() => {
         if (!controller.signal.aborted) setState((current) => ({ ...current, failed: true }));
-      },
-    );
+      });
     return () => controller.abort();
   }, [load, turn, still, locale]);
   const soon = useRef<number>(undefined);
@@ -209,7 +200,8 @@ export function WidgetWaiting({ failed, retry }: { failed: boolean; retry(): voi
   const t = useT();
   if (!failed) return <LoadingBar />;
   return (
-    <div className="ow-widget-problem" role="status">
+    // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The live card contains block content that cannot go inside the phrasing-only output element.
+    <div role="status" className="ow-widget-problem">
       <p>{t("workspace.widget.failed")}</p>
       <Button size="sm" onClick={retry}>
         {t("workspace.tryAgain")}
@@ -219,13 +211,16 @@ export function WidgetWaiting({ failed, retry }: { failed: boolean; retry(): voi
 }
 
 /** Keeps a widget that breaks from taking the desk with it. */
-export class WidgetBoundary extends Component<{ size: WidgetSize; children: ReactNode }, { broken: boolean }> {
-  state = { broken: false };
+export class WidgetBoundary extends Component<
+  { size: WidgetSize; children: ReactNode },
+  { broken: boolean; size: WidgetSize }
+> {
+  state = { broken: false, size: this.props.size };
   static getDerivedStateFromError() {
     return { broken: true };
   }
-  componentDidUpdate(previous: { size: WidgetSize }) {
-    if (this.state.broken && previous.size !== this.props.size) this.setState({ broken: false });
+  static getDerivedStateFromProps({ size }: { size: WidgetSize }, previous: { size: WidgetSize }) {
+    return size === previous.size ? null : { size, broken: false };
   }
   render() {
     return this.state.broken ? (

@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useRef, useState, type PointerEvent, type ReactNode, type RefObject } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { PointerEvent, ReactNode, RefObject } from "react";
 import "./atmosphere.css";
 
 export interface SpotlightSurfaceProps {

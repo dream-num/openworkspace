@@ -1,12 +1,17 @@
-import { insertTranscript, type VoiceEnding, type VoiceEngine, type VoiceState } from "@open-workspace/core/voice";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import { insertTranscript } from "@open-workspace/core/voice";
+import type { VoiceEnding, VoiceEngine, VoiceState } from "@open-workspace/core/voice";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import type { ReactNode, RefObject } from "react";
 import { callCapability } from "../capabilities";
 import { useT } from "../i18n";
 import { loadSkinPart } from "../interface";
 import { Mic, Send, Settings, SpeechToText, Stop, X } from "../ui/icons";
+import { scheduleLoad } from "../ui/lifecycle";
 import { SelectControl } from "../ui/Select";
-import { deviceRecognizers, installDeviceLanguage, type DeviceRecognizers } from "./device";
-import { listen, type ListeningSession, type VoicePhase } from "./session";
+import { deviceRecognizers, installDeviceLanguage } from "./device";
+import type { DeviceRecognizers } from "./device";
+import { listen } from "./session";
+import type { ListeningSession, VoicePhase } from "./session";
 
 void loadSkinPart("voice");
 
@@ -96,7 +101,9 @@ export function VoiceInput({
   const revision = useRef(0);
   const selected = useRef({ value: "", from: 0, to: 0 });
   const resume = useRef(onText);
-  resume.current = onText;
+  useLayoutEffect(() => {
+    resume.current = onText;
+  });
 
   const spoken = useRef<string | undefined>(undefined);
   // The recognizers last found, for a session started right after a refresh, before the component has drawn again.
@@ -137,16 +144,20 @@ export function VoiceInput({
     }
     return next;
   }, [use, encrypted, language, dictate]);
-  useEffect(() => {
-    void refresh();
-    window.addEventListener("focus", refresh);
-    return () => {
-      revision.current++;
-      active.current?.cancel();
-      active.current = undefined;
-      window.removeEventListener("focus", refresh);
-    };
-  }, [refresh]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        void refresh();
+        window.addEventListener("focus", refresh);
+        return () => {
+          revision.current++;
+          active.current?.cancel();
+          active.current = undefined;
+          window.removeEventListener("focus", refresh);
+        };
+      }),
+    [refresh],
+  );
   const blocked = settings?.state !== "ready";
   const onAvailable = dictation?.onAvailable;
   useLayoutEffect(() => {
@@ -155,7 +166,9 @@ export function VoiceInput({
   }, [blocked, onAvailable]);
   // Read when the words arrive, which is after the listening began: an administrator's change holds for them.
   const tidies = useRef(false);
-  tidies.current = Boolean(settings?.tidy) && !encrypted;
+  useLayoutEffect(() => {
+    tidies.current = Boolean(settings?.tidy) && !encrypted;
+  });
   // The pack for this language can be fetched to the device, and the organization allows the device to listen.
   const pack = own?.pack && settings?.engines.includes("device") ? own : undefined;
   // Where only the device may listen, the missing pack is the reason, and fetching it the way out.
@@ -294,27 +307,29 @@ export function VoiceInput({
 
   const lastFocused = useRef<Element | null>(null);
   const handleKey = useRef<(event: KeyboardEvent) => void>(() => {});
-  handleKey.current = (event) => {
-    if (event.isComposing || event.repeat || event.defaultPrevented) return;
-    const focused = document.activeElement;
-    // Chrome can return focus to the document after its microphone notification. Keep the active
-    // composer's Stop and Cancel shortcuts until another control receives focus.
-    const owner = active.current && focused === document.body ? lastFocused.current : focused;
-    const inEditor = owner === editor.current || owner === richEditor?.current || owner === dictation?.editor.current;
-    if (!owner || !root.current || (!inEditor && !root.current.contains(owner))) return;
-    if ((event.ctrlKey || event.metaKey) && event.shiftKey && event.code === "KeyS") {
-      // Another composer action, such as recording an audio message, may have taken over the row.
-      if (!root.current.querySelector("button")?.getClientRects().length) return;
-      event.preventDefault();
-      begin();
-    } else if (active.current && event.key === "Escape") {
-      event.preventDefault();
-      cancel();
-    } else if (active.current && inEditor && event.key === "Enter" && !event.shiftKey) {
-      event.preventDefault();
-      active.current.stop("send");
-    }
-  };
+  useLayoutEffect(() => {
+    handleKey.current = (event) => {
+      if (event.isComposing || event.repeat || event.defaultPrevented) return;
+      const focused = document.activeElement;
+      // Chrome can return focus to the document after its microphone notification. Keep the active
+      // composer's Stop and Cancel shortcuts until another control receives focus.
+      const owner = active.current && focused === document.body ? lastFocused.current : focused;
+      const inEditor = owner === editor.current || owner === richEditor?.current || owner === dictation?.editor.current;
+      if (!owner || !root.current || (!inEditor && !root.current.contains(owner))) return;
+      if ((event.ctrlKey || event.metaKey) && event.shiftKey && event.code === "KeyS") {
+        // Another composer action, such as recording an audio message, may have taken over the row.
+        if (!root.current.querySelector("button")?.getClientRects().length) return;
+        event.preventDefault();
+        begin();
+      } else if (active.current && event.key === "Escape") {
+        event.preventDefault();
+        cancel();
+      } else if (active.current && inEditor && event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        active.current.stop("send");
+      }
+    };
+  });
   useEffect(() => {
     const rememberFocus = () => {
       if (document.activeElement !== document.body) lastFocused.current = document.activeElement;
@@ -514,8 +529,10 @@ export function VoiceInput({
           )}
         </>
       )}
-      <span className="ow-voice-status" role="status" aria-live="polite" aria-atomic="true">
-        {status || (settings && blocked ? reason : "")}
+      <span className="ow-voice-status">
+        <output aria-live="polite" aria-atomic="true">
+          {status || (settings && blocked ? reason : "")}
+        </output>
       </span>
     </div>
   );

@@ -1,9 +1,5 @@
-import {
-  extractResourceLinks,
-  matchResourceLink,
-  type ParsedResourceLink,
-  type ResourceLinkDeclaration,
-} from "@open-workspace/core/resource-links";
+import { extractResourceLinks, matchResourceLink } from "@open-workspace/core/resource-links";
+import type { ParsedResourceLink, ResourceLinkDeclaration } from "@open-workspace/core/resource-links";
 import { workspaceOrigin } from "./server.ts";
 
 /*

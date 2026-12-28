@@ -6,9 +6,8 @@ import {
   scriptOrder,
   scriptsIn,
   withFallbacks,
-  type FontManifest,
-  type ScriptCode,
 } from "@open-workspace/intl/fonts";
+import type { FontManifest, ScriptCode } from "@open-workspace/intl/fonts";
 import { TOKENS_CHANGED } from "./brand.ts";
 
 /*

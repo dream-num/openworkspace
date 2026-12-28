@@ -1,15 +1,12 @@
-import {
-  accountCapabilities,
-  PROFILE_BIO_MAX,
-  type ProfileView,
-  type UpdateProfileInput,
-} from "@open-workspace/core/accounts";
+import { accountCapabilities, PROFILE_BIO_MAX } from "@open-workspace/core/accounts";
+import type { ProfileView, UpdateProfileInput } from "@open-workspace/core/accounts";
 import type { User } from "@open-workspace/core/api";
 import { useEffect, useState } from "react";
 import { refreshSession } from "./account";
 import { Avatar } from "./AccountMenu";
 import { AppearanceSection } from "./AppearanceControl";
-import { fetchSelfProfile, type ProfileState } from "./avatar";
+import { fetchSelfProfile } from "./avatar";
+import type { ProfileState } from "./avatar";
 import { callCapability } from "./capabilities";
 import { useT } from "./i18n";
 import { forgetCards } from "./people/directory";
@@ -150,7 +147,11 @@ function ProfileEditor({ user }: { user: User }) {
       />
       <div className="ac-profile-actions">
         {error && <span role="alert">{t(error)}</span>}
-        {saved && <span role="status">{t("workspace.profile.saved")}</span>}
+        {saved && (
+          <span>
+            <output>{t("workspace.profile.saved")}</output>
+          </span>
+        )}
         <Button type="submit" variant="filled" {...actions.button("save", !canSave)}>
           {t(actions.pending ? "workspace.profile.saving" : "workspace.profile.save")}
         </Button>
@@ -165,10 +166,10 @@ export default function PersonalSettings({ user }: { user?: User }) {
     <main className="ac-page ac-personal">
       <h1>{t(user ? "workspace.profile.preferences" : "workspace.appearance.title")}</h1>
       {user && (
-        <Card role="region" aria-label={t("workspace.profile.edit")}>
+        <section className="ow-ui-card" aria-label={t("workspace.profile.edit")}>
           <h2>{t("workspace.profile.edit")}</h2>
           <ProfileEditor user={user} />
-        </Card>
+        </section>
       )}
       <Card>
         {user && <h2>{t("workspace.appearance.title")}</h2>}

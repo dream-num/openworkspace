@@ -1,9 +1,11 @@
-import { departmentCapabilities, type Department, type DepartmentMember } from "@open-workspace/core/departments";
+import { departmentCapabilities } from "@open-workspace/core/departments";
+import type { Department, DepartmentMember } from "@open-workspace/core/departments";
 import { useEffect, useState } from "react";
 import { callCapability } from "../capabilities";
 import { useT } from "../i18n";
 import { UserText } from "../text";
 import { ChevronRight } from "../ui/icons";
+import { scheduleLoad } from "../ui/lifecycle";
 import { LoadingBar } from "../ui/LoadingBar";
 import { Avatar } from "./PeoplePicker";
 import { PersonName } from "./PersonCard";
@@ -25,38 +27,42 @@ export default function DepartmentDetails({
   const [attempt, setAttempt] = useState(0);
   const [limit, setLimit] = useState(10);
 
-  useEffect(() => {
-    const controller = new AbortController();
-    const { signal } = controller;
-    setFailed(false);
-    if (expanded && !members) {
-      void callCapability<{ members: DepartmentMember[] }>(
-        departmentCapabilities.members.id,
-        { id, includeDescendants: false },
-        { signal },
-      ).then(
-        (result) => {
-          if (!signal.aborted) setMembers(result.members);
-        },
-        () => {
-          if (!signal.aborted) setFailed(true);
-        },
-      );
-    } else if (!data) {
-      void Promise.all([
-        callCapability<Department>(departmentCapabilities.get.id, { id }, { signal }),
-        callCapability<{ departments: Department[] }>(departmentCapabilities.list.id, { parentId: id }, { signal }),
-      ]).then(
-        ([department, result]) => {
-          if (!signal.aborted) setData({ department, children: result.departments });
-        },
-        () => {
-          if (!signal.aborted) setFailed(true);
-        },
-      );
-    }
-    return () => controller.abort();
-  }, [id, expanded, attempt, data, members]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        const controller = new AbortController();
+        const { signal } = controller;
+        setFailed(false);
+        if (expanded && !members) {
+          void callCapability<{ members: DepartmentMember[] }>(
+            departmentCapabilities.members.id,
+            { id, includeDescendants: false },
+            { signal },
+          ).then(
+            (result) => {
+              if (!signal.aborted) setMembers(result.members);
+            },
+            () => {
+              if (!signal.aborted) setFailed(true);
+            },
+          );
+        } else if (!data) {
+          void Promise.all([
+            callCapability<Department>(departmentCapabilities.get.id, { id }, { signal }),
+            callCapability<{ departments: Department[] }>(departmentCapabilities.list.id, { parentId: id }, { signal }),
+          ]).then(
+            ([department, result]) => {
+              if (!signal.aborted) setData({ department, children: result.departments });
+            },
+            () => {
+              if (!signal.aborted) setFailed(true);
+            },
+          );
+        }
+        return () => controller.abort();
+      }),
+    [id, expanded, attempt, data, members],
+  );
 
   const heads = data?.department.heads ?? [];
   const count = data?.department.directMemberCount;

@@ -1,6 +1,8 @@
-import { forwardRef, type ForwardRefExoticComponent, type RefAttributes, type SVGProps } from "react";
+import { forwardRef } from "react";
+import type { ForwardRefExoticComponent, RefAttributes, SVGProps } from "react";
 import { packIcon } from "../interface";
-import { resolveSymbolPath, type SymbolPaths } from "./symbolPaths";
+import { resolveSymbolPath } from "./symbolPaths";
+import type { SymbolPaths } from "./symbolPaths";
 
 export type { SymbolPaths };
 export { resolveSymbolPath };

@@ -1,15 +1,13 @@
-import {
-  accountRoutes,
-  sampleUserId,
-  ACTIVATION_CODE_LENGTH,
-  OWN_ACCOUNTS,
-  type AccountStep,
-  type ActivationLookupResult,
-  type PasskeyCreation,
-  type PasskeyRequest,
+import { accountRoutes, sampleUserId, ACTIVATION_CODE_LENGTH, OWN_ACCOUNTS } from "@open-workspace/core/accounts";
+import type {
+  AccountStep,
+  ActivationLookupResult,
+  PasskeyCreation,
+  PasskeyRequest,
 } from "@open-workspace/core/accounts";
 import type { SignInMethod } from "@open-workspace/core/api";
-import { ssoRoutes, type PublicSsoProvider } from "@open-workspace/core/sso";
+import { ssoRoutes } from "@open-workspace/core/sso";
+import type { PublicSsoProvider } from "@open-workspace/core/sso";
 import { useEffect, useState } from "react";
 import { clearSignInError, readSignInError, signInAddress } from "./account";
 import { useBrand } from "./brand";
@@ -18,6 +16,7 @@ import { AccountFailure, accountStep, createPasskey, failureText, getPasskey, pa
 import { workspaceOrigin } from "./server";
 import { SignInCard, SignInField } from "./SignInCard";
 import { Checkbox } from "./ui/Checkbox";
+import { scheduleLoad } from "./ui/lifecycle";
 
 /**
  * What a workspace with accounts shows to someone it does not know yet. With accounts of the workspace's own (K7) it
@@ -155,35 +154,39 @@ export default function SignIn({ methods }: { methods: SignInMethod[] }) {
     return () => window.removeEventListener("hashchange", onHashChange);
   }, [own]);
 
-  useEffect(() => {
-    if (!own || !pendingActivation) return;
-    if (/^#\/activate\/([\w-]{20,100})$/.test(window.location.hash)) {
-      window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}#/`);
-    }
-    let live = true;
-    setBusy(true);
-    setError("");
-    accountStep<ActivationLookupResponse>(accountRoutes.activateLookup, { token: pendingActivation.token })
-      .then((info) => {
-        if (!live) return;
-        setActivationInfo(info);
-        setEmail(info.email);
-        setActivationName(info.name);
-        setStep("activateComplete");
-      })
-      .catch((failure) => {
-        if (!live) return;
-        setActivationToken(undefined);
-        setError(failureText(failure));
-        setStep("activateLookup");
-      })
-      .finally(() => {
-        if (live) setBusy(false);
-      });
-    return () => {
-      live = false;
-    };
-  }, [own, pendingActivation]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        if (!own || !pendingActivation) return;
+        if (/^#\/activate\/([\w-]{20,100})$/.test(window.location.hash)) {
+          window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}#/`);
+        }
+        let live = true;
+        setBusy(true);
+        setError("");
+        accountStep<ActivationLookupResponse>(accountRoutes.activateLookup, { token: pendingActivation.token })
+          .then((info) => {
+            if (!live) return;
+            setActivationInfo(info);
+            setEmail(info.email);
+            setActivationName(info.name);
+            setStep("activateComplete");
+          })
+          .finally(() => {
+            if (live) setBusy(false);
+          })
+          .catch((failure) => {
+            if (!live) return;
+            setActivationToken(undefined);
+            setError(failureText(failure));
+            setStep("activateLookup");
+          });
+        return () => {
+          live = false;
+        };
+      }),
+    [own, pendingActivation],
+  );
 
   /** A step that ended in a session: the page starts over as the person, at the address it was on. */
   const finished = (answer: AccountStep) => {
@@ -260,7 +263,7 @@ export default function SignIn({ methods }: { methods: SignInMethod[] }) {
               type="email"
               inputMode="email"
               autoComplete="username"
-              autoFocus
+              initialFocus
               value={email}
               onChange={setEmail}
             />
@@ -305,7 +308,7 @@ export default function SignIn({ methods }: { methods: SignInMethod[] }) {
           type="email"
           inputMode="email"
           autoComplete="username webauthn"
-          autoFocus
+          initialFocus
           value={email}
           onChange={setEmail}
         />
@@ -408,14 +411,14 @@ export default function SignIn({ methods }: { methods: SignInMethod[] }) {
           type="email"
           inputMode="email"
           autoComplete="username"
-          autoFocus={!email}
+          initialFocus={!email}
           value={email}
           onChange={setEmail}
         />
         <SignInField
           label={t("workspace.account.activationCode")}
           autoComplete="one-time-code"
-          autoFocus={Boolean(email)}
+          initialFocus={Boolean(email)}
           value={activationCode}
           onChange={setActivationCode}
         />
@@ -490,7 +493,7 @@ export default function SignIn({ methods }: { methods: SignInMethod[] }) {
         {activationInfo.requireEmployeeId && (
           <SignInField
             label={t("workspace.account.employeeId")}
-            autoFocus
+            initialFocus
             value={employeeId}
             onChange={setEmployeeId}
           />
@@ -499,7 +502,7 @@ export default function SignIn({ methods }: { methods: SignInMethod[] }) {
           <SignInField
             label={t("workspace.account.yourName")}
             autoComplete="name"
-            autoFocus={!activationInfo.requireEmployeeId}
+            initialFocus={!activationInfo.requireEmployeeId}
             value={activationName}
             onChange={setActivationName}
           />
@@ -613,7 +616,7 @@ export default function SignIn({ methods }: { methods: SignInMethod[] }) {
           label={t("workspace.account.enterPassword")}
           type={shown ? "text" : "password"}
           autoComplete="current-password"
-          autoFocus
+          initialFocus
           value={password}
           onChange={setPassword}
         />
@@ -651,7 +654,7 @@ export default function SignIn({ methods }: { methods: SignInMethod[] }) {
         <SignInField
           label={t("workspace.account.enterCode")}
           autoComplete="one-time-code"
-          autoFocus
+          initialFocus
           value={code}
           onChange={setCode}
         />
@@ -693,7 +696,9 @@ export default function SignIn({ methods }: { methods: SignInMethod[] }) {
 
   return (
     <SignInCard className="own" title={t("workspace.account.recovery")} person={email.trim()} error={error}>
-      <p role="status">{mail ? t("workspace.account.linkOnItsWay") : t("workspace.account.noMail")}</p>
+      <p>
+        <output>{mail ? t("workspace.account.linkOnItsWay") : t("workspace.account.noMail")}</output>
+      </p>
       <div className="sign-in-actions">{back}</div>
     </SignInCard>
   );

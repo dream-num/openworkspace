@@ -1,9 +1,10 @@
 import type { User } from "@open-workspace/core/api";
-import { lazy, useEffect, useId, useState } from "react";
+import { lazy, useId, useState } from "react";
 import { sessionScope, useSession } from "./account";
 import { useAccountGroups } from "./account-apps";
 import { Avatar } from "./AccountMenu";
-import { appById, personalSettingsRoute, type AppManifest, type AppPageProps } from "./apps";
+import { appById, personalSettingsRoute } from "./apps";
+import type { AppManifest, AppPageProps } from "./apps";
 import { PageSurface } from "./frames/PageSurface";
 import { InsideAccountShell } from "./home/ProductBar";
 import { useT } from "./i18n";
@@ -34,9 +35,11 @@ export default function AccountShell({ app, route, files, Page }: AppPageProps &
   const groups = useAccountGroups();
   const [drawerOpen, setDrawerOpen] = useState(false);
 
-  useEffect(() => {
+  const [drawerRoute, setDrawerRoute] = useState(route);
+  if (!Object.is(drawerRoute, route)) {
+    setDrawerRoute(route);
     setDrawerOpen(false);
-  }, [route]);
+  }
 
   const withAccounts = hasWorkspaceAccounts(who);
   const user: User = who?.principal?.user ?? { id: "local-user", name: "Local user" };

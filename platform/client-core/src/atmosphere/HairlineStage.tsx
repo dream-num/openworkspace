@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useRef, type PointerEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useRef } from "react";
+import type { PointerEvent, ReactNode } from "react";
 import "./atmosphere.css";
 
 export type HairlineVariant =

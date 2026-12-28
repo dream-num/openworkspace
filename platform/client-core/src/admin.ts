@@ -1,17 +1,12 @@
-import { SUPER_ADMIN_ROLE_ID, type AdminPrivilegeId } from "@open-workspace/core/admin-privileges";
+import { SUPER_ADMIN_ROLE_ID } from "@open-workspace/core/admin-privileges";
+import type { AdminPrivilegeId } from "@open-workspace/core/admin-privileges";
 import type { AdminRoleAssignment } from "@open-workspace/core/admin-roles";
 import type { AdminScope } from "@open-workspace/core/departments";
 import type { FeatureSuiteId } from "@open-workspace/core/feature-suites";
-import { platformSteps, type SetupStepView } from "@open-workspace/core/setup";
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useLayoutEffect,
-  useState,
-  type ComponentType,
-  type ReactNode,
-} from "react";
+import { platformSteps } from "@open-workspace/core/setup";
+import type { SetupStepView } from "@open-workspace/core/setup";
+import { createContext, useContext, useEffect, useLayoutEffect, useState } from "react";
+import type { ComponentType, ReactNode } from "react";
 import { callCapability } from "./capabilities";
 
 export { useAdminList } from "./admin-list";

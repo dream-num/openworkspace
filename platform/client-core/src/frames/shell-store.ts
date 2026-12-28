@@ -1,4 +1,5 @@
-import { createElement, Fragment, useLayoutEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
+import { createElement, Fragment, useLayoutEffect, useRef, useSyncExternalStore } from "react";
+import type { ReactNode } from "react";
 import type {
   PageAccountStatus,
   PageAssistantStarters,
@@ -160,7 +161,9 @@ export function ShellSlot({
 export function useRegisterPageSurface(active: boolean, meta: ShellMeta, contributions: ShellContributions) {
   const tokenRef = useRef<symbol | undefined>(undefined);
   const latestRef = useRef({ meta, contributions });
-  latestRef.current = { meta, contributions };
+  useLayoutEffect(() => {
+    latestRef.current = { meta, contributions };
+  });
 
   useLayoutEffect(() => {
     if (!active) return;

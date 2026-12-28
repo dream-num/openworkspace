@@ -1,4 +1,5 @@
-import { Fragment, type CSSProperties, type ReactNode } from "react";
+import { Fragment } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import "./atmosphere.css";
 
 export interface BlurTitleProps {

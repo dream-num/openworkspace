@@ -1,7 +1,5 @@
-import {
-  localizationPreferencesCapabilities as capabilities,
-  type LocalizationPreferencesView,
-} from "@open-workspace/core/localization-settings";
+import { localizationPreferencesCapabilities as capabilities } from "@open-workspace/core/localization-settings";
+import type { LocalizationPreferencesView } from "@open-workspace/core/localization-settings";
 import { useEffect } from "react";
 import { callCapability } from "../capabilities";
 import { applyLoadedLocale, localeNames, useLocale, useT } from "../i18n";

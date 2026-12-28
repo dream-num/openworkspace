@@ -1,10 +1,9 @@
-import {
-  FEEDBACK_NOTE_MAX_LENGTH,
-  feedbackReasons,
-  type FeedbackOutputKind,
-  type FeedbackPromptOffer,
-  type FeedbackReason,
-  type FeedbackRecord,
+import { FEEDBACK_NOTE_MAX_LENGTH, feedbackReasons } from "@open-workspace/core/ai-feedback";
+import type {
+  FeedbackOutputKind,
+  FeedbackPromptOffer,
+  FeedbackReason,
+  FeedbackRecord,
 } from "@open-workspace/core/ai-feedback";
 import { useEffect, useRef, useState } from "react";
 import { AI_FEEDBACK_SUBMITTED_EVENT, capability, useFeedbackCapabilityReady } from "./ai-feedback";
@@ -14,6 +13,7 @@ import { displayDate } from "./model";
 import { errorText } from "./shell";
 import { composing, embedded } from "./text";
 import { X } from "./ui/icons";
+import { scheduleLoad } from "./ui/lifecycle";
 import "./ai-feedback.css";
 
 export interface AiFeedbackRequestBarProps {
@@ -59,43 +59,47 @@ export function AiFeedbackRequestBar({
   const busyRef = useRef(false);
   const fadeTimerRef = useRef<number | undefined>(undefined);
 
-  useEffect(() => {
-    generationRef.current += 1;
-    const gen = generationRef.current;
-    busyRef.current = false;
-    if (fadeTimerRef.current !== undefined) {
-      window.clearTimeout(fadeTimerRef.current);
-      fadeTimerRef.current = undefined;
-    }
-    setBusy(false);
-    setOffer(null);
-    setShowNotUsefulDetails(false);
-    setSelectedReasons([]);
-    setNote("");
-    setAck(undefined);
-    setFailure(undefined);
-    if (!ready || !outputId.trim()) return;
-    let live = true;
-    void callCapability<{ prompt: FeedbackPromptOffer | null }>("copilot.feedbackRequest.next", {
-      outputId,
-      ...(outputKind ? { outputKind } : {}),
-      ...(featureId ? { featureId } : {}),
-      ...(taskId ? { taskId } : {}),
-      ...(skillId ? { skillId } : {}),
-      ...(releaseId ? { releaseId } : {}),
-    })
-      .then((res) => {
-        if (live && mountedRef.current && generationRef.current === gen && res?.prompt) {
-          setOffer(res.prompt);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        generationRef.current += 1;
+        const gen = generationRef.current;
+        busyRef.current = false;
+        if (fadeTimerRef.current !== undefined) {
+          window.clearTimeout(fadeTimerRef.current);
+          fadeTimerRef.current = undefined;
         }
-      })
-      .catch(() => {
-        // Non-fatal: never interrupt the person if prompt lookup cannot run.
-      });
-    return () => {
-      live = false;
-    };
-  }, [ready, outputId, outputKind, featureId, taskId, skillId, releaseId]);
+        setBusy(false);
+        setOffer(null);
+        setShowNotUsefulDetails(false);
+        setSelectedReasons([]);
+        setNote("");
+        setAck(undefined);
+        setFailure(undefined);
+        if (!ready || !outputId.trim()) return;
+        let live = true;
+        void callCapability<{ prompt: FeedbackPromptOffer | null }>("copilot.feedbackRequest.next", {
+          outputId,
+          ...(outputKind ? { outputKind } : {}),
+          ...(featureId ? { featureId } : {}),
+          ...(taskId ? { taskId } : {}),
+          ...(skillId ? { skillId } : {}),
+          ...(releaseId ? { releaseId } : {}),
+        })
+          .then((res) => {
+            if (live && mountedRef.current && generationRef.current === gen && res?.prompt) {
+              setOffer(res.prompt);
+            }
+          })
+          .catch(() => {
+            // Non-fatal: never interrupt the person if prompt lookup cannot run.
+          });
+        return () => {
+          live = false;
+        };
+      }),
+    [ready, outputId, outputKind, featureId, taskId, skillId, releaseId],
+  );
 
   useEffect(() => {
     if (!outputId.trim()) return;
@@ -141,14 +145,9 @@ export function AiFeedbackRequestBar({
 
   if (!offer && ack) {
     return (
-      <div
-        className={`ow-fb-req-bar${className ? ` ${className}` : ""}`}
-        role="status"
-        aria-live="polite"
-        data-testid="ai-feedback-request-ack"
-      >
+      <output className={`ow-fb-req-bar${className ? ` ${className}` : ""}`} data-testid="ai-feedback-request-ack">
         <span className="ow-fb-ack">{ack}</span>
-      </div>
+      </output>
     );
   }
 
@@ -228,9 +227,8 @@ export function AiFeedbackRequestBar({
   };
 
   return (
-    <div
+    <section
       className={`ow-fb-req-bar${className ? ` ${className}` : ""}`}
-      role="region"
       aria-label={t("workspace.feedback.requestRegion")}
       data-testid="ai-feedback-request-bar"
       data-request-id={offer.requestId}
@@ -277,7 +275,7 @@ export function AiFeedbackRequestBar({
       </div>
 
       {showNotUsefulDetails && (
-        <div className="ow-fb-panel" role="group" aria-label={t("workspace.feedback.reasonsTitle")}>
+        <fieldset className="ow-group ow-fb-panel" aria-label={t("workspace.feedback.reasonsTitle")}>
           <p className="ow-fb-panel-title">{t("workspace.feedback.reasonsTitle")}</p>
           <div className="ow-fb-chips">
             {feedbackReasons.map((reason) => (
@@ -327,7 +325,7 @@ export function AiFeedbackRequestBar({
               {t("workspace.feedback.skip")}
             </button>
           </div>
-        </div>
+        </fieldset>
       )}
 
       {failure && (
@@ -335,6 +333,6 @@ export function AiFeedbackRequestBar({
           {failure}
         </p>
       )}
-    </div>
+    </section>
   );
 }

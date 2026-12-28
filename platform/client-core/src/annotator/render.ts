@@ -1,4 +1,5 @@
-import { arrowHead, keptRect, mosaicBlock, pixelate, type Annotation, type Shape, type Size } from "./model.ts";
+import { arrowHead, keptRect, mosaicBlock, pixelate } from "./model.ts";
+import type { Annotation, Shape, Size } from "./model.ts";
 
 /*
  * Painting an annotation (CHAT-164). The picture is drawn first and every shape after it in the order it was made,

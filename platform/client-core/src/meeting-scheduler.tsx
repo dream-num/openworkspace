@@ -1,7 +1,8 @@
-import { Suspense, useEffect, useState } from "react";
+import { createElement, Suspense, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { sessionScope, useSession } from "./account";
-import { appById, apps, turnedOff, type MeetingRequest, type MeetingSchedulerProps } from "./apps";
+import { appById, apps, turnedOff } from "./apps";
+import type { MeetingRequest, MeetingSchedulerProps } from "./apps";
 import { LoadingBar } from "./ui/LoadingBar";
 import { Snackbar } from "./ui/Snackbar";
 
@@ -37,14 +38,14 @@ export function useMeetingScheduler() {
     view:
       Dialog && draft && scope === draft.scope ? (
         <Suspense fallback={<LoadingBar placement="dialog" />}>
-          <Dialog
-            request={draft.request}
-            onClose={() => setDraft(undefined)}
-            onSaved={(...result) => {
+          {createElement(Dialog, {
+            request: draft.request,
+            onClose: () => setDraft(undefined),
+            onSaved: (...result) => {
               setDraft(undefined);
               setNotice({ scope, result });
-            }}
-          />
+            },
+          })}
         </Suspense>
       ) : (
         message &&

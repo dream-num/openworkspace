@@ -1,4 +1,5 @@
-import { createContext, useContext, useId, useRef, type ReactNode } from "react";
+import { createContext, useContext, useId, useRef } from "react";
+import type { ReactNode } from "react";
 import { AccountMenu } from "../AccountMenu";
 import type { AppManifest } from "../apps";
 import { useBrand } from "../brand";
@@ -51,6 +52,7 @@ export function ProductBar({
   const logo = brand ? (brand.logo ?? organization?.logo?.url) : undefined;
   const Bar = shellBarFrame();
   return (
+    // oxlint-disable-next-line react/static-components -- The interface pack lookup returns a registered frame component with stable identity.
     <Bar
       drawer={drawer}
       variant={brand ? "branded" : undefined}
@@ -64,8 +66,9 @@ export function ProductBar({
       search={
         search && (
           <form
-            className="ph-search"
+            // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- This form owns Enter submission and the interface packs size the search landmark itself.
             role="search"
+            className="ph-search"
             onSubmit={(event) => {
               event.preventDefault();
               field.current?.focus();

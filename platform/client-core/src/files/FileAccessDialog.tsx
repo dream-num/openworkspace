@@ -1,16 +1,13 @@
-import {
-  fileSendingOperations,
-  type FileAccessCheck,
-  type FileAccessEntry,
-  type FileRecipient,
-  type SendingRole,
-} from "@open-workspace/core/file-sending";
-import { useEffect, useId, useState, type ReactNode } from "react";
+import { fileSendingOperations } from "@open-workspace/core/file-sending";
+import type { FileAccessCheck, FileAccessEntry, FileRecipient, SendingRole } from "@open-workspace/core/file-sending";
+import { useEffect, useId, useState } from "react";
+import type { ReactNode } from "react";
 import { callCapability } from "../capabilities";
 import { useT } from "../i18n";
 import { errorText, Modal } from "../shell";
 import { UserText } from "../text";
 import { CircleAlert } from "../ui/icons";
+import { scheduleLoad } from "../ui/lifecycle";
 import { LoadingBar } from "../ui/LoadingBar";
 import { SelectControl } from "../ui/Select";
 import { accessChoices, accessTitle, grantsOf, lackingOf } from "./access-logic";
@@ -129,31 +126,33 @@ export function FileAccessDialog({
   const [role, setRole] = useState<SendingRole>("viewer");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  useEffect(() => {
-    if (typeof given !== "function") {
-      setCheck(given);
-      return;
-    }
-    let live = true;
-    void given().then(
-      (found) => {
-        if (live) setCheck(found);
-      },
-      (failure: unknown) => {
-        if (live) setError(errorText(failure));
-      },
-    );
-    return () => {
-      live = false;
-    };
-  }, [given]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        if (typeof given !== "function") {
+          setCheck(given);
+          return;
+        }
+        let live = true;
+        void given().then(
+          (found) => {
+            if (live) setCheck(found);
+          },
+          (failure: unknown) => {
+            if (live) setError(errorText(failure));
+          },
+        );
+        return () => {
+          live = false;
+        };
+      }),
+    [given],
+  );
 
   const { lacking, roles } = accessChoices(check);
   const canShare = roles.length > 0;
   const sharing = canShare && target !== "none";
-  useEffect(() => {
-    if (roles.length && !roles.includes(role)) setRole(roles[0]);
-  }, [roles.join()]);
+  if (roles.length && !roles.includes(role)) setRole(roles[0]);
 
   async function go(shared: boolean) {
     if (!check) return;

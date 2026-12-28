@@ -2,50 +2,34 @@ import { Menu } from "@base-ui/react/menu";
 import type { FileCapabilities } from "@open-workspace/core/access";
 import { DEFAULT_WORKSPACE } from "@open-workspace/core/context";
 import type { FileSyncFreshness } from "@open-workspace/core/data-sync";
-import { CHANGED_ELSEWHERE, contentRevision, type DraftReason, type FileDraft } from "@open-workspace/core/files";
+import { CHANGED_ELSEWHERE, contentRevision } from "@open-workspace/core/files";
+import type { DraftReason, FileDraft } from "@open-workspace/core/files";
 import { memberPicture } from "@open-workspace/core/member-portraits";
 import type { ReturnTarget } from "@open-workspace/core/navigation";
 import { FILE_RESOURCE } from "@open-workspace/core/surface";
-import {
-  lazy,
-  Suspense,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-  type ComponentType,
-  type RefObject,
-} from "react";
-import { openedPartnerPlace } from "../account";
-import { session as whoIsHere, useSession } from "../account";
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import type { ComponentType, RefObject } from "react";
+import { openedPartnerPlace, session as whoIsHere, useSession } from "../account";
 import { AccountMenu, Avatar } from "../AccountMenu";
-import {
-  appName,
-  appOfKind,
-  describe,
-  editorFor,
-  kindById,
-  messagesOf,
-  returnLabel,
-  type FileViewProps,
-} from "../apps";
+import { appName, appOfKind, describe, editorFor, kindById, messagesOf, returnLabel } from "../apps";
+import type { FileViewProps } from "../apps";
 import { callCapability, partsRefused } from "../capabilities";
 import { coverAfterEditing } from "../covers";
 import { DetailsDialog } from "../FileDetails";
-import { useFormFactor, type FormFactor } from "../formFactor";
+import { useFormFactor } from "../formFactor";
+import type { FormFactor } from "../formFactor";
 import { editorFrame } from "../frames/own";
 import { PageSurface } from "../frames/PageSurface";
 import { useOfflineFiles } from "../home/offline";
 import { declareMessages, getLocale, loadLocale, nounParams, translate, translateText, useLocale } from "../i18n";
 import { currentPack, loadSkinPart } from "../interface";
 import { chooseInterfaceLocale } from "../localization";
-import { can, formatActivity, portableSnapshot, type Kind, type WorkspaceFile } from "../model";
-import { AppPanels } from "../panels";
-import { PanelButtons, usePanelApps } from "../panels";
+import { can, formatActivity, portableSnapshot } from "../model";
+import type { Kind, WorkspaceFile } from "../model";
+import { AppPanels, PanelButtons, usePanelApps } from "../panels";
 import { PersonChip } from "../people/PersonCard";
 import { EditorGoalSlot } from "../project-identity";
-import { serverStatus, workspaceLink } from "../server";
+import { serverStatus } from "../server";
 import { ShareButton, useSharing } from "../sharing";
 import { download, FileDialog, Popover, ProductIcon } from "../shell";
 import {
@@ -88,22 +72,16 @@ import {
   Star,
   StarFilled,
 } from "../ui/icons";
+import { scheduleLoad } from "../ui/lifecycle";
 import { LoadingBar } from "../ui/LoadingBar";
-import {
-  entryLabel,
-  isAvailable,
-  menuTexts,
-  reasonFor,
-  reasonText,
-  shortcutText,
-  type MenuAction,
-  type MenuEntry,
-  type MenuGroup,
-} from "../ui/menu";
+import { entryLabel, isAvailable, menuTexts, reasonFor, reasonText, shortcutText } from "../ui/menu";
+import type { MenuAction, MenuEntry, MenuGroup } from "../ui/menu";
 import { MenuBar, MenuButton } from "../ui/MenuBar";
-import { Toolbar, toolTexts, type ToolEntry } from "../ui/Toolbar";
+import { Toolbar, toolTexts } from "../ui/Toolbar";
+import type { ToolEntry } from "../ui/Toolbar";
 import { arrangeEditor } from "./arrangement";
-import { DraftDialog, type DraftPlace } from "./DraftDialog";
+import { DraftDialog } from "./DraftDialog";
+import type { DraftPlace } from "./DraftDialog";
 import type {
   AppActions,
   EditorChrome,
@@ -317,12 +295,16 @@ function Editor({
   const [loaded, setLoaded] = useState<Loaded>();
   const [people, setPeople] = useState<{ id: string; name: string }[]>([]);
   useEffect(() => {
-    setPeople([]);
     return loaded?.session.collaboration?.people?.(setPeople);
   }, [loaded]);
   const [floatInset, setFloatInset] = useState(0);
-  useEffect(() => {
+  const [sessionSource, setSessionSource] = useState(loaded);
+  if (sessionSource !== loaded) {
+    setSessionSource(loaded);
+    setPeople([]);
     setFloatInset(0);
+  }
+  useEffect(() => {
     return loaded?.session.floatingInsetStart?.(setFloatInset);
   }, [loaded]);
 
@@ -502,25 +484,29 @@ function Editor({
   // BP52 section 4.2: sync freshness bar on synced spreadsheets and smart tables (last synced time, flow name, and Sync now).
   const [freshness, setFreshness] = useState<FileSyncFreshness>();
   const [syncingNow, setSyncingNow] = useState(false);
-  useEffect(() => {
-    if (!sharingHere() || (kind !== "sheet" && kind !== "base")) {
-      setFreshness(undefined);
-      return;
-    }
-    let live = true;
-    void callCapability<{ synced: boolean; freshness?: FileSyncFreshness }>("automation.sync.freshness.get", {
-      fileId: file.id,
-    })
-      .then((res) => {
-        if (live) setFreshness(res.synced ? res.freshness : undefined);
-      })
-      .catch(() => {
-        if (live) setFreshness(undefined);
-      });
-    return () => {
-      live = false;
-    };
-  }, [file.id, kind]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        if (!sharingHere() || (kind !== "sheet" && kind !== "base")) {
+          setFreshness(undefined);
+          return;
+        }
+        let live = true;
+        void callCapability<{ synced: boolean; freshness?: FileSyncFreshness }>("automation.sync.freshness.get", {
+          fileId: file.id,
+        })
+          .then((res) => {
+            if (live) setFreshness(res.synced ? res.freshness : undefined);
+          })
+          .catch(() => {
+            if (live) setFreshness(undefined);
+          });
+        return () => {
+          live = false;
+        };
+      }),
+    [file.id, kind],
+  );
   const triggerSyncNow = async () => {
     if (!freshness || syncingNow) return;
     setSyncingNow(true);
@@ -543,7 +529,9 @@ function Editor({
   const [unsaved, setUnsaved] = useState<Unsaved>();
   const [offered, setOffered] = useState<FileDraft>();
   const unsavedRef = useRef<Unsaved>(undefined);
-  unsavedRef.current = unsaved;
+  useLayoutEffect(() => {
+    unsavedRef.current = unsaved;
+  });
   useEffect(() => {
     if (!sharingHere() || file.protected) return;
     let live = true;
@@ -581,9 +569,11 @@ function Editor({
     };
   }, [handing, file.id]);
 
-  useEffect(() => {
+  const [fileTitle, setFileTitle] = useState(file.name);
+  if (!Object.is(fileTitle, file.name)) {
+    setFileTitle(file.name);
     setTitle(file.name);
-  }, [file.name]);
+  }
   useEffect(() => {
     if (!note) return;
     const timer = window.setTimeout(() => setNote(""), 2600);
@@ -1238,29 +1228,33 @@ function Editor({
           "edit.select-all",
         )
       : undefined;
-  shortcutRef.current =
-    context && view && !dialogOpen && !lost
-      ? (event) => {
-          const edit = context.session.handleShortcut?.(event, (shortcut, group) => {
-            for (const menu of view.searchable) {
-              if (group && group !== menu.id) continue;
-              const entry = shortcutEntry(menu.entries, shortcut, context);
-              if (!entry) continue;
-              // Consume a disabled binding too. A different SDK action must not receive the same key.
-              if (entry.run && isAvailable(entry, context)) run(() => entry.run!(context));
-              return true;
-            }
-            return false;
-          });
-          if (editable && edit) run(edit);
-        }
-      : undefined;
-  selectAllRef.current =
-    context && selectAllEntry && isAvailable(selectAllEntry, context)
-      ? () => run(() => selectAllEntry.run!(context))
-      : loaded?.session.selectAll
-        ? () => run(() => loaded.session.selectAll!())
+  useLayoutEffect(() => {
+    shortcutRef.current =
+      context && view && !dialogOpen && !lost
+        ? (event) => {
+            const edit = context.session.handleShortcut?.(event, (shortcut, group) => {
+              for (const menu of view.searchable) {
+                if (group && group !== menu.id) continue;
+                const entry = shortcutEntry(menu.entries, shortcut, context);
+                if (!entry) continue;
+                // Consume a disabled binding too. A different SDK action must not receive the same key.
+                if (entry.run && isAvailable(entry, context)) run(() => entry.run!(context));
+                return true;
+              }
+              return false;
+            });
+            if (editable && edit) run(edit);
+          }
         : undefined;
+  });
+  useLayoutEffect(() => {
+    selectAllRef.current =
+      context && selectAllEntry && isAvailable(selectAllEntry, context)
+        ? () => run(() => selectAllEntry.run!(context))
+        : loaded?.session.selectAll
+          ? () => run(() => loaded.session.selectAll!())
+          : undefined;
+  });
   const kindLabel = t(describe(kind).label);
   // The comments button of the title bar runs the product's own View › Comments entry, where it has one.
   const parts =
@@ -1418,7 +1412,7 @@ function Editor({
     <span className={iconOnly ? "sr-only" : badgeState === "connecting" ? "ow-connecting" : undefined}>{status}</span>
   );
   const saveBadge = loaded && (
-    <span className="save-status" role="status" title={status}>
+    <output className="save-status" title={status}>
       {badgeState === "error" ? (
         <button className="icon-button" onClick={() => run(() => flushRef.current())}>
           <CircleAlert size={16} />
@@ -1436,7 +1430,7 @@ function Editor({
           {statusLabel}
         </>
       )}
-    </span>
+    </output>
   );
   const peoplePopover = people.length > 0 && !lost && (
     <Popover
@@ -1554,6 +1548,7 @@ function Editor({
     ) : undefined;
   return (
     <PageSurface mode="file" app={owner} title={file.name} chrome={{ bar: false }}>
+      {/* oxlint-disable-next-line react/static-components -- The interface pack lookup returns a registered frame component with stable identity. */}
       <Frame
         root={shell}
         kind={kind}
@@ -1836,7 +1831,7 @@ function Editor({
               </p>
             )}
             {freshness && !lost && (
-              <div className="editor-freshness" role="region" aria-label={t("workspace.sync.freshnessLabel")}>
+              <section className="editor-freshness" aria-label={t("workspace.sync.freshnessLabel")}>
                 <span>
                   {translate("workspace.sync.lastSynced", locale, {
                     time: formatActivity(freshness.syncedAt, locale),
@@ -1860,10 +1855,10 @@ function Editor({
                     {t(syncingNow ? "workspace.sync.syncing" : "workspace.sync.syncNow")}
                   </button>
                 )}
-              </div>
+              </section>
             )}
             {offered && !unsaved?.open && !lost && (
-              <div className="editor-draft" role="region" aria-label={t("workspace.draft.label")}>
+              <section className="editor-draft" aria-label={t("workspace.draft.label")}>
                 <span>
                   {translate("workspace.draft.offered", locale, { time: formatActivity(offered.keptAt, locale) })}
                 </span>
@@ -1873,7 +1868,7 @@ function Editor({
                 <button type="button" className="text-button" onClick={() => run(drafts.keepTheirs)}>
                   {t("workspace.draft.discard")}
                 </button>
-              </div>
+              </section>
             )}
           </>
         }

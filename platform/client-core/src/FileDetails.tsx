@@ -2,7 +2,8 @@ import { Fragment, lazy, Suspense } from "react";
 import { describe } from "./apps";
 import type { DetailsDialogProps } from "./FileDetailsDialog";
 import { useLocale, useT } from "./i18n";
-import { ancestry, displayDate, formatBytes, type WorkspaceFile } from "./model";
+import { ancestry, displayDate, formatBytes } from "./model";
+import type { WorkspaceFile } from "./model";
 import { LoadingBar } from "./ui/LoadingBar";
 import { extension, uploadFormatLabel, viewerFor } from "./uploads";
 

@@ -1,12 +1,9 @@
 import { FEATURE_SUITES } from "@open-workspace/core/feature-suites";
-import {
-  PROJECT_CAPABILITIES,
-  PROJECT_EVENTS,
-  type ActiveGoalSummary,
-  type ProjectIdentitySnapshot,
-} from "@open-workspace/core/projects";
+import { PROJECT_CAPABILITIES, PROJECT_EVENTS } from "@open-workspace/core/projects";
+import type { ActiveGoalSummary, ProjectIdentitySnapshot } from "@open-workspace/core/projects";
 import { FILE_RESOURCE } from "@open-workspace/core/surface";
-import { createElement, useEffect, useSyncExternalStore, type ComponentType } from "react";
+import { createElement, useEffect, useSyncExternalStore } from "react";
+import type { ComponentType } from "react";
 import { currentSession, isCurrentSuiteEnabled, sessionScope, subscribeSession, useSession } from "./account.ts";
 import { callCapability } from "./capabilities.ts";
 import { liveChannel } from "./live.ts";

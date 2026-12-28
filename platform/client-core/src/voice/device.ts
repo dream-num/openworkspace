@@ -1,9 +1,5 @@
-import {
-  joinTranscript,
-  type VoiceDeviceSession,
-  type VoiceEngine,
-  type VoiceServerMessage,
-} from "@open-workspace/core/voice";
+import { joinTranscript } from "@open-workspace/core/voice";
+import type { VoiceDeviceSession, VoiceEngine, VoiceServerMessage } from "@open-workspace/core/voice";
 
 /*
  * Engines on the device (V4; docs/design/voice-input.md, section 5): the browser's Web Speech API as an adapter of

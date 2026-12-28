@@ -1,24 +1,18 @@
-import {
-  accountCapabilities,
-  PROFILE_BIO_MAX,
-  type ProfileView,
-  type UpdateProfileInput,
-} from "@open-workspace/core/accounts";
+import { accountCapabilities, PROFILE_BIO_MAX } from "@open-workspace/core/accounts";
+import type { ProfileView, UpdateProfileInput } from "@open-workspace/core/accounts";
 import type { Session, User } from "@open-workspace/core/api";
 import type { DirectoryAdminSettings } from "@open-workspace/core/directory-admin";
-import { memberWelcome, type MemberWelcomeView, type WorkspaceSummary } from "@open-workspace/core/organization";
-import {
-  personalOnboardingCapabilities,
-  personalOnboardingSteps as ORDERED_STEPS,
-  type PersonalOnboardingStep,
-  type PersonalOnboardingView,
-} from "@open-workspace/core/setup";
+import { memberWelcome } from "@open-workspace/core/organization";
+import type { MemberWelcomeView, WorkspaceSummary } from "@open-workspace/core/organization";
+import { personalOnboardingCapabilities, personalOnboardingSteps as ORDERED_STEPS } from "@open-workspace/core/setup";
+import type { PersonalOnboardingStep, PersonalOnboardingView } from "@open-workspace/core/setup";
 import { Suspense, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { refreshSession } from "../account";
 import { Avatar } from "../AccountMenu";
 import { apps, onboardingFor, turnedOff } from "../apps";
 import { AuroraStage, BlurTitle, LazyHairlineStage, SpotlightSurface } from "../atmosphere";
-import { fetchSelfProfile, type ProfileState } from "../avatar";
+import { fetchSelfProfile } from "../avatar";
+import type { ProfileState } from "../avatar";
 import { useBrand } from "../brand";
 import { callCapability } from "../capabilities";
 import { useT } from "../i18n";
@@ -27,6 +21,7 @@ import { ProfileAvatarControls } from "../ProfileAvatarControls";
 import { stillness } from "../setup/Typed";
 import { errorText, WorkspaceMark } from "../shell";
 import { Building, Lock } from "../ui/icons";
+import { scheduleLoad } from "../ui/lifecycle";
 import { LoadingBar } from "../ui/LoadingBar";
 import "../setup/setup.css";
 import "./onboarding.css";
@@ -116,51 +111,55 @@ export default function PersonalOnboarding({
     }
   }, [mode, t, product]);
 
-  useEffect(() => {
-    let live = true;
-    setLoadingProfile(true);
-    setIntro(null);
-    setOnboarding(null);
-    setCanEditTitle(false);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        let live = true;
+        setLoadingProfile(true);
+        setIntro(null);
+        setOnboarding(null);
+        setCanEditTitle(false);
 
-    const loadDirectoryPolicy = isGuest
-      ? Promise.resolve<DirectoryAdminSettings | null>(null)
-      : callCapability<DirectoryAdminSettings>("organization.directory.settings.get", {}).catch(() => null);
+        const loadDirectoryPolicy = isGuest
+          ? Promise.resolve<DirectoryAdminSettings | null>(null)
+          : callCapability<DirectoryAdminSettings>("organization.directory.settings.get", {}).catch(() => null);
 
-    void Promise.all([
-      fetchSelfProfile(user),
-      callCapability<PersonalOnboardingView>(personalOnboardingCapabilities.get.id, {}).catch(() => null),
-      callCapability<MemberWelcomeView>(memberWelcome.id).catch(() => null),
-      loadDirectoryPolicy,
-    ]).then(([loadedProfile, loadedOnboarding, loadedIntro, dirSettings]) => {
-      if (!live) return;
-      setProfile(loadedProfile);
-      if (!nameTouched.current) setDraftName(loadedProfile.name);
-      if (!bioTouched.current) setDraftBio(loadedProfile.bio ?? "");
-      setLoadingProfile(false);
+        void Promise.all([
+          fetchSelfProfile(user),
+          callCapability<PersonalOnboardingView>(personalOnboardingCapabilities.get.id, {}).catch(() => null),
+          callCapability<MemberWelcomeView>(memberWelcome.id).catch(() => null),
+          loadDirectoryPolicy,
+        ]).then(([loadedProfile, loadedOnboarding, loadedIntro, dirSettings]) => {
+          if (!live) return;
+          setProfile(loadedProfile);
+          if (!nameTouched.current) setDraftName(loadedProfile.name);
+          if (!bioTouched.current) setDraftBio(loadedProfile.bio ?? "");
+          setLoadingProfile(false);
 
-      if (loadedOnboarding) {
-        setOnboarding(loadedOnboarding);
-        if (mode === "onboarding" && !userPickedStep.current) {
-          const nextRemaining = loadedOnboarding.remainingSteps.find((step) => visibleSteps.includes(step));
-          if (nextRemaining) setActiveStep(nextRemaining);
-        }
-      }
+          if (loadedOnboarding) {
+            setOnboarding(loadedOnboarding);
+            if (mode === "onboarding" && !userPickedStep.current) {
+              const nextRemaining = loadedOnboarding.remainingSteps.find((step) => visibleSteps.includes(step));
+              if (nextRemaining) setActiveStep(nextRemaining);
+            }
+          }
 
-      if (loadedIntro && loadedIntro.workspace === workspace.id) {
-        setIntro(loadedIntro);
-      }
+          if (loadedIntro && loadedIntro.workspace === workspace.id) {
+            setIntro(loadedIntro);
+          }
 
-      if (!isGuest && (isAdmin || Boolean(dirSettings?.editableFields.includes("title")))) {
-        setCanEditTitle(true);
-      }
-    });
+          if (!isGuest && (isAdmin || Boolean(dirSettings?.editableFields.includes("title")))) {
+            setCanEditTitle(true);
+          }
+        });
 
-    return () => {
-      live = false;
-    };
+        return () => {
+          live = false;
+        };
+      }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [scope, workspace.id, isGuest, isAdmin, mode]);
+    [scope, workspace.id, isGuest, isAdmin, mode],
+  );
 
   const canEditName = profile?.canEditName ?? true;
   const canEditAvatar = profile?.canEditAvatar ?? true;
@@ -480,8 +479,8 @@ export default function PersonalOnboarding({
           </p>
         )}
         {profileSaved && !profileError && (
-          <p className="ob-status" role="status">
-            {t("workspace.profile.saved")}
+          <p className="ob-status">
+            <output>{t("workspace.profile.saved")}</output>
           </p>
         )}
 
@@ -604,6 +603,7 @@ export default function PersonalOnboarding({
                         key={step}
                         className={done ? "setup-done" : undefined}
                         aria-current={step === activeStep ? "step" : undefined}
+                        // oxlint-disable-next-line jsx-a11y/role-supports-aria-props -- aria-description is a global ARIA attribute and supplies extra context without changing the accessible name.
                         aria-description={status}
                         data-tip={`${index + 1}. ${title} · ${status}`}
                       >

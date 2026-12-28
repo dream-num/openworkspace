@@ -5,6 +5,21 @@
  * application loads it after the pack's tokens and before the pack's skin (apps/web/src/main.tsx).
  */
 
+@layer ow-reset {
+  /* Keep semantic groups neutral so their existing flex, grid and card styles control the geometry. */
+  :where(fieldset.ow-group) {
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  :where(hr.ow-toolbar-separator, button.ph-scrim) {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+}
+
 @layer ow-base {
   .ow-language-progress {
     position: fixed;

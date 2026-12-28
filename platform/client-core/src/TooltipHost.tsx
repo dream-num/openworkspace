@@ -244,6 +244,7 @@ export function TooltipHost() {
   useLayoutEffect(() => {
     if (!tip || tip.ready || !tipRef.current) return;
     if (!tip.target.isConnected) {
+      // oxlint-disable-next-line react/set-state-in-effect -- Only the layout pass can tell whether the tooltip anchor is still attached.
       setTip(null);
       return;
     }

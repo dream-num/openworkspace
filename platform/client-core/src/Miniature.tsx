@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
-import { kindById, type MiniatureProps } from "./apps";
+import { kindById } from "./apps";
+import type { MiniatureProps } from "./apps";
 import type { Kind } from "./model";
 import { File } from "./ui/icons";
 

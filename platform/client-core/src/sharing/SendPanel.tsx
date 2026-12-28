@@ -37,9 +37,7 @@ export function SendPanel({
   const title = useId();
   const principal = useSession()?.principal;
   const [sender, setSender] = useState<{ user: string; workspace: string }>();
-  useEffect(() => {
-    if (principal?.workspace && !sender) setSender({ user: principal.user.id, workspace: principal.workspace.id });
-  }, [principal, sender]);
+  if (principal?.workspace && !sender) setSender({ user: principal.user.id, workspace: principal.workspace.id });
   const { file, publication } = item;
   const [channel, setChannel] = useState<Channel>("person");
   const [targets, setTargets] = useState<Recipient[]>([]);
@@ -55,8 +53,7 @@ export function SendPanel({
   const [access, setAccess] = useState<Access>(defaultAccess);
   function choose(next: Recipient[]) {
     setTargets(next);
-    setBatch(crypto.randomUUID());
-    setFailure("");
+    renewBatch();
     setAccess(defaultAccess);
     setDelivered(0);
   }
@@ -97,10 +94,10 @@ export function SendPanel({
       live = false;
     };
   }, [channel]);
-  useEffect(() => {
+  function renewBatch() {
     setBatch(crypto.randomUUID());
     setFailure("");
-  }, [access, note, channel]);
+  }
 
   async function send() {
     if (blocked || !sender) return;
@@ -163,10 +160,12 @@ export function SendPanel({
     <div className="sh-send">
       {sent ? (
         <>
-          <p role="status">
-            {delivered > 1
-              ? t("workspace.send.sentCount", { count: delivered })
-              : t("workspace.send.success", { name: target?.name ?? "" })}
+          <p>
+            <output>
+              {delivered > 1
+                ? t("workspace.send.sentCount", { count: delivered })
+                : t("workspace.send.success", { name: target?.name ?? "" })}
+            </output>
           </p>
           <div className="sh-foot">
             <button type="button" className="sh-text" onClick={onClose}>
@@ -188,7 +187,7 @@ export function SendPanel({
         </>
       ) : (
         <>
-          <div className="sh-channels" role="group" aria-label={t("workspace.send.start")}>
+          <fieldset className="ow-group sh-channels" aria-label={t("workspace.send.start")}>
             {(Object.keys(channels) as Channel[]).map((key) => {
               const Icon = channels[key];
               return (
@@ -209,7 +208,7 @@ export function SendPanel({
                 </button>
               );
             })}
-          </div>
+          </fieldset>
           <div className="sh-caption">
             {t(
               channel === "department"
@@ -281,8 +280,8 @@ export function SendPanel({
           )}
           {targets.some((entry) => entry.external) && <p className="sh-error">{t("workspace.send.external")}</p>}
           {unpublished && (
-            <p className="sh-impact" role="status">
-              {t("workspace.send.unpublished")}
+            <p className="sh-impact">
+              <output>{t("workspace.send.unpublished")}</output>
             </p>
           )}
           {options.length > 0 && (
@@ -295,7 +294,10 @@ export function SendPanel({
                     name={title}
                     checked={access === role}
                     value={role}
-                    onChange={() => setAccess(role)}
+                    onChange={() => {
+                      setAccess(role);
+                      renewBatch();
+                    }}
                     disabled={role === "reply" && !publication?.reply}
                     aria-label={label(role)}
                   />
@@ -325,9 +327,16 @@ export function SendPanel({
             aria-label={t("workspace.send.note")}
             placeholder={t("workspace.send.note")}
             value={note}
-            onChange={(e) => setNote(e.target.value)}
+            onChange={(e) => {
+              setNote(e.target.value);
+              renewBatch();
+            }}
           />
-          {delivered > 0 && <p role="status">{t("workspace.send.partial", { count: delivered })}</p>}
+          {delivered > 0 && (
+            <p>
+              <output>{t("workspace.send.partial", { count: delivered })}</output>
+            </p>
+          )}
           {failure && (
             <p role="alert" className="sh-error">
               {failure}

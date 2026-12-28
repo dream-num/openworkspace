@@ -1,11 +1,10 @@
-import {
-  isOrgTemplateKind,
-  type CreationPolicy,
-  type OrgTemplateSummary,
-} from "@open-workspace/core/document-management";
-import { Fragment, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { isOrgTemplateKind } from "@open-workspace/core/document-management";
+import type { CreationPolicy, OrgTemplateSummary } from "@open-workspace/core/document-management";
+import { Fragment, useEffect, useRef, useState } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { AccountMenu } from "../AccountMenu";
-import { appName, apps, describe, homeApp, templateText, type AppManifest, type AppPageProps } from "../apps";
+import { appName, apps, describe, homeApp, templateText } from "../apps";
+import type { AppManifest, AppPageProps } from "../apps";
 import { callCapability } from "../capabilities";
 import { Cover } from "../covers";
 import { useFileImport, useImportNotice } from "../editor/use-file-import";
@@ -14,9 +13,11 @@ import { homeFrame, shellBarFrame } from "../frames/own";
 import { PageSurface } from "../frames/PageSurface";
 import { nounParams, useLocale, useT } from "../i18n";
 import { Miniature } from "../Miniature";
-import { activityCalendar, formatActivity, isTrashed, type WorkspaceFile } from "../model";
+import { activityCalendar, formatActivity, isTrashed } from "../model";
+import type { WorkspaceFile } from "../model";
 import { byName, nameFilter } from "../names";
-import { arrangeNavigation, NAVIGATION_SEPARATOR, type NavigationEntry } from "../navigation";
+import { arrangeNavigation, NAVIGATION_SEPARATOR } from "../navigation";
+import type { NavigationEntry } from "../navigation";
 import { AppPanels } from "../panels";
 import { appPath, AppsLauncher, errorText, FileDialog, filePath, Popover, ProductIcon } from "../shell";
 import { createFile, filesChanged, filesPlace, markFreshFile, sharingHere, updateFile } from "../storage";
@@ -43,6 +44,7 @@ import {
   Type,
   X,
 } from "../ui/icons";
+import { scheduleLoad } from "../ui/lifecycle";
 import { HelpDialog, PhoneDrawer, SettingsDialog } from "./dialogs";
 import { useOfflineFiles, toggleFileOffline } from "./offline";
 import { useFileLayout, usePreference, writePreference } from "./preferences";
@@ -116,28 +118,32 @@ export default function ProductHome({ app, files }: AppPageProps) {
     sharingHere() && isOrgTemplateKind(kind) && apps().some((entry) => entry.service === "office");
   const starters = useStarterGallery(kind, supportsOrgTemplates);
 
-  useEffect(() => {
-    setTemplateTab("general");
-    setGallery(false);
-    setOrgTemplates([]);
-    if (!sharingHere()) return;
-    let active = true;
-    callCapability<CreationPolicy>("drive.policy.creation.get")
-      .then((policy) => {
-        if (active) setCreationPolicy(policy);
-      })
-      .catch(() => undefined);
-    if (supportsOrgTemplates) {
-      callCapability<OrgTemplateSummary[]>("office.template.org.list", { kind })
-        .then((list) => {
-          if (active) setOrgTemplates(list);
-        })
-        .catch(() => undefined);
-    }
-    return () => {
-      active = false;
-    };
-  }, [kind, supportsOrgTemplates]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        setTemplateTab("general");
+        setGallery(false);
+        setOrgTemplates([]);
+        if (!sharingHere()) return;
+        let active = true;
+        callCapability<CreationPolicy>("drive.policy.creation.get")
+          .then((policy) => {
+            if (active) setCreationPolicy(policy);
+          })
+          .catch(() => undefined);
+        if (supportsOrgTemplates) {
+          callCapability<OrgTemplateSummary[]>("office.template.org.list", { kind })
+            .then((list) => {
+              if (active) setOrgTemplates(list);
+            })
+            .catch(() => undefined);
+        }
+        return () => {
+          active = false;
+        };
+      }),
+    [kind, supportsOrgTemplates],
+  );
 
   const creationDisabledReason = creationPolicy
     ? !creationPolicy.allowFileCreation
@@ -345,6 +351,7 @@ export default function ProductHome({ app, files }: AppPageProps) {
   ];
 
   const navigation = (
+    // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/click-events-have-key-events -- The navigation region observes clicks from child controls to dismiss the drawer.
     <nav
       ref={drawerPanel}
       className={`ph-drawer ${drawer ? "open" : ""}`}
@@ -376,7 +383,8 @@ export default function ProductHome({ app, files }: AppPageProps) {
   const Home = homeFrame();
   const Bar = shellBarFrame();
   const searchBox = (
-    <form className="ph-search" role="search" onSubmit={(event) => event.preventDefault()}>
+    // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- This form owns Enter submission and the interface packs size the search landmark itself.
+    <form role="search" className="ph-search" onSubmit={(event) => event.preventDefault()}>
       <button type="submit" aria-label={t("workspace.search")} data-tooltip={t("workspace.search")}>
         <Search size={24} />
       </button>
@@ -405,10 +413,12 @@ export default function ProductHome({ app, files }: AppPageProps) {
   );
   return (
     <PageSurface mode="workspace" app={app} title={product} barSearch={searchBox} chrome={{ bar: false }}>
+      {/* oxlint-disable-next-line react/static-components -- The interface pack lookup returns a registered frame component with stable identity. */}
       <Home
         variants={[`ph-frame-${made.frame ?? "page"}`, ...(made.margins ? ["ph-margins"] : [])]}
         style={{ "--product": app.color } as CSSProperties}
         bar={
+          // oxlint-disable-next-line react/static-components -- The interface pack lookup returns a registered frame component with stable identity.
           <Bar
             drawer={
               <button
@@ -437,7 +447,14 @@ export default function ProductHome({ app, files }: AppPageProps) {
         }
         navigation={
           <>
-            {!phone && drawer && <div className="ph-scrim" onClick={() => setDrawer(false)} />}
+            {!phone && drawer && (
+              <button
+                type="button"
+                aria-label={t("workspace.close")}
+                className="ph-scrim"
+                onClick={() => setDrawer(false)}
+              />
+            )}
             {phone ? (
               <PhoneDrawer open={drawer} onClose={closeDrawer}>
                 {navigation}
@@ -501,8 +518,8 @@ export default function ProductHome({ app, files }: AppPageProps) {
                   </Popover>
                 </div>
                 {creationDisabledReason && (
-                  <p className="ph-policy-note" role="status">
-                    {creationDisabledReason}
+                  <p className="ph-policy-note">
+                    <output>{creationDisabledReason}</output>
                   </p>
                 )}
                 {templateTab === "general" && <StarterGalleryStatus {...starters} />}
@@ -717,10 +734,10 @@ export default function ProductHome({ app, files }: AppPageProps) {
           <>
             {importer.view}
             {notice && (
-              <div className="toast" role="status">
+              <output className="toast">
                 <Check size={18} />
                 {t(notice)}
-              </div>
+              </output>
             )}
             {renaming && (
               <FileDialog

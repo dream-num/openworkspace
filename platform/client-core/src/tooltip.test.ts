@@ -1,13 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import {
-  findTooltipControl,
-  findTooltipTarget,
-  isExternallyManagedTooltip,
-  tooltipText,
-  type TooltipElement,
-  type TooltipNode,
-} from "./tooltip.ts";
+import { findTooltipControl, findTooltipTarget, isExternallyManagedTooltip, tooltipText } from "./tooltip.ts";
+import type { TooltipElement, TooltipNode } from "./tooltip.ts";
 
 class FakeText implements TooltipNode {
   readonly nodeType = 3;
@@ -87,7 +81,8 @@ class FakeElement implements TooltipElement {
   }
 
   closest(selector: string): FakeElement | null {
-    for (let cur: FakeElement | null = this; cur; cur = cur.parentElement) {
+    if (this.matches(selector)) return this;
+    for (let cur: FakeElement | null = this.parentElement; cur; cur = cur.parentElement) {
       if (cur.matches(selector)) return cur;
     }
     return null;

@@ -1,4 +1,5 @@
-import { routes, type ServerStatus } from "@open-workspace/core/api";
+import { routes } from "@open-workspace/core/api";
+import type { ServerStatus } from "@open-workspace/core/api";
 
 /*
  * The browser's view of the workspace server (apps/api/src/server.ts). The server is put together from modules:

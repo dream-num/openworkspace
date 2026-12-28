@@ -1,16 +1,14 @@
-import {
-  mentionHoldCapabilities,
-  mentionHoldEventTypes,
-  type PendingMention,
-  type PendingMentions,
-} from "@open-workspace/core/mention";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { mentionHoldCapabilities, mentionHoldEventTypes } from "@open-workspace/core/mention";
+import type { PendingMention, PendingMentions } from "@open-workspace/core/mention";
+import { useLayoutEffect, useCallback, useEffect, useRef, useState } from "react";
 import { useSession } from "../account";
 import { callCapability } from "../capabilities";
 import { useT } from "../i18n";
 import { loadSkinPart } from "../interface";
 import { useLiveEvents } from "../live";
-import { noticeAt, noticeText, onMentionMade, type NoticeScope } from "./mention-notice";
+import { scheduleLoad } from "../ui/lifecycle";
+import { noticeAt, noticeText, onMentionMade } from "./mention-notice";
+import type { NoticeScope } from "./mention-notice";
 
 void loadSkinPart("people");
 
@@ -87,9 +85,13 @@ export function MentionNotice({
     }
   }, [principal]);
 
-  useEffect(() => {
-    void load();
-  }, [load]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        void load();
+      }),
+    [load],
+  );
   useEffect(() => {
     const timers = new Set<number>();
     const stop = onMentionMade(() => {
@@ -159,7 +161,9 @@ export function MentionNotice({
     if (undone.length) onUndone?.(undone);
   }
   const undoNow = useRef(undo);
-  undoNow.current = undo;
+  useLayoutEffect(() => {
+    undoNow.current = undo;
+  });
   useEffect(() => {
     if (!waiting) return;
     const onKey = (event: KeyboardEvent) => {
@@ -171,24 +175,24 @@ export function MentionNotice({
     return () => document.removeEventListener("keydown", onKey);
   }, [waiting]);
   // What is read out names the people and the seconds left when they were first shown; it changes with the people, not with the clock.
-  const said = useRef<{ key: string; text: string }>({ key: "", text: "" });
+  const [said, setSaid] = useState<{ key: string; text: string }>({ key: "", text: "" });
 
   const text = notice ? noticeText(notice) : undefined;
   const spokenKey = notice ? notice.mentions.map((mention) => mention.id).join(" ") : afterword ? afterword.id : "";
-  if (said.current.key !== spokenKey)
-    said.current = {
+  if (said.key !== spokenKey)
+    setSaid({
       key: spokenKey,
       text: notice
         ? `${t(text!.id, text!.params)}. ${t("workspace.mention.undoKeys", { keys: UNDO_KEYS })}`
         : afterword
           ? t(afterword.id, afterword.params)
           : "",
-    };
+    });
   // The live region stays in the page and only its text changes: a region made together with its text is often not read out.
   return (
     <>
-      <span className="sr-only" role="status" aria-live="polite" data-testid="mention-notice-status">
-        {said.current.text}
+      <span className="sr-only" data-testid="mention-notice-status">
+        <output aria-live="polite">{said.text}</output>
       </span>
       {(notice || afterword) && (
         <div

@@ -1,10 +1,8 @@
-import {
-  TEMPLATE_SCOPES,
-  type OrgTemplateSummary,
-  type StarterGallery,
-} from "@open-workspace/core/document-management";
+import { TEMPLATE_SCOPES } from "@open-workspace/core/document-management";
+import type { OrgTemplateSummary, StarterGallery } from "@open-workspace/core/document-management";
 import { useState } from "react";
-import { describe, type FileKind } from "../apps";
+import { describe } from "../apps";
+import type { FileKind } from "../apps";
 import { TemplatePicture } from "../covers";
 import { nounParams, useLocale, useT } from "../i18n";
 import { Miniature } from "../Miniature";
@@ -17,7 +15,8 @@ import { LoadingBar } from "../ui/LoadingBar";
 import { SelectControl } from "../ui/Select";
 import { TextField } from "../ui/TextField";
 import { Dialog } from "./dialogs";
-import { useTemplateChoices, type TemplateChoice } from "./template-choices";
+import { useTemplateChoices } from "./template-choices";
+import type { TemplateChoice } from "./template-choices";
 
 export { useStarterGallery, useTemplateChoices } from "./template-choices";
 
@@ -47,7 +46,7 @@ export function TemplateCategoryFilter({
   const t = useT();
   if (!types.size) return null;
   return (
-    <div className="ph-template-categories" role="group" aria-label={t("workspace.templates.type")}>
+    <fieldset className="ow-group ph-template-categories" aria-label={t("workspace.templates.type")}>
       <Chip selected={!selected} onClick={() => onChange("")}>
         {t("workspace.templates.allTypes")}
       </Chip>
@@ -56,7 +55,7 @@ export function TemplateCategoryFilter({
           <UserText>{label}</UserText>
         </Chip>
       ))}
-    </div>
+    </fieldset>
   );
 }
 
@@ -68,7 +67,7 @@ export function TemplateRow({
   disabledReason,
   busy,
   create,
-  usePublished,
+  usePublished: openPublished,
   caption,
 }: {
   made: FileKind;
@@ -91,7 +90,7 @@ export function TemplateRow({
   const scoped = published?.filter((entry) => !scope || scope === (entry.scope ?? "organization"));
   const { types, selected: category, shown } = useTemplateChoices(made, gallery, scoped, query, type);
   const selected = shown.find((entry) => entry.id === preview);
-  const choose = (choice: TemplateChoice) => (choice.template ? usePublished?.(choice.template) : create(choice.id));
+  const choose = (choice: TemplateChoice) => (choice.template ? openPublished?.(choice.template) : create(choice.id));
   const picture = (choice: TemplateChoice) =>
     choice.template ? (
       <TemplatePicture key={choice.id} template={choice.template} />
@@ -150,8 +149,10 @@ export function TemplateRow({
           </button>
         )}
         {!shown.length && (published || query.trim()) && (
-          <p className="ph-template-empty" role="status">
-            {t(published?.length === 0 ? "workspace.templates.organizationEmpty" : "workspace.templates.noMatches")}
+          <p className="ph-template-empty">
+            <output>
+              {t(published?.length === 0 ? "workspace.templates.organizationEmpty" : "workspace.templates.noMatches")}
+            </output>
           </p>
         )}
         {shown.map((choice) => (

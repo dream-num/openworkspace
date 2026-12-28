@@ -1,5 +1,6 @@
 import { administers } from "@open-workspace/core/organization";
-import { useEffect, useMemo, useState, type ComponentType } from "react";
+import { useId, useEffect, useMemo, useState } from "react";
+import type { ComponentType } from "react";
 import { useSession } from "../account";
 import { AgentEntryMark } from "../AgentEntryMark";
 import { openFeedbackDialog } from "../feedback/trigger";
@@ -94,6 +95,7 @@ function saveChecked(storageKey: string, value: Record<string, boolean>) {
 }
 
 export default function HelpCentre({ route }: { route?: string }) {
+  const controlId = useId();
   const t = useT();
   const who = useSession();
   const principal = who?.principal;
@@ -106,9 +108,11 @@ export default function HelpCentre({ route }: { route?: string }) {
   const [query, setQuery] = useState("");
   const [audience, setAudience] = useState<AudienceFilter>("all");
 
-  useEffect(() => {
+  const [checklistOwner, setChecklistOwner] = useState(storageKey);
+  if (checklistOwner !== storageKey) {
+    setChecklistOwner(storageKey);
     setChecked(loadChecked(storageKey));
-  }, [storageKey]);
+  }
 
   // If opened via `#/help?tab=guides`, scroll smoothly to the interactive guides section.
   useEffect(() => {
@@ -189,7 +193,7 @@ export default function HelpCentre({ route }: { route?: string }) {
             </p>
           )}
           <div className="ow-help-controls">
-            <div className="ow-help-search" role="search">
+            <search className="ow-help-search">
               <Search size={18} />
               <input
                 type="search"
@@ -215,8 +219,8 @@ export default function HelpCentre({ route }: { route?: string }) {
                   <X size={16} />
                 </button>
               )}
-            </div>
-            <div className="ow-help-filters" role="group" aria-label={t("workspace.help.filterLabel")}>
+            </search>
+            <fieldset className="ow-group ow-help-filters" aria-label={t("workspace.help.filterLabel")}>
               {(["all", "member", "admin"] as const).map((filter) => (
                 <button
                   key={filter}
@@ -229,7 +233,7 @@ export default function HelpCentre({ route }: { route?: string }) {
                   {t(`workspace.help.filter.${filter}`)}
                 </button>
               ))}
-            </div>
+            </fieldset>
           </div>
         </section>
 
@@ -311,14 +315,19 @@ export default function HelpCentre({ route }: { route?: string }) {
                     const done = Boolean(checked[key]);
                     return (
                       <li key={step.id} className={`ow-help-step ${done ? "done" : ""}`}>
-                        <label className="ow-help-step-check">
+                        <label
+                          aria-labelledby={`${controlId}-member-${step.id}-label`}
+                          htmlFor={`${controlId}-member-${step.id}`}
+                          className="ow-help-step-check"
+                        >
                           <input
+                            id={`${controlId}-member-${step.id}`}
                             type="checkbox"
                             checked={done}
                             onChange={() => toggleStep(key)}
                             data-testid={`help-member-step-${step.id}`}
                           />
-                          <span className="ow-help-step-text">
+                          <span id={`${controlId}-member-${step.id}-label`} className="ow-help-step-text">
                             <strong>{t(`workspace.help.memberGuide.step.${step.id}.title`)}</strong>
                             <span>{t(`workspace.help.memberGuide.step.${step.id}.desc`)}</span>
                           </span>
@@ -362,14 +371,19 @@ export default function HelpCentre({ route }: { route?: string }) {
                     const done = Boolean(checked[key]);
                     return (
                       <li key={step.id} className={`ow-help-step ${done ? "done" : ""}`}>
-                        <label className="ow-help-step-check">
+                        <label
+                          aria-labelledby={`${controlId}-admin-${step.id}-label`}
+                          htmlFor={`${controlId}-admin-${step.id}`}
+                          className="ow-help-step-check"
+                        >
                           <input
+                            id={`${controlId}-admin-${step.id}`}
                             type="checkbox"
                             checked={done}
                             onChange={() => toggleStep(key)}
                             data-testid={`help-admin-step-${step.id}`}
                           />
-                          <span className="ow-help-step-text">
+                          <span id={`${controlId}-admin-${step.id}-label`} className="ow-help-step-text">
                             <strong>{t(`workspace.help.adminGuide.step.${step.id}.title`)}</strong>
                             <span>{t(`workspace.help.adminGuide.step.${step.id}.desc`)}</span>
                           </span>

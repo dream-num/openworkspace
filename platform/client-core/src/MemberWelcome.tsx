@@ -1,5 +1,6 @@
 import type { Session } from "@open-workspace/core/api";
-import { invitationArrival, type InvitationArrival, type WorkspaceSummary } from "@open-workspace/core/organization";
+import { invitationArrival } from "@open-workspace/core/organization";
+import type { InvitationArrival, WorkspaceSummary } from "@open-workspace/core/organization";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { expectPartnerArrival, invitationRoute, sessionEnded, sessionScope } from "./account";
 import { callCapability } from "./capabilities";

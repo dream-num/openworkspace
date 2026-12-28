@@ -1,6 +1,7 @@
 import { sessionEnded } from "../account";
 import { CapabilityRefusal } from "../capabilities";
-import { isMine, type WorkspaceFile } from "../model";
+import { isMine } from "../model";
+import type { WorkspaceFile } from "../model";
 import { CONTENT_KIND, CONTENT_REVISION, routes } from "../server";
 import { filePartsThrough } from "./parts";
 import type { FileStore } from "./store";

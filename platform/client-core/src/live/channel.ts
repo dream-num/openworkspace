@@ -9,10 +9,8 @@ import {
   LIVE_ROUTE,
   LIVE_TYPE_PATTERN,
   typeMatches,
-  type LiveClientMessage,
-  type LiveFocus,
-  type LiveServerMessage,
 } from "@open-workspace/core/live";
+import type { LiveClientMessage, LiveFocus, LiveServerMessage } from "@open-workspace/core/live";
 
 /*
  * The live channel in the page (K2; platform/core/src/live.ts): one WebSocket to the workspace server, on which the
@@ -239,7 +237,7 @@ export function connectLive(options: LiveOptions = {}): LiveChannel {
         seen.add(event.id);
         if (seen.size > REMEMBERED) seen.delete(seen.values().next().value!);
         cursor = event.id;
-        for (const listener of [...listeners])
+        for (const listener of Array.from(listeners))
           if (typeMatches(listener.types, event.type))
             listener.onEvent(
               event,

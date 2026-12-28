@@ -1,9 +1,11 @@
 import { fileTypeOf } from "@open-workspace/core/file-query";
 import type { FilePickerOptions, FilePickerResult } from "@open-workspace/core/file-sending";
-import { useEffect, useId, useMemo, useRef, useState, type DragEvent, type KeyboardEvent } from "react";
+import { createElement, useEffect, useId, useMemo, useRef, useState } from "react";
+import type { DragEvent, KeyboardEvent } from "react";
 import { describe } from "../apps";
 import { useLocale, useT } from "../i18n";
-import { formatBytes, formatWhen, isMine, type WorkspaceFile } from "../model";
+import { formatBytes, formatWhen, isMine } from "../model";
+import type { WorkspaceFile } from "../model";
 import { nameFilter } from "../names";
 import { errorText, Modal, ProductIcon } from "../shell";
 import { createFile, listFiles } from "../storage";
@@ -21,6 +23,7 @@ import {
   Upload as UploadIcon,
   X,
 } from "../ui/icons";
+import { scheduleLoad } from "../ui/lifecycle";
 import { LoadingBar } from "../ui/LoadingBar";
 import { usePendingAction } from "../ui/usePendingAction";
 import { extension, uploadIcon, uploadTone, viewerFor } from "../uploads";
@@ -43,8 +46,8 @@ import {
   unreached,
   uploads,
   usable,
-  type PickerTab,
 } from "./picker-logic";
+import type { PickerTab } from "./picker-logic";
 import { gridTarget, PickerCard, PickerSearch, PickerTypes } from "./PickerControls";
 import "./file-picker.css";
 
@@ -177,9 +180,13 @@ export function FilePicker(props: FilePickerProps) {
       (error: unknown) => setFailed(reason(error)),
     );
   };
-  useEffect(() => {
-    void load();
-  }, []);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        void load();
+      }),
+    [],
+  );
   useEffect(() => {
     live.current = true;
     return () => {
@@ -203,7 +210,7 @@ export function FilePicker(props: FilePickerProps) {
     available.delete("folder");
     const ordered = ["doc", "sheet", "slide", "smartdoc", "pdf", "image", "video", "audio", "archive", "file"];
     return [...ordered.filter((id) => available.has(id)), ...[...available].filter((id) => !ordered.includes(id))];
-  }, [previews, catalog, options.kinds?.join(), options.mediaTypes?.join()]);
+  }, [previews, catalog, options.kinds, options.mediaTypes]);
   const typeLabel = (id: string) => {
     switch (id) {
       case "image":
@@ -225,7 +232,7 @@ export function FilePicker(props: FilePickerProps) {
     const available = filterByType(catalog, type, searching);
     if (searching) return found(available, options, nameFilter(query, locale));
     return tab === "upload" ? [] : rowsOf(tab, available, options, folder);
-  }, [catalog, type, tab, folder, query, locale, options.kinds?.join(), options.mediaTypes?.join(), options.folders]);
+  }, [catalog, type, tab, folder, query, locale, options.kinds, options.mediaTypes, options.folders]);
   const path = folder ? trail(files ?? [], folder) : [];
   // Uploads under way are chosen once they are there, so they keep their places until then.
   const held = [...chosen, ...sent.filter((entry) => entry.state === "uploading").map((entry) => entry.key)];
@@ -252,9 +259,11 @@ export function FilePicker(props: FilePickerProps) {
         ]
           .filter(Boolean)
           .join(" · ");
-  useEffect(() => {
+  const [errorSource, setErrorSource] = useState([chosen, local] as const);
+  if (!Object.is(errorSource[0], chosen) || !Object.is(errorSource[1], local)) {
+    setErrorSource([chosen, local] as const);
     setActionError("");
-  }, [chosen, local]);
+  }
 
   const focusRow = (id: string | undefined) => {
     const element =
@@ -551,8 +560,10 @@ export function FilePicker(props: FilePickerProps) {
       </button>
     );
     return (
+      // oxlint-disable-next-line jsx-a11y/click-events-have-key-events -- Keyboard activation is delegated to the file list to support virtualized rows.
       <li
         key={file.id}
+        // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-to-interactive-role, jsx-a11y/prefer-tag-over-role -- The virtualized file list supports multiselection and keyboard navigation across unloaded rows.
         role="option"
         aria-posinset={at + 1}
         aria-setsize={rows?.length}
@@ -643,6 +654,7 @@ export function FilePicker(props: FilePickerProps) {
         }}
       />
       <div
+        tabIndex={-1}
         ref={setTabList}
         inert={busy}
         className="fp-tabs"
@@ -723,7 +735,7 @@ export function FilePicker(props: FilePickerProps) {
             onDragLeave={() => setDragging(false)}
             onDrop={drop}
           >
-            <DeviceIcon size={48} aria-hidden />
+            {createElement(DeviceIcon, { size: 48, "aria-hidden": true })}
             <p>{local ? <UserText>{local.name}</UserText> : t("workspace.picker.dropHere")}</p>
             {confirmFile && (
               <p className="fp-formats">
@@ -746,8 +758,8 @@ export function FilePicker(props: FilePickerProps) {
               }}
             />
             {over && (
-              <p className="fp-over" role="status">
-                {over}
+              <p className="fp-over">
+                <output>{over}</output>
               </p>
             )}
             {sent.length > 0 && (
@@ -776,12 +788,14 @@ export function FilePicker(props: FilePickerProps) {
                         )}
                       </span>
                     )}
-                    <span role="status">
-                      {entry.state === "uploading"
-                        ? t("workspace.picker.uploading")
-                        : entry.state === "done"
-                          ? t("workspace.picker.uploaded")
-                          : entry.error}
+                    <span>
+                      <output>
+                        {entry.state === "uploading"
+                          ? t("workspace.picker.uploading")
+                          : entry.state === "done"
+                            ? t("workspace.picker.uploaded")
+                            : entry.error}
+                      </output>
                     </span>
                   </li>
                 ))}
@@ -795,6 +809,7 @@ export function FilePicker(props: FilePickerProps) {
               <ul
                 ref={list}
                 className={grid ? "fp-list fp-grid" : "fp-list"}
+                // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-to-interactive-role, jsx-a11y/prefer-tag-over-role -- The virtualized file list supports multiselection and keyboard navigation across unloaded rows.
                 role="listbox"
                 aria-label={t(`workspace.picker.${searching ? "results" : tab}`)}
                 aria-multiselectable={Boolean(options.multiple)}
@@ -806,7 +821,9 @@ export function FilePicker(props: FilePickerProps) {
               </ul>
               {rows?.length === 0 && (
                 <div className="fp-status">
-                  <p role="status">{t(searching || type ? "workspace.picker.noMatches" : "workspace.picker.empty")}</p>
+                  <p>
+                    <output>{t(searching || type ? "workspace.picker.noMatches" : "workspace.picker.empty")}</output>
+                  </p>
                   {previews && (searching || type) && (
                     <Button
                       onClick={() => {
@@ -837,8 +854,8 @@ export function FilePicker(props: FilePickerProps) {
         </p>
       )}
       <footer className={explicit ? "fp-foot fp-choice" : "fp-foot"}>
-        <span className="fp-count" role="status">
-          {countLabel}
+        <span className="fp-count">
+          <output>{countLabel}</output>
         </span>
         {explicit && !!selected.length && (
           <div className="fp-selected">

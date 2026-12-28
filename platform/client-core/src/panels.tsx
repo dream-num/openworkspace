@@ -11,11 +11,11 @@ import {
   useRef,
   useState,
   useSyncExternalStore,
-  type PointerEvent as ReactPointerEvent,
-  type ReactNode,
 } from "react";
+import type { PointerEvent as ReactPointerEvent, ReactNode } from "react";
 import { useSession } from "./account";
-import { appName, apps, panelLabel, StaticIdentity, type AppManifest } from "./apps";
+import { appName, apps, panelLabel, StaticIdentity } from "./apps";
+import type { AppManifest } from "./apps";
 import { getAppShellElement } from "./frames/shell-store";
 import { useLocale, useT } from "./i18n";
 import { currentPack, loadSkinPart } from "./interface";
@@ -581,11 +581,13 @@ export function PanelHost() {
     | { pointerId: number; startX: number; startWidth: number; rtl: boolean; latestWidth: number; rafId?: number }
     | undefined
   >(undefined);
-  const toggleExpand = useCallback(() => setExpanded((value) => !value), []);
+  const toggleExpand = useCallback(() => setExpanded((value) => !value), [setExpanded]);
 
-  useEffect(() => {
+  const [expandedContext, setExpandedContext] = useState([current, app?.id] as const);
+  if (!Object.is(expandedContext[0], current) || !Object.is(expandedContext[1], app?.id)) {
+    setExpandedContext([current, app?.id] as const);
     setExpanded(false);
-  }, [current, app?.id]);
+  }
 
   useEffect(() => {
     const active = Boolean(app);
@@ -655,6 +657,13 @@ export function PanelHost() {
 
   if (!app) return null;
 
+  function commitWidth(next: number) {
+    applyAsideWidth(next);
+    setWidth(next);
+    try {
+      sessionStorage.setItem(PANEL_WIDTH_KEY, String(next));
+    } catch {}
+  }
   const endResize = (event: ReactPointerEvent<HTMLDivElement>) => {
     const drag = dragRef.current;
     if (!drag || drag.pointerId !== event.pointerId) return;
@@ -665,11 +674,7 @@ export function PanelHost() {
     const finalWidth = drag.latestWidth;
     dragRef.current = undefined;
     document.body.classList.remove("side-panel-resizing");
-    applyAsideWidth(finalWidth);
-    setWidth(finalWidth);
-    try {
-      sessionStorage.setItem(PANEL_WIDTH_KEY, String(finalWidth));
-    } catch {}
+    commitWidth(finalWidth);
   };
 
   const onResizePointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
@@ -722,7 +727,25 @@ export function PanelHost() {
           {!expanded && (
             <div
               className="side-panel-resizer"
+              // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The adjustable splitter handles drag and arrow keys and must expose its value and orientation.
               role="separator"
+              // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- Arrow keys resize this focusable splitter.
+              tabIndex={0}
+              aria-valuemin={PANEL_MIN_WIDTH}
+              aria-valuemax={PANEL_MAX_WIDTH}
+              aria-valuenow={width ?? 360}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") {
+                  event.preventDefault();
+                  onResizeDoubleClick();
+                  return;
+                }
+                if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+                event.preventDefault();
+                const shownWidth = event.currentTarget.parentElement?.getBoundingClientRect().width ?? width ?? 360;
+                const grow = (event.key === "ArrowLeft") !== (document.documentElement.dir === "rtl");
+                commitWidth(clampPanelWidth(shownWidth + (grow ? 16 : -16)));
+              }}
               aria-orientation="vertical"
               aria-label={t("workspace.panelResize")}
               onPointerDown={onResizePointerDown}

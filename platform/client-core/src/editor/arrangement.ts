@@ -1,5 +1,6 @@
 import { currentPack } from "../interface";
-import { arrange, arrangementOf, commandCatalog, type CommandCatalog } from "../ui/arrange";
+import { arrange, arrangementOf, commandCatalog } from "../ui/arrange";
+import type { CommandCatalog } from "../ui/arrange";
 import type { MenuGroup } from "../ui/menu";
 import type { ToolEntry } from "../ui/Toolbar";
 

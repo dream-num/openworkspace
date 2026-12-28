@@ -1,10 +1,5 @@
-import {
-  ADMIN_CONTEXT_PROVIDER,
-  GENERAL_CONTEXT,
-  type AdminSurfaceContext,
-  type ContentRef,
-  type ContextEnvelope,
-} from "@open-workspace/core/surface";
+import { ADMIN_CONTEXT_PROVIDER, GENERAL_CONTEXT } from "@open-workspace/core/surface";
+import type { AdminSurfaceContext, ContentRef, ContextEnvelope } from "@open-workspace/core/surface";
 
 export { ADMIN_CONTEXT_PROVIDER, type AdminSurfaceContext };
 

@@ -1,7 +1,8 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useSession } from "../account";
-import { appById, kindById, turnedOff, type DeliveryItem } from "../apps";
+import { appById, kindById, turnedOff } from "../apps";
+import type { DeliveryItem } from "../apps";
 import { useT } from "../i18n";
 import type { WorkspaceFile } from "../model";
 import { errorText, Popover } from "../shell";
@@ -33,10 +34,15 @@ export function useSharing(files?: WorkspaceFile[] | (() => Promise<WorkspaceFil
   const scope = session?.principal;
   const identity = scope?.workspace?.id + "/" + scope?.user.id;
   const current = useRef(identity);
-  useEffect(() => {
-    current.current = identity;
+  const [panelOwner, setPanelOwner] = useState(identity);
+  if (panelOwner !== identity) {
+    setPanelOwner(identity);
     setPanel(undefined);
     setNotice("");
+  }
+  useEffect(() => {
+    current.current = identity;
+
     return () => {
       current.current = "";
     };
@@ -140,8 +146,8 @@ export function useSharing(files?: WorkspaceFile[] | (() => Promise<WorkspaceFil
       )}
       {notice &&
         createPortal(
-          <div className="sh-feedback" role="status">
-            {notice}
+          <div className="sh-feedback">
+            <output>{notice}</output>
           </div>,
           document.body,
         )}

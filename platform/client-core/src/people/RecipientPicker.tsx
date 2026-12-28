@@ -3,23 +3,28 @@ import {
   recipientCapabilities,
   recipientSection,
   recipientSections,
-  type Recipient,
-  type RecipientKind,
-  type RecipientPurpose,
-  type RecipientSearchInput,
-  type RecipientSearchResult,
-  type RecipientSection,
 } from "@open-workspace/core/recipient";
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import type {
+  Recipient,
+  RecipientKind,
+  RecipientPurpose,
+  RecipientSearchInput,
+  RecipientSearchResult,
+  RecipientSection,
+} from "@open-workspace/core/recipient";
+import { useLayoutEffect, useEffect, useId, useRef, useState } from "react";
+import type { KeyboardEvent, ReactNode } from "react";
 import { useSession } from "../account";
 import { callCapability } from "../capabilities";
 import { useT } from "../i18n";
 import { loadSkinPart } from "../interface";
 import { composing } from "../text";
 import { Globe, Users, X } from "../ui/icons";
+import { scheduleLoad } from "../ui/lifecycle";
 import { LoadingBar } from "../ui/LoadingBar";
 import { useComponent } from "../ui/useComponent";
-import { conversationAvatar, type ConversationAvatarComponent } from "./actions";
+import { conversationAvatar } from "./actions";
+import type { ConversationAvatarComponent } from "./actions";
 import { PeoplePopup } from "./PeoplePopup";
 import { inspectPerson, PersonChip } from "./PersonCard";
 
@@ -85,44 +90,48 @@ export function useRecipientSearch(
   // What this reader calls Me finds it, as "me" does.
   const meName = t("workspace.recipients.me");
   const key = JSON.stringify([query, kinds, purpose, shared, from, message, exclude, meName]);
-  useEffect(() => {
-    if (query === undefined) {
-      setState({ results: [], more: false, loading: false, failed: false });
-      return;
-    }
-    let live = true;
-    setState((previous) => ({ ...previous, loading: true }));
-    const timer = setTimeout(() => {
-      const skip = new Set(exclude ?? []);
-      search({
-        query,
-        meName,
-        ...(kinds ? { kinds } : {}),
-        ...(purpose ? { purpose } : {}),
-        ...(shared ? { shared } : {}),
-        ...(from ? { from } : {}),
-        ...(message ? { message } : {}),
-        limit: Math.min(RECIPIENT_SEARCH_LIMIT, 20 + skip.size),
-      })
-        .then(({ results, more }) => {
-          if (live)
-            setState({
-              results: results.filter((entry) => !skip.has(recipientKey(entry))).slice(0, 20),
-              more,
-              loading: false,
-              failed: false,
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        if (query === undefined) {
+          setState({ results: [], more: false, loading: false, failed: false });
+          return;
+        }
+        let live = true;
+        setState((previous) => ({ ...previous, loading: true }));
+        const timer = setTimeout(() => {
+          const skip = new Set(exclude ?? []);
+          search({
+            query,
+            meName,
+            ...(kinds ? { kinds } : {}),
+            ...(purpose ? { purpose } : {}),
+            ...(shared ? { shared } : {}),
+            ...(from ? { from } : {}),
+            ...(message ? { message } : {}),
+            limit: Math.min(RECIPIENT_SEARCH_LIMIT, 20 + skip.size),
+          })
+            .then(({ results, more }) => {
+              if (live)
+                setState({
+                  results: results.filter((entry) => !skip.has(recipientKey(entry))).slice(0, 20),
+                  more,
+                  loading: false,
+                  failed: false,
+                });
+            })
+            .catch(() => {
+              if (live) setState({ results: [], more: false, loading: false, failed: true });
             });
-        })
-        .catch(() => {
-          if (live) setState({ results: [], more: false, loading: false, failed: true });
-        });
-    }, WAIT);
-    return () => {
-      live = false;
-      clearTimeout(timer);
-    };
+        }, WAIT);
+        return () => {
+          live = false;
+          clearTimeout(timer);
+        };
+      }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key]);
+    [key],
+  );
   return state;
 }
 
@@ -259,6 +268,7 @@ export function RecipientList({
         <li
           key={recipientKey(entry)}
           id={`${id}-${at}`}
+          // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-to-interactive-role, jsx-a11y/prefer-tag-over-role -- The recipient field controls rich suggestions through aria-activedescendant.
           role="option"
           aria-selected={at === active}
           aria-disabled={disabled || undefined}
@@ -283,6 +293,7 @@ export function RecipientList({
     }
   }
   return (
+    // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-to-interactive-role, jsx-a11y/prefer-tag-over-role -- The recipient field controls rich suggestions through aria-activedescendant.
     <ul id={id} role="listbox" aria-label={label} className="pp-list">
       {rows}
       {!results.length && (
@@ -328,7 +339,7 @@ export function RecipientPicker({
   message,
   exclude,
   disabled,
-  autoFocus,
+  initialFocus,
   search,
 }: RecipientQuery & {
   inputId?: string;
@@ -338,13 +349,17 @@ export function RecipientPicker({
   chosen?: Recipient[];
   onRemove?: (recipient: Recipient) => void;
   disabled?: boolean;
-  autoFocus?: boolean;
+  initialFocus?: boolean;
   search?: (input: RecipientSearchInput) => Promise<RecipientSearchResult>;
 }) {
   const t = useT();
   const id = useId();
   const anchor = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
+  const [focusRequested] = useState(initialFocus);
+  useLayoutEffect(() => {
+    if (focusRequested) input.current?.focus();
+  }, [focusRequested]);
   const text = useRecipientText();
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
@@ -356,16 +371,16 @@ export function RecipientPicker({
   );
   const results = ordered(found.results);
   const ConversationAvatar = useConversationAvatar(chosen);
-  useEffect(
-    () =>
-      setActive(
-        Math.max(
-          0,
-          results.findIndex((entry) => !entry.unavailable),
-        ),
+  const [activeResults, setActiveResults] = useState(found.results);
+  if (!Object.is(activeResults, found.results)) {
+    setActiveResults(found.results);
+    setActive(
+      Math.max(
+        0,
+        results.findIndex((entry) => !entry.unavailable),
       ),
-    [found.results],
-  );
+    );
+  }
   useEffect(() => {
     if (open) document.getElementById(`${id}-list-${active}`)?.scrollIntoView({ block: "nearest" });
   }, [open, id, active]);
@@ -452,7 +467,6 @@ export function RecipientPicker({
           value={query}
           disabled={disabled}
           autoComplete="off"
-          autoFocus={autoFocus}
           aria-expanded={open}
           aria-controls={open ? `${id}-list` : undefined}
           aria-autocomplete="list"

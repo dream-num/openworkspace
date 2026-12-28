@@ -1,4 +1,5 @@
-import { emptyFileQuery, matchesFileQuery, type FileLocation } from "@open-workspace/core/file-query";
+import { emptyFileQuery, matchesFileQuery } from "@open-workspace/core/file-query";
+import type { FileLocation } from "@open-workspace/core/file-query";
 import { FILE_RESOURCE_TYPE, trashedIds } from "@open-workspace/core/files";
 import type { KnowledgeSearchInput, PassageField } from "@open-workspace/core/knowledge";
 import { addDays, createTimeService, epochMilliseconds } from "@open-workspace/intl/time";

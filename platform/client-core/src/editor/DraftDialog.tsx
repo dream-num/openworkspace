@@ -1,5 +1,5 @@
 import type { DraftReason } from "@open-workspace/core/files";
-import { useEffect, useId, useState } from "react";
+import { useId, useState } from "react";
 import { useT } from "../i18n";
 import { Modal } from "../shell";
 import { LoadingBar } from "../ui/LoadingBar";
@@ -41,9 +41,11 @@ export function DraftDialog(props: DraftDialogProps) {
   const [compared, setCompared] = useState<{ differences?: DraftDifference[]; same?: boolean } | "loading">();
   const [error, setError] = useState("");
   const close = () => props.onLater?.();
-  useEffect(() => {
+  const [comparisonPlace, setComparisonPlace] = useState(place);
+  if (!Object.is(comparisonPlace, place)) {
+    setComparisonPlace(place);
     setCompared(undefined);
-  }, [place]);
+  }
 
   async function compare() {
     setError("");
@@ -79,9 +81,13 @@ export function DraftDialog(props: DraftDialogProps) {
       {compared &&
         compared !== "loading" &&
         (compared.same ? (
-          <p role="status">{t("workspace.draft.same")}</p>
+          <p>
+            <output>{t("workspace.draft.same")}</output>
+          </p>
         ) : !compared.differences ? (
-          <p role="status">{t("workspace.draft.differs")}</p>
+          <p>
+            <output>{t("workspace.draft.differs")}</output>
+          </p>
         ) : (
           <table className="draft-compare" aria-label={t("workspace.draft.compareLabel")}>
             <thead>

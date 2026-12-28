@@ -1,14 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import {
-  editDraft,
-  insideMention,
-  mentionQueryAt,
-  mentionRefs,
-  mentionRuns,
-  pickMention,
-  type MentionDraft,
-} from "./mentions.ts";
+import { editDraft, insideMention, mentionQueryAt, mentionRefs, mentionRuns, pickMention } from "./mentions.ts";
+import type { MentionDraft } from "./mentions.ts";
 
 const empty: MentionDraft = { text: "", picked: [] };
 const resource = { workspace: "default", type: "chat.conversation", id: "c1" };

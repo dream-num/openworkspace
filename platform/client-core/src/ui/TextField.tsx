@@ -1,4 +1,5 @@
-import { useId, useMemo, type InputHTMLAttributes, type Ref } from "react";
+import { useId, useMemo } from "react";
+import type { InputHTMLAttributes, Ref } from "react";
 import { useLocale, useT } from "../i18n";
 import "./local-date.css";
 import { useLocalizationPreferences } from "../localization";

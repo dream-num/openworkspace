@@ -1,11 +1,5 @@
-import {
-  createElement,
-  useId,
-  type ComponentPropsWithRef,
-  type ReactNode,
-  type Ref,
-  type SelectHTMLAttributes,
-} from "react";
+import { createElement, useId } from "react";
+import type { ComponentPropsWithRef, ReactNode, Ref, SelectHTMLAttributes } from "react";
 
 export interface SelectOption {
   value: string;

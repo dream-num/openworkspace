@@ -1,10 +1,8 @@
-import {
-  defaultCategoryPosition,
-  type OrgTemplateSummary,
-  type StarterGallery,
-} from "@open-workspace/core/document-management";
+import { defaultCategoryPosition } from "@open-workspace/core/document-management";
+import type { OrgTemplateSummary, StarterGallery } from "@open-workspace/core/document-management";
 import { useEffect, useState } from "react";
-import { templateCategoryName, templateText, type FileKind } from "../apps";
+import { templateCategoryName, templateText } from "../apps";
+import type { FileKind } from "../apps";
 import { callCapability } from "../capabilities";
 import { useLocale, useT } from "../i18n";
 import { nameFilter } from "../names";

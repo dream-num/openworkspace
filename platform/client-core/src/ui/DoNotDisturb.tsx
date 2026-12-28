@@ -1,5 +1,6 @@
 import { createTimeService, epochMilliseconds } from "@open-workspace/intl/time";
-import { useEffect, useId, useReducer, useState, type FormEvent } from "react";
+import { useEffect, useId, useState } from "react";
+import type { FormEvent } from "react";
 import { useLocale, useT } from "../i18n";
 import { displayFormats, displayNumber, displayTimeZone } from "../localization";
 import { displayDate } from "../model";
@@ -26,8 +27,9 @@ function customDeadline(end: string, zone: string) {
 
 // Only the open menu or dialog needs minute ticks. The session listens for the actual expiry.
 function useMinuteClock() {
-  const [, tick] = useReducer((value) => value + 1, 0);
+  const [now, setNow] = useState(Date.now);
   useEffect(() => {
+    const tick = () => setNow(Date.now());
     const timer = window.setInterval(tick, minute);
     window.addEventListener("focus", tick);
     return () => {
@@ -35,7 +37,7 @@ function useMinuteClock() {
       window.removeEventListener("focus", tick);
     };
   }, []);
-  return Date.now();
+  return now;
 }
 
 function Remaining({ until }: { until: number }) {

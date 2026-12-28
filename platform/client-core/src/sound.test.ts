@@ -11,8 +11,8 @@ import {
   startWorkspaceSoundLoop,
   subscribeSoundChannel,
   warmSoundEngine,
-  type WorkspaceSoundId,
 } from "./sound.ts";
+import type { WorkspaceSoundId } from "./sound.ts";
 
 function installFakeAudio(initialState: AudioContextState = "running") {
   const startedFrequencies: number[] = [];

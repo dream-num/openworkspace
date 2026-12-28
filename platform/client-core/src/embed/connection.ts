@@ -1,12 +1,5 @@
-import {
-  EMBED_APP_BRIDGE,
-  EMBED_PROTOCOL,
-  embedRoutes,
-  isAppAudience,
-  isEmbedOrigin,
-  type EmbedEntry,
-  type EmbedFrameMessage,
-} from "@open-workspace/core/embedding";
+import type { embedRoutes, EmbedEntry, EmbedFrameMessage } from "@open-workspace/core/embedding";
+import { EMBED_APP_BRIDGE, EMBED_PROTOCOL, isAppAudience, isEmbedOrigin } from "@open-workspace/core/embedding";
 
 export class EmbedRequestError extends Error {
   readonly status: number;

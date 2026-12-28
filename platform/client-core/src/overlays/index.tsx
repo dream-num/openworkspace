@@ -1,16 +1,7 @@
 import { Dialog } from "@base-ui/react/dialog";
 import { Popover as Base } from "@base-ui/react/popover";
-import {
-  Activity,
-  Fragment,
-  useEffect,
-  useRef,
-  useState,
-  type FocusEvent,
-  type PointerEvent,
-  type ReactNode,
-  type RefObject,
-} from "react";
+import { useLayoutEffect, Activity, Fragment, useEffect, useRef, useState } from "react";
+import type { FocusEvent, PointerEvent, ReactNode, RefObject } from "react";
 import { usePopoverPlacement } from "./placement";
 
 /*
@@ -84,7 +75,9 @@ export function PopoverMenu({
   // renders (before a mutable ref would be attached), keeping scoped `.popover.apps` / `.popover.account` skin rules intact.
   const [holder, setHolder] = useState<HTMLSpanElement | null>(null);
   const onOpenChangeRef = useRef(onOpenChange);
-  onOpenChangeRef.current = onOpenChange;
+  useLayoutEffect(() => {
+    onOpenChangeRef.current = onOpenChange;
+  });
   useEffect(() => {
     if (startOpen) onOpenChangeRef.current?.(true);
   }, [startOpen]);

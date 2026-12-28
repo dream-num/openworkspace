@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { grantActs } from "@open-workspace/core/grant";
 import { DEFAULT_LEARNING_EMPLOYEE_NOTICE } from "@open-workspace/core/learning";
-import { interfaceLanguages, type LocaleTag } from "@open-workspace/core/localization";
+import { interfaceLanguages } from "@open-workspace/core/localization";
+import type { LocaleTag } from "@open-workspace/core/localization";
 import {
   computeDocumentFacts,
   computeRequestFacts,

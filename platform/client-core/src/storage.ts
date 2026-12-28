@@ -1,5 +1,6 @@
 import type { FilePart } from "@open-workspace/core/file-parts";
-import { draftOperations, type DraftReason, type FileDraft } from "@open-workspace/core/files";
+import { draftOperations } from "@open-workspace/core/files";
+import type { DraftReason, FileDraft } from "@open-workspace/core/files";
 import { describe, kindById } from "./apps";
 import { callCapability, CapabilityRefusal } from "./capabilities";
 import { clearFileOffline } from "./home/offline";
@@ -7,9 +8,9 @@ import type { FilePatch, Kind, WorkspaceFile } from "./model";
 import { routes, serverStatus } from "./server";
 import { copyCover, dropCovers, local } from "./storage/local";
 import type { NewPartOptions } from "./storage/parts";
-import { moveIn, remote, remoteUpload, type NewIds } from "./storage/remote";
-import type { ConvertOptions } from "./storage/store";
-import type { FileStore } from "./storage/store";
+import { moveIn, remote, remoteUpload } from "./storage/remote";
+import type { NewIds } from "./storage/remote";
+import type { ConvertOptions, FileStore } from "./storage/store";
 
 export { readCover, saveCover, setStarterFiles, type Cover } from "./storage/local";
 

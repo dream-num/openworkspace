@@ -1,5 +1,6 @@
 import type { ResolvedCard } from "@open-workspace/core/resource-links";
-import { createElement, useSyncExternalStore, type ComponentType, type ReactNode } from "react";
+import { createElement, useSyncExternalStore } from "react";
+import type { ComponentType, ReactNode } from "react";
 
 /*
  * Pure TypeScript store and `createElement`-based contribution slots for resource cards (LK0; CHAT-129, CHAT-134).

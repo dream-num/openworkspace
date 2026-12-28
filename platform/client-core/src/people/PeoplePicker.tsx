@@ -1,18 +1,21 @@
-import {
-  fromDirectoryEntry,
-  type AddressBookCard,
-  type AddressBookEntry,
-  type AddressBookKind,
-  type AddressBookSource,
+import { fromDirectoryEntry } from "@open-workspace/core/address-book";
+import type {
+  AddressBookCard,
+  AddressBookEntry,
+  AddressBookKind,
+  AddressBookSource,
 } from "@open-workspace/core/address-book";
-import { SEARCH_LIMIT, type DirectoryEntry, type DirectoryKind } from "@open-workspace/core/people";
-import { useMemo, useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from "react";
+import { SEARCH_LIMIT } from "@open-workspace/core/people";
+import type { DirectoryEntry, DirectoryKind } from "@open-workspace/core/people";
+import { useMemo, useEffect, useId, useRef, useState } from "react";
+import type { KeyboardEvent, ReactNode, RefObject } from "react";
 import { sessionScope, useSession } from "../account";
 import { useT } from "../i18n";
 import { loadSkinPart } from "../interface";
 import { composing } from "../text";
 import { IconButton } from "../ui/IconButton";
 import { Search, X } from "../ui/icons";
+import { scheduleLoad } from "../ui/lifecycle";
 import { LoadingBar } from "../ui/LoadingBar";
 import { SelectControl } from "../ui/Select";
 import {
@@ -24,7 +27,8 @@ import {
   searchPeople,
 } from "./directory";
 import { Avatar } from "./DirectoryAvatar";
-import { editDraft, insideMention, mentionQueryAt, pickMention, type MentionDraft } from "./mentions";
+import { editDraft, insideMention, mentionQueryAt, pickMention } from "./mentions";
+import type { MentionDraft } from "./mentions";
 import { PeoplePopup } from "./PeoplePopup";
 import { inspectPerson, PersonName } from "./PersonCard";
 import "./people-select.css";
@@ -109,68 +113,75 @@ export function usePeopleSearch(
     resolveContacts,
   ]);
   const [answer, setAnswer] = useState<typeof empty & { key: string }>();
-  useEffect(() => {
-    if (query === undefined) {
-      setAnswer(undefined);
-      return;
-    }
-    const controller = new AbortController();
-    const { signal } = controller;
-    const timer = setTimeout(async () => {
-      const skip = new Set(exclude ?? []);
-      const limit = Math.min(SEARCH_LIMIT, pageSize + skip.size);
-      const request = {
-        query,
-        recent: recentPeople(),
-        limit,
-        ...(among?.length ? { among: among.slice(0, 500) } : {}),
-      };
-      try {
-        let found;
-        if (sources?.length || includeContacts || includeLabels || kinds?.includes("label")) {
-          const selected: AddressBookSource[] = ["directory"];
-          if (includeContacts) selected.push("contact", "other", "external");
-          if (!kinds || kinds.includes("group")) selected.push("group");
-          if (includeLabels || kinds?.includes("label")) selected.push("label");
-          if (!kinds || kinds.includes("agent")) selected.push("agent");
-          found = await searchAddressBook({ ...request, sources: sources?.length ? sources : selected, kinds }, signal);
-        } else {
-          const directoryKinds = kinds?.filter((kind): kind is DirectoryKind => kind !== "label");
-          const page = await searchPeople({ ...request, kinds: directoryKinds }, signal);
-          found = { results: page.results.map(fromDirectoryEntry), more: page.more };
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        if (query === undefined) {
+          setAnswer(undefined);
+          return;
         }
-        // Inviting a colleague can also save them in Other contacts. Don't turn that copy into a second namesake.
-        const directoryEmails = new Set<string>();
-        if (resolveContacts) {
-          for (const entry of found.results) {
-            if (entry.source === "directory" && entry.email) directoryEmails.add(entry.email.trim().toLowerCase());
+        const controller = new AbortController();
+        const { signal } = controller;
+        const timer = setTimeout(async () => {
+          const skip = new Set(exclude ?? []);
+          const limit = Math.min(SEARCH_LIMIT, pageSize + skip.size);
+          const request = {
+            query,
+            recent: recentPeople(),
+            limit,
+            ...(among?.length ? { among: among.slice(0, 500) } : {}),
+          };
+          try {
+            let found;
+            if (sources?.length || includeContacts || includeLabels || kinds?.includes("label")) {
+              const selected: AddressBookSource[] = ["directory"];
+              if (includeContacts) selected.push("contact", "other", "external");
+              if (!kinds || kinds.includes("group")) selected.push("group");
+              if (includeLabels || kinds?.includes("label")) selected.push("label");
+              if (!kinds || kinds.includes("agent")) selected.push("agent");
+              found = await searchAddressBook(
+                { ...request, sources: sources?.length ? sources : selected, kinds },
+                signal,
+              );
+            } else {
+              const directoryKinds = kinds?.filter((kind): kind is DirectoryKind => kind !== "label");
+              const page = await searchPeople({ ...request, kinds: directoryKinds }, signal);
+              found = { results: page.results.map(fromDirectoryEntry), more: page.more };
+            }
+            // Inviting a colleague can also save them in Other contacts. Don't turn that copy into a second namesake.
+            const directoryEmails = new Set<string>();
+            if (resolveContacts) {
+              for (const entry of found.results) {
+                if (entry.source === "directory" && entry.email) directoryEmails.add(entry.email.trim().toLowerCase());
+              }
+            }
+            const available = found.results.filter((entry) => {
+              if (skip.has(entry.id)) return false;
+              if (entry.source === "other" && entry.email && directoryEmails.has(entry.email.trim().toLowerCase()))
+                return false;
+              return true;
+            });
+            const results = available.slice(0, pageSize);
+            const members = resolveContacts ? await membersForContacts(results, signal) : empty.members;
+            if (!signal.aborted)
+              setAnswer({
+                key,
+                results: ordered(results),
+                more: found.more || available.length > results.length,
+                failed: false,
+                members,
+              });
+          } catch {
+            if (!signal.aborted) setAnswer({ ...empty, key, failed: true });
           }
-        }
-        const available = found.results.filter((entry) => {
-          if (skip.has(entry.id)) return false;
-          if (entry.source === "other" && entry.email && directoryEmails.has(entry.email.trim().toLowerCase()))
-            return false;
-          return true;
-        });
-        const results = available.slice(0, pageSize);
-        const members = resolveContacts ? await membersForContacts(results, signal) : empty.members;
-        if (!signal.aborted)
-          setAnswer({
-            key,
-            results: ordered(results),
-            more: found.more || available.length > results.length,
-            failed: false,
-            members,
-          });
-      } catch {
-        if (!signal.aborted) setAnswer({ ...empty, key, failed: true });
-      }
-    }, WAIT);
-    return () => {
-      clearTimeout(timer);
-      controller.abort();
-    };
-  }, [key]);
+        }, WAIT);
+        return () => {
+          clearTimeout(timer);
+          controller.abort();
+        };
+      }),
+    [key],
+  );
   return useMemo(() => {
     if (query === undefined || answer?.key !== key) return { ...empty, loading: query !== undefined };
     // Keep both server-authorized IDs together. Never fabricate a second, potentially hidden target.
@@ -251,6 +262,7 @@ const SECTIONS: { kind: AddressBookKind; heading: string }[] = [
 export function DepartmentScope({ choice }: { choice: NonNullable<PickerEntry["departmentChoice"]> }) {
   const t = useT();
   return (
+    // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/click-events-have-key-events -- The label preserves combobox focus and isolates its native checkbox from row selection.
     <label
       className="pp-detail"
       onMouseDown={(e) => {
@@ -310,6 +322,7 @@ export function PeopleList({
         <li
           key={`${entry.kind}:${entry.id}`}
           id={`${id}-${at}`}
+          // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-to-interactive-role, jsx-a11y/prefer-tag-over-role -- The combobox keeps focus while navigating rows with person cards and department controls.
           role="option"
           aria-selected={at === active}
           className="pp-option"
@@ -345,6 +358,7 @@ export function PeopleList({
     }
   }
   return (
+    // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-to-interactive-role, jsx-a11y/prefer-tag-over-role -- The combobox keeps focus while navigating rows with person cards and department controls.
     <ul id={id} role="listbox" aria-label={label} className="pp-list">
       {rows}
       {!results.length && (
@@ -583,8 +597,12 @@ export function PeoplePicker({
     [selection?.entries, visible, text],
   );
   const results = local?.results ?? ordered([...found.results, ...additional]);
-  const [pending, setPending] = useState<string>();
-  useEffect(() => setActive(0), [found.results]);
+  const pending = useRef<string>(undefined);
+  const [activeResults, setActiveResults] = useState(found.results);
+  if (!Object.is(activeResults, found.results)) {
+    setActiveResults(found.results);
+    setActive(0);
+  }
   const close = () => {
     if (selection) setInternalText("");
     setOpen(false);
@@ -597,12 +615,13 @@ export function PeoplePicker({
   };
   // Enter can precede the reply. Never infer a selection among namesakes.
   useEffect(() => {
-    if (pending === undefined || found.loading) return;
-    setPending(undefined);
-    if (!visible || text !== pending || results.length !== 1 || found.more) return;
-    const needle = pending.trim().toLowerCase();
+    const submitted = pending.current;
+    if (submitted === undefined || found.loading) return;
+    pending.current = undefined;
+    if (!visible || text !== submitted || results.length !== 1 || found.more) return;
+    const needle = submitted.trim().toLowerCase();
     if ([results[0].name, results[0].email].some((value) => value?.toLowerCase() === needle)) pick(results[0]);
-  }, [pending, visible, text, found.loading]);
+  }, [visible, text, found.loading]);
   const list = visible && (
     <PeopleList
       id={`${id}-list`}
@@ -622,7 +641,7 @@ export function PeoplePicker({
       className={selection ? "pp-field pp-select" : "pp-field"}
       onBlur={(event) => {
         if (event.currentTarget.contains(event.relatedTarget)) return;
-        setPending(undefined);
+        pending.current = undefined;
         close();
       }}
     >
@@ -643,7 +662,7 @@ export function PeoplePicker({
         aria-autocomplete="list"
         aria-activedescendant={visible && results[active] ? `${id}-list-${active}` : undefined}
         onChange={(event) => {
-          setPending(undefined);
+          pending.current = undefined;
           setText(event.target.value);
           setActive(0);
           setOpen(true);
@@ -674,7 +693,7 @@ export function PeoplePicker({
           if (selection && event.key === "Enter") event.preventDefault();
           if (event.key === "Enter" && found.loading) {
             event.preventDefault();
-            setPending(text);
+            pending.current = text;
             return;
           }
           if (event.key === "Escape") event.stopPropagation();
@@ -715,7 +734,11 @@ export function useMentions(
   const found = usePeopleSearch(asking?.query, query);
   const results = ordered(found.results);
   const caret = useRef(0);
-  useEffect(() => setActive(0), [found.results]);
+  const [activeResults, setActiveResults] = useState(found.results);
+  if (!Object.is(activeResults, found.results)) {
+    setActiveResults(found.results);
+    setActive(0);
+  }
   const look = (next: MentionDraft, at: number) => {
     caret.current = at;
     setAsking(insideMention(next, at) ? undefined : mentionQueryAt(next.text, at));

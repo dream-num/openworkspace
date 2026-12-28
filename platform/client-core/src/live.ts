@@ -1,5 +1,5 @@
 import type { EventEnvelope } from "@open-workspace/core/event";
-import { useEffect, useRef } from "react";
+import { useLayoutEffect, useEffect, useRef } from "react";
 import { session, sessionEnded, sessionScope, useSession } from "./account.ts";
 import type { LiveChannel } from "./live/channel.ts";
 
@@ -59,7 +59,9 @@ export function useLiveEvents(
   onReset?: (reason: string) => void,
 ) {
   const current = useRef({ handler, onReset });
-  current.current = { handler, onReset };
+  useLayoutEffect(() => {
+    current.current = { handler, onReset };
+  });
   const key = types.join(" ");
   // Public pages can render a person card without any topics or a workspace session.
   const who = useSession(Boolean(key));

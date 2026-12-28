@@ -1,4 +1,5 @@
-import { accountRoutes, type PasskeyCreation } from "@open-workspace/core/accounts";
+import { accountRoutes } from "@open-workspace/core/accounts";
+import type { PasskeyCreation } from "@open-workspace/core/accounts";
 import { setupCapabilities, setupRoutes } from "@open-workspace/core/setup";
 import { useEffect, useState } from "react";
 import { callCapability, CapabilityRefusal } from "../capabilities";
@@ -178,7 +179,7 @@ export function Administrator({
       <SignInField
         label={t("workspace.account.yourName")}
         autoComplete="name"
-        autoFocus
+        initialFocus
         value={name}
         onChange={setName}
       />

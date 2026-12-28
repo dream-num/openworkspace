@@ -5,7 +5,8 @@ import { fileTypeOf } from "@open-workspace/core/file-query";
  * (platform/core/src/file-sending.ts).
  */
 import type { FilePickerOptions } from "@open-workspace/core/file-sending";
-import { isContainer, trashedIds, type FileAccess, type WorkspaceFile as Entry } from "@open-workspace/core/files";
+import { isContainer, trashedIds } from "@open-workspace/core/files";
+import type { FileAccess, WorkspaceFile as Entry } from "@open-workspace/core/files";
 
 /** A file as the page has it (model.ts): from the server, with whose it is and whether it was shared. */
 type WorkspaceFile = Entry & Partial<FileAccess>;

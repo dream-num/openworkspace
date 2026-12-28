@@ -1,4 +1,5 @@
-import { accountRoutes, type AccountStep, type LinkSummary, type PasskeyCreation } from "@open-workspace/core/accounts";
+import { accountRoutes } from "@open-workspace/core/accounts";
+import type { AccountStep, LinkSummary, PasskeyCreation } from "@open-workspace/core/accounts";
 import type { User } from "@open-workspace/core/api";
 import type { WorkspaceSummary } from "@open-workspace/core/organization";
 import { useEffect, useState } from "react";
@@ -18,14 +19,13 @@ function useLink(token: string) {
   const [summary, setSummary] = useState<LinkSummary | null>();
   useEffect(() => {
     let live = true;
-    accountStep<LinkSummary>(accountRoutes.link, { token }).then(
-      (answer) => {
+    accountStep<LinkSummary>(accountRoutes.link, { token })
+      .then((answer) => {
         if (live) setSummary(answer);
-      },
-      () => {
+      })
+      .catch(() => {
         if (live) setSummary(null);
-      },
-    );
+      });
     return () => {
       live = false;
     };
@@ -169,7 +169,7 @@ export default function Join({ token, user }: { token: string; user?: User }) {
       <SignInField
         label={t("workspace.account.yourName")}
         autoComplete="name"
-        autoFocus
+        initialFocus
         value={name}
         onChange={setName}
       />
@@ -272,7 +272,7 @@ export function Recover({ token }: { token: string }) {
         <SignInField
           label={t("workspace.account.enterCode")}
           autoComplete="one-time-code"
-          autoFocus
+          initialFocus
           value={code}
           onChange={setCode}
         />

@@ -5,10 +5,10 @@ import {
   PRODUCT_FEEDBACK_DESCRIPTION_MAX,
   PRODUCT_FEEDBACK_SUMMARY_MAX,
   sanitizeFeedbackPagePath,
-  type ProductFeedbackCategory,
-  type ProductFeedbackIssue,
 } from "@open-workspace/core/product-feedback";
-import { useEffect, useId, useRef, useState, type FormEvent, type PointerEvent } from "react";
+import type { ProductFeedbackCategory, ProductFeedbackIssue } from "@open-workspace/core/product-feedback";
+import { useEffect, useId, useRef, useState } from "react";
+import type { FormEvent, PointerEvent } from "react";
 import { callCapability } from "../capabilities";
 import { useLocale, useT } from "../i18n";
 import { errorText } from "../shell";
@@ -19,8 +19,8 @@ import {
   FEEDBACK_CANVAS_HEIGHT,
   FEEDBACK_CANVAS_WIDTH,
   renderSnapshotWithAnnotations,
-  type FeedbackAnnotation,
 } from "./capture";
+import type { FeedbackAnnotation } from "./capture";
 import "./feedback.css";
 
 /*
@@ -179,6 +179,7 @@ export default function FeedbackDialog({ pagePath, onClose }: { pagePath: string
   }
 
   return (
+    // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- Mouse dismissal is limited to the backdrop. Escape is handled by the window listener.
     <div
       className="ow-fb-backdrop"
       data-feedback-dialog="true"
@@ -188,6 +189,7 @@ export default function FeedbackDialog({ pagePath, onClose }: { pagePath: string
     >
       <div
         className="ow-fb-dialog"
+        // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The feedback overlay owns its backdrop and nested annotation keyboard handling.
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}

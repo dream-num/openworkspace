@@ -1,11 +1,14 @@
-import { useId, useState, type ReactNode } from "react";
-import { AuroraStage, BlurTitle, LazyHairlineStage, SpotlightSurface, type HairlineVariant } from "./atmosphere";
+import { useId, useState } from "react";
+import type { ReactNode } from "react";
+import { AuroraStage, BlurTitle, LazyHairlineStage, SpotlightSurface } from "./atmosphere";
+import type { HairlineVariant } from "./atmosphere";
 import { useBrand } from "./brand";
 import { useT } from "./i18n";
 import { InterfaceLanguage } from "./InterfaceLanguage";
 import { WorkspaceMark } from "./shell";
 import { IconButton } from "./ui/IconButton";
 import { CircleAlert, Eye, EyeOff } from "./ui/icons";
+import { focusOnMount } from "./ui/lifecycle";
 
 /**
  * The architectural split-stage auth shell every step of signing in, joining, recovery, and welcome renders on:
@@ -103,7 +106,7 @@ export function SignInField({
   onChange,
   type = "text",
   autoComplete,
-  autoFocus,
+  initialFocus,
   hint,
   inputMode,
   passwordToggle,
@@ -113,11 +116,12 @@ export function SignInField({
   onChange: (value: string) => void;
   type?: string;
   autoComplete?: string;
-  autoFocus?: boolean;
+  initialFocus?: boolean;
   hint?: string;
   inputMode?: "text" | "numeric" | "email";
   passwordToggle?: { show: string; hide: string };
 }) {
+  const [focusRequested] = useState(initialFocus);
   const id = useId();
   const hintId = `${id}-hint`;
   const [shown, setShown] = useState(false);
@@ -127,7 +131,7 @@ export function SignInField({
       type={passwordToggle && shown ? "text" : type}
       value={value}
       autoComplete={autoComplete}
-      autoFocus={autoFocus}
+      ref={focusRequested ? focusOnMount : undefined}
       inputMode={inputMode}
       spellCheck={false}
       aria-describedby={hint ? hintId : undefined}

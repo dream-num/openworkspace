@@ -1,4 +1,5 @@
-import { useId, useRef, useState, type CSSProperties, type HTMLAttributes, type ReactNode } from "react";
+import { useLayoutEffect, useId, useRef, useState } from "react";
+import type { CSSProperties, HTMLAttributes, ReactNode } from "react";
 import { useT } from "./i18n";
 import { composing } from "./text";
 import { ArrowUp, Check, ProgressActivity } from "./ui/icons";
@@ -78,6 +79,7 @@ export function Rings({
     <span
       className="wk-rings"
       style={{ "--wk-size": typeof size === "number" ? size + "px" : size } as CSSProperties}
+      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The SVG rings and their center content form one labeled illustration.
       role="img"
       aria-label={label}
     >
@@ -128,6 +130,7 @@ export function CheckButton({
     <button
       type="button"
       className="wk-check"
+      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The widget uses a button containing a custom check icon and stops the parent action.
       role="checkbox"
       aria-checked={!!done}
       aria-label={label}
@@ -172,6 +175,10 @@ export function QuickField({
   const [text, setText] = useState(value);
   const [busy, setBusy] = useState(false);
   const field = useRef<HTMLInputElement>(null);
+  const [focusRequested] = useState(focus);
+  useLayoutEffect(() => {
+    if (focusRequested) field.current?.focus();
+  }, [focusRequested]);
   const id = useId();
   async function go() {
     const said = text.trim();
@@ -201,7 +208,6 @@ export function QuickField({
         value={text}
         placeholder={placeholder}
         maxLength={max}
-        autoFocus={focus}
         autoComplete="off"
         readOnly={busy}
         onChange={(event) => setText(event.target.value)}

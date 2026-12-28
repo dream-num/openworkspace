@@ -57,8 +57,8 @@ export function CopyLinkButton({
           void copy();
         }}
       />
-      <span role="status" className={state === "failed" ? "ow-copy-error" : "sr-only"}>
-        {feedback}
+      <span className={state === "failed" ? "ow-copy-error" : "sr-only"}>
+        <output>{feedback}</output>
       </span>
     </span>
   );

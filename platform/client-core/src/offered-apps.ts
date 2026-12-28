@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { isSuiteEnabled, subscribeSession, useSession } from "./account";
-import { appById, modelFeature, turnedOff, type AppManifest } from "./apps";
+import { appById, modelFeature, turnedOff } from "./apps";
+import type { AppManifest } from "./apps";
 import { useLiveEvents } from "./live";
 
 type Candidate = Pick<AppManifest, "id" | "offered" | "offeredEvents">;

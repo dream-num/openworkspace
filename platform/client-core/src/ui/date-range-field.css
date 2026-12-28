@@ -64,7 +64,7 @@
   color: var(--ow-color-on-surface-variant);
   font-size: 12px;
 }
-.ow-range-toolbar [role="group"] {
+.ow-range-toolbar .ow-group {
   display: flex;
   gap: 2px;
   padding: 3px;

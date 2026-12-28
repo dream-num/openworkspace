@@ -366,7 +366,7 @@
   text-align: start;
 }
 /* Why it did not arrive goes under the name, whole, with the way to try again beside the name. */
-.fp-sent li[data-state="failed"] [role="status"] {
+.fp-sent li[data-state="failed"] > span:has(> output) {
   grid-column: 1 / -1;
   color: var(--ow-color-error);
   font-size: var(--ow-font-size-12);

@@ -1,6 +1,8 @@
 import type { Session, User } from "@open-workspace/core/api";
-import { personalOnboardingCapabilities, type PersonalOnboardingView } from "@open-workspace/core/setup";
-import { useEffect, useState, type ReactNode } from "react";
+import { personalOnboardingCapabilities } from "@open-workspace/core/setup";
+import type { PersonalOnboardingView } from "@open-workspace/core/setup";
+import { useEffect, useState } from "react";
+import type { ReactNode } from "react";
 import { answerInvitation, sessionScope, signOut, switchWorkspace, useSession } from "./account";
 import { Avatar } from "./AccountMenu";
 import { AppearanceSection } from "./AppearanceControl";
@@ -59,6 +61,7 @@ function FirstTimeSetup({ who }: { who: Session }) {
   const label = t("workspace.onboarding.menuEntry");
   const countLabel = t("workspace.onboarding.remaining", { count: remaining });
   return (
+    // oxlint-disable-next-line jsx-a11y/role-supports-aria-props -- aria-description is a global ARIA attribute and supplies extra context without changing the accessible name.
     <a className="account-row" href="#/onboarding" aria-label={label} aria-description={countLabel} title={countLabel}>
       <ListChecks size={20} />
       <span className="account-row-label">{label}</span>
@@ -141,7 +144,7 @@ export default function AccountPanel({ workspaceItem, children }: { workspaceIte
       {children}
       {current ? (
         <>
-          <div className="account-quick" role="group" aria-label={t("workspace.account.quickActions")}>
+          <fieldset className="ow-group account-quick" aria-label={t("workspace.account.quickActions")}>
             {withAccounts && who && <FirstTimeSetup key={sessionScope(who)} who={who} />}
             <a className="account-row" href={`#${personalSettingsRoute}`}>
               <Settings size={20} />
@@ -157,7 +160,7 @@ export default function AccountPanel({ workspaceItem, children }: { workspaceIte
                 <ChevronRight size={16} className="account-chevron ow-mirror" />
               </a>
             )}
-          </div>
+          </fieldset>
           <AppearanceSection compact themeOnly />
         </>
       ) : (
@@ -165,7 +168,7 @@ export default function AccountPanel({ workspaceItem, children }: { workspaceIte
       )}
 
       {withAccounts && others.length > 0 && (
-        <div className="account-group" role="group" aria-label={t("workspace.organizations")}>
+        <fieldset className="ow-group account-group" aria-label={t("workspace.organizations")}>
           <h3>{t("workspace.switchOrganization")}</h3>
           {current && (
             <span className="account-row current" aria-current="true">
@@ -184,14 +187,13 @@ export default function AccountPanel({ workspaceItem, children }: { workspaceIte
               <span className="account-row-label">{workspace.name}</span>
             </button>
           ))}
-        </div>
+        </fieldset>
       )}
 
       {invitations.map((invitation) => (
-        <div
+        <fieldset
           key={invitation.id}
-          className="account-invitation"
-          role="group"
+          className="ow-group account-invitation"
           aria-label={t("workspace.invitationTo", { name: invitation.workspaceName })}
         >
           <MailPlus size={20} />
@@ -208,7 +210,7 @@ export default function AccountPanel({ workspaceItem, children }: { workspaceIte
               {t("workspace.join")}
             </button>
           </div>
-        </div>
+        </fieldset>
       ))}
 
       {failure && (
@@ -218,7 +220,7 @@ export default function AccountPanel({ workspaceItem, children }: { workspaceIte
       )}
 
       <div className="account-section">
-        <div className="account-card" role="group" aria-label={t("workspace.account.section.help")}>
+        <fieldset className="ow-group account-card" aria-label={t("workspace.account.section.help")}>
           <a className="account-row" href="#/help" data-testid="account-menu-help-centre">
             <CircleHelp size={20} />
             <span className="account-row-label">{t("workspace.help.title")}</span>
@@ -236,7 +238,7 @@ export default function AccountPanel({ workspaceItem, children }: { workspaceIte
             <MessageSquarePlus size={20} />
             <span className="account-row-label">{t("workspace.productFeedback.menuEntry")}</span>
           </button>
-        </div>
+        </fieldset>
       </div>
 
       {!withAccounts && <p className="account-note">{t("workspace.thisWorkspaceHasNoAccountsEveryone")}</p>}

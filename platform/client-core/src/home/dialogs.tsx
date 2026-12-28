@@ -1,4 +1,5 @@
-import { lazy, Suspense, useId, type ReactNode, type RefObject } from "react";
+import { lazy, Suspense, useId } from "react";
+import type { ReactNode, RefObject } from "react";
 import { useT } from "../i18n";
 import { Modal } from "../shell";
 import { X } from "../ui/icons";

@@ -1,9 +1,5 @@
-import {
-  sanitizePackLayout,
-  type EffectiveInterface,
-  type InterfacePackLayout,
-  type InterfaceThemeMode,
-} from "@open-workspace/core/interface";
+import { sanitizePackLayout } from "@open-workspace/core/interface";
+import type { EffectiveInterface, InterfacePackLayout, InterfaceThemeMode } from "@open-workspace/core/interface";
 import {
   applyLayout,
   applyPalette,
@@ -13,8 +9,8 @@ import {
   packDescriptor,
   registerInstalledPacks,
   syncThemeColor,
-  type PackDescriptor,
 } from "./interface.ts";
+import type { PackDescriptor } from "./interface.ts";
 import { serverStatus } from "./server.ts";
 
 /*

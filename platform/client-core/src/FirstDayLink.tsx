@@ -1,7 +1,9 @@
 import type { Session } from "@open-workspace/core/api";
 import { administers } from "@open-workspace/core/organization";
-import { peopleCapabilities, type DirectoryCard } from "@open-workspace/core/people";
-import { firstDaySampleCapabilities, type FirstDaySamples } from "@open-workspace/core/setup";
+import { peopleCapabilities } from "@open-workspace/core/people";
+import type { DirectoryCard } from "@open-workspace/core/people";
+import { firstDaySampleCapabilities } from "@open-workspace/core/setup";
+import type { FirstDaySamples } from "@open-workspace/core/setup";
 import { useEffect, useState } from "react";
 import { sessionEnded, sessionScope, switchWorkspace } from "./account";
 import { callCapability } from "./capabilities";
@@ -31,7 +33,9 @@ function Colleague({ id }: { id: string }) {
   return card ? (
     <PersonCard card={card} />
   ) : card === null ? (
-    <p role="status">{t("workspace.people.unknown")}</p>
+    <p>
+      <output>{t("workspace.people.unknown")}</output>
+    </p>
   ) : (
     <LoadingBar label={t("workspace.people.searching")} />
   );

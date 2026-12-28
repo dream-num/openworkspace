@@ -1,10 +1,14 @@
-import { Menu, type MenuRootActions } from "@base-ui/react/menu";
+import { Menu } from "@base-ui/react/menu";
+import type { MenuRootActions } from "@base-ui/react/menu";
 import { Menubar } from "@base-ui/react/menubar";
-import { useRef, type ReactNode } from "react";
-import { useLocale, type Locale } from "../i18n";
+import { useRef } from "react";
+import type { ReactNode } from "react";
+import { useLocale } from "../i18n";
+import type { Locale } from "../i18n";
 import { consumeEditorFocusClaim, useEditorFocus } from "./focus";
 import { ArrowRight, Check } from "./icons";
-import { entryLabel, groupLabel, isAvailable, reasonText, shortcutText, type MenuEntry, type MenuGroup } from "./menu";
+import { entryLabel, groupLabel, isAvailable, reasonText, shortcutText } from "./menu";
+import type { MenuEntry, MenuGroup } from "./menu";
 import { menuIcon } from "./menuIcons";
 
 type Run = (action: () => unknown) => void;

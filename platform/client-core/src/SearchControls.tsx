@@ -1,14 +1,18 @@
-import { FILE_LOCATIONS, type FileLocation } from "@open-workspace/core/file-query";
+import { FILE_LOCATIONS } from "@open-workspace/core/file-query";
+import type { FileLocation } from "@open-workspace/core/file-query";
 import { FILE_RESOURCE_TYPE, isContainer } from "@open-workspace/core/files";
-import { passageFields, type PassageField } from "@open-workspace/core/knowledge";
-import { useMemo, useRef, type ReactNode } from "react";
+import { passageFields } from "@open-workspace/core/knowledge";
+import type { PassageField } from "@open-workspace/core/knowledge";
+import { createElement, useMemo, useRef } from "react";
+import type { ReactNode } from "react";
 import { appById, appName, describe, fileKinds } from "./apps";
 import { useFormFactor } from "./formFactor";
 import { useLocale, useT } from "./i18n";
 import { displayLocalField } from "./localization";
 import type { WorkspaceFile } from "./model";
 import { byName } from "./names";
-import { datePresets, defaults, type DatePreset, type SearchFilters } from "./search-filters";
+import { datePresets, defaults } from "./search-filters";
+import type { DatePreset, SearchFilters } from "./search-filters";
 import { ProductIcon } from "./shell";
 import { composing } from "./text";
 import { DateRangeFields } from "./ui/DateRangeField";
@@ -84,7 +88,7 @@ const otherTypes = {
 export function FileMark({ kind, file }: { kind: string; file?: WorkspaceFile }) {
   if (file?.kind === "upload") {
     const Upload = uploadIcon(file);
-    return <Upload size={20} aria-hidden />;
+    return createElement(Upload, { size: 20, "aria-hidden": true });
   }
   if (isContainer(kind)) return <Folder size={20} filled aria-hidden />;
   if (Object.hasOwn(otherTypes, kind)) {
@@ -123,7 +127,7 @@ function Sources({ sources, type, onSelect }: { sources: SearchSource[]; type: s
   const label = (source: SearchSource) => sourceLabel(source.module, source.type, t);
   const mark = (source: SearchSource) => <ProductIcon kind={sourceIcon(source.module)} size={18} />;
   return (
-    <div className="ws-apps" role="group" aria-label={t("workspace.search.appFilters")}>
+    <fieldset className="ow-group ws-apps" aria-label={t("workspace.search.appFilters")}>
       <button type="button" aria-pressed={!type} onClick={() => onSelect("")}>
         <LayoutGrid size={18} aria-hidden />
         {t("workspace.search.allSources")}
@@ -163,7 +167,7 @@ function Sources({ sources, type, onSelect }: { sources: SearchSource[]; type: s
           }))}
         />
       )}
-    </div>
+    </fieldset>
   );
 }
 
@@ -219,7 +223,7 @@ export function SearchControls({ sources, files, filters, advanced, setAdvanced,
   return (
     <>
       <Sources sources={sources} type={type} onSelect={(type) => update({ type })} />
-      <div className="ws-chip-row" role="group" aria-label={t("workspace.search.filters")}>
+      <fieldset className="ow-group ws-chip-row" aria-label={t("workspace.search.filters")}>
         {drive && (
           <Menu
             align="start"
@@ -289,8 +293,9 @@ export function SearchControls({ sources, files, filters, advanced, setAdvanced,
             {t("workspace.search.clearFilters")}
           </button>
         )}
-      </div>
+      </fieldset>
       {advanced && (
+        // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- The filter container observes Escape from its child controls.
         <div
           className="ws-filters"
           onKeyDown={(event) => {

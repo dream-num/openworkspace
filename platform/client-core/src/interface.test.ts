@@ -9,9 +9,8 @@ import {
   registerInstalledPacks,
   registerPresentationOption,
   resetInterfaceForTests,
-  type InterfacePack,
-  type PackDescriptor,
 } from "./interface.ts";
+import type { InterfacePack, PackDescriptor } from "./interface.ts";
 
 afterEach(() => resetInterfaceForTests());
 

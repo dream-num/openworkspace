@@ -1,15 +1,10 @@
 import type { Session } from "@open-workspace/core/api";
-import {
-  platformSteps,
-  setupCapabilities,
-  setupRoutes,
-  type SetupState,
-  type SetupStepView,
-  type SetupView,
-} from "@open-workspace/core/setup";
-import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { platformSteps, setupCapabilities, setupRoutes } from "@open-workspace/core/setup";
+import type { SetupState, SetupStepView, SetupView } from "@open-workspace/core/setup";
+import { useLayoutEffect, createElement, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { adminPages, setupStepAvailable, setupStepPages } from "../admin";
-import { AuroraStage, BlurTitle, LazyHairlineStage, SpotlightSurface, type HairlineVariant } from "../atmosphere";
+import { AuroraStage, BlurTitle, LazyHairlineStage, SpotlightSurface } from "../atmosphere";
+import type { HairlineVariant } from "../atmosphere";
 import { readCachedPack } from "../boot";
 import { useBrand } from "../brand";
 import { callCapability } from "../capabilities";
@@ -17,6 +12,7 @@ import { translateText, useT } from "../i18n";
 import { currentPack, installedPackDescriptors } from "../interface";
 import { WorkspaceMark } from "../shell";
 import { SignInField } from "../SignInCard";
+import { scheduleLoad, focusOnMount } from "../ui/lifecycle";
 import { LoadingBar } from "../ui/LoadingBar";
 import { Administrator } from "./Administrator";
 import { stageSetupLanguage } from "./SetupLanguage";
@@ -51,6 +47,7 @@ function readStoredToken(): string | undefined {
   }
 }
 function writeStoredToken(value: string) {
+  if (value !== readStoredToken()) stageSetupLanguage();
   try {
     window.sessionStorage.setItem(SETUP_TOKEN_KEY, value);
   } catch {
@@ -157,17 +154,24 @@ export default function Setup({ route, who }: { route: string; who: Session | nu
     return token ? { token } : undefined;
   });
   const resume = useCallback((token: string) => {
-    if (token !== readStoredToken()) stageSetupLanguage();
     writeStoredToken(token);
     setAccess({ token });
   }, []);
   useEffect(() => {
     const fromRoute = readLink(route);
-    if (fromRoute && !initialized) resume(fromRoute);
+    if (fromRoute && !initialized) {
+      writeStoredToken(fromRoute);
+    }
     if (route.startsWith("/setup/") && window.location.hash === "#" + route) {
       history.replaceState(null, "", `${window.location.pathname}${window.location.search}#/setup`);
     }
-  }, [route, resume, initialized]);
+  }, [route, initialized]);
+  const [accessRoute, setAccessRoute] = useState(route);
+  if (accessRoute !== route) {
+    setAccessRoute(route);
+    const token = readLink(route);
+    if (token && !initialized) setAccess({ token });
+  }
   const [view, setView] = useState<SetupView | null>();
   const requested = asked(route);
   const [current, setCurrent] = useState(requested);
@@ -175,6 +179,9 @@ export default function Setup({ route, who }: { route: string; who: Session | nu
   const [alive, setAlive] = useState(false);
   const [turn, setTurn] = useState(0);
   const latestTurn = useRef(0);
+  useLayoutEffect(() => {
+    latestTurn.current = turn;
+  }, [turn]);
   const [helpOpen, setHelpOpen] = useState(false);
   const Help = adminPages().find((page) => page.setupHelp)?.Page;
   const pages = useMemo(() => setupStepPages(), []);
@@ -197,9 +204,13 @@ export default function Setup({ route, who }: { route: string; who: Session | nu
     }
     return null;
   }, [principal]);
-  useEffect(() => {
-    void read();
-  }, [read]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        void read();
+      }),
+    [read],
+  );
 
   // Keep the account form mounted after a successful exchange, without retaining the link.
   function settleLink(result: "opened" | "rejected") {
@@ -236,12 +247,18 @@ export default function Setup({ route, who }: { route: string; who: Session | nu
 
   const openStep = useCallback((id: string) => {
     setCurrent(id);
-    setTurn(++latestTurn.current);
+    latestTurn.current++;
+    setTurn((value) => value + 1);
   }, []);
 
-  useEffect(() => {
-    if (requested) openStep(requested);
-  }, [requested, openStep]);
+  const [lastRequested, setLastRequested] = useState(requested);
+  if (lastRequested !== requested) {
+    setLastRequested(requested);
+    if (requested) {
+      setCurrent(requested);
+      setTurn((value) => value + 1);
+    }
+  }
 
   /** Turns to the next step: the leaving one fades, the coming one follows (SET-027); at once with reduced motion. */
   const next = useCallback(
@@ -321,12 +338,13 @@ export default function Setup({ route, who }: { route: string; who: Session | nu
     const Picker = picker;
     body = (
       <Suspense fallback={<LoadingBar label={t("workspace.setup.opening")} />}>
-        <Picker
-          step={shown}
-          done={() => openStep(ADMINISTRATOR)}
-          alive={() => setAlive(true)}
-          prepareLayout={(save) => setLayout({ save })}
-        />
+        {/* oxlint-disable-next-line react/refs -- The registered step receives navigation callbacks that access refs only after activation. */}
+        {createElement(Picker, {
+          step: shown,
+          done: () => openStep(ADMINISTRATOR),
+          alive: () => setAlive(true),
+          prepareLayout: (save) => setLayout({ save }),
+        })}
       </Suspense>
     );
   } else if (!state.administrator) {
@@ -406,7 +424,7 @@ export default function Setup({ route, who }: { route: string; who: Session | nu
           >
             {t(modelReady ? "workspace.setup.personalize" : "workspace.setup.personalizeProfile")}
           </a>
-          <button type="button" className="primary" autoFocus onClick={openWorkspace}>
+          <button type="button" className="primary" ref={focusOnMount} onClick={openWorkspace}>
             {t("workspace.setup.open")}
           </button>
         </div>
@@ -417,12 +435,13 @@ export default function Setup({ route, who }: { route: string; who: Session | nu
     const deferrable = !shown.required;
     body = Step ? (
       <Suspense fallback={<LoadingBar label={t("workspace.setup.opening")} />}>
-        <Step
-          step={shown}
-          done={() => void next(shown.id)}
-          alive={() => setAlive(true)}
-          {...(deferrable ? { later: later(shown) } : {})}
-        />
+        {/* oxlint-disable-next-line react/refs -- The registered step receives navigation callbacks that access refs only after activation. */}
+        {createElement(Step, {
+          step: shown,
+          done: () => void next(shown.id),
+          alive: () => setAlive(true),
+          ...(deferrable ? { later: later(shown) } : {}),
+        })}
       </Suspense>
     ) : (
       <section className="setup-step">
@@ -540,6 +559,7 @@ export default function Setup({ route, who }: { route: string; who: Session | nu
                           key={step.id}
                           className={stepClass(step)}
                           aria-current={step.id === open ? "step" : undefined}
+                          // oxlint-disable-next-line jsx-a11y/role-supports-aria-props -- aria-description is a global ARIA attribute and supplies extra context without changing the accessible name.
                           aria-description={status}
                           data-tip={`${index}. ${title} · ${status}`}
                         >

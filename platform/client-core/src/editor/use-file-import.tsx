@@ -4,7 +4,8 @@ import { appName, appOfKind, describe, kindById } from "../apps";
 import { CapabilityRefusal } from "../capabilities";
 import { FilePicker } from "../files/FilePicker";
 import { loadLocale, nounParams, translate, useT } from "../i18n";
-import { can, type Kind, type WorkspaceFile } from "../model";
+import { can } from "../model";
+import type { Kind, WorkspaceFile } from "../model";
 import {
   createFile,
   createFromUpload,

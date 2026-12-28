@@ -1,10 +1,7 @@
-import { accountCapabilities, type AvatarView } from "@open-workspace/core/accounts";
-import {
-  memberPortraitUrl,
-  portraitCollections,
-  type MemberPortraitId,
-  type PortraitCollection,
-} from "@open-workspace/core/member-portraits";
+import { accountCapabilities } from "@open-workspace/core/accounts";
+import type { AvatarView } from "@open-workspace/core/accounts";
+import { memberPortraitUrl, portraitCollections } from "@open-workspace/core/member-portraits";
+import type { MemberPortraitId, PortraitCollection } from "@open-workspace/core/member-portraits";
 import { useId, useRef, useState } from "react";
 import { refreshSession } from "./account";
 import { AVATAR_ACCEPT, cropAndEncodeAvatar } from "./avatar";
@@ -102,6 +99,7 @@ export function ProfileAvatarControls({ picture, disabled, onBusyChange, onChang
         )}
       </div>
       {open && (
+        // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- The gallery handles Escape from any focused avatar choice.
         <div
           id={galleryId}
           onKeyDown={(event) => {
@@ -119,7 +117,7 @@ export function ProfileAvatarControls({ picture, disabled, onBusyChange, onChang
               </button>
             ))}
           </div>
-          <div role="group" className="profile-avatar-gallery" aria-label={t("workspace.profile.choosePortrait")}>
+          <fieldset className="ow-group profile-avatar-gallery" aria-label={t("workspace.profile.choosePortrait")}>
             {portraitCollections[collection].map((id, index) => {
               const label =
                 collection === "team"
@@ -139,11 +137,15 @@ export function ProfileAvatarControls({ picture, disabled, onBusyChange, onChang
                 </button>
               );
             })}
-          </div>
+          </fieldset>
         </div>
       )}
       {failure && <span role="alert">{t(failure)}</span>}
-      {(busy || saved) && <span role="status">{t(busy ? "workspace.profile.saving" : "workspace.profile.saved")}</span>}
+      {(busy || saved) && (
+        <span>
+          <output>{t(busy ? "workspace.profile.saving" : "workspace.profile.saved")}</output>
+        </span>
+      )}
     </div>
   );
 }

@@ -1,16 +1,8 @@
 import type { User } from "@open-workspace/core/api";
-import {
-  lazy,
-  Suspense,
-  useCallback,
-  useEffect,
-  useId,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
+import { lazy, Suspense, useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import type { ReactNode } from "react";
 import { useSession, useSessionAccountItem } from "./account";
+import type * as AccountPanelModule from "./AccountPanel";
 import { useBrand } from "./brand";
 import { useT } from "./i18n";
 import { Avatar } from "./PersonAvatar";
@@ -86,7 +78,7 @@ export function AccountMenu({
   const tooltipId = useId();
   const [menuOpen, setMenuOpen] = useState(false);
   // Start the split chunk on intent so opening a warm menu needs no Suspense fallback.
-  const [AccountPanel, setAccountPanel] = useState<typeof LazyAccountPanel | typeof import("./AccountPanel").default>(
+  const [AccountPanel, setAccountPanel] = useState<typeof LazyAccountPanel | typeof AccountPanelModule.default>(
     () => LazyAccountPanel,
   );
   const preparePanel = () => {
@@ -164,6 +156,7 @@ export function AccountMenu({
   useLayoutEffect(() => {
     if (!tip || !tipRef.current) return;
     if (!tip.trigger.isConnected) {
+      // oxlint-disable-next-line react/set-state-in-effect -- Only the layout pass can tell whether the tooltip anchor is still attached.
       setTip(null);
       return;
     }

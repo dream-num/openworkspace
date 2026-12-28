@@ -2,20 +2,16 @@ import {
   ADDRESS_BOOK_RESOLVE_LIMIT,
   addressBookCapabilityIds,
   fromDirectoryEntry,
-  type AddressBookCard,
-  type AddressBookEntry,
-  type AddressBookResolveResult,
-  type AddressBookSearchInput,
-  type AddressBookSearchResult,
 } from "@open-workspace/core/address-book";
-import {
-  SEARCH_LIMIT,
-  peopleCapabilities,
-  type DirectoryCard,
-  type DirectoryEntry,
-  type PeopleSearchInput,
-  type PeopleSearchResult,
-} from "@open-workspace/core/people";
+import type {
+  AddressBookCard,
+  AddressBookEntry,
+  AddressBookResolveResult,
+  AddressBookSearchInput,
+  AddressBookSearchResult,
+} from "@open-workspace/core/address-book";
+import { SEARCH_LIMIT, peopleCapabilities } from "@open-workspace/core/people";
+import type { DirectoryCard, DirectoryEntry, PeopleSearchInput, PeopleSearchResult } from "@open-workspace/core/people";
 import { currentSession, sessionScope } from "../account";
 import { callCapability, CapabilityRefusal } from "../capabilities";
 

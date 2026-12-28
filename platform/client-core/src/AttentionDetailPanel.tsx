@@ -1,10 +1,5 @@
-import {
-  ATTENTION_LIVE_EVENTS,
-  safeAttentionHref,
-  type AttentionAction,
-  type AttentionHistoryEntry,
-  type AttentionItemView,
-} from "@open-workspace/core/attention";
+import { ATTENTION_LIVE_EVENTS, safeAttentionHref } from "@open-workspace/core/attention";
+import type { AttentionAction, AttentionHistoryEntry, AttentionItemView } from "@open-workspace/core/attention";
 import { DEFAULT_WORKSPACE } from "@open-workspace/core/context";
 import { pendingChangeCapabilities } from "@open-workspace/core/pending-changes";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -32,6 +27,7 @@ import { errorText } from "./shell";
 import { askSecretary, providerId } from "./surface";
 import { composing } from "./text";
 import { Clock3, ExternalLink, History, TriangleAlert, X } from "./ui/icons";
+import { scheduleLoad } from "./ui/lifecycle";
 import { LoadingBar } from "./ui/LoadingBar";
 import { pendingButton } from "./ui/usePendingAction";
 
@@ -86,13 +82,17 @@ export default function AttentionDetailPanel({ id }: { id: string }) {
     [id],
   );
 
-  useEffect(() => {
-    setLoading(true);
-    setShowAskBox(false);
-    setShowHandoverBox(false);
-    setShowSnoozeChoices(false);
-    void load(true);
-  }, [load]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        setLoading(true);
+        setShowAskBox(false);
+        setShowHandoverBox(false);
+        setShowSnoozeChoices(false);
+        void load(true);
+      }),
+    [load],
+  );
 
   // The server writes the item in its reader's language. What the person has begun here stays as it is.
   const written = useRef(locale);
@@ -259,6 +259,7 @@ export default function AttentionDetailPanel({ id }: { id: string }) {
   return (
     <aside
       className="at-drawer"
+      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The detail panel is part of the surrounding layout and manages its own focus.
       role="dialog"
       aria-modal="false"
       aria-label={title}

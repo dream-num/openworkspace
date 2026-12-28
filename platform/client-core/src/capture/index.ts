@@ -173,9 +173,9 @@ export async function grabFrame(stream: MediaStream): Promise<HTMLCanvasElement>
     await Promise.race([
       video.play().then(
         () =>
-          new Promise<void>((done) => {
-            if (painted) painted(() => painted(() => done()));
-            else setTimeout(done, 250);
+          new Promise<void>((resolve) => {
+            if (painted) painted(() => painted(() => resolve()));
+            else setTimeout(resolve, 250);
           }),
       ),
       new Promise<void>((done) => setTimeout(done, 1500)),

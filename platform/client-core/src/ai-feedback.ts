@@ -3,6 +3,7 @@ import type { Session } from "@open-workspace/core/api";
 import { useEffect, useState } from "react";
 import { session as readSession, useSession } from "./account";
 import { callCapability, capabilityAvailability } from "./capabilities";
+import { scheduleLoad } from "./ui/lifecycle";
 export { Flag, ThumbDown, ThumbUp } from "./ui/icons";
 
 /*
@@ -44,24 +45,28 @@ export function useFeedbackCapabilityReady(id: string): boolean {
   const eligible = isEligibleSession(currentSession);
   const [ready, setReady] = useState(false);
 
-  useEffect(() => {
-    if (!eligible) {
-      setReady(false);
-      return;
-    }
-    let live = true;
-    void checkFeedbackCapabilityReady(id, currentSession).then(
-      (ok) => {
-        if (live) setReady(ok);
-      },
-      () => {
-        if (live) setReady(false);
-      },
-    );
-    return () => {
-      live = false;
-    };
-  }, [id, eligible, currentSession]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        if (!eligible) {
+          setReady(false);
+          return;
+        }
+        let live = true;
+        void checkFeedbackCapabilityReady(id, currentSession).then(
+          (ok) => {
+            if (live) setReady(ok);
+          },
+          () => {
+            if (live) setReady(false);
+          },
+        );
+        return () => {
+          live = false;
+        };
+      }),
+    [id, eligible, currentSession],
+  );
 
   return eligible && ready;
 }

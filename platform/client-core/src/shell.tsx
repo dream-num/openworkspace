@@ -1,17 +1,8 @@
-import { sanitizePackLayout, type InterfacePackLayout } from "@open-workspace/core/interface";
+import { sanitizePackLayout } from "@open-workspace/core/interface";
+import type { InterfacePackLayout } from "@open-workspace/core/interface";
 import { documentRoute } from "@open-workspace/core/navigation";
-import {
-  lazy,
-  Suspense,
-  useCallback,
-  useEffect,
-  useId,
-  useMemo,
-  useRef,
-  useState,
-  type CSSProperties,
-  type ReactNode,
-} from "react";
+import { lazy, Suspense, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import type { ModalProps, PopoverProps } from "./overlays";
 import {
   isPanelPinned,
@@ -36,6 +27,7 @@ import {
   PinOff,
   RotateCcw,
 } from "./ui/icons";
+import { scheduleLoad } from "./ui/lifecycle";
 import { LoadingBar } from "./ui/LoadingBar";
 export { PopoverPlacement, type PopoverPlacementOptions } from "./overlays/placement";
 import { sessionScope, useSession } from "./account";
@@ -44,14 +36,18 @@ export { useModelFeature, useOfferedApp, useOfferedApps } from "./offered-apps";
 import workspaceMark from "/favicon.svg?url";
 import { administers } from "@open-workspace/core/organization";
 import { useDelegatedAdminScopes } from "./admin";
-import { appFor, appIdentityName, appName, apps, launcherLabel, panelLabel, turnedOff, type AppManifest } from "./apps";
+import { appFor, appIdentityName, appName, apps, launcherLabel, panelLabel, turnedOff } from "./apps";
+import type { AppManifest } from "./apps";
 import { persistLocalLayout } from "./boot";
-import { useBrand, type BrandLink } from "./brand";
+import { useBrand } from "./brand";
+import type { BrandLink } from "./brand";
 import { callCapability } from "./capabilities";
 import { useLocale, useT } from "./i18n";
 import { currentPack, loadSkinPart, useAppearance } from "./interface";
-import { ancestry, can, isContainer, isTrashed, type WorkspaceFile } from "./model";
-import { arrangeNavigation, NAVIGATION_SEPARATOR, navigationGroups, type NavigationEntry } from "./navigation";
+import { ancestry, can, isContainer, isTrashed } from "./model";
+import type { WorkspaceFile } from "./model";
+import { arrangeNavigation, NAVIGATION_SEPARATOR, navigationGroups } from "./navigation";
+import type { NavigationEntry } from "./navigation";
 import { composing, embedded, limited, limitedInput, NAME_LENGTH, UserText } from "./text";
 
 /** Pieces shared by the file manager, the app home pages and the editor shell. */
@@ -521,68 +517,72 @@ export function useRailRecentItems(appId: string | null): { items: RailRecentIte
     loading: false,
   });
 
-  useEffect(() => {
-    if (appId !== "drive" && appId !== "chat") {
-      setState({ appId, items: [], loading: false });
-      return;
-    }
-    const cacheKey = `${appId}:${who?.principal?.workspace?.id ?? "local"}`;
-    const cached = recentCache.get(cacheKey);
-    if (cached && Date.now() - cached.at < RECENT_TTL_MS) {
-      setState({ appId, items: cached.items, loading: false });
-      return;
-    }
-    let live = true;
-    setState({ appId, items: cached?.items ?? [], loading: true });
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        if (appId !== "drive" && appId !== "chat") {
+          setState({ appId, items: [], loading: false });
+          return;
+        }
+        const cacheKey = `${appId}:${who?.principal?.workspace?.id ?? "local"}`;
+        const cached = recentCache.get(cacheKey);
+        if (cached && Date.now() - cached.at < RECENT_TTL_MS) {
+          setState({ appId, items: cached.items, loading: false });
+          return;
+        }
+        let live = true;
+        setState({ appId, items: cached?.items ?? [], loading: true });
 
-    const load = async (): Promise<RailRecentItem[]> => {
-      if (appId === "drive") {
-        const storage = await import("./storage");
-        const all = await storage.listFiles();
-        return all
-          .filter((file) => !isContainer(file.kind) && !isTrashed(all, file))
-          .sort((a, b) => (b.openedAt ?? b.modifiedAt) - (a.openedAt ?? a.modifiedAt))
-          .slice(0, 5)
-          .map((file) => ({ id: file.id, title: file.name, href: filePath(file), kind: file.kind }));
-      }
-      if (!who?.principal?.workspace) return [];
-      const conversations = await callCapability<MinimalConversation[]>("chat.conversation.list", {});
-      return (Array.isArray(conversations) ? conversations : []).slice(0, 5).map((conv) => {
-        const named = conv.name?.trim();
-        const others = (conv.people ?? [])
-          .filter((p) => p.id !== selfId)
-          .map((p) => p.name?.trim())
-          .filter(Boolean);
-        const fallback = (conv.people ?? []).map((p) => p.name?.trim()).filter(Boolean);
-        const title = named
-          ? conv.kind === "space"
-            ? `# ${named}`
-            : named
-          : others.length
-            ? others.join(", ")
-            : fallback.join(", ") || conv.id;
-        return {
-          id: conv.id,
-          title,
-          href: `#/chat/c/${encodeURIComponent(conv.id)}`,
-          kind: conv.kind ?? "chat",
+        const load = async (): Promise<RailRecentItem[]> => {
+          if (appId === "drive") {
+            const storage = await import("./storage");
+            const all = await storage.listFiles();
+            return all
+              .filter((file) => !isContainer(file.kind) && !isTrashed(all, file))
+              .sort((a, b) => (b.openedAt ?? b.modifiedAt) - (a.openedAt ?? a.modifiedAt))
+              .slice(0, 5)
+              .map((file) => ({ id: file.id, title: file.name, href: filePath(file), kind: file.kind }));
+          }
+          if (!who?.principal?.workspace) return [];
+          const conversations = await callCapability<MinimalConversation[]>("chat.conversation.list", {});
+          return (Array.isArray(conversations) ? conversations : []).slice(0, 5).map((conv) => {
+            const named = conv.name?.trim();
+            const others = (conv.people ?? [])
+              .filter((p) => p.id !== selfId)
+              .map((p) => p.name?.trim())
+              .filter(Boolean);
+            const fallback = (conv.people ?? []).map((p) => p.name?.trim()).filter(Boolean);
+            const title = named
+              ? conv.kind === "space"
+                ? `# ${named}`
+                : named
+              : others.length
+                ? others.join(", ")
+                : fallback.join(", ") || conv.id;
+            return {
+              id: conv.id,
+              title,
+              href: `#/chat/c/${encodeURIComponent(conv.id)}`,
+              kind: conv.kind ?? "chat",
+            };
+          });
         };
-      });
-    };
 
-    void load().then(
-      (items) => {
-        recentCache.set(cacheKey, { at: Date.now(), items });
-        if (live) setState({ appId, items, loading: false });
-      },
-      () => {
-        if (live) setState({ appId, items: [], loading: false });
-      },
-    );
-    return () => {
-      live = false;
-    };
-  }, [appId, selfId, who?.principal?.workspace]);
+        void load().then(
+          (items) => {
+            recentCache.set(cacheKey, { at: Date.now(), items });
+            if (live) setState({ appId, items, loading: false });
+          },
+          () => {
+            if (live) setState({ appId, items: [], loading: false });
+          },
+        );
+        return () => {
+          live = false;
+        };
+      }),
+    [appId, selfId, who?.principal?.workspace],
+  );
 
   return { items: state.appId === appId ? state.items : [], loading: state.appId === appId && state.loading };
 }
@@ -785,13 +785,13 @@ function LauncherApps({ current }: { current: string }) {
         </div>
 
         {linkEntries.length > 0 && (
-          <div className="apps-links" role="group" aria-label={brand?.name ?? undefined}>
+          <fieldset className="ow-group apps-links" aria-label={brand?.name ?? undefined}>
             {linkEntries.map(tile)}
-          </div>
+          </fieldset>
         )}
 
         {menuPanels.length > 0 && (
-          <div className="apps-panels" role="group" aria-label={t("workspace.apps.quickTools")}>
+          <fieldset className="ow-group apps-panels" aria-label={t("workspace.apps.quickTools")}>
             {menuPanels.map((app) => {
               const panel = app.sidePanel!;
               const Icon = panel.icon;
@@ -839,7 +839,7 @@ function LauncherApps({ current }: { current: string }) {
                 </div>
               );
             })}
-          </div>
+          </fieldset>
         )}
       </>
     );
@@ -875,12 +875,12 @@ function LauncherApps({ current }: { current: string }) {
         );
       })}
       {linkGroups.map((group, index) => (
-        <div key={`links-${index}`} className="apps-links" role="group" aria-label={brand?.name ?? undefined}>
+        <fieldset key={`links-${index}`} className="ow-group apps-links" aria-label={brand?.name ?? undefined}>
           {group.map(tile)}
-        </div>
+        </fieldset>
       ))}
       {menuPanels.length > 0 && (
-        <div className="apps-panels" role="group" aria-label={t("workspace.apps.quickTools")}>
+        <fieldset className="ow-group apps-panels" aria-label={t("workspace.apps.quickTools")}>
           {menuPanels.map((app) => {
             const panel = app.sidePanel!;
             const Icon = panel.icon;
@@ -928,7 +928,7 @@ function LauncherApps({ current }: { current: string }) {
               </div>
             );
           })}
-        </div>
+        </fieldset>
       )}
     </div>
   );
@@ -1094,8 +1094,10 @@ export function FileDialog({
                 )}
               </strong>
             </div>
+            {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- Folder choices include icons and drill into the selected folder without submitting the form. */}
             <div className="move-list" role="listbox" aria-label={t("workspace.destination")}>
               {place === undefined && (
+                // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- Folder choices include icons and drill into the selected folder without submitting the form.
                 <button type="button" role="option" aria-selected={false} onClick={() => setPlace(null)}>
                   <HardDrive size={20} />
                   <span>{t("workspace.myFiles")}</span>
@@ -1105,6 +1107,7 @@ export function FileDialog({
               {choices.map((folder) => (
                 <button
                   type="button"
+                  // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- Folder choices include icons and drill into the selected folder without submitting the form.
                   role="option"
                   aria-selected={false}
                   key={folder.id}
@@ -1136,7 +1139,6 @@ export function FileDialog({
             onKeyDown={(event) => {
               if (event.key === "Enter" && composing(event)) event.preventDefault();
             }}
-            autoFocus
             required
           />
         )}

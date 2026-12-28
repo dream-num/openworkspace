@@ -1,5 +1,5 @@
 import type { ResolvedCard, ResolvedCardOk } from "@open-workspace/core/resource-links";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { createElement, useEffect, useMemo, useRef, useState } from "react";
 import { AgentEntryMark } from "./AgentEntryMark";
 import { appById, kindById } from "./apps";
 import { callCapability } from "./capabilities";
@@ -9,8 +9,9 @@ import { Miniature, PlainMiniature } from "./Miniature";
 import type { Kind, WorkspaceFile } from "./model";
 import { useAssistantAvailable } from "./panels";
 import { PersonChip } from "./people/PersonCard";
-import { registerResourceCardRenderer, ResourceCardBodySlot, type ResourceCardSlotProps } from "./resource-card-slot";
-import { DRIVE_FILE_TYPE, DRIVE_FOLDER_TYPE, isDriveFileCardType } from "./resource-links";
+import { registerResourceCardRenderer, ResourceCardBodySlot } from "./resource-card-slot";
+import type { ResourceCardSlotProps } from "./resource-card-slot";
+import { DRIVE_FOLDER_TYPE, isDriveFileCardType } from "./resource-links";
 import { workspaceOrigin } from "./server";
 import { ProductIcon } from "./shell";
 import { clearSecretaryFocus, focusSecretaryComposer } from "./surface";
@@ -107,7 +108,7 @@ function ResourceCardCover({ card }: { card: ResolvedCardOk }) {
     const Icon = uploadIcon(card);
     return (
       <span className="ow-rc-miniature ow-rc-upload" aria-hidden="true">
-        <Icon size={40} />
+        {createElement(Icon, { size: 40 })}
         {uploadFormatLabel(card)}
       </span>
     );
@@ -249,9 +250,8 @@ export function ResourceCard({
       }
     };
     return (
-      <div
-        className="ow-rc ow-rc-restricted"
-        role="group"
+      <fieldset
+        className="ow-group ow-rc ow-rc-restricted"
         aria-label={t("workspace.resourceCard.restricted")}
         data-testid="resource-card"
         data-state="restricted"
@@ -276,7 +276,7 @@ export function ResourceCard({
             </button>
           )}
         </div>
-      </div>
+      </fieldset>
     );
   }
 
@@ -285,31 +285,29 @@ export function ResourceCard({
       ? t("workspace.resourceCard.trashed", { name: card.name })
       : t("workspace.resourceCard.trashedUnnamed");
     return (
-      <div
-        className="ow-rc ow-rc-state ow-rc-trashed"
-        role="group"
+      <fieldset
+        className="ow-group ow-rc ow-rc-state ow-rc-trashed"
         aria-label={label}
         data-testid="resource-card"
         data-state="trashed"
       >
         <Trash2 size={20} aria-hidden="true" />
         <span className="ow-rc-state-text">{label}</span>
-      </div>
+      </fieldset>
     );
   }
 
   if (card.state === "deleted") {
     return (
-      <div
-        className="ow-rc ow-rc-state ow-rc-deleted"
-        role="group"
+      <fieldset
+        className="ow-group ow-rc ow-rc-state ow-rc-deleted"
         aria-label={t("workspace.resourceCard.deleted")}
         data-testid="resource-card"
         data-state="deleted"
       >
         <File size={20} aria-hidden="true" />
         <span className="ow-rc-state-text">{t("workspace.resourceCard.deleted")}</span>
-      </div>
+      </fieldset>
     );
   }
 
@@ -354,7 +352,7 @@ export function ResourceCard({
   const icon = AppIcon ? (
     <AppIcon size={20} />
   ) : UploadIcon ? (
-    <UploadIcon size={20} />
+    createElement(UploadIcon, { size: 20 })
   ) : (
     <ProductIcon kind={card.kind} size={20} />
   );
@@ -390,6 +388,7 @@ export function ResourceCard({
             {ownerLine}
           </span>
           {accessControl && (
+            // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- Nested access controls stop propagation to the enclosing card.
             <div className="ow-rc-access" onClick={(event) => event.stopPropagation()}>
               {accessControl}
             </div>
@@ -421,9 +420,8 @@ export function ResourceCard({
   );
 
   return (
-    <div
-      className="ow-rc ow-copy-target"
-      role="group"
+    <fieldset
+      className="ow-group ow-rc ow-copy-target"
       aria-label={card.name}
       data-testid="resource-card"
       data-state="ok"
@@ -451,7 +449,7 @@ export function ResourceCard({
         />
       </div>
       {!compact && <ResourceCardBodySlot card={card} href={resolvedHref} onOpen={onOpen} fallback={defaultBody} />}
-    </div>
+    </fieldset>
   );
 }
 

@@ -8,7 +8,8 @@ import type {
 } from "@open-workspace/core/knowledge";
 import { conversationRoute, isInternalRoute } from "@open-workspace/core/navigation";
 import type { ResourceRef } from "@open-workspace/core/resource";
-import { Fragment, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useId, useMemo, useRef, useState } from "react";
+import type { ReactNode } from "react";
 import { AgentEntryMark } from "./AgentEntryMark";
 import { AiReportProblemMenu } from "./AiReportProblemItem";
 import { appById, describe } from "./apps";
@@ -16,21 +17,18 @@ import { callCapability } from "./capabilities";
 import { useLocale, useT } from "./i18n";
 import { loadSkinPart } from "./interface";
 import { displayNumber, displayTimeZone } from "./localization";
-import { displayDate, type WorkspaceFile } from "./model";
+import { displayDate } from "./model";
+import type { WorkspaceFile } from "./model";
 import { nameFilter } from "./names";
 import { useModelFeature } from "./offered-apps";
-import {
-  changeFilters,
-  defaults,
-  fileConstraints,
-  searchCatalog,
-  searchRequest,
-  type SearchFilters,
-} from "./search-filters";
-import { FileMark, SearchControls, sourceIcon, sourceLabel, type SearchSource } from "./SearchControls";
+import { changeFilters, defaults, fileConstraints, searchCatalog, searchRequest } from "./search-filters";
+import type { SearchFilters } from "./search-filters";
+import { FileMark, SearchControls, sourceIcon, sourceLabel } from "./SearchControls";
+import type { SearchSource } from "./SearchControls";
 import { errorText, filePath, Modal, ProductIcon } from "./shell";
 import { composing } from "./text";
 import { Search, Star, X } from "./ui/icons";
+import { scheduleLoad } from "./ui/lifecycle";
 import { LoadingBar } from "./ui/LoadingBar";
 import { Select } from "./ui/Select";
 import { pendingButton } from "./ui/usePendingAction";
@@ -280,11 +278,11 @@ function NameResults({
 function NothingFound() {
   const t = useT();
   return (
-    <div className="ws-empty" role="status">
+    <output className="ws-empty">
       <Search size={48} aria-hidden />
       <strong>{t("workspace.search.empty")}</strong>
       <span>{t("workspace.search.tryAgain")}</span>
-    </div>
+    </output>
   );
 }
 
@@ -447,19 +445,23 @@ function SearchBody({
     return () => controller.abort();
   }, []);
 
-  useEffect(() => {
-    cancel();
-    setBusy(undefined);
-    setError(undefined);
-    setAnswer(undefined);
-    if (!canRun) {
-      setResults(undefined);
-      return;
-    }
-    // Debounce typing in either entry point. Enter bypasses the delay and cancels the scheduled request.
-    timer.current = window.setTimeout(() => void runSearch(), 250);
-    return cancel;
-  }, [query, filters, place?.id, module, zone, browse]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        cancel();
+        setBusy(undefined);
+        setError(undefined);
+        setAnswer(undefined);
+        if (!canRun) {
+          setResults(undefined);
+          return;
+        }
+        // Debounce typing in either entry point. Enter bypasses the delay and cancels the scheduled request.
+        timer.current = window.setTimeout(() => void runSearch(), 250);
+        return cancel;
+      }),
+    [query, filters, place?.id, module, zone, browse],
+  );
 
   const current = results && results.filters === filters && results.request.query === query;
   const passages = useMemo(() => {
@@ -605,7 +607,11 @@ function SearchBody({
       {busy === "sources" ? (
         <LoadingBar label={t("workspace.search.loading")} />
       ) : (
-        busy && <p role="status">{t("workspace.search.answering")}</p>
+        busy && (
+          <p>
+            <output>{t("workspace.search.answering")}</output>
+          </p>
+        )
       )}
       {error && (error.retry !== "answer" || canAnswer) && (
         <p role="alert">
@@ -636,10 +642,12 @@ function SearchBody({
         </section>
       )}
       {results?.unavailableModules?.length ? (
-        <p role="status">
-          {t("workspace.search.partial", {
-            sources: results.unavailableModules.map((id) => sourceLabel(id, "", t)).join(", "),
-          })}
+        <p>
+          <output>
+            {t("workspace.search.partial", {
+              sources: results.unavailableModules.map((id) => sourceLabel(id, "", t)).join(", "),
+            })}
+          </output>
         </p>
       ) : null}
       <div ref={list} aria-busy={busy === "sources"} inert={!!results && !current}>

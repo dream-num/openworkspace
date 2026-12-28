@@ -49,7 +49,7 @@ export function noticeText(notice: Notice): {
 /* An app says that something with a mention was just sent or saved, so the notice asks the server what it holds. */
 const listeners = new Set<() => void>();
 export function mentionMade() {
-  for (const listener of [...listeners]) listener();
+  for (const listener of Array.from(listeners)) listener();
 }
 export function onMentionMade(listener: () => void) {
   listeners.add(listener);

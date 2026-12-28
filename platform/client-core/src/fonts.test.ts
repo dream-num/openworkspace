@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import type * as FontsModule from "./fonts.ts";
 
 /*
  * The fonts of a page (G5; GLB-043): which families the interface pack's stacks fall back to for a reader's
@@ -116,7 +117,7 @@ function page(options: { meta?: string; manifest?: unknown; status?: number; lan
   return state;
 }
 /** The module, fresh: it keeps what one page registered, so each page of these tests loads its own. */
-const load = (name: string) => import(`./fonts.ts?${name}`) as Promise<typeof import("./fonts.ts")>;
+const load = (name: string) => import(`./fonts.ts?${name}`) as Promise<typeof FontsModule>;
 const settle = () => new Promise((resolve) => setImmediate(resolve));
 
 test("GLB-043: a reader's language and the scripts of their content choose the fallback fonts, the deployment's before the system's", async () => {

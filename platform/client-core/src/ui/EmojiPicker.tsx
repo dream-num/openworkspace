@@ -1,6 +1,7 @@
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { createElement, useEffect, useLayoutEffect, useRef } from "react";
 import { useSession } from "../account";
-import { emojiProvider, type EmojiPickerProps } from "../emoji";
+import { emojiProvider } from "../emoji";
+import type { EmojiPickerProps } from "../emoji";
 import { useT } from "../i18n";
 import { composing } from "../text";
 import { LoadingBar } from "./LoadingBar";
@@ -64,7 +65,7 @@ export function EmojiPicker(props: EmojiPickerProps) {
     return () => document.removeEventListener("keydown", escape, true);
   }, [Picker, onClose, trigger]);
   if (session === undefined || Picker === undefined) return <LoadingBar placement="dialog" />;
-  return Picker ? <Picker {...props} /> : <BasicPicker {...props} />;
+  return Picker ? createElement(Picker, { ...props }) : <BasicPicker {...props} />;
 }
 
 function PlainGlyph({ value }: { value: string }) {
@@ -92,6 +93,7 @@ function BasicPicker({ trigger, onPick, onClose }: EmojiPickerProps) {
     return () => document.removeEventListener("mousedown", away);
   }, [onClose, trigger]);
   return (
+    // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The anchored fallback picker is managed as a nonmodal popup.
     <div ref={panel} className="ow-emoji-picker" role="dialog" aria-label={t("workspace.emoji")}>
       {emoji.map((each) => (
         <button key={each} type="button" aria-label={each} onClick={() => onPick(each)}>

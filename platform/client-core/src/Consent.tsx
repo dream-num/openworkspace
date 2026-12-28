@@ -2,7 +2,8 @@ import { routes } from "@open-workspace/core/api";
 import type { User } from "@open-workspace/core/api";
 import type { GrantDuration, TrustDuration } from "@open-workspace/core/grant";
 import type { ConsentRequestView } from "@open-workspace/core/service-account";
-import { useEffect, useState, type FormEvent } from "react";
+import { useMemo, useEffect, useState } from "react";
+import type { FormEvent } from "react";
 import { signOut } from "./account";
 import { Avatar } from "./AccountMenu";
 import { useBrand } from "./brand";
@@ -17,6 +18,7 @@ import { translateParts, useT } from "./i18n";
 import { WorkspaceMark } from "./shell";
 import { UserText } from "./text";
 import { CircleAlert, Info, ShieldCheck } from "./ui/icons";
+import { scheduleLoad, focusOnMount } from "./ui/lifecycle";
 import { SelectControl } from "./ui/Select";
 
 /*
@@ -84,7 +86,7 @@ export default function Consent({ route, user }: { route: string; user: User }) 
   const params = Object.fromEntries(new URLSearchParams(query));
   const device = path === "/device";
   const [code, setCode] = useState(params.code ?? "");
-  const [request, setRequest] = useState<Record<string, string> | { userCode: string }>();
+  const [deviceRequest, setRequest] = useState<{ userCode: string }>();
   // The organization the person chose here; until they choose, the server says which one their session works in.
   const [organization, setOrganization] = useState<string>();
   const [asked, setAsked] = useState<Asked>();
@@ -98,35 +100,42 @@ export default function Consent({ route, user }: { route: string; user: User }) 
   const [finished, setFinished] = useState<"approved" | "declined">();
 
   // An app's request is asked about at once; a device's once its code is in.
-  useEffect(() => {
-    if (!device)
-      setRequest(Object.fromEntries(Object.entries(params).filter(([name]) => requestParameters.includes(name))));
-  }, [device, query]);
-  useEffect(() => {
-    if (!request) return;
-    let live = true;
-    setError("");
-    setAsked(undefined);
-    void post<Asked>(routes.oauthRequest, { ...request, ...(organization ? { workspace: organization } : {}) })
-      .then((answer) => {
-        if (live) {
-          // An app's own request starts with every box empty, as Google's does. A mention's task asks for exactly what
-          // its author chose by mentioning it there with those files: its items are offered ticked, to untick (AGP-083).
-          const task = "response_type" in request && request.response_type === "task_consent";
-          setSelected(answer.items?.map((item) => (task ? item.duration : undefined)) ?? []);
-          // The one box that starts ticked: without it an app that names no item could do nothing once allowed.
-          setEverything(answer.everything?.duration);
-          setTrust(undefined);
-          setAsked(answer);
-        }
-      })
-      .catch((failure: unknown) => {
-        if (live) setError(failure instanceof Error ? failure.message : String(failure));
-      });
-    return () => {
-      live = false;
-    };
-  }, [request, organization]);
+  const request = useMemo(
+    () =>
+      device
+        ? deviceRequest
+        : Object.fromEntries([...new URLSearchParams(query)].filter(([name]) => requestParameters.includes(name))),
+    [device, deviceRequest, query],
+  );
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        if (!request) return;
+        let live = true;
+        setError("");
+        setAsked(undefined);
+        void post<Asked>(routes.oauthRequest, { ...request, ...(organization ? { workspace: organization } : {}) })
+          .then((answer) => {
+            if (live) {
+              // An app's own request starts with every box empty, as Google's does. A mention's task asks for exactly what
+              // its author chose by mentioning it there with those files: its items are offered ticked, to untick (AGP-083).
+              const task = "response_type" in request && request.response_type === "task_consent";
+              setSelected(answer.items?.map((item) => (task ? item.duration : undefined)) ?? []);
+              // The one box that starts ticked: without it an app that names no item could do nothing once allowed.
+              setEverything(answer.everything?.duration);
+              setTrust(undefined);
+              setAsked(answer);
+            }
+          })
+          .catch((failure: unknown) => {
+            if (live) setError(failure instanceof Error ? failure.message : String(failure));
+          });
+        return () => {
+          live = false;
+        };
+      }),
+    [request, organization],
+  );
   // A tool the person allowed already signs them in without asking again, as Google's does.
   useEffect(() => {
     if (asked?.signIn && asked.granted && !asked.reauthenticate && !asked.refusal) void answer(true);
@@ -260,7 +269,7 @@ export default function Consent({ route, user }: { route: string; user: User }) 
               <input
                 id="consent-code"
                 value={code}
-                autoFocus
+                ref={focusOnMount}
                 autoComplete="off"
                 spellCheck={false}
                 onChange={(event) => setCode(event.target.value)}
@@ -272,7 +281,11 @@ export default function Consent({ route, user }: { route: string; user: User }) 
               </div>
             </form>
           )}
-          {answering && <p role="status">{t("workspace.consentSigningIn", { app: asked.app.name })}</p>}
+          {answering && (
+            <p>
+              <output>{t("workspace.consentSigningIn", { app: asked.app.name })}</output>
+            </p>
+          )}
           {asked && !finished && !answering && asked.reauthenticate && !asked.refusal && (
             <>
               <p>{t("workspace.consentSignInAgain", { app: asked.app.name })}</p>

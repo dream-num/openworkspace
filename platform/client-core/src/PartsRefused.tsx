@@ -49,12 +49,14 @@ export function AskForPart({
   return (
     <span className="parts-ask">
       {state === "asked" && request ? (
-        <span role="status">
+        <output>
           {t("workspace.parts.asked")}{" "}
           <a href={`#/requests/${encodeURIComponent(request.id)}`}>{t("workspace.parts.follow")}</a>
-        </span>
+        </output>
       ) : state === "passes" ? (
-        <span role="status">{t("workspace.parts.passes")}</span>
+        <span>
+          <output>{t("workspace.parts.passes")}</output>
+        </span>
       ) : (
         <button type="button" className="text-button" disabled={state === "busy"} onClick={() => void send()}>
           {t("workspace.parts.ask")}

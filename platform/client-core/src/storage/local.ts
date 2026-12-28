@@ -1,14 +1,7 @@
-import { openDB, type DBSchema } from "idb";
-import {
-  CatalogError,
-  planConversion,
-  planCopy,
-  planCreate,
-  planRemoval,
-  planSave,
-  planUpdate,
-  type WorkspaceFile,
-} from "../model";
+import { openDB } from "idb";
+import type { DBSchema } from "idb";
+import { CatalogError, planConversion, planCopy, planCreate, planRemoval, planSave, planUpdate } from "../model";
+import type { WorkspaceFile } from "../model";
 import type { FileStore } from "./store";
 
 /*

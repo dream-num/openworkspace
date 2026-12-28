@@ -40,15 +40,15 @@ export function AppearanceSection({ compact = false, themeOnly = false }: { comp
   };
 
   const body = (
-    <div
-      className="account-card"
-      role="group"
+    // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/click-events-have-key-events -- The group stops clicks on nested settings from dismissing the account menu.
+    <fieldset
+      className="ow-group account-card"
       aria-label={t("workspace.appearance.title")}
       onClick={(event) => event.stopPropagation()}
     >
       <div className={themeOnly ? "account-theme-switch" : "account-appearance-row"}>
         {!themeOnly && <span className="account-row-label">{t("workspace.appearance.theme")}</span>}
-        <div className="account-appearance-theme" role="group" aria-label={t("workspace.appearance.theme")}>
+        <fieldset className="ow-group account-appearance-theme" aria-label={t("workspace.appearance.theme")}>
           {themeModes.map((mode) => (
             <button
               key={mode}
@@ -62,7 +62,7 @@ export function AppearanceSection({ compact = false, themeOnly = false }: { comp
               <span>{t(`workspace.appearance.theme.${mode}`)}</span>
             </button>
           ))}
-        </div>
+        </fieldset>
       </div>
 
       {!themeOnly && palettes.length > 1 && (
@@ -87,6 +87,7 @@ export function AppearanceSection({ compact = false, themeOnly = false }: { comp
                 <button
                   key={entry.id}
                   type="button"
+                  // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The selectable swatch contains custom artwork and a selection indicator.
                   role="radio"
                   aria-checked={selected}
                   disabled={appearance.paletteLocked}
@@ -109,7 +110,7 @@ export function AppearanceSection({ compact = false, themeOnly = false }: { comp
           </div>
         </div>
       )}
-    </div>
+    </fieldset>
   );
 
   if (compact) return body;
@@ -135,9 +136,7 @@ export function ThemePopoverButton() {
       icon={resolvedTheme === "dark" ? <Moon size={20} /> : <Palette size={20} />}
       align="start"
     >
-      <div onClick={(event) => event.stopPropagation()}>
-        <AppearanceSection compact />
-      </div>
+      <AppearanceSection compact />
     </Popover>
   );
 }

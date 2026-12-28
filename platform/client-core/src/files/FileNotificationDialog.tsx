@@ -1,11 +1,12 @@
 import { FILE_RESOURCE_TYPE } from "@open-workspace/core/files";
-import {
-  DEFAULT_RESOURCE_SUBSCRIPTION,
-  type CommentNotificationLevel,
-  type EditNotificationLevel,
-  type ResourceNotificationSubscription,
+import { DEFAULT_RESOURCE_SUBSCRIPTION } from "@open-workspace/core/notification";
+import type {
+  CommentNotificationLevel,
+  EditNotificationLevel,
+  ResourceNotificationSubscription,
 } from "@open-workspace/core/notification";
-import { useEffect, useState, type FormEvent } from "react";
+import { useId, useEffect, useState } from "react";
+import type { FormEvent } from "react";
 import { callCapability } from "../capabilities.ts";
 import { Dialog } from "../home/dialogs.tsx";
 import { useT } from "../i18n/index.ts";
@@ -27,6 +28,7 @@ export interface FileNotificationDialogProps {
  * Comments (All comments / Comments for you / None) and Edits (Added or removed content / None).
  */
 export function FileNotificationDialog({ fileId, onClose, onSaved }: FileNotificationDialogProps) {
+  const controlId = useId();
   const t = useT();
   const [comments, setComments] = useState<CommentNotificationLevel>(DEFAULT_RESOURCE_SUBSCRIPTION.comments);
   const [edits, setEdits] = useState<EditNotificationLevel>(DEFAULT_RESOURCE_SUBSCRIPTION.edits);
@@ -91,8 +93,14 @@ export function FileNotificationDialog({ fileId, onClose, onSaved }: FileNotific
         <div className="ow-file-notif-group" role="radiogroup" aria-labelledby={`file-notif-comments-label-${fileId}`}>
           <h3 id={`file-notif-comments-label-${fileId}`}>{t("workspace.fileNotifications.comments")}</h3>
           {(["all", "yours", "none"] as const).map((level) => (
-            <label key={level} className="ow-file-notif-option">
+            <label
+              aria-labelledby={`${controlId}-comments-${level}-label`}
+              htmlFor={`${controlId}-comments-${level}`}
+              key={level}
+              className="ow-file-notif-option"
+            >
               <input
+                id={`${controlId}-comments-${level}`}
                 type="radio"
                 name={`file-notif-comments-${fileId}`}
                 value={level}
@@ -100,7 +108,7 @@ export function FileNotificationDialog({ fileId, onClose, onSaved }: FileNotific
                 disabled={loading || saving}
                 onChange={() => setComments(level)}
               />
-              <span className="ow-file-notif-option-text">
+              <span id={`${controlId}-comments-${level}-label`} className="ow-file-notif-option-text">
                 <strong>{t(`workspace.fileNotifications.comments.${level}`)}</strong>
                 <small>{t(`workspace.fileNotifications.comments.${level}.hint`)}</small>
               </span>
@@ -111,8 +119,14 @@ export function FileNotificationDialog({ fileId, onClose, onSaved }: FileNotific
         <div className="ow-file-notif-group" role="radiogroup" aria-labelledby={`file-notif-edits-label-${fileId}`}>
           <h3 id={`file-notif-edits-label-${fileId}`}>{t("workspace.fileNotifications.edits")}</h3>
           {(["all", "none"] as const).map((level) => (
-            <label key={level} className="ow-file-notif-option">
+            <label
+              aria-labelledby={`${controlId}-edits-${level}-label`}
+              htmlFor={`${controlId}-edits-${level}`}
+              key={level}
+              className="ow-file-notif-option"
+            >
               <input
+                id={`${controlId}-edits-${level}`}
                 type="radio"
                 name={`file-notif-edits-${fileId}`}
                 value={level}
@@ -120,7 +134,7 @@ export function FileNotificationDialog({ fileId, onClose, onSaved }: FileNotific
                 disabled={loading || saving}
                 onChange={() => setEdits(level)}
               />
-              <span className="ow-file-notif-option-text">
+              <span id={`${controlId}-edits-${level}-label`} className="ow-file-notif-option-text">
                 <strong>{t(`workspace.fileNotifications.edits.${level}`)}</strong>
                 <small>{t(`workspace.fileNotifications.edits.${level}.hint`)}</small>
               </span>

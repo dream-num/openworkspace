@@ -1,4 +1,5 @@
-import { aiopsEvents, EMERGENCY_STOP_ROUTE, type EmergencyStopState } from "@open-workspace/core/aiops";
+import { aiopsEvents, EMERGENCY_STOP_ROUTE } from "@open-workspace/core/aiops";
+import type { EmergencyStopState } from "@open-workspace/core/aiops";
 import { administers } from "@open-workspace/core/organization";
 import { useCallback, useEffect, useState } from "react";
 import { sessionScope, useSession } from "./account";
@@ -6,6 +7,7 @@ import { useDelegatedAdminScopes } from "./admin";
 import { useT } from "./i18n";
 import { useLiveEvents } from "./live";
 import { TriangleAlert } from "./ui/icons";
+import { scheduleLoad } from "./ui/lifecycle";
 
 /** Custom window event dispatched whenever an administrator activates or lifts Emergency Stop. */
 export const EMERGENCY_STOP_EVENT = "ow:emergency-stop-changed";
@@ -55,19 +57,23 @@ export function EmergencyStopBanner() {
     void load();
   });
 
-  useEffect(() => {
-    void load();
-    if (!workspaceId) return;
-    const refresh = () => void load();
-    window.addEventListener(EMERGENCY_STOP_EVENT, refresh);
-    window.addEventListener("focus", refresh);
-    window.addEventListener("hashchange", refresh);
-    return () => {
-      window.removeEventListener(EMERGENCY_STOP_EVENT, refresh);
-      window.removeEventListener("focus", refresh);
-      window.removeEventListener("hashchange", refresh);
-    };
-  }, [load, workspaceId]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        void load();
+        if (!workspaceId) return;
+        const refresh = () => void load();
+        window.addEventListener(EMERGENCY_STOP_EVENT, refresh);
+        window.addEventListener("focus", refresh);
+        window.addEventListener("hashchange", refresh);
+        return () => {
+          window.removeEventListener(EMERGENCY_STOP_EVENT, refresh);
+          window.removeEventListener("focus", refresh);
+          window.removeEventListener("hashchange", refresh);
+        };
+      }),
+    [load, workspaceId],
+  );
 
   if (!state?.active) return null;
 

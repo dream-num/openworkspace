@@ -36,10 +36,9 @@ export default function NoOrganization({ user, invitations }: { user: User; invi
           )}
           {invitations.length > 0 && <h2>{t("workspace.waitingInvitations")}</h2>}
           {invitations.map((invitation) => (
-            <div
+            <fieldset
               key={invitation.id}
-              className="sign-in-invitation"
-              role="group"
+              className="ow-group sign-in-invitation"
               aria-label={t("workspace.invitationTo", { name: invitation.workspaceName })}
             >
               <MailPlus size={20} />
@@ -52,7 +51,7 @@ export default function NoOrganization({ user, invitations }: { user: User; invi
               <button type="button" className="primary" onClick={() => attempt(answerInvitation(invitation, true))}>
                 {t("workspace.join")}
               </button>
-            </div>
+            </fieldset>
           ))}
           <button type="button" className="sign-in-out" onClick={() => void signOut()}>
             {t("workspace.signOut")}

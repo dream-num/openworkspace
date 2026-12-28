@@ -1,4 +1,5 @@
-import { appName, messagesOf, type AppPageProps } from "../apps";
+import { appName, messagesOf } from "../apps";
+import type { AppPageProps } from "../apps";
 import { PageSurface } from "../frames/PageSurface";
 import { translateText, useLocale, useT } from "../i18n";
 import { ProductIcon } from "../shell";

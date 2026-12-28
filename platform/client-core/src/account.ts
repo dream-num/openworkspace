@@ -1,14 +1,13 @@
-import { routes, SIGN_IN_ERROR, type Session, type SignInError, type SignInMethod } from "@open-workspace/core/api";
-import { defaultEnabledSuites, type FeatureSuiteId } from "@open-workspace/core/feature-suites";
+import { routes, SIGN_IN_ERROR } from "@open-workspace/core/api";
+import type { Session, SignInError, SignInMethod } from "@open-workspace/core/api";
+import { defaultEnabledSuites } from "@open-workspace/core/feature-suites";
+import type { FeatureSuiteId } from "@open-workspace/core/feature-suites";
 import { FILE_RESOURCE_TYPE } from "@open-workspace/core/files";
 import { conversationRoute, documentRoute } from "@open-workspace/core/navigation";
-import {
-  enterInvitation,
-  type InvitationAnswer,
-  type InvitationDestination,
-  type PendingInvitation,
-} from "@open-workspace/core/organization";
-import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
+import { enterInvitation } from "@open-workspace/core/organization";
+import type { InvitationAnswer, InvitationDestination, PendingInvitation } from "@open-workspace/core/organization";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import type { ReactNode } from "react";
 import { workspaceOrigin } from "./server.ts";
 
 export { accountDisplayName, hasWorkspaceAccounts } from "./self-identity.ts";

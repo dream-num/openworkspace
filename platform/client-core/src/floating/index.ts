@@ -44,11 +44,11 @@ export const floatingWindow = (): Window | undefined => api()?.window ?? undefin
 /** Copies what the page is styled by into the floating window's document. */
 function dress(target: Document) {
   for (const name of target.documentElement.getAttributeNames()) target.documentElement.removeAttribute(name);
-  for (const attribute of [...document.documentElement.attributes])
+  for (const attribute of Array.from(document.documentElement.attributes))
     target.documentElement.setAttribute(attribute.name, attribute.value);
-  for (const attribute of [...document.body.attributes])
+  for (const attribute of Array.from(document.body.attributes))
     if (attribute.name !== "style") target.body.setAttribute(attribute.name, attribute.value);
-  for (const sheet of [...document.styleSheets]) {
+  for (const sheet of Array.from(document.styleSheets)) {
     try {
       const style = target.createElement("style");
       style.textContent = [...sheet.cssRules].map((rule) => rule.cssText).join("\n");

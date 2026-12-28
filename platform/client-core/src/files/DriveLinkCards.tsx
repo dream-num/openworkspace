@@ -12,14 +12,13 @@ function FileCard({ id }: { id: string }) {
   const [file, setFile] = useState<WorkspaceFile | null>();
   useEffect(() => {
     let active = true;
-    fileAsNow(id).then(
-      (file) => {
+    fileAsNow(id)
+      .then((file) => {
         if (active) setFile(file);
-      },
-      () => {
+      })
+      .catch(() => {
         if (active) setFile(null);
-      },
-    );
+      });
     return () => {
       active = false;
     };

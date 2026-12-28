@@ -1,6 +1,7 @@
 import { defaultCurrencyOf } from "@open-workspace/core/localization";
 import type { LocalizationPreferencesView } from "@open-workspace/core/localization-settings";
-import { formatInputNumber, formatMoney, type Formatters } from "@open-workspace/intl/format";
+import { formatInputNumber, formatMoney } from "@open-workspace/intl/format";
+import type { Formatters } from "@open-workspace/intl/format";
 import { isLocalDateTime, isPlainDate, isPlainTime } from "@open-workspace/intl/time";
 import { useSyncExternalStore } from "react";
 import { applyLoadedLocale, getLocale, locales, useLocale } from "./i18n";

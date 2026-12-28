@@ -1,9 +1,5 @@
-import {
-  AVATAR_MAX_BASE64_LENGTH,
-  avatarMediaTypes,
-  type AvatarMediaType,
-  type ProfileView,
-} from "@open-workspace/core/accounts";
+import { AVATAR_MAX_BASE64_LENGTH, avatarMediaTypes } from "@open-workspace/core/accounts";
+import type { AvatarMediaType, ProfileView } from "@open-workspace/core/accounts";
 import type { User } from "@open-workspace/core/api";
 
 export const PROFILE_ENDPOINT = "/workspace-api/identity/profile";

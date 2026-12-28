@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import { useId, useEffect, useRef, useState } from "react";
+import type { ReactNode, RefObject } from "react";
 import { CatalogThumbnail, coverMargins } from "../covers";
 import { useT } from "../i18n";
 import type { WorkspaceFile } from "../model";
@@ -19,10 +20,12 @@ interface SearchProps {
 }
 
 export function PickerSearch({ input, label, query, disabled, onChange, onDown }: SearchProps) {
+  const controlId = useId();
   return (
-    <label className="fp-query">
+    <label htmlFor={`${controlId}-search`} className="fp-query">
       <Search size={20} aria-hidden />
       <TextField
+        id={`${controlId}-search`}
         inputRef={input}
         type="search"
         aria-label={label}
@@ -57,7 +60,7 @@ interface TypeProps<T extends string> {
 export function PickerTypes<T extends string>({ types, label, value, disabled, onChange }: TypeProps<T>) {
   const t = useT();
   return (
-    <div className="fp-types" role="group" aria-label={t("workspace.search.fileType")}>
+    <fieldset className="ow-group fp-types" aria-label={t("workspace.search.fileType")}>
       <Chip selected={!value} disabled={disabled} onClick={() => onChange(undefined)}>
         {t("workspace.search.anyType")}
       </Chip>
@@ -71,7 +74,7 @@ export function PickerTypes<T extends string>({ types, label, value, disabled, o
           {label(type)}
         </Chip>
       ))}
-    </div>
+    </fieldset>
   );
 }
 

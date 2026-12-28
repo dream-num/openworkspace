@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { hasWorkspaceAccounts, useSession } from "./account";
-import { apps, type AccountPage, type AppManifest } from "./apps";
+import { apps } from "./apps";
+import type { AccountPage, AppManifest } from "./apps";
 import { useOfferedApps } from "./offered-apps";
 
 const accountOrder = ["connect", "settings", "notifications", "security"];

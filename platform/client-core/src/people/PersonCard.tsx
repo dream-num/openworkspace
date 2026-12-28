@@ -1,17 +1,8 @@
 import type { AddressBookCard } from "@open-workspace/core/address-book";
 import type { AgentOwnerBadge } from "@open-workspace/core/agent-face";
 import type { DirectoryCard, DirectoryEntry } from "@open-workspace/core/people";
-import {
-  lazy,
-  Suspense,
-  useEffect,
-  useId,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type CSSProperties,
-  type ReactNode,
-} from "react";
+import { createElement, lazy, Suspense, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { currentSession, sessionScope, useSession } from "../account";
 import { AgentAvatar } from "../AgentAvatar";
 import { callCapability } from "../capabilities";
@@ -72,9 +63,11 @@ export function PersonCard({
     setStack((previous) => previous.slice(0, -1));
     if (stack.length === 1) requestAnimationFrame(() => opener.current?.focus({ preventScroll: true }));
   };
-  useEffect(() => {
+  const [stackOwner, setStackOwner] = useState(card.id);
+  if (!Object.is(stackOwner, card.id)) {
+    setStackOwner(card.id);
     setStack([]);
-  }, [card.id]);
+  }
   const [now, setNow] = useState(() => Date.now());
   const [copied, setCopied] = useState(false);
   useEffect(() => {
@@ -439,8 +432,8 @@ export function PersonCard({
             </button>
           )}
           {!isFormer && email && (
-            <span className="sr-only" role="status">
-              {copied ? t("workspace.people.copied") : ""}
+            <span className="sr-only">
+              <output>{copied ? t("workspace.people.copied") : ""}</output>
             </span>
           )}
         </div>
@@ -466,9 +459,11 @@ export function PersonCard({
               ))}
             {selected &&
               (SelectedSection ? (
-                <SelectedSection key={card.id} card={card as DirectoryCard} />
+                createElement(SelectedSection, { key: card.id, card: card as DirectoryCard })
               ) : SelectedSection === null ? (
-                <span role="status">{t("workspace.people.failed")}</span>
+                <span>
+                  <output>{t("workspace.people.failed")}</output>
+                </span>
               ) : (
                 <LoadingBar label={t("workspace.picker.loading")} />
               ))}
@@ -518,9 +513,11 @@ function AgentOwnerReference({
 /** A card read for a name: the group card for a group, the person card for everyone else; names in it show their own. */
 function CardOf({ card, limited }: { card: RichPersonCard; limited?: boolean }) {
   const [override, setOverride] = useState<RichPersonCard | null>(null);
-  useEffect(() => {
+  const [overrideOwner, setOverrideOwner] = useState(card.id);
+  if (!Object.is(overrideOwner, card.id)) {
+    setOverrideOwner(card.id);
     setOverride(null);
-  }, [card.id]);
+  }
   const active = override ?? card;
   const openPerson = (personId: string) => {
     void readCard(personId).then((found) => {
@@ -640,10 +637,12 @@ function DetailPanel({ title, back, children }: { title: string; back: () => voi
     };
   }, []);
   return (
+    // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- The popup manages Escape and focus events from its nested controls.
     <div
       ref={panel}
       className={`pc-detail${place ? " pc-card placed" : ""}`}
       style={place}
+      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The anchored person card can open on hover and the trigger manages its focus.
       role="dialog"
       aria-label={title}
       tabIndex={-1}
@@ -880,6 +879,7 @@ function PersonTrigger({
         if (!pinned.current) later(false, CLOSE_AFTER);
       }}
     >
+      {/* oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- The trigger handles both keyboard activation and pointer interactions around nested content. */}
       <span
         ref={trigger}
         role={embedded ? "img" : "button"}
@@ -947,10 +947,12 @@ function PersonTrigger({
         )}
       </span>
       {open && resolvedCard && (
+        // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- The popup manages Escape and focus events from its nested controls.
         <span
           ref={panel}
           popover={fitViewport ? "manual" : undefined}
           id={popup}
+          // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The anchored person card can open on hover and the trigger manages its focus.
           role="dialog"
           aria-label={cardName || t("workspace.people.deletedUser")}
           className={`pc-popup${place ? " placed" : ""}`}

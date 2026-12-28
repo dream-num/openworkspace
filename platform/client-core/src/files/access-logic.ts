@@ -2,12 +2,8 @@
  * What the dialog of who cannot open a file offers (OD3, decision 0093, point 5), apart from how it is drawn, so that
  * the rules are tested without a browser: never to share what the sender may not, and never a role above their own.
  */
-import {
-  SENDING_ROLES,
-  type FileAccessCheck,
-  type FileAccessEntry,
-  type SendingRole,
-} from "@open-workspace/core/file-sending";
+import { SENDING_ROLES } from "@open-workspace/core/file-sending";
+import type { FileAccessCheck, FileAccessEntry, SendingRole } from "@open-workspace/core/file-sending";
 
 /** Whether a check found anyone who cannot open a file, or people from outside, which is what the dialog is for. */
 export const needsAccessDialog = (check: FileAccessCheck) =>

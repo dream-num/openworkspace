@@ -213,10 +213,12 @@ export function DepartmentPicker({
             }}
           />
         </label>
-        <div className="ow-dept-meta" role="status">
-          {minimumHeads
-            ? t("workspace.departments.heads", { count: selected.length, heads: count })
-            : t("workspace.departments.selected", { count: selected.length })}
+        <div className="ow-dept-meta">
+          <output>
+            {minimumHeads
+              ? t("workspace.departments.heads", { count: selected.length, heads: count })
+              : t("workspace.departments.selected", { count: selected.length })}
+          </output>
         </div>
         {!!selected.length && (
           <div className="ow-dept-tags">
@@ -325,8 +327,10 @@ export function DepartmentPicker({
           )}
         </div>
         {(invalid || insufficient) && (
-          <div className="ow-dept-problem" role="status">
-            {t(invalid ? "workspace.departments.gone" : "workspace.departments.minimum", { count: minimumHeads })}
+          <div className="ow-dept-problem">
+            <output>
+              {t(invalid ? "workspace.departments.gone" : "workspace.departments.minimum", { count: minimumHeads })}
+            </output>
           </div>
         )}
       </Dialog>

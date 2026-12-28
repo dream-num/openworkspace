@@ -1,12 +1,8 @@
-import { FALLBACK_LANGUAGE, interfaceLanguages, type LocaleTag } from "@open-workspace/core/localization";
+import { FALLBACK_LANGUAGE, interfaceLanguages } from "@open-workspace/core/localization";
+import type { LocaleTag } from "@open-workspace/core/localization";
 import type { Formatters } from "@open-workspace/intl/format";
-import {
-  formatMessage,
-  formatMessageParts,
-  loadMessageRuntime,
-  nounParams,
-  type MessageParams,
-} from "@open-workspace/intl/messages";
+import { formatMessage, formatMessageParts, loadMessageRuntime, nounParams } from "@open-workspace/intl/messages";
+import type { MessageParams } from "@open-workspace/intl/messages";
 import { fallbackChain, negotiate } from "@open-workspace/intl/negotiate";
 import { useCallback, useSyncExternalStore } from "react";
 

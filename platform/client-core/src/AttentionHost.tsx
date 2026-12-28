@@ -25,7 +25,7 @@ export function AttentionHost() {
         </Suspense>
       )}
       {snackbar && (
-        <div className="at-snackbar" role="status" aria-live="polite" data-testid="attention-snackbar">
+        <output className="at-snackbar" data-testid="attention-snackbar">
           <span>{snackbar.text}</span>
           {snackbar.onUndo && (
             <button
@@ -40,7 +40,7 @@ export function AttentionHost() {
               {snackbar.undoLabel ?? t("workspace.attention.undo")}
             </button>
           )}
-        </div>
+        </output>
       )}
     </>
   );
