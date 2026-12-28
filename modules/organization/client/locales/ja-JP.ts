@@ -748,6 +748,7 @@ export default {
   "organization.csv.stepInput": "1. CSV をアップロードまたは貼り付け",
   "organization.csv.title": "CSV 一括インポート",
   "organization.csv.uploadFile": "CSV ファイルを選択",
+  "organization.demo.allProjects": "すべてのプロジェクト",
   "organization.demo.audit": "監査対象に指定",
   "organization.demo.booth": "カンファレンスの出展料",
   "organization.demo.boothReason":
@@ -767,6 +768,7 @@ export default {
   "organization.demo.docHint": "根拠、担当者、顧客からの返信",
   "organization.demo.evidence":
     "営業部は 10 月開始を見込んでいますが、署名済みの追加契約書には 11 月とあります。1 席あたり月額 55 ドルの場合、第 4 四半期の差額はいくらですか？",
+  "organization.demo.explore": "サンプルを見る",
   "organization.demo.finance": "財務部の承認",
   "organization.demo.heading": "Northstar Meridian · 意思決定の受信トレイ",
   "organization.demo.hide": "事例を非表示",
@@ -792,6 +794,7 @@ export default {
   "organization.demo.outage": "ログイン障害",
   "organization.demo.outageReason":
     "顧客チーム全員がログインできません。すぐに当番のエンジニアを呼び出し、発生時刻と影響を受けるユーザー数を伝えてください。",
+  "organization.demo.overview": "プロジェクトの概要",
   "organization.demo.page": "当番のエンジニアを呼び出す · P0",
   "organization.demo.preview": "Northstar パックをプレビュー",
   "organization.demo.previewMaterials": "事例のファイルをプレビュー",

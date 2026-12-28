@@ -1443,9 +1443,12 @@ export default {
   "organization.demo.teamIntro": "加入北辰的续约讨论，或选择其他行业。也可以先演练一次，演练结果不会保存。",
   "organization.demo.teamStart": "进入模拟团队",
   "organization.demo.teamLead":
-    "这 {count} 位员工将作为组织成员加入。启用对应应用后，还会添加两场私人会议、一个项目和一份工作流草稿。",
+    "这 {count} 位员工将作为组织成员加入。启用对应应用后，还会添加私人会议、项目、团队讨论和一份工作流草稿。",
   "organization.demo.teamRequirement":
     "要体验模拟团队，请使用只有你一名成员、启用内置聊天、云端硬盘和办公套件且未同步外部通讯录的组织。",
+  "organization.demo.explore": "浏览案例",
+  "organization.demo.overview": "项目概览",
+  "organization.demo.allProjects": "全部项目",
   "organization.demo.teamSpace": "团队讨论",
   "organization.demo.teamGroup": "小组群聊",
   "organization.demo.teamDirect": "与{name}私聊",
@@ -1456,7 +1459,7 @@ export default {
   "organization.demo.teamMeetings": "会议安排",
   "organization.demo.previewMaterials": "预览案例材料",
   "organization.demo.teamCleanup":
-    "还将移除模拟成员和他们发来的聊天通知、隐藏私聊、退出群聊和讨论空间、归档项目，并删除示例会议和工作流，包括你的修改。聊天记录可能仍会保留。",
+    "还将移除模拟成员和他们发来的聊天通知、隐藏私聊、退出群聊和讨论空间、归档项目，并删除示例会议和工作流，包括你的修改。聊天记录可能仍会保留。未改动的示例协作收件箱会被删除，已有新回复的会保留。",
   "organization.demo.open": "进入案例",
   "organization.demo.evidence":
     "销售订单写着 10 月，已签补充协议却写着 11 月。按每席每月 55 美元计算，第四季度会差多少？",

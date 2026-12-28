@@ -765,6 +765,7 @@ export default {
   "organization.csv.stepInput": "1. Enviar ou colar CSV",
   "organization.csv.title": "Importação em massa por CSV",
   "organization.csv.uploadFile": "Escolher arquivo CSV",
+  "organization.demo.allProjects": "Todos os projetos",
   "organization.demo.audit": "Sinalizar para auditoria",
   "organization.demo.booth": "Estande de conferência",
   "organization.demo.boothReason":
@@ -784,6 +785,7 @@ export default {
   "organization.demo.docHint": "Evidências, responsáveis e resposta do cliente",
   "organization.demo.evidence":
     "Vendas prevê outubro. O aditivo assinado indica novembro. A US$ 55 por licença por mês, qual é a diferença no quarto trimestre?",
+  "organization.demo.explore": "Explorar exemplo",
   "organization.demo.finance": "Aprovação do Financeiro",
   "organization.demo.heading": "Northstar Meridian · Caixa de entrada de decisões",
   "organization.demo.hide": "Ocultar casos",
@@ -810,6 +812,7 @@ export default {
   "organization.demo.outage": "Falha de login",
   "organization.demo.outageReason":
     "Toda a equipe do cliente está sem acesso. Acione imediatamente o engenheiro de plantão e informe o horário de início e o número de usuários afetados.",
+  "organization.demo.overview": "Visão geral do projeto",
   "organization.demo.page": "Acionar a engenharia de plantão · P0",
   "organization.demo.preview": "Visualizar pacote da Northstar",
   "organization.demo.previewMaterials": "Visualizar arquivos do caso",

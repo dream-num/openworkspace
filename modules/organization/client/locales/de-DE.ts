@@ -767,6 +767,7 @@ export default {
   "organization.csv.stepInput": "1. CSV hochladen oder einfügen",
   "organization.csv.title": "CSV-Massenimport",
   "organization.csv.uploadFile": "CSV-Datei auswählen",
+  "organization.demo.allProjects": "Alle Projekte",
   "organization.demo.audit": "Zur Prüfung durch die Revision markieren",
   "organization.demo.booth": "Konferenzstand",
   "organization.demo.boothReason":
@@ -786,6 +787,7 @@ export default {
   "organization.demo.docHint": "Belege, Zuständigkeiten und Kundenantwort",
   "organization.demo.evidence":
     "Der Vertrieb rechnet mit Oktober. Im unterzeichneten Nachtrag steht November. Welchen Unterschied macht das bei 55 $ pro Lizenz und Monat im vierten Quartal?",
+  "organization.demo.explore": "Beispiel erkunden",
   "organization.demo.finance": "Genehmigung durch die Finanzabteilung",
   "organization.demo.heading": "Northstar Meridian · Entscheidungspostfach",
   "organization.demo.hide": "Fälle ausblenden",
@@ -812,6 +814,7 @@ export default {
   "organization.demo.outage": "Anmeldeausfall",
   "organization.demo.outageReason":
     "Das gesamte Kundenteam kann sich nicht anmelden. Alarmieren Sie sofort den technischen Bereitschaftsdienst und geben Sie die Startzeit und die Anzahl der betroffenen Personen an.",
+  "organization.demo.overview": "Projektübersicht",
   "organization.demo.page": "Technischen Bereitschaftsdienst alarmieren · P0",
   "organization.demo.preview": "Northstar-Paket in der Vorschau anzeigen",
   "organization.demo.previewMaterials": "Falldateien in der Vorschau anzeigen",

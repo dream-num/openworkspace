@@ -2,7 +2,7 @@ import type { StarterTeamScenario } from "@open-workspace/core/starter-packs";
 import { addDays, createTimeService, instant, weekDayOf } from "@open-workspace/intl/time";
 import type { PlainDate } from "@open-workspace/intl/time";
 
-type Timed = { title: string; people: number[]; color?: string };
+type Timed = { title: string; people: number[]; color?: string; description?: string };
 
 const clock = (hour: number) => `T${String(Math.floor(hour)).padStart(2, "0")}:${hour % 1 ? "30" : "00"}:00`;
 
@@ -40,12 +40,10 @@ export function starterWeek(
     day,
     standUpFrom: weekDayOf(first) > 5 ? day(1) : first,
     meetings: meetings.map((meeting, index) => ({ ...meeting, time: time(index, hour, 0.5) })),
-    events: events.map(
-      ({ title, people, color, day: count, hour: usual, hours }): Timed & { time: ReturnType<typeof time> } => {
-        // What would meet a meeting of the case begins half an hour after that one ends.
-        const taken = count < meetings.length && usual < hour + 0.5 && hour < usual + hours;
-        return { title, people, color, time: time(count, taken ? hour + 1 : usual, hours) };
-      },
-    ),
+    events: events.map(({ day: count, hour: usual, hours, ...event }): Timed & { time: ReturnType<typeof time> } => {
+      // What would meet a meeting of the case begins half an hour after that one ends.
+      const taken = count < meetings.length && usual < hour + 0.5 && hour < usual + hours;
+      return { ...event, time: time(count, taken ? hour + 1 : usual, hours) };
+    }),
   };
 }

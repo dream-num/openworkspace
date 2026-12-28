@@ -460,6 +460,69 @@ for (const tag of ["en-US", "zh-CN"])
     }
   });
 
+test("each follow-up ties the split vote to the same evidence, work and quote in both pack languages", () => {
+  for (const tag of ["en-US", "zh-CN"]) {
+    const questions = new Set<string>();
+    const projects = new Set<string>();
+    for (const pack of STARTER_PACKS) {
+      if (pack.id === "blank") continue;
+      const { poll, room, requests, events, projects: work, notes, inbox } = starterTeamScenario(pack, tag);
+      assert.ok(poll, pack.id);
+      assert.equal(poll.options.length, 2);
+      assert.notEqual(poll.options[0], poll.options[1]);
+      assert.ok(poll.question.length <= 300 && poll.options.every((label) => label.length <= 200));
+      assert.deepEqual(poll.voters.flat(), room.people);
+      assert.ok(!room.people.includes(poll.speaker));
+      assert.equal(new Set(work.map((item) => item.owner)).size, 5);
+      assert.equal(inbox?.topics.length, 4);
+      assert.ok(inbox?.topics.every(({ author, responder }) => author !== responder));
+      const cases = work.filter((item) => item.discussion);
+      assert.equal(cases.length, 3);
+      for (const { title, discussion, owner, people, steps } of cases) {
+        assert.ok(events.some((event) => event.title === title));
+        assert.ok(discussion?.messages.every(({ speaker }) => speaker === owner || people.includes(speaker)));
+        assert.equal(steps[discussion!.task].done ?? false, false);
+      }
+      const project = cases[0];
+      const meeting = events.find((event) => event.title === room.name)!;
+      const quote = requests[0];
+      assert.equal(project.title, room.name);
+      assert.equal(project.owner, quote.speaker);
+      assert.ok(quote.forms.some((slug) => pack.approvals.includes(slug)));
+      assert.equal(notes.find((note) => note.speaker === quote.speaker)?.text, quote.reason);
+      assert.equal(meeting.description, room.messages.at(-1)?.text);
+      assert.ok(project.summary?.includes(poll.question));
+      const task = project.steps[1];
+      assert.ok(task.notes?.includes(poll.question));
+      for (const line of room.messages.slice(1, 3)) assert.ok(task.notes?.includes(line.text));
+      for (const line of [
+        inbox!.name,
+        ...cases.flatMap((item) => [
+          item.title,
+          ...item.steps.map((step) => step.title),
+          ...item.discussion!.messages.map(({ text }) => text),
+        ]),
+        poll.question,
+        ...poll.options,
+        ...project.steps.map((step) => step.title),
+        ...project.milestones.map((milestone) => milestone.title),
+        quote.title,
+        quote.reason,
+        requests.at(-1)!.title,
+        requests.at(-1)!.reason,
+      ]) {
+        assert.ok(line.trim());
+        assert.doesNotMatch(line, /\{\w+\}/);
+        assert.equal(/\p{Script=Han}/u.test(line), tag === "zh-CN", line);
+      }
+      questions.add(poll.question);
+      projects.add(room.name);
+    }
+    assert.equal(questions.size, STARTER_PACKS.length - 1);
+    assert.equal(projects.size, questions.size);
+  }
+});
+
 test("template members count like other employees, independent of how they sign in", () => {
   const sample = { userId: "sample-example", source: "starter-team" };
   assert.equal(consumesSeat("member", "active", sample), true);

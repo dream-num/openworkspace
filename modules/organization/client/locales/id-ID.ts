@@ -754,6 +754,7 @@ export default {
   "organization.csv.stepInput": "1. Upload atau tempel CSV",
   "organization.csv.title": "Impor massal CSV",
   "organization.csv.uploadFile": "Pilih file CSV",
+  "organization.demo.allProjects": "Semua proyek",
   "organization.demo.audit": "Tandai untuk diaudit",
   "organization.demo.booth": "Stan konferensi",
   "organization.demo.boothReason":
@@ -773,6 +774,7 @@ export default {
   "organization.demo.docHint": "Bukti, penanggung jawab, dan balasan pelanggan",
   "organization.demo.evidence":
     "Tim Penjualan memperkirakan Oktober. Adendum yang ditandatangani menyebut November. Dengan tarif US$55 per kursi per bulan, berapa selisihnya untuk kuartal IV?",
+  "organization.demo.explore": "Jelajahi contoh",
   "organization.demo.finance": "Persetujuan tim Keuangan",
   "organization.demo.heading": "Northstar Meridian · Kotak masuk keputusan",
   "organization.demo.hide": "Sembunyikan kasus",
@@ -799,6 +801,7 @@ export default {
   "organization.demo.outage": "Gangguan login",
   "organization.demo.outageReason":
     "Seluruh tim pelanggan tidak dapat login. Segera panggil teknisi siaga dan sertakan waktu mulai gangguan serta jumlah pengguna yang terdampak.",
+  "organization.demo.overview": "Ringkasan proyek",
   "organization.demo.page": "Panggil teknisi siaga · P0",
   "organization.demo.preview": "Pratinjau paket Northstar",
   "organization.demo.previewMaterials": "Pratinjau file kasus",
