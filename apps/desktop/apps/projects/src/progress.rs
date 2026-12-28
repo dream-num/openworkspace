@@ -33,6 +33,7 @@ use crate::{
     rooms,
     sources::{self, Item, Kind},
     task,
+    work::Work,
 };
 
 const PAGE: usize = 50;
@@ -59,7 +60,8 @@ pub struct Progressing {
     _heard: Vec<Subscription>,
 }
 impl Progressing {
-    pub fn new(goal: Entity<Goal>, window: &mut Window, cx: &mut Context<Self>) -> Self {
+    pub fn new(work: Entity<Work>, window: &mut Window, cx: &mut Context<Self>) -> Self {
+        let goal = work.read(cx).goal.clone();
         let hint = cx.text("projects.plan.search");
         let find = cx.new(|cx| InputState::new(window, cx).placeholder(hint));
         let gantt = cx.new(|cx| Gantt::new(goal.clone(), cx));
@@ -94,6 +96,10 @@ impl Progressing {
         };
         progress.arrange(cx);
         progress
+    }
+    /// What stands in the head of the project while this is open: the plan, and what can be made.
+    pub fn head(&self, _: &mut Context<Self>) -> Vec<AnyElement> {
+        vec![]
     }
     /// Opens the month of a day, as a link to an event asks for it.
     pub fn show_day(&mut self, day: jiff::civil::Date, cx: &mut Context<Self>) {

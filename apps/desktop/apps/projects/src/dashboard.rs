@@ -31,11 +31,13 @@ use crate::{
     links::{Links, Which},
     materials::keep_shown,
     overview::Overview,
+    prefs::Prefs,
     progress::Progressing,
     report,
     review::Review,
     share,
     team::Team,
+    work::Work,
 };
 
 pub const SECTIONS: [&str; 6] = [
@@ -63,6 +65,8 @@ pub fn change(goal: &Entity<Goal>, window: &mut Window, cx: &mut App) {
 
 pub struct Dashboard {
     goal: Entity<Goal>,
+    /// Its tasks and events with their views, and in it what the person keeps of the project.
+    work: Entity<Work>,
     pub section: &'static str,
     /// What was opened stays as it was: notes that are being written, a place on the timeline.
     sections: HashMap<&'static str, AnyView>,
@@ -78,7 +82,9 @@ pub struct Dashboard {
 
 impl Dashboard {
     pub fn new(id: String, window: &mut Window, cx: &mut Context<Self>) -> Self {
+        let prefs = cx.new(|cx| Prefs::new(&id, cx));
         let goal = cx.new(|cx| Goal::new(id, cx));
+        let work = cx.new(|cx| Work::new(goal.clone(), prefs, cx));
         let heard = [
             cx.observe_in(&goal, window, |this, _, window, cx| {
                 this.show_material(window, cx);
@@ -96,6 +102,7 @@ impl Dashboard {
         ];
         Self {
             goal,
+            work,
             section: SECTIONS[0],
             sections: HashMap::new(),
             progress: None,
@@ -151,7 +158,7 @@ impl Dashboard {
             "communication" => cx.new(|cx| Communication::new(goal, cx)).into(),
             "people" => cx.new(|cx| Team::new(goal, cx)).into(),
             "progress" => {
-                let progress = cx.new(|cx| Progressing::new(goal, window, cx));
+                let progress = cx.new(|cx| Progressing::new(self.work.clone(), window, cx));
                 self.progress = Some(progress.clone());
                 progress.into()
             }
