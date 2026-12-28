@@ -835,7 +835,7 @@ fn removal(form: &Entity<FieldForm>, cx: &App) -> AnyElement {
     let (form, count) = (form.clone(), this.count(work));
     let remove = button("remove-field")
         .ghost()
-        .text_color(cx.paint().error)
+        .when(!is_held, |button| button.text_color(cx.paint().error))
         .icon(glyph("delete"))
         .worded(label("delete", cx))
         .disabled(is_held)
