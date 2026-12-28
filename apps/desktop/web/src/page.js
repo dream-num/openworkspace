@@ -14,10 +14,11 @@
   const post = channel?.postMessage.bind(channel);
   const say = (message) => post?.(`${given.word}${stringify(message)}`);
 
-  // How the page starts, before the account's own choice arrives: without a flash of another language or mode.
+  // How the page starts, before the account's own choice arrives: without a flash of another language or mode. The view
+  // has the client's mode and changes with it, which only a page that follows its system hears.
   try {
     localStorage.setItem("open-workspace:locale", given.language);
-    localStorage.setItem("ow.interface.theme", given.dark ? "dark" : "light");
+    localStorage.setItem("ow.interface.theme", "system");
   } catch {
     /* A page without storage only starts in its defaults. */
   }

@@ -459,7 +459,6 @@ impl WebPage {
             "origin": self.origin.home(cx).to_string(),
             "places": self.places,
             "language": self.language.tag(),
-            "dark": self.dark,
             "accent": self.accent,
             "webkit": !cfg!(windows),
             "still": self.part.still,
