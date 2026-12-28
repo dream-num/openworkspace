@@ -13,6 +13,7 @@ import type {
   HighlightFormat,
   HighlightPreferences,
 } from "@open-workspace/copilot-contracts";
+import { LEARNING_ATTENTION_KINDS } from "@open-workspace/core/attention";
 import { CALL_DEFAULTS } from "@open-workspace/core/call";
 import type { MeetingSummary } from "@open-workspace/core/call-artifacts";
 import type { ExecutionContext } from "@open-workspace/core/context";
@@ -514,7 +515,7 @@ export function createConversation(options: {
         // warrant an interruption, device push or absence delegation.
         ...(entry.learning && {
           resource: { type: "copilot.learning." + entry.learning, id: entry.id },
-          attention: { kind: "copilot.learning", level: "P3" as const, inboxOnly: true },
+          attention: { kind: LEARNING_ATTENTION_KINDS.suggestion, level: "P3" as const, inboxOnly: true },
         }),
         ...(risk && { attention: { kind: "notifications.notice", level: "P1" as const } }),
         // Keep one private link per due task but only one external reminder for that local due day.

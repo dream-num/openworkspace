@@ -4,6 +4,7 @@ import type { AttentionDetailRenderer } from "@open-workspace/client-core/attent
 import { registerMessages } from "@open-workspace/client-core/i18n";
 import { ShieldCheck } from "@open-workspace/client-core/ui/icons";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
+import { LEARNING_ATTENTION_KINDS } from "@open-workspace/core/attention";
 import { FEATURE_SUITES } from "@open-workspace/core/feature-suites";
 import { lazy, Suspense } from "react";
 
@@ -25,8 +26,8 @@ const renderSuggestion: AttentionDetailRenderer = (item, actions) => {
   );
 };
 renderSuggestion.suggestionSource = "copilot";
-registerAttentionDetailRenderer("models.learning.proposal", renderSuggestion);
-registerAttentionDetailRenderer("copilot.learning", renderSuggestion);
+registerAttentionDetailRenderer(LEARNING_ATTENTION_KINDS.flow, renderSuggestion);
+registerAttentionDetailRenderer(LEARNING_ATTENTION_KINDS.suggestion, renderSuggestion);
 
 registerMessages(
   "models",

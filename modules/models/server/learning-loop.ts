@@ -1,4 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
+import { LEARNING_ATTENTION_KINDS } from "@open-workspace/core/attention";
 import { administrationLeftOut } from "@open-workspace/core/capability";
 import type { CapabilityDefinition } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
@@ -125,7 +126,7 @@ function flowReview(proposal: LearningProposalRecord, enable: boolean) {
   const choices =
     enable && !proposal.draftPayload.timeUndetermined ? ["accept", "enable", "decline"] : ["accept", "decline"];
   return {
-    kind: "models.learning.proposal",
+    kind: LEARNING_ATTENTION_KINDS.flow,
     level: "P2" as const,
     decision: true,
     inboxOnly: true,
@@ -1198,7 +1199,7 @@ export function createLearningLoopService(options: LearningLoopOptions): Learnin
               await notifications?.resolveDecision?.(
                 context,
                 targetUserId,
-                "models.learning.proposal",
+                LEARNING_ATTENTION_KINDS.flow,
                 { type: "models.learning", id: p.id },
                 "superseded",
               );
@@ -1223,7 +1224,7 @@ export function createLearningLoopService(options: LearningLoopOptions): Learnin
               await notifications?.resolveDecision?.(
                 context,
                 targetUserId,
-                "models.learning.proposal",
+                LEARNING_ATTENTION_KINDS.flow,
                 { type: "models.learning", id: p.id },
                 "superseded",
               );
@@ -1240,7 +1241,7 @@ export function createLearningLoopService(options: LearningLoopOptions): Learnin
               await notifications?.resolveDecision?.(
                 context,
                 context.actor.id,
-                "models.learning.proposal",
+                LEARNING_ATTENTION_KINDS.flow,
                 { type: "models.learning", id: p.id },
                 "superseded",
               );
@@ -2249,7 +2250,7 @@ export function createLearningLoopService(options: LearningLoopOptions): Learnin
           await notifications?.resolveDecision?.(
             context,
             existing.targetUserId,
-            "models.learning.proposal",
+            LEARNING_ATTENTION_KINDS.flow,
             { type: "models.learning", id: existing.id },
             input.decision,
           );

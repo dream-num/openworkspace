@@ -14,6 +14,7 @@ import {
   scheduledActionEvents,
 } from "@open-workspace/copilot-contracts";
 import { aiFeedbackEvents, feedbackReasons } from "@open-workspace/core/ai-feedback";
+import { LEARNING_ATTENTION_KINDS } from "@open-workspace/core/attention";
 import { CAPABILITY_ID } from "@open-workspace/core/capability";
 import { translateSettings } from "@open-workspace/core/configuration";
 import type { ExecutionContext } from "@open-workspace/core/context";
@@ -551,7 +552,7 @@ export const copilot: ServerModule = {
     ],
     attentionKinds: [
       {
-        id: "copilot.learning",
+        id: LEARNING_ATTENTION_KINDS.suggestion,
         defaultLevel: "P3",
         decision: false,
         defaultActions: [],
@@ -780,7 +781,7 @@ export const copilot: ServerModule = {
     const events = services.find(EVENTS);
     const authorization = services.find(AUTHORIZATION);
     const notifications = services.find(NOTIFICATIONS);
-    notifications?.registerHandoverCheck?.("copilot.learning", async () => false);
+    notifications?.registerHandoverCheck?.(LEARNING_ATTENTION_KINDS.suggestion, async () => false);
     // What a person's agent asks of them is a request (AP3): its runs wait for one, its proposals are one.
     const requests = services.find(REQUESTS);
     notifications?.catalog(

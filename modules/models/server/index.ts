@@ -1,4 +1,5 @@
 import { aiDisclosureEvents } from "@open-workspace/core/ai-disclosure";
+import { LEARNING_ATTENTION_KINDS } from "@open-workspace/core/attention";
 import { translateSettings } from "@open-workspace/core/configuration";
 import { SYSTEM_ACTOR } from "@open-workspace/core/context";
 import { learningEvents } from "@open-workspace/core/learning";
@@ -399,7 +400,7 @@ export const models: ServerModule = {
         description: "An automatic rollout rollback triggered by a process or attention guardrail breach.",
       },
       {
-        id: "models.learning.proposal",
+        id: LEARNING_ATTENTION_KINDS.flow,
         defaultLevel: "P2",
         decision: true,
         defaultActions: ["models.learning.proposals.decide"],
@@ -449,7 +450,7 @@ export const models: ServerModule = {
     const audit = services.get(AUDIT_LOG);
     const events = services.find(EVENTS);
     const notifications = services.find(NOTIFICATIONS);
-    notifications?.registerHandoverCheck?.("models.learning.proposal", async () => false);
+    notifications?.registerHandoverCheck?.(LEARNING_ATTENTION_KINDS.flow, async () => false);
     const weekday = new Map([
       ["Sunday", "models.learning.proposal.flow.sunday"],
       ["Monday", "models.learning.proposal.flow.monday"],
