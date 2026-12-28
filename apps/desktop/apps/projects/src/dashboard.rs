@@ -70,6 +70,8 @@ const ONE_LINE: f32 = 960.;
 pub const WHOLE: f32 = 1200.;
 /// Up to here the head over the tasks has signs and numbers alone.
 pub const TIGHT: f32 = 760.;
+/// The width under which the sections stand closer.
+const NARROW: f32 = 540.;
 /// Up to here the button for the access is a sign alone.
 const SMALL: f32 = 680.;
 
@@ -512,7 +514,9 @@ impl Dashboard {
     /// open one where that is not in the line.
     fn draw_sections(&self, goal: &Project, tall: bool, cx: &mut Context<Self>) -> AnyElement {
         let paint = cx.paint();
-        let (high, gap) = if tall { (56., 20.) } else { (39., 20.) };
+        let high = if tall { 56. } else { 39. };
+        // The sections everybody has and the open one fit beside each other in the least room, too.
+        let gap = if self.room < px(NARROW) { 10. } else { 20. };
         let shown = self.shown(cx);
         let each = shown.iter().map(|section| {
             let to = place(&goal.id, section);
